@@ -98,10 +98,6 @@
   flex-shrink: 0;
 }
 .topnav-page-icon svg { width: 20px; height: 20px; }
-.topnav-page-icon .page-icon-glyph {
-  font-size: 15px;
-  font-weight: 600;
-}
 .topnav-page-title {
   font-family: var(--font-display);
   font-size: 15px;

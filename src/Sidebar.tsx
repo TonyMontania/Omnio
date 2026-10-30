@@ -6,6 +6,7 @@ import { CATEGORIES } from './categories'
 import type { CategoryId } from './types/items'
 import {
   CategoryIcon, HomeIcon, CalendarIcon, InsightsIcon, SettingsIcon, DiceIcon,
+  MusicNoteIcon,
 } from './icons'
 import { useState } from 'react'
 import type { PluginDef } from './plugins/registry'
@@ -272,7 +273,7 @@ export default function Sidebar(props: Props) {
             onClick={onOpenPlaylists}
             title={t('Cross-library playlists')}
           >
-            <span className="sidebar-icon">♪</span>
+            <span className="sidebar-icon"><MusicNoteIcon /></span>
             <span className="sidebar-label">{t('Playlists')}</span>
           </button>
         )}

@@ -8,6 +8,7 @@
 //     more items come from a modal picker.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { MusicNoteIcon } from '../icons'
 import type { AnyItem } from '../types/entities'
 import type { Playlist } from '../types/playlists'
 import { playlistAdd, playlistRemove, playlistReorder } from '../types/playlists'
@@ -32,13 +33,13 @@ interface Props {
   setPageMeta: (meta: PluginPageMeta | null) => void
 }
 
-const PlaylistGlyph = () => <span className="page-icon-glyph">♪</span>
+const PlaylistGlyph = () => <MusicNoteIcon />
 
 function Collage({ covers }: { covers: (AnyItem | undefined)[] }) {
   const shown = covers.slice(0, 4)
   return (
     <div className={`playlist-collage n${Math.max(1, shown.length)}`}>
-      {shown.length === 0 && <span className="playlist-collage-empty">♪</span>}
+      {shown.length === 0 && <span className="playlist-collage-empty"><MusicNoteIcon size={34} /></span>}
       {shown.map((it, i) => (
         <div key={i}>
           {it?.cover ? <img src={assetSrc(it.cover)} alt="" loading="lazy" /> : <span>{(it?.title ?? '?').charAt(0).toUpperCase()}</span>}

@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
+import { SettingsIcon } from '../icons'
 
 export interface PageChoice<T extends string> { value: T; label: string; icon?: ReactNode }
 
@@ -58,7 +59,7 @@ export default function PageControls<S extends string, L extends string>(p: Prop
       )}
 
       <div className="pop-wrap" ref={view.ref}>
-        <button type="button" className={`icon-btn${view.open ? ' on' : ''}`} aria-label={t('View options')} aria-expanded={view.open} title={t('Sort and layout')} onClick={() => view.setOpen((v) => !v)}>⚙</button>
+        <button type="button" className={`icon-btn${view.open ? ' on' : ''}`} aria-label={t('View options')} aria-expanded={view.open} title={t('Sort and layout')} onClick={() => view.setOpen((v) => !v)}><SettingsIcon /></button>
         {view.open && (
           <div className="pop" role="dialog" aria-label={t('View options')}>
             <div className="pop-label">{t('Sort by')}</div>

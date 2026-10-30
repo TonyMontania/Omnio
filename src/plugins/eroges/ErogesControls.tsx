@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { GridIcon, ListIcon } from '../../icons'
 import { t } from '../../i18n'
 
 export type ErogeFilter = 'all' | 'playing' | 'backlog' | 'played' | 'updates'
@@ -66,8 +67,8 @@ export default function ErogesControls(p: Props) {
             </div>
             <div className="pop-label">{t('View')}</div>
             <div className="seg small">
-              <button className={p.layout === 'grid' ? 'on' : ''} onClick={() => p.onLayout('grid')}>{t('▦ Grid')}</button>
-              <button className={p.layout === 'list' ? 'on' : ''} onClick={() => p.onLayout('list')}>{t('☰ List')}</button>
+              <button className={p.layout === 'grid' ? 'on' : ''} onClick={() => p.onLayout('grid')}><GridIcon size={14} />{t('Grid')}</button>
+              <button className={p.layout === 'list' ? 'on' : ''} onClick={() => p.onLayout('list')}><ListIcon size={14} />{t('List')}</button>
             </div>
             <button className="pop-foot" onClick={() => { setOptionsOpen(false); p.onOpenSettings() }}><span className="pop-icon" aria-hidden>⚙</span>{t('Eroges settings…')}</button>
           </div>

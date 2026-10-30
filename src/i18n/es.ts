@@ -2047,8 +2047,6 @@ const es: Record<string, string> = {
   'By creator': 'Por creador',
   'Search by title or creator': 'Buscar por título o creador',
   'Sort, view and settings': 'Orden, vista y configuración',
-  '▦ Grid': '▦ Cuadrícula',
-  '☰ List': '☰ Lista',
   'Eroges settings…': 'Configuración de Eroges…',
   'Check for updates in this view': 'Buscar actualizaciones en esta vista',
   '{F95_BLOCKED} {n} game couldn\'t be checked. Try again later.': '{F95_BLOCKED} No se pudo revisar {n} juego. Vuelve a intentarlo más tarde.',

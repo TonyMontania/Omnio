@@ -97,6 +97,8 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
+  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
+  PaletteIcon, GearIcon, StackIcon, KeyboardIcon, ArchiveIcon, LinkIcon, WrenchIcon,
 } from './icons'
 
 import { pickImageToDataUrl, assetBasename, downloadImageAsset } from './utils/files'
@@ -1628,13 +1630,13 @@ function App() {
 
   // Kanban / Timeline / Diary need a real item list — artist/group views degrade to classic.
   const supportsExtendedViews = subView === 'items' && !viewingArtist && !activeCollectionId
-  const VIEW_OPTIONS: { value: Layout; icon: string; label: string; extended?: boolean }[] = [
-    { value: 'list',     icon: '☰', label: t('List') },
-    { value: 'grid',     icon: '▦', label: t('Grid') },
-    { value: 'compact',  icon: '≡', label: t('Compact') },
-    { value: 'kanban',   icon: '⊞', label: t('Kanban'),   extended: true },
-    { value: 'timeline', icon: '⇢', label: t('Timeline'), extended: true },
-    { value: 'diary',    icon: '✎', label: t('Diary'),    extended: true },
+  const VIEW_OPTIONS: { value: Layout; icon: React.ReactNode; label: string; extended?: boolean }[] = [
+    { value: 'list',     icon: <ListIcon />, label: t('List') },
+    { value: 'grid',     icon: <GridIcon />, label: t('Grid') },
+    { value: 'compact',  icon: <CompactIcon />, label: t('Compact') },
+    { value: 'kanban',   icon: <KanbanIcon />, label: t('Kanban'),   extended: true },
+    { value: 'timeline', icon: <TimelineIcon />, label: t('Timeline'), extended: true },
+    { value: 'diary',    icon: <PencilIcon />, label: t('Diary'),    extended: true },
   ]
   const availableViews = VIEW_OPTIONS.filter((o) => !o.extended || supportsExtendedViews)
   const exportShown = (kind: 'csv' | 'json') => {
@@ -1791,8 +1793,8 @@ function App() {
         onSmartList={setActiveSmartListId}
         onManageSmartLists={() => setSmartListsModalOpen(true)}
         views={activeCollectionId ? [] : [
-          { label: tk('Groups'), icon: '▤', onClick: () => { setSubView('groups'); resetListControls() } },
-          ...(activeCategory === 'musica' ? [{ label: tk('Artists'), icon: '♪', onClick: () => { setSubView('artists'); resetListControls() } }] : []),
+          { label: tk('Groups'), icon: <FolderIcon />, onClick: () => { setSubView('groups'); resetListControls() } },
+          ...(activeCategory === 'musica' ? [{ label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } }] : []),
         ]}
         deleteMode={deleteMode}
         onToggleDelete={() => setDeleteMode((v) => !v)}
@@ -2141,17 +2143,17 @@ function App() {
               <div className="settings-layout">
               <aside className="settings-sidebar">
                 <div className="settings-nav-group-label">{t('Look & feel')}</div>
-                <button className={settingsTab === 'appearance' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('appearance')}><span className="settings-nav-icon">◐</span>{t('Appearance')}</button>
-                <button className={settingsTab === 'behavior' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('behavior')}><span className="settings-nav-icon">⚙</span>{t('Behavior')}</button>
+                <button className={settingsTab === 'appearance' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('appearance')}><span className="settings-nav-icon"><PaletteIcon /></span>{t('Appearance')}</button>
+                <button className={settingsTab === 'behavior' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('behavior')}><span className="settings-nav-icon"><GearIcon /></span>{t('Behavior')}</button>
                 <div className="settings-nav-group-label">{t('Libraries')}</div>
-                <button className={settingsTab === 'libraries' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('libraries')}><span className="settings-nav-icon">☰</span>{t('Enabled libraries')}</button>
-                <button className={settingsTab === 'cards' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('cards')}><span className="settings-nav-icon">▦</span>{t('Card fields')}</button>
-                <button className={settingsTab === 'customFields' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('customFields')}><span className="settings-nav-icon">✎</span>{t('Custom fields')}</button>
-                <button className={settingsTab === 'shortcuts' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('shortcuts')}><span className="settings-nav-icon">⌨</span>{t('Keyboard shortcuts')}</button>
+                <button className={settingsTab === 'libraries' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('libraries')}><span className="settings-nav-icon"><StackIcon /></span>{t('Enabled libraries')}</button>
+                <button className={settingsTab === 'cards' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('cards')}><span className="settings-nav-icon"><GridIcon /></span>{t('Card fields')}</button>
+                <button className={settingsTab === 'customFields' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('customFields')}><span className="settings-nav-icon"><PencilIcon /></span>{t('Custom fields')}</button>
+                <button className={settingsTab === 'shortcuts' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('shortcuts')}><span className="settings-nav-icon"><KeyboardIcon /></span>{t('Keyboard shortcuts')}</button>
                 <div className="settings-nav-group-label">{t('Data')}</div>
-                <button className={settingsTab === 'data' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('data')}><span className="settings-nav-icon">⌘</span>{t('Backup, import & export')}</button>
-                <button className={settingsTab === 'integrations' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('integrations')}><span className="settings-nav-icon">↗</span>{t('Integrations & network')}</button>
-                <button className={settingsTab === 'maintenance' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('maintenance')}><span className="settings-nav-icon">⛭</span>{t('Maintenance & about')}</button>
+                <button className={settingsTab === 'data' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('data')}><span className="settings-nav-icon"><ArchiveIcon /></span>{t('Backup, import & export')}</button>
+                <button className={settingsTab === 'integrations' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('integrations')}><span className="settings-nav-icon"><LinkIcon /></span>{t('Integrations & network')}</button>
+                <button className={settingsTab === 'maintenance' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('maintenance')}><span className="settings-nav-icon"><WrenchIcon /></span>{t('Maintenance & about')}</button>
               </aside>
               <div className="settings-main">
               <div className="settings-form">

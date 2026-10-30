@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Item } from './types'
 import { assetSrc } from './types'
 import { CATEGORIES } from './categories'
-import { CalendarIcon } from './icons'
+import { CalendarIcon, GridIcon, ListIcon } from './icons'
 import type { PluginPageMeta } from './plugins/registry'
 import { locale, t } from './i18n'
 
@@ -334,8 +334,8 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <h2 className="page-section-title">{t('Coming up next')}</h2>
               <div className="seg">
-                <button className={comingLayout === 'list' ? 'on' : ''} onClick={() => setComingLayout('list')}>{t('☰ List')}</button>
-                <button className={comingLayout === 'grid' ? 'on' : ''} onClick={() => setComingLayout('grid')}>{t('▦ Grid')}</button>
+                <button className={comingLayout === 'list' ? 'on' : ''} onClick={() => setComingLayout('list')}><ListIcon size={14} />{t('List')}</button>
+                <button className={comingLayout === 'grid' ? 'on' : ''} onClick={() => setComingLayout('grid')}><GridIcon size={14} />{t('Grid')}</button>
               </div>
             </div>
             {upcoming.length === 0 ? (

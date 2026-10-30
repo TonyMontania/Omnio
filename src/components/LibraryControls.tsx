@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { t } from '../i18n'
+import { DownloadIcon, MoreIcon, SettingsIcon, TrashIcon } from '../icons'
 
 export interface Choice<T extends string> { value: T; label: string; icon?: ReactNode }
 
@@ -27,7 +28,7 @@ interface Props<S extends string, G extends string, L extends string> {
   activeSmartListId: string | null
   onSmartList: (id: string | null) => void
   onManageSmartLists: () => void
-  views: { label: string; icon: string; onClick: () => void }[]
+  views: { label: string; icon: ReactNode; onClick: () => void }[]
   deleteMode: boolean
   onToggleDelete: () => void
   exportCount: number
@@ -99,13 +100,13 @@ export default function LibraryControls<S extends string, G extends string, L ex
                 <button type="button" key={l.id} className={p.activeSmartListId === l.id ? 'on' : ''} onClick={() => p.onSmartList(l.id)}>★ {l.name}</button>
               ))}
             </div>
-            <button type="button" className="pop-foot" onClick={() => { view.setOpen(false); p.onManageSmartLists() }}><span className="pop-icon" aria-hidden>⚙</span>{t('Manage smart lists…')}</button>
+            <button type="button" className="pop-foot" onClick={() => { view.setOpen(false); p.onManageSmartLists() }}><span className="pop-icon" aria-hidden><SettingsIcon /></span>{t('Manage smart lists…')}</button>
           </div>
         )}
       </div>
 
       <div className="pop-wrap" ref={more.ref}>
-        <button type="button" className={`icon-btn${p.deleteMode ? ' danger-on' : more.open ? ' on' : ''}`} aria-label={t('More')} aria-expanded={more.open} title={t('Groups, delete mode and export')} onClick={() => more.setOpen((v) => !v)}>⋯</button>
+        <button type="button" className={`icon-btn${p.deleteMode ? ' danger-on' : more.open ? ' on' : ''}`} aria-label={t('More')} aria-expanded={more.open} title={t('Groups, delete mode and export')} onClick={() => more.setOpen((v) => !v)}><MoreIcon /></button>
         {more.open && (
           <div className="pop" role="menu" aria-label={t('More')}>
             <div className="pop-list">
@@ -118,14 +119,14 @@ export default function LibraryControls<S extends string, G extends string, L ex
             <div className="pop-sep" />
             <div className="pop-list">
               <button type="button" role="menuitem" className={p.deleteMode ? 'on' : 'danger'} onClick={() => { more.setOpen(false); p.onToggleDelete() }}>
-                <span className="pop-icon" aria-hidden>{p.deleteMode ? '←' : '✕'}</span>{p.deleteMode ? t('Exit delete mode') : t('Delete mode')}
+                <span className="pop-icon" aria-hidden>{p.deleteMode ? '←' : <TrashIcon />}</span>{p.deleteMode ? t('Exit delete mode') : t('Delete mode')}
               </button>
             </div>
             <div className="pop-sep" />
             <div className="pop-label">{t('Export shown')}</div>
             <div className="pop-list">
-              <button type="button" role="menuitem" disabled={p.exportCount === 0} onClick={() => { more.setOpen(false); p.onExport('csv') }}><span className="pop-icon" aria-hidden>↓</span>{t('As CSV ({n})', { n: p.exportCount })}</button>
-              <button type="button" role="menuitem" disabled={p.exportCount === 0} onClick={() => { more.setOpen(false); p.onExport('json') }}><span className="pop-icon" aria-hidden>↓</span>{t('As JSON ({n})', { n: p.exportCount })}</button>
+              <button type="button" role="menuitem" disabled={p.exportCount === 0} onClick={() => { more.setOpen(false); p.onExport('csv') }}><span className="pop-icon" aria-hidden><DownloadIcon /></span>{t('As CSV ({n})', { n: p.exportCount })}</button>
+              <button type="button" role="menuitem" disabled={p.exportCount === 0} onClick={() => { more.setOpen(false); p.onExport('json') }}><span className="pop-icon" aria-hidden><DownloadIcon /></span>{t('As JSON ({n})', { n: p.exportCount })}</button>
             </div>
           </div>
         )}

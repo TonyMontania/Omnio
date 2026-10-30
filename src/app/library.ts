@@ -1,6 +1,8 @@
 // Filtering, sorting and grouping of a library's items, plus the option
 // lists the top bar offers for them.
 
+import { createElement, type ReactNode } from 'react'
+import { CompactIcon, GridIcon, ListIcon } from '../icons'
 import type { AnyItem, CategoryId, GameStatus, Platform } from '../types'
 import { ANIME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, SERIES_STATUS_OPTIONS, getGameStatusRank, parseDurationToSeconds } from '../types'
 import { expandTagSelection } from '../utils/tags'
@@ -132,10 +134,10 @@ export const ARTIST_SORTS: { value: ArtistSort; label: string }[] = [
   { value: 'rating', label: tk('Rating') },
   { value: 'duration', label: tk('Duration (longest)') },
 ]
-export const FOLDER_LAYOUTS: { value: 'grid' | 'list' | 'compact'; label: string; icon: string }[] = [
-  { value: 'grid', label: tk('Grid'), icon: '▦' },
-  { value: 'list', label: tk('List'), icon: '☰' },
-  { value: 'compact', label: tk('Compact'), icon: '≡' },
+export const FOLDER_LAYOUTS: { value: 'grid' | 'list' | 'compact'; label: string; icon: ReactNode }[] = [
+  { value: 'grid', label: tk('Grid'), icon: createElement(GridIcon) },
+  { value: 'list', label: tk('List'), icon: createElement(ListIcon) },
+  { value: 'compact', label: tk('Compact'), icon: createElement(CompactIcon) },
 ]
 
 export function sortFolders<T extends { name: string; createdAt?: number }>(list: T[], mode: FolderSort, count: (x: T) => number): T[] {

@@ -80,7 +80,7 @@
 .pop-list button:disabled { opacity: .45; cursor: default; }
 .pop-list button.danger { color: var(--danger); }
 .pop-list button.danger:hover:not(:disabled) { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
-.pop-icon { width: 16px; flex-shrink: 0; text-align: center; color: var(--text-faint); font-size: 13px; }
+.pop-icon { display: inline-flex; justify-content: center; width: 16px; flex-shrink: 0; text-align: center; color: var(--text-faint); font-size: 13px; }
 .pop-list button.on .pop-icon, .pop-list button.danger .pop-icon { color: inherit; }
 .pop-foot { margin-top: 6px; color: var(--text-dim); }
 .pop-sep { height: 1px; background: var(--border-soft); margin: 4px 0; }
