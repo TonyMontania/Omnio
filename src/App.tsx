@@ -68,7 +68,6 @@ import { useFolderPicker } from './components/FolderPickerHost'
 import QuickAddPopover from './components/QuickAddPopover'
 import ApiRegistrationGuide from './components/ApiRegistrationGuide'
 import type { ApiGuideId } from './components/ApiRegistrationGuide'
-import ServiceLogo from './components/ServiceLogo'
 import { parentOf } from './utils/paths'
 import VnEndingsEditor from './components/editors/VnEndingsEditor'
 import MovieViewingsEditor from './components/editors/MovieViewingsEditor'
@@ -86,7 +85,6 @@ import PlaylistPickerModal from './components/PlaylistPickerModal'
 import ImageLightbox from './components/ImageLightbox'
 import FirstRunWizard from './FirstRunWizard'
 import Toast from './Toast'
-import BackupList from './BackupList'
 import BulkActionBar from './BulkActionBar'
 import Sidebar from './Sidebar'
 const ReleaseCalendar    = lazy(() => import('./ReleaseCalendar'))
@@ -97,7 +95,6 @@ import type { PluginDef, PluginPageMeta } from './plugins/registry'
 import { subscribePluginCounts } from './plugins/counts'
 const ArtistDetailView  = lazy(() => import('./ArtistDetailView'))
 const ArtistImagePicker = lazy(() => import('./ArtistImagePicker'))
-import ReleaseNotes from './components/ReleaseNotes'
 import { ChangeTracker, type Tombstone } from './utils/changeTracker'
 import { limitGroups, useProgressiveList } from './utils/useProgressiveList'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
@@ -137,7 +134,7 @@ const DiscographyChecker = lazy(() => import('./DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('./LocalInstallScanner'))
 import { BasedOnPicker } from './components/BasedOn'
 import { buildStaticSiteHtml } from './exportSite'
-import { buildCsvExports, buildSingleCsv } from './CsvExporter'
+import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
@@ -167,7 +164,6 @@ import FiltersDropdown from './components/editors/FiltersDropdown'
 import { invoke } from './utils/ipc'
 import { buildItemFromForm as buildItemFromFormImpl } from './editor/buildItemFromForm'
 import { withSidecarFields } from './editor/sidecar'
-import { buildSettingsFile, mergeImportedSettings, mergeSmartLists, parseSettingsFile } from './utils/settingsTransfer'
 import { newEpisodes, noticeMessages } from './utils/episodeNotices'
 import { syncAiring, syncSeriesAiring, type AiringApi, type SeriesApi, type TmdbShow } from './utils/airingSync'
 import { aniListAnimePatch, aniListCover, aniListTitle, weekdayOfTimestamp, type AniListMedia } from './utils/anilist'
@@ -193,6 +189,10 @@ import LibrariesSettings from './settings/LibrariesSettings'
 import ShortcutsSettings from './settings/ShortcutsSettings'
 import IntegrationsSettings from './settings/IntegrationsSettings'
 import { APP_VERSION, type UpdateInfo } from './app/updates'
+import type { ToolId } from './app/tools'
+import type { BrokenAsset } from './app/brokenAssets'
+import DataSettings from './settings/DataSettings'
+import MaintenanceSettings from './settings/MaintenanceSettings'
 
 interface AppData {
   items: AnyItem[]
@@ -444,7 +444,7 @@ function App() {
   const [randomizerOpen, setRandomizerOpen] = useState(false)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const [auditOpen, setAuditOpen] = useState(false)
-  const [brokenAssets, setBrokenAssets] = useState<{ itemId: string; itemTitle: string; category: string; field: string; rel: string }[]>([])
+  const [brokenAssets, setBrokenAssets] = useState<BrokenAsset[]>([])
 
   // Mirror of storage:clear-asset-ref in memory so a Clear from the
   // broken-cover modal reflects instantly instead of firing 404s until reload.
@@ -2306,6 +2306,40 @@ function App() {
     e.target.value = ''
   }
 
+  // Opens one of the dialogs listed in app/tools.ts.
+  const openTool = (id: ToolId) => {
+    const openers: Record<ToolId, (open: boolean) => void> = {
+      audit: setAuditOpen,
+      backloggd: setBackloggdOpen,
+      brokenAssets: setBrokenAssetsOpen,
+      coverWall: setCoverWallOpen,
+      discographyChecker: setDiscographyCheckerOpen,
+      discogsImport: setDiscogsImportOpen,
+      dup: setDupOpen,
+      genericImport: setGenericImportOpen,
+      genreNormalizer: setGenreNormalizerOpen,
+      highlightsImport: setHighlightsImportOpen,
+      imageGuide: setImageGuideOpen,
+      imdb: setImdbOpen,
+      installScan: setInstallScanOpen,
+      lastFm: setLastFmOpen,
+      lastfmImport: setLastfmImportOpen,
+      letterboxd: setLetterboxdOpen,
+      mal: setMalOpen,
+      musicScan: setMusicScanOpen,
+      roleNormalizer: setRoleNormalizerOpen,
+      rym: setRymOpen,
+      serializd: setSerializdOpen,
+      spotify: setSpotifyOpen,
+      steam: setSteamOpen,
+      storyGraph: setStoryGraphOpen,
+      tagHierarchy: setTagHierarchyOpen,
+      traktImport: setTraktImportOpen,
+      vndbImport: setVndbImportOpen,
+      wrapped: setWrappedOpen,
+    }
+    openers[id](true)
+  }
   const handleWipeAll = () => {
     askConfirm(t('This permanently deletes ALL items and groups in every category. This cannot be undone.'), () => {
       setItems([])
@@ -3299,379 +3333,11 @@ function App() {
 
                 {settingsTab === 'shortcuts' && <ShortcutsSettings settings={settings} setSettings={setSettings} />}
 
-                {settingsTab === 'data' && (
-                  <>
-                    <div className="settings-section-title">{t('Backup & restore')}</div>
-                    <div className="field-group">
-                      <label>{t('Manual backup')}</label>
-                      <div className="settings-actions">
-                        <button type="button" className="secondary-btn" onClick={handleExport}>{t('⬇ Export backup')}</button>
-                        <button type="button" className="secondary-btn" onClick={handleImportBackup}>{t('⬆ Import backup')}</button>
-                        <button type="button" className="secondary-btn" onClick={async () => {
-                          const dir = await pickFolder(t('Pick the assets folder from your other Omnio install'))
-                          if (!dir) return
-                          const r = await window.ipcRenderer.invoke('storage:import-assets-from', dir) as { ok: boolean; copied?: number; error?: string }
-                          if (r?.ok) setToast(t('Copied {copied} asset files into this install', { copied: r.copied ?? 0 }))
-                          else setToast(t('Assets import failed: {error}', { error: r?.error ?? 'unknown' }))
-                        }}>{t('⬆ Import assets folder…')}</button>
-                        <input type="file" accept="application/json" ref={importInputRef} style={{ display: 'none' }} onChange={handleImportFile} />
-                      </div>
-                      <p className="hint">{t('Save your library as a single JSON file, or restore one you exported earlier. When migrating between installs (portable ↔ NSIS, dev ↔ portable) also use')}{' '}<strong>{t('Import assets folder')}</strong>{' '}{t('to copy the images so covers keep resolving.')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Scheduled auto-backup')}</label>
-                      <div className="field-row">
-                        <div className="field-group compact">
-                          <label>{t('Interval')}</label>
-                          <select
-                            value={settings.autoBackupInterval ?? 'off'}
-                            onChange={(e) => setSettings((s) => ({ ...s, autoBackupInterval: e.target.value as 'off' | 'daily' | 'weekly' }))}
-                          >
-                            <option value="off">{t('Off')}</option>
-                            <option value="daily">{t('Daily')}</option>
-                            <option value="weekly">{t('Weekly')}</option>
-                          </select>
-                        </div>
-                        <div className="field-group compact" style={{ flex: 1 }}>
-                          <label>{t('Destination folder')}</label>
-                          <div className="settings-actions">
-                            <button type="button" className="secondary-btn" onClick={async () => {
-                              const dir = await pickFolder(t('Pick a folder for automatic backups'), settings.autoBackupTarget)
-                              if (dir) setSettings((s) => ({ ...s, autoBackupTarget: dir }))
-                            }}>{settings.autoBackupTarget ? t('Change folder…') : t('Pick folder…')}</button>
-                            {settings.autoBackupTarget && (
-                              <button type="button" className="secondary-btn" onClick={() => setSettings((s) => ({ ...s, autoBackupTarget: undefined }))}>{t('Clear')}</button>
-                            )}
-                          </div>
-                          {settings.autoBackupTarget && <p className="hint" style={{ marginTop: 4 }}><code>{settings.autoBackupTarget}</code></p>}
-                        </div>
-                      </div>
-                      <p className="hint">
-                        {t('Copies the whole')}{' '}<code>data/</code> + <code>assets/</code>{' '}{t('tree to the destination on the chosen cadence — same routine as the Remote backup button, but automatic. The app checks hourly while running and fires the copy when enough time has passed since the last one. Great for pointing at a Dropbox / OneDrive / Syncthing folder that already syncs to another machine. Last auto-backup: {date}.', { date: settings.autoBackupLastAt ? new Date(settings.autoBackupLastAt).toLocaleString(locale()) : 'never' })}
-                      </p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Automatic snapshots')}</label>
-                      <BackupList
-                        onRestore={(file) => askConfirm(
-                          t('Restore {file}? Your current library will be copied to data.pre-restore/ before it\'s replaced. You\'ll need to restart Omnio to see the restored data.', { file: file }),
-                          async () => {
-                            const ok = await window.ipcRenderer.invoke('data:restore-backup', file)
-                            if (ok) setToast(t('Restored — restart Omnio to load the snapshot'))
-                            else setToast(t('Restore failed'))
-                          },
-                        )}
-                      />
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Remote backup')}</label>
-                      <div className="settings-actions">
-                        <button type="button" className="secondary-btn" onClick={async () => {
-                          const dir = await pickFolder(t('Choose a folder inside Dropbox / OneDrive / Drive'))
-                          if (!dir) return
-                          const r = await window.ipcRenderer.invoke('storage:copy-data-to', dir)
-                          if (r?.ok) setToast(t('Copied {files} files to {path}', { files: r.files, path: r.path }))
-                          else setToast(t('Backup failed: {error}', { error: r?.error ?? 'unknown' }))
-                        }}>{t('Copy library to folder…')}</button>
-                      </div>
-                      <p className="hint">{t('Pick a folder inside your cloud storage (Dropbox, OneDrive, Google Drive) — Omnio writes a timestamped copy of')}{' '}<code>data/</code> {t('and')} <code>assets/</code>{' '}{t('there and the cloud service handles the upload.')}</p>
-                    </div>
-
-                    <div className="settings-section-title">{t('Import & share')}</div>
-                    <div className="field-group">
-                      <label>{t('Import from other trackers')}</label>
-                      <div className="settings-actions">
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setMalOpen(true)}><ServiceLogo service="mal" /><span>{t('MAL / AniList XML')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setGenericImportOpen(true)}><ServiceLogo service="csv" /><span>{t('Excel / CSV / Notion / TXT')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setSteamOpen(true)}><ServiceLogo service="steam" /><span>{t('Steam profile')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setLetterboxdOpen(true)}><ServiceLogo service="letterboxd" /><span>{t('Letterboxd')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setBackloggdOpen(true)}><ServiceLogo service="backloggd" /><span>{t('Backloggd')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setSerializdOpen(true)}><ServiceLogo service="serializd" /><span>{t('Serializd')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setSpotifyOpen(true)}><ServiceLogo service="spotify" /><span>{t('Spotify library')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setHighlightsImportOpen(true)}><ServiceLogo service="kindle" /><span>{t('Kindle highlights')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setLastfmImportOpen(true)}><ServiceLogo service="lastfm" /><span>{t('Last.fm scrobbles (CSV)')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setLastFmOpen(true)}><ServiceLogo service="lastfm" /><span>{t('Last.fm sync (API)')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setMusicScanOpen(true)}><ServiceLogo service="musicbrainz" /><span>{t('Local music folder')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setTraktImportOpen(true)}><ServiceLogo service="trakt" /><span>{t('Trakt.tv')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setVndbImportOpen(true)}><ServiceLogo service="vndb" /><span>{t('VNDB list')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setDiscogsImportOpen(true)}><ServiceLogo service="discogs" /><span>{t('Discogs collection')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setStoryGraphOpen(true)}><ServiceLogo service="storygraph" /><span>{t('StoryGraph')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setImdbOpen(true)}><ServiceLogo service="imdb" /><span>{t('IMDb')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setRymOpen(true)}><ServiceLogo service="rym" /><span>{t('RateYourMusic')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setDiscographyCheckerOpen(true)}><ServiceLogo service="musicbrainz" /><span>{t('Music discography check')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={() => setInstallScanOpen(true)}><ServiceLogo service="steam" /><span>{t('Installed games (Steam / GOG / Epic)')}</span></button>
-                      </div>
-                      <p className="hint">{t('Steam import reads a public profile via the community XML endpoint — no API key. Letterboxd accepts the CSVs from your account export (Settings → Data → Export on letterboxd.com). Kindle highlights import parses')}{' '}<code>{t('My Clippings.txt')}</code>{' '}{t('from your Kindle\'s')}{' '}<code>documents/</code>{' '}{t('folder and attaches each highlight to a matching book (or creates one). Playtime and status pre-fill; open each item afterwards to fetch cover + metadata via IGDB or SteamGridDB / TMDb.')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Export to other trackers')}</label>
-                      <div className="settings-actions">
-                        <button type="button" className="secondary-btn importer-btn" onClick={async () => {
-                          const { buildAnimeMalXml, downloadBlob } = await import('./MalExporter')
-                          downloadBlob('omnio-anime.xml', 'application/xml', buildAnimeMalXml(items))
-                        }}><ServiceLogo service="mal" /><span>{t('Export Anime (MAL XML)')}</span></button>
-                        <button type="button" className="secondary-btn importer-btn" onClick={async () => {
-                          const { buildMangaMalXml, downloadBlob } = await import('./MalExporter')
-                          downloadBlob('omnio-manga.xml', 'application/xml', buildMangaMalXml(items))
-                        }}><ServiceLogo service="mal" /><span>{t('Export Manga (MAL XML)')}</span></button>
-                      </div>
-                      <p className="hint">{t('Bulk-load titles from other places. MAL/AniList uses the XML export; the generic importer takes an .xlsx, .csv (including Notion database exports), .tsv or .txt file with one title per line.')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Settings file')}</label>
-                      <p className="hint">{t('Move your setup to another computer: theme, Home layout, card fields, shortcuts, templates, custom fields, tag tree and smart lists. Your library itself isn\'t included — use a backup for that.')}</p>
-                      <div className="upload-row">
-                        <label className="settings-check">
-                          <input type="checkbox" checked={includeKeysInExport} onChange={(e) => setIncludeKeysInExport(e.target.checked)} />
-                          {t('Include API keys and proxy')}
-                        </label>
-                        <button type="button" className="secondary-btn" onClick={() => void saveExportInApp(
-                          JSON.stringify(buildSettingsFile(settings, smartLists, includeKeysInExport), null, 2),
-                          'omnio-settings', 'json', 'settings',
-                        )}>{t('Export settings…')}</button>
-                        <button type="button" className="secondary-btn" onClick={() => settingsFileInputRef.current?.click()}>{t('Import settings…')}</button>
-                        <input
-                          ref={settingsFileInputRef}
-                          type="file"
-                          accept=".json,application/json"
-                          style={{ display: 'none' }}
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0]
-                            e.target.value = ''
-                            if (!file) return
-                            try {
-                              const parsed = parseSettingsFile(await file.text())
-                              askConfirm(t('Replace your current settings with the ones in this file? Your library and backups stay as they are.'), () => {
-                                setSettings((s) => mergeImportedSettings(s, parsed))
-                                setSmartLists((lists) => mergeSmartLists(lists, parsed.smartLists))
-                                setToast(t('Settings imported'))
-                              })
-                            } catch (err) {
-                              setToast((err as Error).message)
-                            }
-                          }}
-                        />
-                      </div>
-                      {includeKeysInExport && <p className="hint">{t('Keep that file private: anyone with it can use your API keys.')}</p>}
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Share your library')}</label>
-                      <div className="settings-actions">
-                        <button type="button" className="secondary-btn" onClick={() => setWrappedOpen(true)}>{t('Yearly wrapped')}</button>
-                        <button type="button" className="secondary-btn" onClick={() => setCoverWallOpen(true)}>{t('Cover wall export')}</button>
-                        <select value={exportScope} onChange={(e) => setExportScope(e.target.value)} style={{ maxWidth: 200 }}>
-                          <option value="all">{t('All libraries')}</option>
-                          {CATEGORIES.filter((c) => !settings.enabledCategories || settings.enabledCategories.includes(c.id)).map((c) => (
-                            <option key={c.id} value={c.id}>{t('{label} only', { label: c.label })}</option>
-                          ))}
-                        </select>
-                        <button type="button" className="secondary-btn" disabled={exporting} onClick={async () => {
-                          const dir = await pickFolder(t('Choose where to export your Omnio site'), settings.lastExportFolder)
-                          if (!dir) return
-                          setExporting(true)
-                          const scopedItems = exportScope === 'all' ? items : items.filter((i) => i.categoryId === exportScope)
-                          const scopedArtists = exportScope === 'musica' || exportScope === 'all' ? musicArtists : []
-                          const scopeLabel = exportScope === 'all' ? t('My Omnio Library') : t('My {label} library', { label: CATEGORIES.find((c) => c.id === exportScope)?.label ?? '' })
-                          const html = buildStaticSiteHtml(scopedItems, scopedArtists, scopeLabel)
-                          const r = await window.ipcRenderer.invoke('export:site', dir, html)
-                          setExporting(false)
-                          if (r?.ok) { setToast(t('Exported to {path}', { path: r.path })); setSettings((s) => ({ ...s, lastExportFolder: dir })) }
-                          else setToast(t('Export failed: {error}', { error: r?.error ?? 'unknown' }))
-                        }}>{exporting ? t('Exporting…') : t('Export as HTML')}</button>
-                        <button type="button" className="secondary-btn" disabled={exporting} onClick={async () => {
-                          const dir = await pickFolder(t('Choose where to save the CSV files'), settings.lastExportFolder)
-                          if (!dir) return
-                          setExporting(true)
-                          const scopedItems = exportScope === 'all' ? items : items.filter((i) => i.categoryId === exportScope)
-                          const scopedArtists = exportScope === 'musica' || exportScope === 'all' ? musicArtists : []
-                          const files = buildCsvExports(scopedItems, scopedArtists, exportScope)
-                          const fileCount = Object.keys(files).length
-                          if (fileCount === 0) { setExporting(false); setToast(t('Nothing to export')); return }
-                          const r = await window.ipcRenderer.invoke('export:csv', dir, files)
-                          setExporting(false)
-                          if (r?.ok) { setToast(plural(r.count, 'Wrote {n} CSV file to {path}', 'Wrote {n} CSV files to {path}', { path: r.path })); setSettings((s) => ({ ...s, lastExportFolder: dir })) }
-                          else setToast(t('Export failed: {error}', { error: r?.error ?? 'unknown' }))
-                        }}>{t('Export as CSV')}</button>
-                      </div>
-                      <p className="hint">{t('Wrapped is a year-in-review view. HTML export builds a standalone')}{' '}<code>index.html</code>{' '}{t('and copies your')}{' '}<code>assets/</code>{' '}{t('folder — send the folder to a friend and it just opens. CSV export drops one file per category so spreadsheets/BI tools can round-trip your library. Scope defaults to the whole library; pick a single library to share just that one.')}</p>
-                    </div>
-                  </>
-                )}
+                {settingsTab === 'data' && <DataSettings pickFolder={pickFolder} settings={settings} setSettings={setSettings} items={items} musicArtists={musicArtists} smartLists={smartLists} setSmartLists={setSmartLists} setToast={setToast} askConfirm={askConfirm} exportScope={exportScope} setExportScope={setExportScope} exporting={exporting} setExporting={setExporting} includeKeysInExport={includeKeysInExport} setIncludeKeysInExport={setIncludeKeysInExport} handleExport={handleExport} handleImportBackup={handleImportBackup} handleImportFile={handleImportFile} importInputRef={importInputRef} settingsFileInputRef={settingsFileInputRef} saveExportInApp={saveExportInApp} openTool={openTool} />}
 
                 {settingsTab === 'integrations' && <IntegrationsSettings settings={settings} setSettings={setSettings} setToast={setToast} setApiGuide={setApiGuide} updateInfo={updateInfo} updateCheckState={updateCheckState} updateCheckError={updateCheckError} runUpdateCheck={runUpdateCheck} startAssistedDownload={startAssistedDownload} />}
 
-                {settingsTab === 'maintenance' && (
-                  <>
-                    <div className="settings-section-title">{t('Maintenance')}</div>
-                    {/* Grouped as three sub-sections so 9 buttons + hints
-                        don't read as a wall. Each row is a compact card:
-                        title + one-line description on the left, action
-                        on the right, so the whole tab fits without a
-                        second scroll for most users. */}
-                    <div className="maintenance-group">
-                      <div className="maintenance-group-title">{t('Cleanup & organization')}</div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Find duplicates')}</h4>
-                          <p>{t('Fuzzy-matches titles across every library and lets you merge or delete duplicates.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={() => setDupOpen(true)}>{t('Find similar titles')}</button>
-                      </div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Genre normalizer')}</h4>
-                          <p>{t('Merge variants that spell the same concept differently ("Sci-Fi" / "Science Fiction" / "Ciencia ficción"). Applies only to')}{' '}<code>{t('genres[]')}</code>; <code>{t('tags[]')}</code> untouched.</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={() => setGenreNormalizerOpen(true)}>{t('Merge genres')}</button>
-                      </div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Role normalizer')}</h4>
-                          <p>{t('Same idea for band-member roles across every Music Artist — keeps the band-timeline color palette consistent.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={() => setRoleNormalizerOpen(true)}>{t('Merge roles')}</button>
-                      </div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Tag hierarchy')}</h4>
-                          <p>{t('Nest tags under a parent (e.g.')}{' '}<code>{t('jrpg → turn-based')}</code>{t('). Selecting the parent in Filters matches every descendant; item cards still show the leaf tag.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={() => setTagHierarchyOpen(true)}>{t('Edit hierarchy')}</button>
-                      </div>
-                    </div>
-
-                    <div className="maintenance-group">
-                      <div className="maintenance-group-title">{t('Data integrity')}</div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Audit incomplete items')}</h4>
-                          <p>{t('Diagnostic scan — reports which core fields are missing per library (cover, rating, status, authors / developers, release year…). Non-destructive.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={() => setAuditOpen(true)}>{t('Scan items')}</button>
-                      </div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Find broken covers')}</h4>
-                          <p>{t('Lists every')}{' '}<code>cover</code> / <code>banner</code> / <code>logo</code> / <code>volume</code> / <code>photo</code>{' '}{t('whose file is missing on disk. Pick and clear the reference to re-fetch cleanly.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={async () => {
-                          const r = await window.ipcRenderer.invoke('storage:audit-broken-assets') as { ok: boolean; broken?: { itemId: string; itemTitle: string; category: string; field: string; rel: string }[]; error?: string }
-                          if (!r?.ok) { setToast(t('Audit failed: {error}', { error: r?.error ?? 'unknown' })); return }
-                          const broken = r.broken ?? []
-                          setBrokenAssets(broken)
-                          setBrokenAssetsOpen(true)
-                        }}>{t('Scan files')}</button>
-                      </div>
-                    </div>
-
-                    <div className="maintenance-group">
-                      <div className="maintenance-group-title">{t('Asset maintenance')}</div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Rename all assets to titles')}</h4>
-                          <p>{t('Sweeps')}{' '}<code>assets/</code>{' '}{t('and renames every file to')}{' '}<code>{t('[title] [kind].ext')}</code>{t('. Handy after upgrading from an old UUID-named build.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={async () => {
-                          const r = await window.ipcRenderer.invoke('storage:rename-all-assets') as { ok: boolean; renamed?: number; rewrites?: { from: string; to: string }[]; error?: string }
-                          if (!r?.ok) { setToast(t('Rename failed: {error}', { error: r?.error ?? 'unknown' })); return }
-                          const rewrites = r.rewrites ?? []
-                          if (rewrites.length === 0) { setToast(t('All assets already use title-based names')); return }
-                          const map = new Map(rewrites.map((x) => [x.from, x.to]))
-                          const swap = (v: string | undefined) => (v && map.has(v) ? map.get(v)! : v)
-                          skipHistoryRef.current = true
-                          setItems((list) => list.map((it) => ({
-                            ...it,
-                            cover: swap(it.cover),
-                            bannerImage: swap(it.bannerImage),
-                            bannerImage2: swap(it.bannerImage2),
-                            logoImage: swap(it.logoImage),
-                            volumeCovers: it.volumeCovers?.map((v) => ({ ...v, cover: swap(v.cover) ?? v.cover })),
-                            singleCovers: it.singleCovers?.map((s) => ({ ...s, cover: swap(s.cover) ?? s.cover })),
-                            editions: it.editions?.map((e) => ({ ...e, cover: swap(e.cover) ?? e.cover })),
-                            bundleContents: it.bundleContents?.map((b) => ({ ...b, cover: swap(b.cover) ?? b.cover })),
-                          })))
-                          setMusicArtists((list) => list.map((a) => ({ ...a, photo: swap(a.photo), bannerImage: swap(a.bannerImage) })))
-                          setCollections((list) => list.map((g) => ({ ...g, cover: swap(g.cover) ?? g.cover })))
-                          setToast(plural(rewrites.length, 'Renamed {n} asset', 'Renamed {n} assets'))
-                        }}>{t('Rename now')}</button>
-                      </div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Clean orphan assets')}</h4>
-                          <p>{t('Deletes files no item, group cover, or artist photo references anymore. Reclaims disk from fetched-and-discarded covers.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={() => askConfirm(
-                          t('Scan the assets/ folder and delete every file no item references anymore? Reclaims disk used by covers you fetched from an API and then discarded before saving.'),
-                          async () => {
-                            const r = await window.ipcRenderer.invoke('storage:clean-orphan-assets')
-                            if (!r?.ok) { setToast(t('Scan failed: {error}', { error: r?.error ?? 'unknown' })); return }
-                            if (r.removed > 0) setToast(plural(r.removed, 'Removed {n} orphan · freed {bytes} MB ({referenced} references / {scanned} files scanned)', 'Removed {n} orphans · freed {bytes} MB ({referenced} references / {scanned} files scanned)', { bytes: (r.bytes / 1024 / 1024).toFixed(2), referenced: r.referenced, scanned: r.scanned }))
-                            else setToast(t('Nothing to clean · {referenced} references / {scanned} files on disk', { referenced: r.referenced, scanned: r.scanned }))
-                          },
-                        )}>{t('Scan & delete')}</button>
-                      </div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Clean migration leftovers')}</h4>
-                          <p>{t('Deletes one-shot safety nets from upgrades / restores (')}<code>data.pre-split.json</code>, <code>data.pre-restore/</code>{t('). Rotating snapshots stay put.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={async () => {
-                          const r = await window.ipcRenderer.invoke('storage:cleanup-migration-artifacts')
-                          if (r?.removed > 0) setToast(t('Freed {bytes} KB', { bytes: (r.bytes / 1024).toFixed(1) }))
-                          else setToast(t('Nothing to clean'))
-                        }}>{t('Delete backups')}</button>
-                      </div>
-                    </div>
-
-                    <div className="maintenance-group">
-                      <div className="maintenance-group-title">{t('Reference')}</div>
-                      <div className="maintenance-row">
-                        <div className="maintenance-row-info">
-                          <h4>{t('Image upload guide')}</h4>
-                          <p>{t('Recommended aspect + dimensions for every image slot in the app. Every slot accepts PNG · JPG · WebP · GIF · AVIF · BMP · SVG.')}</p>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={() => setImageGuideOpen(true)}>{t('Show guide')}</button>
-                      </div>
-                    </div>
-
-                    <div className="settings-section-title">{t('Danger zone')}</div>
-                    <div className="field-group">
-                      <label>{t('Reset settings')}</label>
-                      <button type="button" className="secondary-btn" onClick={() => askConfirm(t('Reset all settings to defaults? Your library data won’t be affected.'), () => { setSettings(DEFAULT_SETTINGS); setLayout(DEFAULT_SETTINGS.defaultLayout); setToast('Settings reset') })}>{t('Reset to defaults')}</button>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Delete all data')}</label>
-                      <button type="button" className="danger-btn" onClick={handleWipeAll}>{t('Delete all data')}</button>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('About')}</label>
-                      <div className="about-box">
-                        <p className="about-title">{t('Omnio')}{' '}<span className="about-version">{t('v{APP_VERSION}', { APP_VERSION: APP_VERSION })}</span></p>
-                        <p className="about-tagline">{t('A personal hobby backlog tracker for games, music, movies, series, anime, donghua, manga family, books and visual novels.')}</p>
-                        <p className="about-line">{t('Local-only. No accounts, no telemetry, no cloud. Your data lives on this machine.')}</p>
-                        <p className="about-section-title">{t('New in this release')}</p>
-                        <ReleaseNotes version={APP_VERSION} onOpenLink={(url) => { void invoke('updates:open-url', url) }} />
-                        <p className="about-line">
-                          <a
-                            href="https://github.com/TonyMontania/Omnio/releases"
-                            className="about-releases-link"
-                            onClick={(e) => { e.preventDefault(); invoke('updates:open-url', 'https://github.com/TonyMontania/Omnio/releases') }}
-                          >{t('Show all release notes →')}</a>
-                        </p>
-                        <p className="about-line about-stack">{t('Built with Tauri · Rust · React · Vite · TypeScript')}</p>
-                        <p className="about-line" style={{ marginTop: 8 }}>
-                          {t('Arcade → Grid mode adapted from')}{' '}
-                          <a
-                            href="https://github.com/doopu/1ccTracker"
-                            className="about-releases-link"
-                            onClick={(e) => { e.preventDefault(); invoke('updates:open-url', 'https://github.com/doopu/1ccTracker') }}
-                          >{t('doopu/1ccTracker')}</a>
-                          .
-                        </p>
-                      </div>
-                    </div>
-                  </>
-                )}
+                {settingsTab === 'maintenance' && <MaintenanceSettings setSettings={setSettings} setItems={setItems} setCollections={setCollections} setMusicArtists={setMusicArtists} setLayout={setLayout} skipHistoryRef={skipHistoryRef} setBrokenAssets={setBrokenAssets} setToast={setToast} askConfirm={askConfirm} handleWipeAll={handleWipeAll} openTool={openTool} />}
               </div>
               </div>
               </div>
