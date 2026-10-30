@@ -10,17 +10,12 @@ import type {
   Item, AnyItem, Collection, Unit, MusicArtist, Platform, GameStatus,
   ConcertEntry, RelatedItem, BandStatus, BandMember,
 } from './types'
-import type { ArcadeGame } from './types/arcade'
 
 import {
-  DEFAULT_GAME_FIELDS,
-  DEFAULT_MUSIC_FIELDS,
-  DEFAULT_MANGA_FIELDS,
-  DEFAULT_ANIME_FIELDS, WEEKDAY_OPTIONS,
-  DEFAULT_SERIES_FIELDS,
-  DEFAULT_MOVIE_FIELDS,
-  DEFAULT_BOOK_FIELDS,
-  DEFAULT_VN_FIELDS,
+  
+  
+  
+  WEEKDAY_OPTIONS,
 } from './types'
 
 import {
@@ -42,10 +37,8 @@ import QuickAddPopover from './components/QuickAddPopover'
 import ApiRegistrationGuide from './components/ApiRegistrationGuide'
 import type { ApiGuideId } from './components/ApiRegistrationGuide'
 import { parentOf } from './utils/paths'
-import type { SmartList } from './types/smartLists'
 import { matchesSmartList } from './types/smartLists'
 import SmartListsModal from './components/SmartListsModal'
-import type { Playlist } from './types/playlists'
 const PlaylistsView = lazy(() => import('./views/PlaylistsView'))
 import WindowControls from './components/WindowControls'
 import { usesCustomTitleBar } from './utils/titleBar'
@@ -64,7 +57,6 @@ import { PLUGINS } from './plugins/registry'
 import type { PluginDef, PluginPageMeta } from './plugins/registry'
 import { subscribePluginCounts } from './plugins/counts'
 const ArtistDetailView  = lazy(() => import('./ArtistDetailView'))
-import { ChangeTracker, type Tombstone } from './utils/changeTracker'
 import { useProgressiveList } from './utils/useProgressiveList'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
 const DetailModalRouter = lazy(() => import('./components/DetailModalRouter'))
@@ -124,6 +116,7 @@ import { useHistory } from './hooks/useHistory'
 import { useAiringSync } from './hooks/useAiringSync'
 import { useAutoBackup } from './hooks/useAutoBackup'
 import { useImageZoom } from './hooks/useImageZoom'
+import { useLibraryData } from './hooks/useLibraryData'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
 import LibraryView from './views/LibraryView'
 import ArtistEditorPanel, { type ArtistEditorTab } from './editor/ArtistEditorPanel'
@@ -143,7 +136,7 @@ import {
   GROUP_OPTIONS, FOLDER_SORTS, ARTIST_SORTS, FOLDER_LAYOUTS,
 } from './app/library'
 import {
-  type Settings, type ItemTemplate, DEFAULT_SETTINGS,
+  type ItemTemplate, 
 } from './app/settings'
 import CardFieldsSettings from './settings/CardFieldsSettings'
 import CustomFieldsSettings from './settings/CustomFieldsSettings'
@@ -157,18 +150,6 @@ import type { BrokenAsset } from './app/brokenAssets'
 import DataSettings from './settings/DataSettings'
 import MaintenanceSettings from './settings/MaintenanceSettings'
 
-interface AppData {
-  items: AnyItem[]
-  collections: Collection[]
-  artists?: MusicArtist[]
-  settings?: Settings
-  customOrders?: Record<string, string[]>
-  arcadeGames?: ArcadeGame[]
-  // Optional on disk so older saves keep loading.
-  smartLists?: SmartList[]
-  playlists?: Playlist[]
-  deletions?: Tombstone[]
-}
 
 // Views that publish their own top-bar meta (like plugins do).
 // Date#getDay() index → the weekday values used by `airingDay`.
@@ -181,18 +162,47 @@ const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'calendar', 'playlist
 function App() {
   const { pickFolder, pickSaveFile, pickOpenFile } = useFolderPicker()
   const [activeCategory, setActiveCategory] = useState<CategoryId>(CATEGORIES[0].id)
-  const [items, setItems] = useState<AnyItem[]>([])
-  const [collections, setCollections] = useState<Collection[]>([])
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
-  const [loaded, setLoaded] = useState(false)
+  // Library data, loading and saving (see hooks/useLibraryData.ts). The
+  // callbacks only touch UI state: startup view and open editor fields.
+  const skipHistoryRef = useRef(false)
+  const {
+    items, setItems, collections, setCollections, settings, setSettings, loaded,
+    musicArtists, setMusicArtists, arcadeGames, setArcadeGames, smartLists, setSmartLists,
+    playlists, setPlaylists, customOrders, setCustomOrders, loadFromDisk,
+  } = useLibraryData({
+    skipHistoryRef,
+    onSettingsLoaded: (merged) => {
+      setLayout(merged.defaultLayout)
+      if (merged.startupCategory === 'last' && merged.lastCategory && isCategoryId(merged.lastCategory)) {
+        setActiveCategory(merged.lastCategory)
+        // Same per-library sort restore as switching categories by hand.
+        if (merged.rememberCategorySort) {
+          const saved = merged.categorySortModes?.[merged.lastCategory] as SortBy | undefined
+          if (saved) setSortBy(saved)
+        }
+      }
+      if (merged.startupCategory === 'home') setSpecialView('home')
+    },
+    onAssetsRenamed: (swap) => {
+      setCover((v) => swap(v))
+      setBannerImage((v) => swap(v))
+      setLogoImage((v) => swap(v))
+      setMovieBanner((v) => swap(v))
+      setArtistPhotoField((v) => swap(v))
+      setArtistBannerField((v) => swap(v))
+      setCollectionCoverField((v) => swap(v))
+      setVolumeCovers((list) => list.map((v) => ({ ...v, cover: swap(v.cover) })))
+      setSingleCovers((list) => list.map((c) => ({ ...c, cover: swap(c.cover) })))
+      setEditions((list) => list.map((e) => ({ ...e, cover: swap(e.cover) })))
+      setBundleContents((list) => list.map((b) => ({ ...b, cover: swap(b.cover) })))
+    },
+  })
   const [layout, setLayout] = useState<Layout>('grid')
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
   // ItemCard only supports the three classic layouts; degrade for special views.
   const classicLayout: 'list' | 'grid' | 'compact' =
     layout === 'list' || layout === 'compact' ? layout : 'grid'
   const [specialView, setSpecialView] = useState<'none' | 'home' | 'simulcastBoard' | 'stats' | 'calendar' | 'settings' | 'arcade' | 'playlists'>('none')
-  const [arcadeGames, setArcadeGames] = useState<ArcadeGame[]>([])
-  const [smartLists, setSmartLists] = useState<SmartList[]>([])
   const [activeSmartListId, setActiveSmartListId] = useState<string | null>(null)
   const [smartListsModalOpen, setSmartListsModalOpen] = useState(false)
   const [apiGuide, setApiGuide] = useState<ApiGuideId | null>(null)
@@ -230,7 +240,6 @@ function App() {
       setToast(t('Export failed — {error}', { error: (r as { ok: false; error: string }).error }))
     }
   }
-  const [playlists, setPlaylists] = useState<Playlist[]>([])
   // Non-null when a locally-installed plugin's <View/> replaces the library grid.
   const [activePluginSlug, setActivePluginSlug] = useState<string | null>(null)
   const [pluginCounts, setPluginCounts] = useState<Record<string, number>>({})
@@ -330,7 +339,6 @@ function App() {
   // Independent of the main library `sortBy` so the two don't clobber each other.
   const [folderSort, setFolderSort] = useState<FolderSort>('alpha')
   const [artistSort, setArtistSort] = useState<ArtistSort>('yearDesc')
-  const [musicArtists, setMusicArtists] = useState<MusicArtist[]>([])
   const [viewingArtist, setViewingArtist] = useState<MusicArtist | null>(null)
   const [artistPanelOpen, setArtistPanelOpen] = useState(false)
   const [editingArtistId, setEditingArtistId] = useState<string | null>(null)
@@ -379,7 +387,6 @@ function App() {
   const logoFileInputRef = useRef<HTMLInputElement>(null)
   const importInputRef = useRef<HTMLInputElement>(null)
   const [chartMode, setChartMode] = useState<'pie' | 'bar'>('pie')
-  const [customOrders, setCustomOrders] = useState<Record<string, string[]>>({})
   const { toast, setToast } = useToast()
   const [dupOpen, setDupOpen] = useState(false)
   const [brokenAssetsOpen, setBrokenAssetsOpen] = useState(false)
@@ -480,9 +487,7 @@ function App() {
   const [exportScope, setExportScope] = useState<string>('all')
 
   // Undo / redo (see hooks/useHistory.ts).
-  const { skipHistoryRef, undo, redo } = useHistory({ loaded, items, collections, musicArtists, setItems, setCollections, setMusicArtists, setToast })
-  // Change dates and deletions for every saved record (see changeTracker.ts).
-  const changeTrackerRef = useRef(new ChangeTracker())
+  const { undo, redo } = useHistory({ loaded, items, collections, musicArtists, setItems, setCollections, setMusicArtists, setToast, skipHistoryRef })
 
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void; onCancel?: () => void; suppressible?: boolean } | null>(null)
   const [dontAskAgain, setDontAskAgain] = useState(false)
@@ -539,199 +544,8 @@ function App() {
   const movieBannerFileInputRef = useRef<HTMLInputElement>(null)
   const handleMovieBannerFile = pickImageToDataUrl(setMovieBanner)
 
-  useEffect(() => {
-    loadFromDisk({ applySettings: true })
-  }, [])
 
-  // Runs on mount and on F5 so external data/ edits or snapshot restores appear without a restart.
-  const loadFromDisk = async ({ applySettings }: { applySettings: boolean }): Promise<void> => {
-    const migrate = async (list: AnyItem[]): Promise<{ list: AnyItem[]; changed: boolean }> => {
-      let changed = false
-      const persist = async (val: string | undefined, categoryId: string, kind: string, basename?: string): Promise<string | undefined> => {
-        if (!val || !val.startsWith('data:')) return val
-        const rel = await window.ipcRenderer.invoke('image:save', categoryId, kind, val, basename)
-        if (typeof rel === 'string') { changed = true; return rel }
-        return val
-      }
-      const migrated = await Promise.all(list.map(async (it) => {
-        const cover = await persist(it.cover, it.categoryId, 'cover', assetBasename(it.title, 'cover'))
-        const bannerImage = await persist(it.bannerImage, it.categoryId, 'banner', assetBasename(it.title, 'banner'))
-        const bannerImage2 = await persist(it.bannerImage2, it.categoryId, 'banner', assetBasename(it.title, 'banner', 2))
-        const logoImage = await persist(it.logoImage, it.categoryId, 'logo', assetBasename(it.title, 'logo'))
-        let volumeCovers = it.volumeCovers
-        if (volumeCovers && volumeCovers.length > 0) {
-          volumeCovers = await Promise.all(volumeCovers.map(async (v) => ({ ...v, cover: (await persist(v.cover, it.categoryId, 'volume', assetBasename(it.title, 'volume', v.number))) ?? v.cover })))
-        }
-        const anyIt = it as unknown as { devs?: unknown; publisher?: unknown; publishers?: unknown }
-        let devs = it.devs
-        if (typeof anyIt.devs === 'string') {
-          devs = (anyIt.devs as string).split(',').map((s) => s.trim()).filter(Boolean)
-          changed = true
-        }
-        let publishers = it.publishers
-        // Only strip the legacy `publisher` field on games — Book items
-        // use `publisher` as a first-class field and must keep it.
-        let stripLegacyPublisher = false
-        if (!publishers && typeof anyIt.publisher === 'string' && anyIt.publisher && it.categoryId === 'videojuegos') {
-          publishers = [(anyIt.publisher as string).trim()].filter(Boolean)
-          changed = true
-          stripLegacyPublisher = true
-        }
-        return { ...it, cover, bannerImage, bannerImage2, logoImage, volumeCovers, devs, publishers, ...(stripLegacyPublisher ? { publisher: undefined } : {}) }
-      }))
-      return { list: migrated, changed }
-    }
-    const migrateArtists = async (list: MusicArtist[]): Promise<{ list: MusicArtist[]; changed: boolean }> => {
-      let changed = false
-      const persist = async (val: string | undefined, kind: string, basename?: string): Promise<string | undefined> => {
-        if (!val || !val.startsWith('data:')) return val
-        const rel = await window.ipcRenderer.invoke('image:save', 'artists', kind, val, basename)
-        if (typeof rel === 'string') { changed = true; return rel }
-        return val
-      }
-      const migrated = await Promise.all(list.map(async (a) => ({ ...a, photo: await persist(a.photo, 'photo', assetBasename(a.name, 'photo')), bannerImage: await persist(a.bannerImage, 'photo', assetBasename(a.name, 'banner')) })))
-      return { list: migrated, changed }
-    }
-    const data = await window.ipcRenderer.invoke('data:load') as AppData | null
-    changeTrackerRef.current = new ChangeTracker(data?.deletions ?? [])
-    let items = data?.items ?? []
-    let artists = data?.artists ?? []
-    const itemsRes = await migrate(items)
-    items = itemsRes.list
-    const artistsRes = await migrateArtists(artists)
-    artists = artistsRes.list
 
-    // 0.3.6 migration: Item.concerts → MusicArtist.concerts.
-    // Idempotent — dedupes on (date + venue) and clears Item.concerts once merged.
-    {
-      const withConcerts = items.filter((i) => i.categoryId === 'musica' && Array.isArray(i.concerts) && i.concerts.length > 0)
-      if (withConcerts.length > 0) {
-        const byName = new Map<string, MusicArtist>()
-        for (const a of artists) byName.set(a.name.trim().toLowerCase(), a)
-        for (const it of withConcerts) {
-          const key = (it.artist ?? '').trim().toLowerCase()
-          if (!key) continue
-          let artist = byName.get(key)
-          if (!artist) {
-            artist = { id: crypto.randomUUID(), name: (it.artist ?? '').trim(), createdAt: Date.now() }
-            byName.set(key, artist)
-            artists = [...artists, artist]
-          }
-          const seen = new Set((artist.concerts ?? []).map((c) => `${c.date}|${c.venue.toLowerCase()}`))
-          const merged = [...(artist.concerts ?? [])]
-          for (const c of it.concerts!) {
-            const k = `${c.date}|${c.venue.toLowerCase()}`
-            if (seen.has(k)) continue
-            seen.add(k)
-            merged.push(c)
-          }
-          artist.concerts = merged.length > 0 ? merged : undefined
-        }
-        items = items.map((i) => (i.categoryId === 'musica' && i.concerts ? { ...i, concerts: undefined } : i))
-      }
-    }
-
-    items = items.map((i) => {
-      if (!('hltbHours' in i || 'hltbHoursCompletionist' in i || 'hltbHoursExtras' in i)) return i
-      const rest: Record<string, unknown> = { ...i }
-      delete rest.hltbHours; delete rest.hltbHoursCompletionist; delete rest.hltbHoursExtras
-      return rest as unknown as Item
-    })
-
-    skipHistoryRef.current = true
-    setItems(items)
-    setCollections(data?.collections ?? [])
-    setMusicArtists(artists)
-    setArcadeGames(data?.arcadeGames ?? [])
-    setSmartLists(data?.smartLists ?? [])
-    setPlaylists(data?.playlists ?? [])
-    if (applySettings && data?.settings) {
-      const merged = {
-        ...DEFAULT_SETTINGS,
-        ...data.settings,
-        gameFields: { ...DEFAULT_GAME_FIELDS, ...data.settings.gameFields },
-        musicFields: { ...DEFAULT_MUSIC_FIELDS, ...data.settings.musicFields },
-        mangaFields: { ...DEFAULT_MANGA_FIELDS, ...data.settings.mangaFields },
-        movieFields: { ...DEFAULT_MOVIE_FIELDS, ...data.settings.movieFields },
-        animeFields: { ...DEFAULT_ANIME_FIELDS, ...data.settings.animeFields },
-        seriesFields: { ...DEFAULT_SERIES_FIELDS, ...data.settings.seriesFields },
-          bookFields: { ...DEFAULT_BOOK_FIELDS, ...data.settings.bookFields },
-          vnFields: { ...DEFAULT_VN_FIELDS, ...(data.settings.vnFields ?? {}) },
-        enabledCategories: data.settings.enabledCategories && !data.settings.enabledCategories.includes('donghua') && data.settings.enabledCategories.includes('anime')
-          ? [...data.settings.enabledCategories, 'donghua']
-          : data.settings.enabledCategories,
-      }
-      setSettings(merged)
-      setLayout(merged.defaultLayout)
-      if (merged.httpProxy !== undefined) {
-        window.ipcRenderer.invoke('proxy:apply', merged.httpProxy)
-      }
-      if (merged.startupCategory === 'last' && merged.lastCategory && isCategoryId(merged.lastCategory)) {
-        setActiveCategory(merged.lastCategory)
-        // switchCategory restores per-library sort on user changes only;
-        // this branch does the same on initial mount.
-        if (merged.rememberCategorySort) {
-          const saved = merged.categorySortModes?.[merged.lastCategory] as SortBy | undefined
-          if (saved) setSortBy(saved)
-        }
-      }
-      if (applySettings && merged.startupCategory === 'home') {
-        setSpecialView('home')
-      }
-    }
-    if (data?.customOrders) setCustomOrders(data.customOrders)
-    setLoaded(true)
-  }
-
-  useEffect(() => {
-    if (!loaded) return
-    void (async () => {
-      const now = Date.now()
-      const tracker = changeTrackerRef.current
-      const res = await window.ipcRenderer.invoke('data:save', {
-        items: tracker.track('item', items, now),
-        collections: tracker.track('collection', collections, now),
-        settings,
-        artists: tracker.track('artist', musicArtists, now),
-        arcadeGames: tracker.track('arcadeGame', arcadeGames, now),
-        smartLists: tracker.track('smartList', smartLists, now),
-        playlists: tracker.track('playlist', playlists, now),
-        deletions: tracker.deletions(now),
-      }) as { ok?: boolean; rewrites?: { from: string; to: string }[] } | boolean
-      // Reflect main-process asset renames locally so <img src> resolves
-      // to the new filename without a full reload.
-      const rewrites = (typeof res === 'object' && res?.rewrites) || []
-      if (rewrites.length === 0) return
-      const map = new Map(rewrites.map((r) => [r.from, r.to]))
-      const swap = (v: string | undefined) => (v && map.has(v) ? map.get(v)! : v)
-      skipHistoryRef.current = true
-      setItems((list) => list.map((it) => {
-        const cover = swap(it.cover)
-        const bannerImage = swap(it.bannerImage)
-        const bannerImage2 = swap(it.bannerImage2)
-        const logoImage = swap(it.logoImage)
-        const volumeCovers = it.volumeCovers?.map((v) => ({ ...v, cover: swap(v.cover) ?? v.cover }))
-        const singleCovers = it.singleCovers?.map((s) => ({ ...s, cover: swap(s.cover) ?? s.cover }))
-        const editions = it.editions?.map((e) => ({ ...e, cover: swap(e.cover) ?? e.cover }))
-        const bundleContents = it.bundleContents?.map((b) => ({ ...b, cover: swap(b.cover) ?? b.cover }))
-        return { ...it, cover, bannerImage, bannerImage2, logoImage, volumeCovers, singleCovers, editions, bundleContents }
-      }))
-      setMusicArtists((list) => list.map((a) => ({ ...a, photo: swap(a.photo), bannerImage: swap(a.bannerImage) })))
-      setCollections((list) => list.map((g) => ({ ...g, cover: swap(g.cover) ?? g.cover })))
-      // Refresh the open editor's field states so inputs show the new filename immediately.
-      setCover((v) => swap(v) ?? v)
-      setBannerImage((v) => swap(v) ?? v)
-      setLogoImage((v) => swap(v) ?? v)
-      setMovieBanner((v) => swap(v) ?? v)
-      setArtistPhotoField((v) => swap(v) ?? v)
-      setArtistBannerField((v) => swap(v) ?? v)
-      setCollectionCoverField((v) => swap(v) ?? v)
-      setVolumeCovers((list) => list.map((v) => ({ ...v, cover: swap(v.cover) ?? v.cover })))
-      setSingleCovers((list) => list.map((s) => ({ ...s, cover: swap(s.cover) ?? s.cover })))
-      setEditions((list) => list.map((e) => ({ ...e, cover: swap(e.cover) ?? e.cover })))
-      setBundleContents((list) => list.map((b) => ({ ...b, cover: swap(b.cover) ?? b.cover })))
-    })()
-  }, [items, collections, settings, musicArtists, arcadeGames, smartLists, playlists, loaded])
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

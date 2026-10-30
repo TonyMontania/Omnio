@@ -1,4 +1,4 @@
-import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
 import type { AnyItem, Collection, MusicArtist } from '../types'
 import { t } from '../i18n'
 
@@ -14,17 +14,18 @@ interface Options {
   setCollections: Dispatch<SetStateAction<Collection[]>>
   setMusicArtists: Dispatch<SetStateAction<MusicArtist[]>>
   setToast: (message: string) => void
+  /** Set to true before a change that shouldn't become an undo step. */
+  skipHistoryRef: MutableRefObject<boolean>
 }
 
 /**
  * Keeps up to 40 snapshots of the library for Ctrl+Z / Ctrl+Y. Changes that
- * aren't user edits (sync, asset renames) set `skipHistoryRef.current` first
- * so they don't become an undo step.
+ * aren't user edits (loading, sync, asset renames) set `skipHistoryRef.current`
+ * first so they don't become an undo step.
  */
-export function useHistory({ loaded, items, collections, musicArtists, setItems, setCollections, setMusicArtists, setToast }: Options) {
+export function useHistory({ loaded, items, collections, musicArtists, setItems, setCollections, setMusicArtists, setToast, skipHistoryRef }: Options) {
   const historyRef = useRef<HistorySnap[]>([])
   const redoRef = useRef<HistorySnap[]>([])
-  const skipHistoryRef = useRef(false)
   const prevSnapRef = useRef<HistorySnap | null>(null)
 
   useEffect(() => {
@@ -61,5 +62,5 @@ export function useHistory({ loaded, items, collections, musicArtists, setItems,
     setToast(t('Redone'))
   }
 
-  return { skipHistoryRef, undo, redo }
+  return { undo, redo }
 }

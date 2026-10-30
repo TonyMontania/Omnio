@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest'
+import type { AnyItem, MusicArtist } from '../types'
+import {
+  assetSwap, mergeSavedSettings, migrateArtists, migrateItems, moveConcertsToArtists,
+  renameItemAssets, stripHowLongToBeat,
+} from './loadLibrary'
+
+const item = (over: Partial<AnyItem>): AnyItem => ({ id: 'x', categoryId: 'videojuegos', title: 'Game', createdAt: 0, ...over } as AnyItem)
+
+describe('migrateItems', () => {
+  it('moves inline images to files and keeps everything else', async () => {
+    const saved: string[] = []
+    const saveImage = async (cat: string, kind: string) => { saved.push(`${cat}/${kind}`); return `${cat}/${kind}/file.jpg` }
+    const { list, changed } = await migrateItems([item({ cover: 'data:image/png;base64,AA', bannerImage: 'games/banner/a.jpg' })], saveImage)
+    expect(changed).toBe(true)
+    expect(list[0].cover).toBe('videojuegos/cover/file.jpg')
+    expect(list[0].bannerImage).toBe('games/banner/a.jpg')
+    expect(saved).toEqual(['videojuegos/cover'])
+  })
+
+  it('upgrades the legacy devs string and the single game publisher', async () => {
+    const legacy = item({}) as unknown as Record<string, unknown>
+    legacy.devs = 'FromSoftware, Bandai'
+    legacy.publisher = 'Bandai Namco'
+    const { list, changed } = await migrateItems([legacy as unknown as AnyItem], async () => null)
+    expect(changed).toBe(true)
+    expect(list[0].devs).toEqual(['FromSoftware', 'Bandai'])
+    expect(list[0].publishers).toEqual(['Bandai Namco'])
+    expect((list[0] as unknown as Record<string, unknown>).publisher).toBeUndefined()
+  })
+
+  it('leaves the book publisher alone', async () => {
+    const book = item({ categoryId: 'libros', publisher: 'Tor' } as Partial<AnyItem>)
+    const { list, changed } = await migrateItems([book], async () => null)
+    expect(changed).toBe(false)
+    expect((list[0] as unknown as Record<string, unknown>).publisher).toBe('Tor')
+  })
+})
+
+describe('migrateArtists', () => {
+  it('saves inline photos under artists/', async () => {
+    const artist: MusicArtist = { id: 'a', name: 'Radiohead', createdAt: 0, photo: 'data:image/png;base64,AA' }
+    const { list } = await migrateArtists([artist], async (cat, kind) => `${cat}/${kind}/x.jpg`)
+    expect(list[0].photo).toBe('artists/photo/x.jpg')
+  })
+})
+
+describe('moveConcertsToArtists', () => {
+  const concert = { id: 'c1', date: '2024-05-01', venue: 'Luna Park' }
+
+  it('moves concerts to the matching artist without duplicates', () => {
+    const artist: MusicArtist = { id: 'a', name: 'Radiohead', createdAt: 0, concerts: [{ ...concert, id: 'old' }] }
+    const albums = [item({ categoryId: 'musica', artist: 'radiohead', concerts: [concert, { id: 'c2', date: '2024-06-01', venue: 'Movistar' }] } as Partial<AnyItem>)]
+    const out = moveConcertsToArtists(albums, [artist])
+    expect(out.artists[0].concerts?.map((c) => c.venue)).toEqual(['Luna Park', 'Movistar'])
+    expect(out.items[0].concerts).toBeUndefined()
+    expect(artist.concerts).toHaveLength(1)
+  })
+
+  it('creates the artist when it does not exist yet', () => {
+    const albums = [item({ categoryId: 'musica', artist: 'Björk', concerts: [concert] } as Partial<AnyItem>)]
+    const out = moveConcertsToArtists(albums, [], 123)
+    expect(out.artists.map((a) => [a.name, a.createdAt, a.concerts?.length])).toEqual([['Björk', 123, 1]])
+  })
+})
+
+describe('stripHowLongToBeat', () => {
+  it('drops the stored times and leaves other fields', () => {
+    const legacy = { ...item({ playTime: '12' }), hltbHours: 30 } as unknown as AnyItem
+    const [out] = stripHowLongToBeat([legacy])
+    expect('hltbHours' in out).toBe(false)
+    expect(out.playTime).toBe('12')
+  })
+})
+
+describe('mergeSavedSettings', () => {
+  it('fills missing values from the defaults and keeps saved ones', () => {
+    const merged = mergeSavedSettings({ theme: 'nord', gameFields: { playTime: false } as never })
+    expect(merged.theme).toBe('nord')
+    expect(merged.density).toBe('comfortable')
+    expect(merged.gameFields.playTime).toBe(false)
+    expect(merged.gameFields.title).toBe(true)
+  })
+
+  it('adds Donghua for libraries saved before it existed', () => {
+    expect(mergeSavedSettings({ enabledCategories: ['anime', 'libros'] }).enabledCategories).toEqual(['anime', 'libros', 'donghua'])
+    expect(mergeSavedSettings({ enabledCategories: ['libros'] }).enabledCategories).toEqual(['libros'])
+  })
+})
+
+describe('asset renames', () => {
+  it('rewrites every image path an item can hold', () => {
+    const swap = assetSwap([{ from: 'old.jpg', to: 'new.jpg' }])
+    const out = renameItemAssets(item({ cover: 'old.jpg', logoImage: 'keep.png', volumeCovers: [{ id: 'v1', number: '1', cover: 'old.jpg' }] }), swap)
+    expect(out.cover).toBe('new.jpg')
+    expect(out.logoImage).toBe('keep.png')
+    expect(out.volumeCovers?.[0].cover).toBe('new.jpg')
+  })
+})

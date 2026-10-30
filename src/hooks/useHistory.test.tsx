@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, useState } from 'react'
+import { act, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { AnyItem, Collection, MusicArtist } from '../types'
@@ -25,9 +25,10 @@ function mount() {
     const [items, setItems] = useState<AnyItem[]>([item('A')])
     const [collections, setCollections] = useState<Collection[]>([])
     const [musicArtists, setMusicArtists] = useState<MusicArtist[]>([])
-    const { skipHistoryRef, undo, redo } = useHistory({
+    const skipHistoryRef = useRef(false)
+    const { undo, redo } = useHistory({
       loaded: true, items, collections, musicArtists, setItems, setCollections, setMusicArtists,
-      setToast: (m) => api.toasts.push(m),
+      setToast: (m) => api.toasts.push(m), skipHistoryRef,
     })
     api.items = items
     api.setItems = setItems
