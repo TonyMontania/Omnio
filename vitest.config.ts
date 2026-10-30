@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config'
 // `cargo test` from src-tauri/.
 export default defineConfig({
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     exclude: ['node_modules/**', 'src-tauri/**'],
     environment: 'node',
     globals: false,

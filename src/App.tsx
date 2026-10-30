@@ -116,10 +116,14 @@ import FiltersDropdown from './components/editors/FiltersDropdown'
 import { invoke } from './utils/ipc'
 import { buildItemFromForm as buildItemFromFormImpl } from './editor/buildItemFromForm'
 import { withSidecarFields } from './editor/sidecar'
-import { newEpisodes, noticeMessages } from './utils/episodeNotices'
-import { syncAiring, syncSeriesAiring, type AiringApi, type SeriesApi, type TmdbShow } from './utils/airingSync'
 import { aniListAnimePatch, aniListCover, aniListTitle, weekdayOfTimestamp, type AniListMedia } from './utils/anilist'
 import { useItemFormState } from './editor/useItemFormState'
+import { useUpdater } from './hooks/useUpdater'
+import { useToast } from './hooks/useToast'
+import { useHistory } from './hooks/useHistory'
+import { useAiringSync } from './hooks/useAiringSync'
+import { useAutoBackup } from './hooks/useAutoBackup'
+import { useImageZoom } from './hooks/useImageZoom'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
 import LibraryView from './views/LibraryView'
 import ArtistEditorPanel, { type ArtistEditorTab } from './editor/ArtistEditorPanel'
@@ -148,7 +152,6 @@ import BehaviorSettings from './settings/BehaviorSettings'
 import LibrariesSettings from './settings/LibrariesSettings'
 import ShortcutsSettings from './settings/ShortcutsSettings'
 import IntegrationsSettings from './settings/IntegrationsSettings'
-import { APP_VERSION, AUTO_UPDATE_KINDS, type DownloadState, type UpdateInfo } from './app/updates'
 import type { ToolId } from './app/tools'
 import type { BrokenAsset } from './app/brokenAssets'
 import DataSettings from './settings/DataSettings'
@@ -377,7 +380,7 @@ function App() {
   const importInputRef = useRef<HTMLInputElement>(null)
   const [chartMode, setChartMode] = useState<'pie' | 'bar'>('pie')
   const [customOrders, setCustomOrders] = useState<Record<string, string[]>>({})
-  const [toast, setToast] = useState<string | null>(null)
+  const { toast, setToast } = useToast()
   const [dupOpen, setDupOpen] = useState(false)
   const [brokenAssetsOpen, setBrokenAssetsOpen] = useState(false)
   const [genreNormalizerOpen, setGenreNormalizerOpen] = useState(false)
@@ -440,80 +443,13 @@ function App() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [sgdbOpen, setSgdbOpen] = useState<null | 'grids' | 'heroes' | 'logos'>(null)
   const [bundleSgdbFor, setBundleSgdbFor] = useState<null | { entryId: string; title: string }>(null)
-  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null)
-  const [updateCheckState, setUpdateCheckState] = useState<'idle' | 'checking' | 'up-to-date' | 'error'>('idle')
-  const [updateCheckError, setUpdateCheckError] = useState<string | null>(null)
-  const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false)
-  const [updateInstallKind, setUpdateInstallKind] = useState<string>('unknown')
-  const [downloadState, setDownloadState] = useState<DownloadState>({ phase: 'idle' })
-  const [updateModalOpen, setUpdateModalOpen] = useState(false)
+  // In-app updates (see hooks/useUpdater.ts).
+  const {
+    updateInfo, updateCheckState, updateCheckError, updateBannerDismissed, setUpdateBannerDismissed,
+    updateInstallKind, downloadState, updateModalOpen, setUpdateModalOpen,
+    runUpdateCheck, startAssistedDownload, finalizeUpdate,
+  } = useUpdater()
 
-  const runUpdateCheck = async (silent: boolean) => {
-    if (!silent) setUpdateCheckState('checking')
-    setUpdateCheckError(null)
-    const r = await invoke('updates:check', APP_VERSION)
-    if (!r.ok) {
-      if (!silent) { setUpdateCheckState('error'); setUpdateCheckError(r.error) }
-      return
-    }
-    if (r.hasUpdate) {
-      const installKind = await invoke('updates:install-kind')
-      let matchedAssetUrl: string | undefined
-      let matchedAssetName: string | undefined
-      let matchedAssetSha256: string | undefined
-      if (installKind.assetHint && Array.isArray(r.assets)) {
-        const hit = r.assets.find((a) => a.name.toLowerCase().endsWith(installKind.assetHint.toLowerCase()))
-        if (hit) { matchedAssetUrl = hit.url; matchedAssetName = hit.name; matchedAssetSha256 = hit.sha256 }
-      }
-      setUpdateInstallKind(installKind.kind)
-      setUpdateInfo({ current: r.current, latest: r.latest, htmlUrl: r.htmlUrl, publishedAt: r.publishedAt, notes: r.notes, matchedAssetUrl, matchedAssetName, matchedAssetSha256 })
-      setUpdateBannerDismissed(false)
-      if (!silent) setUpdateCheckState('idle')
-    } else {
-      setUpdateInfo(null)
-      if (!silent) setUpdateCheckState('up-to-date')
-    }
-  }
-
-  useEffect(() => {
-    const t = setTimeout(() => { runUpdateCheck(true) }, 1500)
-    return () => clearTimeout(t)
-  }, [])
-
-  useEffect(() => {
-    const handler = (_ev: unknown, p: { received: number; total: number }) => {
-      setDownloadState((s) => s.phase === 'downloading' ? { phase: 'downloading', received: p.received, total: p.total } : s)
-    }
-    window.ipcRenderer.on('updates:progress', handler)
-    return () => { window.ipcRenderer.off('updates:progress', handler) }
-  }, [])
-
-  const startAssistedDownload = async () => {
-    if (!updateInfo?.matchedAssetUrl || !updateInfo.matchedAssetName) return
-    setUpdateModalOpen(true)
-    setDownloadState({ phase: 'downloading', received: 0, total: 0 })
-    const r = await invoke('updates:download', updateInfo.matchedAssetUrl, updateInfo.matchedAssetName, updateInfo.matchedAssetSha256 ?? null)
-    if (!r.ok) {
-      setDownloadState({ phase: 'error', message: r.error === 'checksum-mismatch' ? t('The downloaded file doesn\'t match the published one, so it was deleted. Try again in a moment.') : r.error })
-      return
-    }
-    setDownloadState({ phase: 'done', path: r.path, size: r.size, verified: r.verified })
-  }
-
-  // Installs the verified download the way this build was installed;
-  // Omnio closes and the new version opens on its own.
-  const finalizeUpdate = async () => {
-    if (downloadState.phase !== 'done') return
-    const { path } = downloadState
-    if (!downloadState.verified || !AUTO_UPDATE_KINDS.has(updateInstallKind)) {
-      await invoke('updates:reveal', path)
-      setUpdateModalOpen(false)
-      return
-    }
-    setDownloadState({ phase: 'installing', path })
-    const r = await invoke('updates:apply', path, updateInstallKind)
-    if (!r.ok) setDownloadState({ phase: 'error', message: r.error, path })
-  }
   // Single open-state for every metadata fetcher. Holds the registration
   // id (`'tmdb'` / `'igdb'` / …) of the modal currently on screen.
   const [activeFetcher, setActiveFetcher] = useState<string | null>(null)
@@ -543,14 +479,10 @@ function App() {
   const [exporting, setExporting] = useState(false)
   const [exportScope, setExportScope] = useState<string>('all')
 
-  // Undo / redo covers library data only — settings and panel state are not undoable.
-  interface HistorySnap { items: AnyItem[]; collections: Collection[]; artists: MusicArtist[] }
-  const historyRef = useRef<HistorySnap[]>([])
-  const redoRef = useRef<HistorySnap[]>([])
-  const skipHistoryRef = useRef(false)
+  // Undo / redo (see hooks/useHistory.ts).
+  const { skipHistoryRef, undo, redo } = useHistory({ loaded, items, collections, musicArtists, setItems, setCollections, setMusicArtists, setToast })
   // Change dates and deletions for every saved record (see changeTracker.ts).
   const changeTrackerRef = useRef(new ChangeTracker())
-  const prevSnapRef = useRef<HistorySnap | null>(null)
 
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void; onCancel?: () => void; suppressible?: boolean } | null>(null)
   const [dontAskAgain, setDontAskAgain] = useState(false)
@@ -836,89 +768,10 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subView, specialView, settings.shortcutOverrides])
 
-  // Push a snapshot on every content edit, capped at 40 entries.
-  useEffect(() => {
-    if (!loaded) return
-    if (skipHistoryRef.current) { skipHistoryRef.current = false; prevSnapRef.current = { items, collections, artists: musicArtists }; return }
-    if (prevSnapRef.current) {
-      historyRef.current.push(prevSnapRef.current)
-      if (historyRef.current.length > 40) historyRef.current.shift()
-      redoRef.current = []
-    }
-    prevSnapRef.current = { items, collections, artists: musicArtists }
-  }, [items, collections, musicArtists, loaded])
 
-  const itemsRef = useRef(items)
-  itemsRef.current = items
-  const tmdbKeyRef = useRef(settings.tmdbApiKey)
-  tmdbKeyRef.current = settings.tmdbApiKey
-  const notifyRef = useRef(settings.notifyNewEpisodes)
-  notifyRef.current = settings.notifyNewEpisodes
-  useEffect(() => {
-    if (!loaded) return
-    let cancelled = false
-    let running = false
-    const api: AiringApi = {
-      search: (title) => window.ipcRenderer.invoke('anilist:search', title, 'ANIME') as Promise<{ ok: true; data: AniListMedia[] } | { ok: false; error: string }>,
-      airing: (ids) => window.ipcRenderer.invoke('anilist:airing', ids),
-      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
-    }
-    const seriesApi = (key: string): SeriesApi => ({
-      search: (title) => window.ipcRenderer.invoke('tmdb:search', key, title, 'tv') as Promise<{ ok: true; data: TmdbShow[] } | { ok: false; error: string }>,
-      details: (id) => window.ipcRenderer.invoke('tmdb:details', key, 'tv', id) as Promise<{ ok: true; data: TmdbShow } | { ok: false; error: string }>,
-      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
-    })
-    const run = async () => {
-      if (running) return
-      running = true
-      try {
-        if (notifyRef.current) {
-          const notices = newEpisodes(itemsRef.current)
-          if (notices.length > 0) {
-            for (const m of noticeMessages(notices)) void window.ipcRenderer.invoke('notify:desktop', m.title, m.body)
-            const announced = new Map(notices.map((n) => [n.id, n.episode]))
-            skipHistoryRef.current = true
-            setItems((prev) => prev.map((i) => (announced.has(i.id) ? { ...i, notifiedEpisode: announced.get(i.id) } as AnyItem : i)))
-          }
-        }
-        const patches = await syncAiring(itemsRef.current, api)
-        const key = tmdbKeyRef.current?.trim()
-        if (key) patches.push(...await syncSeriesAiring(itemsRef.current, seriesApi(key)))
-        if (cancelled || patches.length === 0) return
-        const byId = new Map(patches.map((p) => [p.id, p.patch]))
-        skipHistoryRef.current = true
-        setItems((prev) => prev.map((i) => (byId.has(i.id) ? { ...i, ...byId.get(i.id) } as AnyItem : i)))
-      } catch (err) {
-        console.warn('[airing] sync failed', err)
-      } finally {
-        running = false
-      }
-    }
-    void run()
-    const timer = window.setInterval(() => void run(), 15 * 60 * 1000)
-    return () => { cancelled = true; window.clearInterval(timer) }
-  }, [loaded])
+  // Next episodes and new-episode notifications (see hooks/useAiringSync.ts).
+  useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
 
-  const undo = () => {
-    const prev = historyRef.current.pop()
-    if (!prev) { setToast(t('Nothing to undo')); return }
-    if (prevSnapRef.current) redoRef.current.push(prevSnapRef.current)
-    skipHistoryRef.current = true
-    setItems(prev.items)
-    setCollections(prev.collections)
-    setMusicArtists(prev.artists)
-    setToast(t('Undone'))
-  }
-  const redo = () => {
-    const next = redoRef.current.pop()
-    if (!next) { setToast(t('Nothing to redo')); return }
-    if (prevSnapRef.current) historyRef.current.push(prevSnapRef.current)
-    skipHistoryRef.current = true
-    setItems(next.items)
-    setCollections(next.collections)
-    setMusicArtists(next.artists)
-    setToast(t('Redone'))
-  }
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -936,11 +789,6 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alertMsg, confirmState, viewing, viewingArtist, artistPanelOpen, panelOpen])
 
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 2000)
-    return () => clearTimeout(t)
-  }, [toast])
 
   // Toggle `.editor-hidden` per section based on the active tab, then keep
   // it in sync as fetchers add nodes post-render. Sections without
@@ -989,70 +837,12 @@ function App() {
     return () => window.removeEventListener('omnio-image-download-error', h)
   }, [])
 
-  // Scheduled auto-backup: hourly check; fires when the configured
-  // cadence has elapsed. Silent on success, toasts on failure.
-  useEffect(() => {
-    const interval = settings.autoBackupInterval ?? 'off'
-    const target = settings.autoBackupTarget
-    if (interval === 'off' || !target) return
-    const gapMs = interval === 'weekly' ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000
-    const check = async () => {
-      const last = settings.autoBackupLastAt ?? 0
-      if (Date.now() - last < gapMs) return
-      const r = await window.ipcRenderer.invoke('storage:copy-data-to', target) as { ok: boolean; error?: string; files?: number; path?: string }
-      if (r?.ok) setSettings((s) => ({ ...s, autoBackupLastAt: Date.now() }))
-      else setToast(t('Auto-backup failed: {error}', { error: r?.error ?? 'unknown' }))
-    }
-    // Fire once on mount (short delay to let the initial data:load finish)
-    // and then hourly.
-    const first = setTimeout(check, 20_000)
-    const hourly = setInterval(check, 60 * 60 * 1000)
-    return () => { clearTimeout(first); clearInterval(hourly) }
-  }, [settings.autoBackupInterval, settings.autoBackupTarget, settings.autoBackupLastAt])
-
-  // Generic toast bus — any component (detail modals, editors) can dispatch
-  // `omnio-toast` with a string in event.detail and it shows in the toast bar.
-  // Used by exportItemAsJson and anywhere else that needs a fire-and-forget
-  // status message without threading setToast through as a prop.
-  useEffect(() => {
-    const h = (e: Event) => {
-      const detail = (e as CustomEvent<string>).detail
-      if (detail) setToast(detail)
-    }
-    window.addEventListener('omnio-toast', h)
-    return () => window.removeEventListener('omnio-toast', h)
-  }, [])
+  useAutoBackup(settings, setSettings, setToast)
 
 
-  // Any <img class="zoomable"> opens the lightbox; sharing a `data-zoom-group`
-  // lets arrow keys walk between images.
-  const [zoomState, setZoomState] = useState<{ images: { src: string; label?: string; caption?: string }[]; index: number } | null>(null)
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null
-      if (!target || target.tagName !== 'IMG') return
-      const img = target as HTMLImageElement
-      if (!img.classList.contains('zoomable')) return
-      // Detail modals with their own lightbox mark the img so we don't double-open.
-      if (img.dataset.zoomHandled === '1') return
-      e.preventDefault()
-      e.stopPropagation()
-      const group = img.dataset.zoomGroup
-      let siblings: HTMLImageElement[] = [img]
-      if (group) {
-        siblings = Array.from(document.querySelectorAll<HTMLImageElement>(`img.zoomable[data-zoom-group="${CSS.escape(group)}"]`))
-      }
-      const startIndex = Math.max(0, siblings.indexOf(img))
-      const images = siblings.map((s) => ({
-        src: s.currentSrc || s.src,
-        label: s.dataset.zoomLabel,
-        caption: s.dataset.zoomCaption || s.alt || undefined,
-      }))
-      setZoomState({ images, index: startIndex })
-    }
-    document.addEventListener('click', onClick, true)
-    return () => document.removeEventListener('click', onClick, true)
-  }, [])
+
+  // Clicking an <img class="zoomable"> opens the lightbox (see hooks/useImageZoom.ts).
+  const { zoomState, setZoomState } = useImageZoom()
 
   const handlePlayTimeChange = (v: string) => { if (/^\d*\.?\d{0,2}$/.test(v)) setPlayTime(v) }
   const intHandler = (setter: (v: string) => void) => (v: string) => { if (/^\d*$/.test(v)) setter(v) }
