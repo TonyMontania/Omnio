@@ -1,0 +1,139 @@
+// The app-wide Settings shape, its defaults and the theme / accent options.
+
+import type {
+  AnimeStatus, BookStatus, FranchiseGraph, FranchiseSection, GameField, GameSource, GameStatus,
+  MangaStatus, Ownership, Platform, SeriesStatus, VisualNovelStatus,
+  MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField,
+} from '../types'
+import {
+  DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS,
+  DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS,
+} from '../types'
+import type { LibraryCustomFieldDef } from '../types/customFields'
+import { t, type Language } from '../i18n'
+import type { Layout } from './library'
+
+export type ThemeName = 'dark' | 'light' | 'dark-amoled' | 'nord' | 'gruvbox-dark' | 'solarized-dark' | 'dracula' | 'tokyo-night' | 'catppuccin' | 'rose-pine' | 'everforest'
+export type AccentName = 'default' | 'amber' | 'red' | 'blue' | 'green' | 'purple' | 'teal' | 'pink'
+
+export const THEME_OPTIONS: { value: ThemeName; label: string; family: string; swatch: string[] }[] = [
+  { value: 'dark', label: t('Dark'), family: t('Original'), swatch: ['#14151a', '#1b1c23', '#c9a227'] },
+  { value: 'light', label: t('Light'), family: t('Original'), swatch: ['#f5f3ee', '#ffffff', '#a8791b'] },
+  { value: 'dark-amoled', label: 'AMOLED', family: t('Original'), swatch: ['#000000', '#0a0a0a', '#c9a227'] },
+  { value: 'nord', label: t('Nord'), family: t('Cool'), swatch: ['#2e3440', '#3b4252', '#88c0d0'] },
+  { value: 'tokyo-night', label: 'Tokyo Night', family: t('Cool'), swatch: ['#1a1b26', '#24283b', '#7aa2f7'] },
+  { value: 'solarized-dark', label: t('Solarized'), family: t('Cool'), swatch: ['#002b36', '#073642', '#b58900'] },
+  { value: 'dracula', label: t('Dracula'), family: t('Vibrant'), swatch: ['#282a36', '#44475a', '#bd93f9'] },
+  { value: 'catppuccin', label: t('Catppuccin'), family: t('Vibrant'), swatch: ['#1e1e2e', '#313244', '#cba6f7'] },
+  { value: 'rose-pine', label: 'Rosé Pine', family: t('Vibrant'), swatch: ['#191724', '#26233a', '#ebbcba'] },
+  { value: 'gruvbox-dark', label: t('Gruvbox'), family: t('Warm'), swatch: ['#282828', '#3c3836', '#d79921'] },
+  { value: 'everforest', label: t('Everforest'), family: t('Warm'), swatch: ['#2d353b', '#3d484d', '#a7c080'] },
+]
+
+export const ACCENT_OPTIONS: { value: AccentName; label: string; swatch: string }[] = [
+  { value: 'default', label: t('Theme default'), swatch: 'transparent' },
+  { value: 'amber', label: t('Amber'), swatch: '#c9a227' },
+  { value: 'red', label: t('Red'), swatch: '#d9695f' },
+  { value: 'blue', label: t('Blue'), swatch: '#5b9bd5' },
+  { value: 'green', label: t('Green'), swatch: '#7fb77e' },
+  { value: 'purple', label: t('Purple'), swatch: '#a284d9' },
+  { value: 'teal', label: t('Teal'), swatch: '#4fb4a5' },
+  { value: 'pink', label: t('Pink'), swatch: '#d97ea0' },
+]
+
+export type DensityName = 'comfortable' | 'compact'
+export type StartupCategoryMode = 'last' | 'first' | 'home'
+export type MotionMode = 'auto' | 'reduced'
+
+export interface Settings {
+  defaultLayout: Layout
+  language?: Language
+  confirmDelete: boolean
+  theme: ThemeName
+  accent: AccentName
+  density: DensityName
+  motion: MotionMode
+  startupCategory: StartupCategoryMode
+  lastCategory?: string
+  welcomeShown?: boolean
+  enabledCategories?: string[]
+  gameFields: Record<GameField, boolean>
+  musicFields: Record<MusicField, boolean>
+  mangaFields: Record<MangaField, boolean>
+  movieFields: Record<MovieField, boolean>
+  animeFields: Record<AnimeField, boolean>
+  seriesFields: Record<SeriesField, boolean>
+  bookFields: Record<BookField, boolean>
+  vnFields: Record<VnField, boolean>
+  // Last sort mode the user picked per category. Restored on switch so
+  // "Rating" stays as your preference in Games without leaking into Music.
+  categorySortModes?: Record<string, string>
+  rememberCategorySort?: boolean
+  // Card-grid zoom. sm = denser, md = default, lg / xl = bigger covers.
+  // Applies globally so every library respects the same preference.
+  cardZoom?: 'sm' | 'md' | 'lg' | 'xl'
+  sgdbApiKey?: string
+  tmdbApiKey?: string
+  notifyNewEpisodes?: boolean
+  igdbClientId?: string
+  igdbClientSecret?: string
+  comicvineApiKey?: string
+  // Last.fm API key + scrobbler username; both required for the importer.
+  lastFmApiKey?: string
+  lastFmUsername?: string
+  // AniDB HTTP API requires a registered client name; empty disables the fetcher.
+  anidbClient?: string
+  // Applied to every outbound fetch: `http://user:pass@host:port`.
+  httpProxy?: string
+  // Empty target disables auto-backup even when interval is set.
+  // `lastAt` is unix ms of the most recent successful snapshot.
+  autoBackupInterval?: 'off' | 'daily' | 'weekly'
+  autoBackupTarget?: string
+  autoBackupLastAt?: number
+  // Child tag → parent tag. Missing keys are top-level; cycles are
+  // ignored by the expand helper.
+  tagTree?: Record<string, string>
+  franchiseSections?: Record<string, FranchiseSection[]>
+  franchiseViewMode?: Record<string, 'year' | 'sections' | 'graph'>
+  franchiseGraphs?: Record<string, FranchiseGraph>
+  // Empty array [] means the user explicitly cleared the Home layout;
+  // missing means "use the default set of widgets".
+  homeWidgets?: { id: string; size: 'small' | 'medium' | 'large'; categories?: string[] }[]
+  sidebarCollapsed?: boolean
+  arcadeEnabled?: boolean
+  // Plugins whose slug the user has unlocked via the Home keyboard listener.
+  unlockedPlugins?: string[]
+  // Subset of unlockedPlugins hidden from the sidebar — reversible from Settings.
+  hiddenPlugins?: string[]
+  pluginCardFields?: Record<string, Record<string, boolean>>
+  // Add-panel prefill defaults per category, keyed by CategoryId.
+  itemTemplates?: Partial<Record<string, ItemTemplate>>
+  // When on, rating an item (or setting finishedAt) auto-transitions
+  // its status to completed if it was still backlog / in-progress.
+  autoStatusOnRate?: boolean
+  autoFinishedAtOnComplete?: boolean
+  // Key = action id from KEYBOARD_ACTIONS; empty string disables the action.
+  shortcutOverrides?: Record<string, string>
+  libraryCustomFields?: Record<string, LibraryCustomFieldDef[]>
+  // Auto-updated on each successful export so the next picker opens
+  // where the previous one left off.
+  lastExportFolder?: string
+}
+
+// Optional so a template only carries the slots the user actually
+// filled in — an empty template doesn't force anything onto new items.
+export interface ItemTemplate {
+  gameStatus?: GameStatus
+  watchStatus?: AnimeStatus
+  seriesStatus?: SeriesStatus
+  mangaStatus?: MangaStatus
+  bookStatus?: BookStatus
+  visualNovelStatus?: VisualNovelStatus
+  consumed?: boolean
+  ownership?: Ownership | ''
+  gameSource?: GameSource | ''
+  tags?: string[]
+  platforms?: Platform[]
+}
+
+export const DEFAULT_SETTINGS: Settings = { defaultLayout: 'grid', confirmDelete: true, theme: 'dark', accent: 'default', density: 'comfortable', motion: 'auto', startupCategory: 'last', gameFields: DEFAULT_GAME_FIELDS, musicFields: DEFAULT_MUSIC_FIELDS, mangaFields: DEFAULT_MANGA_FIELDS, movieFields: DEFAULT_MOVIE_FIELDS, animeFields: DEFAULT_ANIME_FIELDS, seriesFields: DEFAULT_SERIES_FIELDS, bookFields: DEFAULT_BOOK_FIELDS, vnFields: DEFAULT_VN_FIELDS, rememberCategorySort: true, categorySortModes: {}, cardZoom: 'md', autoStatusOnRate: true, autoFinishedAtOnComplete: true }

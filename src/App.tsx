@@ -8,18 +8,17 @@ import type { CategoryId } from './types/items'
 
 import type {
   Item, AnyItem, Collection, Unit, MusicArtist,
-  Platform, Ownership, GameStatus, GameField, GameSource,
-  MusicType, MusicField, MusicSource, Track, DlcEntry, BundleGame,
+  Platform, Ownership, GameStatus, GameSource,
+  MusicType, MusicSource, Track, DlcEntry, BundleGame,
   VinylCondition, ConcertEntry,
-  MangaStatus, MangaField, MangaSource, MangaVolume, Chapter, PublicationStatus, MediaOwnership,
-  AnimeStatus, AnimeField, AnimeSource, AnimeFormat, AnimeSeason, AiringStatus, Demographic, Episode, Weekday,
-  SeriesStatus, SeriesField, SeriesFormat, Season,
-  MovieField, MovieSource, WatchLocation,
-  BookField, BookStatus, BookFormat, BookSource,
-  VnField, VisualNovelStatus, VnLength, VnCharacter, VnStaffMember, VnScreenshot,
+  MangaStatus, MangaSource, MangaVolume, Chapter, PublicationStatus, MediaOwnership,
+  AnimeStatus, AnimeSource, AnimeFormat, AnimeSeason, AiringStatus, Demographic, Episode, Weekday,
+  SeriesStatus, SeriesFormat, Season,
+  MovieSource, WatchLocation,
+  BookStatus, BookFormat, BookSource,
+  VisualNovelStatus, VnLength, VnCharacter, VnStaffMember, VnScreenshot,
   VnCover, VnEdition, VnPublisher, VnDevStatus,
-  AgeRating, RelatedItem, RewatchEntry, FranchiseSection, FranchiseGraph,
-  BandStatus, BandMember, SingleCover, AlbumEdition,
+  AgeRating, RelatedItem, RewatchEntry, BandStatus, BandMember, SingleCover, AlbumEdition,
   CustomField, SaveFile, Achievement, Screenshot, ChapterNote, Playthrough, VnEnding,
   StoreLink, Purchase, DeckCompat, ProtonRating,
   MovieViewing, BookHighlight,
@@ -41,10 +40,8 @@ import {
 } from './types'
 
 import {
-  getGameStatusRank,
   isMangaLike,
-  assetSrc, renderMiniMarkdown, parseDurationToSeconds,
-} from './types'
+  assetSrc, renderMiniMarkdown, } from './types'
 
 import {
   getCategoryStats, getTopRated, getTopArtists, getTopStudios, getTopNetworks, getTopActors,
@@ -67,7 +64,6 @@ import { airingWeekday, isCurrentlyAiring } from './utils/airing'
 import { applyAutoStatus } from './utils/autoStatus'
 import { matchAction } from './utils/keyboardActions'
 import ShortcutsEditor from './components/ShortcutsEditor'
-import type { LibraryCustomFieldDef } from './types/customFields'
 import LibraryCustomFieldsEditor from './components/LibraryCustomFieldsEditor'
 import LibraryCustomFieldsSection from './components/LibraryCustomFieldsSection'
 import { useFolderPicker } from './components/FolderPickerHost'
@@ -154,7 +150,6 @@ import Heatmap from './insights/Heatmap'
 import GenreHeatmap from './insights/GenreHeatmap'
 import BacklogChart from './insights/BacklogChart'
 import { pickImageToDataUrl, imageDropHandlers, assetBasename, downloadImageAsset } from './utils/files'
-import { expandTagSelection } from './utils/tags'
 // Side-effect import that seeds getFetchersFor() with every source.
 import './fetchers'
 import { getFetchersFor, resolveHint, type FetcherRegistration } from './fetchers/registry'
@@ -183,139 +178,15 @@ import { applyPatchFieldsToForm } from './editor/applyPatch'
 
 import './App.css'
 import { getLanguage, LANGUAGES, locale, plural, setLanguage as applyUiLanguage, t, tk, type Language } from './i18n'
-
-type Layout = 'list' | 'grid' | 'compact' | 'kanban' | 'timeline' | 'diary'
-type GroupBy = 'none' | 'year' | 'decade' | 'status' | 'rating'
-type SortBy =
-  | 'alpha' | 'recent' | 'rating' | 'custom'
-  | 'time' | 'status' | 'releaseAsc' | 'releaseDesc'
-  | 'yearAsc' | 'yearDesc' | 'duration'
-  | 'episodes' | 'animeStatus' | 'seriesStatus'
-  | 'chapters' | 'mangaStatus'
-  | 'artist'
-
-type ThemeName = 'dark' | 'light' | 'dark-amoled' | 'nord' | 'gruvbox-dark' | 'solarized-dark' | 'dracula' | 'tokyo-night' | 'catppuccin' | 'rose-pine' | 'everforest'
-type AccentName = 'default' | 'amber' | 'red' | 'blue' | 'green' | 'purple' | 'teal' | 'pink'
-
-const THEME_OPTIONS: { value: ThemeName; label: string; family: string; swatch: string[] }[] = [
-  { value: 'dark', label: t('Dark'), family: t('Original'), swatch: ['#14151a', '#1b1c23', '#c9a227'] },
-  { value: 'light', label: t('Light'), family: t('Original'), swatch: ['#f5f3ee', '#ffffff', '#a8791b'] },
-  { value: 'dark-amoled', label: 'AMOLED', family: t('Original'), swatch: ['#000000', '#0a0a0a', '#c9a227'] },
-  { value: 'nord', label: t('Nord'), family: t('Cool'), swatch: ['#2e3440', '#3b4252', '#88c0d0'] },
-  { value: 'tokyo-night', label: 'Tokyo Night', family: t('Cool'), swatch: ['#1a1b26', '#24283b', '#7aa2f7'] },
-  { value: 'solarized-dark', label: t('Solarized'), family: t('Cool'), swatch: ['#002b36', '#073642', '#b58900'] },
-  { value: 'dracula', label: t('Dracula'), family: t('Vibrant'), swatch: ['#282a36', '#44475a', '#bd93f9'] },
-  { value: 'catppuccin', label: t('Catppuccin'), family: t('Vibrant'), swatch: ['#1e1e2e', '#313244', '#cba6f7'] },
-  { value: 'rose-pine', label: 'Rosé Pine', family: t('Vibrant'), swatch: ['#191724', '#26233a', '#ebbcba'] },
-  { value: 'gruvbox-dark', label: t('Gruvbox'), family: t('Warm'), swatch: ['#282828', '#3c3836', '#d79921'] },
-  { value: 'everforest', label: t('Everforest'), family: t('Warm'), swatch: ['#2d353b', '#3d484d', '#a7c080'] },
-]
-
-const ACCENT_OPTIONS: { value: AccentName; label: string; swatch: string }[] = [
-  { value: 'default', label: t('Theme default'), swatch: 'transparent' },
-  { value: 'amber', label: t('Amber'), swatch: '#c9a227' },
-  { value: 'red', label: t('Red'), swatch: '#d9695f' },
-  { value: 'blue', label: t('Blue'), swatch: '#5b9bd5' },
-  { value: 'green', label: t('Green'), swatch: '#7fb77e' },
-  { value: 'purple', label: t('Purple'), swatch: '#a284d9' },
-  { value: 'teal', label: t('Teal'), swatch: '#4fb4a5' },
-  { value: 'pink', label: t('Pink'), swatch: '#d97ea0' },
-]
-
-type DensityName = 'comfortable' | 'compact'
-type StartupCategoryMode = 'last' | 'first' | 'home'
-type MotionMode = 'auto' | 'reduced'
-
-interface Settings {
-  defaultLayout: Layout
-  language?: Language
-  confirmDelete: boolean
-  theme: ThemeName
-  accent: AccentName
-  density: DensityName
-  motion: MotionMode
-  startupCategory: StartupCategoryMode
-  lastCategory?: string
-  welcomeShown?: boolean
-  enabledCategories?: string[]
-  gameFields: Record<GameField, boolean>
-  musicFields: Record<MusicField, boolean>
-  mangaFields: Record<MangaField, boolean>
-  movieFields: Record<MovieField, boolean>
-  animeFields: Record<AnimeField, boolean>
-  seriesFields: Record<SeriesField, boolean>
-  bookFields: Record<BookField, boolean>
-  vnFields: Record<VnField, boolean>
-  // Last sort mode the user picked per category. Restored on switch so
-  // "Rating" stays as your preference in Games without leaking into Music.
-  categorySortModes?: Record<string, string>
-  rememberCategorySort?: boolean
-  // Card-grid zoom. sm = denser, md = default, lg / xl = bigger covers.
-  // Applies globally so every library respects the same preference.
-  cardZoom?: 'sm' | 'md' | 'lg' | 'xl'
-  sgdbApiKey?: string
-  tmdbApiKey?: string
-  notifyNewEpisodes?: boolean
-  igdbClientId?: string
-  igdbClientSecret?: string
-  comicvineApiKey?: string
-  // Last.fm API key + scrobbler username; both required for the importer.
-  lastFmApiKey?: string
-  lastFmUsername?: string
-  // AniDB HTTP API requires a registered client name; empty disables the fetcher.
-  anidbClient?: string
-  // Applied to every outbound fetch: `http://user:pass@host:port`.
-  httpProxy?: string
-  // Empty target disables auto-backup even when interval is set.
-  // `lastAt` is unix ms of the most recent successful snapshot.
-  autoBackupInterval?: 'off' | 'daily' | 'weekly'
-  autoBackupTarget?: string
-  autoBackupLastAt?: number
-  // Child tag → parent tag. Missing keys are top-level; cycles are
-  // ignored by the expand helper.
-  tagTree?: Record<string, string>
-  franchiseSections?: Record<string, FranchiseSection[]>
-  franchiseViewMode?: Record<string, 'year' | 'sections' | 'graph'>
-  franchiseGraphs?: Record<string, FranchiseGraph>
-  // Empty array [] means the user explicitly cleared the Home layout;
-  // missing means "use the default set of widgets".
-  homeWidgets?: { id: string; size: 'small' | 'medium' | 'large'; categories?: string[] }[]
-  sidebarCollapsed?: boolean
-  arcadeEnabled?: boolean
-  // Plugins whose slug the user has unlocked via the Home keyboard listener.
-  unlockedPlugins?: string[]
-  // Subset of unlockedPlugins hidden from the sidebar — reversible from Settings.
-  hiddenPlugins?: string[]
-  pluginCardFields?: Record<string, Record<string, boolean>>
-  // Add-panel prefill defaults per category, keyed by CategoryId.
-  itemTemplates?: Partial<Record<string, ItemTemplate>>
-  // When on, rating an item (or setting finishedAt) auto-transitions
-  // its status to completed if it was still backlog / in-progress.
-  autoStatusOnRate?: boolean
-  autoFinishedAtOnComplete?: boolean
-  // Key = action id from KEYBOARD_ACTIONS; empty string disables the action.
-  shortcutOverrides?: Record<string, string>
-  libraryCustomFields?: Record<string, LibraryCustomFieldDef[]>
-  // Auto-updated on each successful export so the next picker opens
-  // where the previous one left off.
-  lastExportFolder?: string
-}
-
-// Optional so a template only carries the slots the user actually
-// filled in — an empty template doesn't force anything onto new items.
-interface ItemTemplate {
-  gameStatus?: GameStatus
-  watchStatus?: AnimeStatus
-  seriesStatus?: SeriesStatus
-  mangaStatus?: MangaStatus
-  bookStatus?: BookStatus
-  visualNovelStatus?: VisualNovelStatus
-  consumed?: boolean
-  ownership?: Ownership | ''
-  gameSource?: GameSource | ''
-  tags?: string[]
-  platforms?: Platform[]
-}
+import {
+  type Layout, type GroupBy, type SortBy, type FolderSort, type ArtistSort,
+  getUniqueTags, groupItems, filterAndSort, sortOptionsFor, sortFolders,
+  GROUP_OPTIONS, FOLDER_SORTS, ARTIST_SORTS, FOLDER_LAYOUTS,
+} from './app/library'
+import {
+  type Settings, type ItemTemplate, THEME_OPTIONS, ACCENT_OPTIONS, DEFAULT_SETTINGS,
+} from './app/settings'
+import { markSquareCover } from './app/groupCovers'
 
 interface AppData {
   items: AnyItem[]
@@ -332,146 +203,9 @@ interface AppData {
 
 // Sourced from package.json so About can't drift from the packaged version.
 const APP_VERSION = __APP_VERSION__
-
-const DEFAULT_SETTINGS: Settings = { defaultLayout: 'grid', confirmDelete: true, theme: 'dark', accent: 'default', density: 'comfortable', motion: 'auto', startupCategory: 'last', gameFields: DEFAULT_GAME_FIELDS, musicFields: DEFAULT_MUSIC_FIELDS, mangaFields: DEFAULT_MANGA_FIELDS, movieFields: DEFAULT_MOVIE_FIELDS, animeFields: DEFAULT_ANIME_FIELDS, seriesFields: DEFAULT_SERIES_FIELDS, bookFields: DEFAULT_BOOK_FIELDS, vnFields: DEFAULT_VN_FIELDS, rememberCategorySort: true, categorySortModes: {}, cardZoom: 'md', autoStatusOnRate: true, autoFinishedAtOnComplete: true }
-
-function getUniqueTags(list: AnyItem[]): string[] {
-  const set = new Set<string>()
-  list.forEach((i) => i.tags?.forEach((t) => set.add(t)))
-  return Array.from(set).sort()
-}
-
-function compareDates(a?: string, b?: string, asc = true): number {
-  if (!a && !b) return 0
-  if (!a) return 1
-  if (!b) return -1
-  const da = new Date(a).getTime()
-  const db = new Date(b).getTime()
-  return asc ? da - db : db - da
-}
-
-// Items without a key land in the "Unknown" bucket at the end.
-interface Bucket { key: string; label: string; list: AnyItem[] }
-function groupItems(list: AnyItem[], by: 'year' | 'decade' | 'status' | 'rating', categoryId: string): Bucket[] {
-  const buckets = new Map<string, Bucket>()
-  const putIn = (key: string, label: string, it: AnyItem) => {
-    if (!buckets.has(key)) buckets.set(key, { key, label, list: [] })
-    buckets.get(key)!.list.push(it)
-  }
-  // `||` (not `??`) so unset-but-empty-string year fields fall through
-  // to the next candidate instead of pinning to '' and returning NaN.
-  const yearOf = (it: AnyItem): number => {
-    const raw = it.releaseYear
-      || it.seasonYear
-      || it.startYear
-      || (it.airedFrom ? it.airedFrom.slice(0, 4) : '')
-      || (it.releaseDate ? it.releaseDate.slice(0, 4) : '')
-      || ''
-    return parseInt(String(raw), 10)
-  }
-  for (const it of list) {
-    if (by === 'year') {
-      const y = yearOf(it)
-      if (!isNaN(y) && y >= 1000 && y <= 3000) putIn(String(y), String(y), it)
-      else putIn('_unknown', t('Unknown year'), it)
-    } else if (by === 'decade') {
-      const y = yearOf(it)
-      if (!isNaN(y) && y >= 1000 && y <= 3000) {
-        const d = Math.floor(y / 10) * 10
-        putIn(String(d), `${d}s`, it)
-      } else putIn('_unknown', t('Unknown decade'), it)
-    } else if (by === 'status') {
-      const v = it.gameStatus ?? it.watchStatus ?? it.seriesStatus ?? it.mangaStatus ?? it.bookStatus ?? it.visualNovelStatus
-        ?? (categoryId === 'peliculas' ? (it.consumed ? 'watched' : 'unwatched')
-          : categoryId === 'musica' ? (it.consumed ? 'listened' : 'unlistened') : '')
-      const key = String(v || '_unknown')
-      const label = key === '_unknown' ? t('No status') : key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-      putIn(key, label, it)
-    } else if (by === 'rating') {
-      const r = it.rating ?? 0
-      if (!r) putIn('_unknown', t('Unrated'), it)
-      else {
-        const key = String(Math.floor(r))
-        putIn(key, `★ ${key}${r % 1 === 0.5 ? '.5' : ''}+`, it)
-      }
-    }
-  }
-  const arr = Array.from(buckets.values())
-  arr.sort((a, b) => {
-    if (a.key === '_unknown') return 1
-    if (b.key === '_unknown') return -1
-    const an = parseInt(a.key, 10)
-    const bn = parseInt(b.key, 10)
-    if (!isNaN(an) && !isNaN(bn)) return by === 'rating' ? bn - an : an - bn
-    return a.label.localeCompare(b.label)
-  })
-  return arr
-}
-
-function pickYear(i: AnyItem): number {
-  const first = i.releaseYear || i.seasonYear || i.startYear
-    || (i.airedFrom ? i.airedFrom.slice(0, 4) : '')
-    || (i.releaseDate ? i.releaseDate.slice(0, 4) : '')
-  const n = parseInt(first || '', 10)
-  return isNaN(n) ? 0 : n
-}
-
-// Total runtime in seconds across categories.
-function pickDuration(i: AnyItem): number {
-  if (i.tracks && i.tracks.length > 0) {
-    return i.tracks.reduce((acc: number, t) => acc + parseDurationToSeconds(t.duration), 0)
-  }
-  const movieMin = parseInt(i.duration || '', 10)
-  if (!isNaN(movieMin) && movieMin > 0) return movieMin * 60
-  const eps = parseInt(i.episodesWatched || i.totalEpisodes || '', 10)
-  const epDur = parseInt(i.episodeDuration || '', 10)
-  if (!isNaN(eps) && !isNaN(epDur) && eps > 0 && epDur > 0) return eps * epDur * 60
-  return 0
-}
-
-function statusRank<T extends string>(value: T | undefined, fallback: T, options: readonly { value: T }[]): number {
-  const v = (value || fallback) as T
-  const idx = options.findIndex((o) => o.value === v)
-  return idx < 0 ? options.length : idx
-}
-
 // Views that publish their own top-bar meta (like plugins do).
 // Date#getDay() index → the weekday values used by `airingDay`.
 const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-
-// Group covers that are square and opaque (a logo on its own colored
-// tile) fill their card; anything else, including square images with a
-// transparent background, stays whole with a margin and a blurred
-// backdrop (see .folder-art.logo in cards.css).
-function markSquareCover(e: React.SyntheticEvent<HTMLImageElement>) {
-  const img = e.currentTarget
-  const tile = img.parentElement
-  const ratio = img.naturalWidth / Math.max(1, img.naturalHeight)
-  if (!tile || ratio <= 0.96 || ratio >= 1.04) return
-  // Read the pixels from a separate copy so a blocked read can't affect
-  // the visible image; when the corners can't be checked, keep the margin.
-  const probe = new Image()
-  probe.crossOrigin = 'anonymous'
-  probe.onload = () => tile.classList.toggle('fill', hasOpaqueCorners(probe))
-  probe.src = img.currentSrc || img.src
-}
-
-function hasOpaqueCorners(img: HTMLImageElement): boolean {
-  try {
-    const size = 16
-    const canvas = document.createElement('canvas')
-    canvas.width = size
-    canvas.height = size
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return false
-    ctx.drawImage(img, 0, 0, size, size)
-    const corners = [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]]
-    return corners.every(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3] >= 250)
-  } catch {
-    return false
-  }
-}
-
 // Label of a stored option value for the editor's live preview
 // ("owned" → "Owned"); unknown values show as they are.
 function optionLabel<T extends string>(options: { value: T; label: string }[], value: T | ''): string {
@@ -493,114 +227,6 @@ const EDITOR_TAB_LABELS = {
 } as const
 
 const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'calendar', 'playlists'])
-
-type FolderSort = 'alpha' | 'recent' | 'count'
-type ArtistSort = 'yearDesc' | 'yearAsc' | 'recent' | 'alpha' | 'rating' | 'duration'
-
-const FOLDER_SORTS: { value: FolderSort; label: string }[] = [
-  { value: 'alpha', label: tk('Alphabetical') },
-  { value: 'recent', label: tk('Most recent') },
-  { value: 'count', label: tk('Most items') },
-]
-const ARTIST_SORTS: { value: ArtistSort; label: string }[] = [
-  { value: 'yearDesc', label: tk('Release year ↓') },
-  { value: 'yearAsc', label: tk('Release year ↑') },
-  { value: 'recent', label: tk('Most recent') },
-  { value: 'alpha', label: tk('Alphabetical') },
-  { value: 'rating', label: tk('Rating') },
-  { value: 'duration', label: tk('Duration (longest)') },
-]
-const FOLDER_LAYOUTS: { value: 'grid' | 'list' | 'compact'; label: string; icon: string }[] = [
-  { value: 'grid', label: tk('Grid'), icon: '▦' },
-  { value: 'list', label: tk('List'), icon: '☰' },
-  { value: 'compact', label: tk('Compact'), icon: '≡' },
-]
-
-function sortFolders<T extends { name: string; createdAt?: number }>(list: T[], mode: FolderSort, count: (x: T) => number): T[] {
-  return [...list].sort((a, b) =>
-    mode === 'recent' ? (b.createdAt ?? 0) - (a.createdAt ?? 0)
-    : mode === 'count' ? count(b) - count(a) || a.name.localeCompare(b.name)
-    : a.name.localeCompare(b.name))
-}
-
-const GROUP_OPTIONS: { value: GroupBy; label: string }[] = [
-  { value: 'none', label: tk('No grouping') },
-  { value: 'year', label: tk('By year') },
-  { value: 'decade', label: tk('By decade') },
-  { value: 'status', label: tk('By status') },
-  { value: 'rating', label: tk('By rating') },
-]
-
-// Sort choices offered for a library, in the order the top bar lists them.
-function sortOptionsFor(categoryId: CategoryId, inCollection: boolean): { value: SortBy; label: string }[] {
-  const base: { value: SortBy; label: string }[] = [
-    { value: 'recent', label: tk('Most recent') },
-    { value: 'alpha', label: tk('Alphabetical') },
-    { value: 'rating', label: tk('Rating') },
-    { value: 'custom', label: inCollection ? tk('Manual order') : tk('Custom order') },
-  ]
-  const yearSorts: { value: SortBy; label: string }[] = [
-    { value: 'yearAsc', label: tk('Year ↑') },
-    { value: 'yearDesc', label: tk('Year ↓') },
-  ]
-  switch (categoryId) {
-    case 'videojuegos': return [...base, { value: 'time', label: tk('Time played') }, { value: 'status', label: tk('Status') }, { value: 'releaseAsc', label: tk('Release date ↑') }, { value: 'releaseDesc', label: tk('Release date ↓') }]
-    case 'musica': return [...base, { value: 'artist', label: tk('By artist') }, ...yearSorts, { value: 'duration', label: tk('Duration (longest)') }]
-    case 'peliculas': return [...base, ...yearSorts, { value: 'duration', label: tk('Runtime (longest)') }]
-    case 'series': return [...base, { value: 'seriesStatus', label: tk('Status') }, { value: 'episodes', label: tk('Episodes watched') }, ...yearSorts]
-    case 'anime':
-    case 'donghua': return [...base, { value: 'animeStatus', label: tk('Status') }, { value: 'episodes', label: tk('Episodes watched') }, ...yearSorts]
-    case 'manga':
-    case 'manhwa':
-    case 'manhua':
-    case 'comics_west': return [...base, { value: 'mangaStatus', label: tk('Status') }, { value: 'chapters', label: tk('Chapters read') }]
-    default: return base
-  }
-}
-
-function filterAndSort<T extends AnyItem>(list: T[], search: string, filterTags: string[], filterStatus: GameStatus[], filterPlatforms: Platform[], filterGenres: string[], sortBy: SortBy | null, customOrder: string[] = [], minRating = 0, tagTree?: Record<string, string>): T[] {
-  filterTags = expandTagSelection(filterTags, tagTree)
-  let result = list
-  if (search.trim()) {
-    const q = search.trim().toLowerCase()
-    result = result.filter((i) => {
-      if (i.title.toLowerCase().includes(q)) return true
-      if (i.alternativeTitles?.some((a: string) => a.toLowerCase().includes(q))) return true
-      if (i.artist?.toLowerCase().includes(q)) return true
-      return false
-    })
-  }
-  if (filterTags.length > 0) result = result.filter((i) => i.tags?.some((t: string) => filterTags.includes(t)))
-  if (filterStatus.length > 0) result = result.filter((i) => filterStatus.includes(i.gameStatus || 'backlog'))
-  if (filterPlatforms.length > 0) result = result.filter((i) => i.platforms?.some((p: string) => filterPlatforms.includes(p)))
-  if (filterGenres.length > 0) result = result.filter((i) => i.genres?.some((g: string) => filterGenres.includes(g)))
-  if (minRating > 0) result = result.filter((i) => (i.rating ?? 0) >= minRating)
-  if (!sortBy) return result
-  const arr = [...result]
-  if (sortBy === 'alpha') arr.sort((a, b) => a.title.localeCompare(b.title))
-  else if (sortBy === 'recent') arr.sort((a, b) => b.createdAt - a.createdAt)
-  else if (sortBy === 'rating') arr.sort((a, b) => (b.rating || 0) - (a.rating || 0))
-  else if (sortBy === 'time') arr.sort((a, b) => parseFloat(b.playTime || '0') - parseFloat(a.playTime || '0'))
-  else if (sortBy === 'status') arr.sort((a, b) => getGameStatusRank(b.gameStatus) - getGameStatusRank(a.gameStatus))
-  else if (sortBy === 'releaseAsc') arr.sort((a, b) => compareDates(a.releaseDate, b.releaseDate, true))
-  else if (sortBy === 'releaseDesc') arr.sort((a, b) => compareDates(a.releaseDate, b.releaseDate, false))
-  else if (sortBy === 'yearAsc') arr.sort((a, b) => (pickYear(a) || 9999) - (pickYear(b) || 9999))
-  else if (sortBy === 'yearDesc') arr.sort((a, b) => pickYear(b) - pickYear(a))
-  else if (sortBy === 'duration') arr.sort((a, b) => pickDuration(b) - pickDuration(a))
-  else if (sortBy === 'episodes') arr.sort((a, b) => (parseInt(b.episodesWatched || '0', 10) || 0) - (parseInt(a.episodesWatched || '0', 10) || 0))
-  else if (sortBy === 'animeStatus') arr.sort((a, b) => statusRank(a.watchStatus, 'plan_to_watch', ANIME_STATUS_OPTIONS) - statusRank(b.watchStatus, 'plan_to_watch', ANIME_STATUS_OPTIONS))
-  else if (sortBy === 'seriesStatus') arr.sort((a, b) => statusRank(a.seriesStatus, 'plan_to_watch', SERIES_STATUS_OPTIONS) - statusRank(b.seriesStatus, 'plan_to_watch', SERIES_STATUS_OPTIONS))
-  else if (sortBy === 'chapters') arr.sort((a, b) => (parseInt(b.chaptersRead || '0', 10) || 0) - (parseInt(a.chaptersRead || '0', 10) || 0))
-  else if (sortBy === 'mangaStatus') arr.sort((a, b) => statusRank(a.mangaStatus, 'plan_to_read', MANGA_STATUS_OPTIONS) - statusRank(b.mangaStatus, 'plan_to_read', MANGA_STATUS_OPTIONS))
-  else if (sortBy === 'artist') arr.sort((a, b) => (a.artist || '').localeCompare(b.artist || ''))
-  else if (sortBy === 'custom') {
-    const idx = new Map(customOrder.map((id, i) => [id, i]))
-    arr.sort((a, b) => (idx.has(a.id) ? idx.get(a.id)! : Infinity) - (idx.has(b.id) ? idx.get(b.id)! : Infinity))
-  }
-  return arr
-}
-
-
 
 function App() {
   const { pickFolder, pickSaveFile, pickOpenFile } = useFolderPicker()
