@@ -88,6 +88,8 @@ pub fn asset_folder_for_category(cat: &str) -> &str {
 // per-category shards. Mirrors TOP_SLICES in electron/paths.ts.
 pub const TOP_SLICES: &[&str] = &[
     "collections", "artists", "settings", "customOrders", "arcadeGames", "smartLists", "playlists",
+    // Tombstones of deleted records, used to merge two copies of a library.
+    "deletions",
 ];
 
 // Kinds of asset blobs that live under

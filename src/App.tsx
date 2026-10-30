@@ -104,6 +104,7 @@ import { subscribePluginCounts } from './plugins/counts'
 const ArtistDetailView  = lazy(() => import('./ArtistDetailView'))
 const ArtistImagePicker = lazy(() => import('./ArtistImagePicker'))
 import ReleaseNotes from './components/ReleaseNotes'
+import { ChangeTracker, type Tombstone } from './utils/changeTracker'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
 const DetailModalRouter = lazy(() => import('./components/DetailModalRouter'))
 const DuplicatesModal   = lazy(() => import('./DuplicatesModal'))
@@ -325,6 +326,7 @@ interface AppData {
   // Optional on disk so older saves keep loading.
   smartLists?: SmartList[]
   playlists?: Playlist[]
+  deletions?: Tombstone[]
 }
 
 // Sourced from package.json so About can't drift from the packaged version.
@@ -978,6 +980,8 @@ function App() {
   const historyRef = useRef<HistorySnap[]>([])
   const redoRef = useRef<HistorySnap[]>([])
   const skipHistoryRef = useRef(false)
+  // Change dates and deletions for every saved record (see changeTracker.ts).
+  const changeTrackerRef = useRef(new ChangeTracker())
   const prevSnapRef = useRef<HistorySnap | null>(null)
 
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void; onCancel?: () => void; suppressible?: boolean } | null>(null)
@@ -1215,6 +1219,7 @@ function App() {
       return { list: migrated, changed }
     }
     const data = await window.ipcRenderer.invoke('data:load') as AppData | null
+    changeTrackerRef.current = new ChangeTracker(data?.deletions ?? [])
     let items = data?.items ?? []
     let artists = data?.artists ?? []
     const itemsRes = await migrate(items)
@@ -1307,7 +1312,18 @@ function App() {
   useEffect(() => {
     if (!loaded) return
     void (async () => {
-      const res = await window.ipcRenderer.invoke('data:save', { items, collections, settings, artists: musicArtists, arcadeGames, smartLists, playlists }) as { ok?: boolean; rewrites?: { from: string; to: string }[] } | boolean
+      const now = Date.now()
+      const tracker = changeTrackerRef.current
+      const res = await window.ipcRenderer.invoke('data:save', {
+        items: tracker.track('item', items, now),
+        collections: tracker.track('collection', collections, now),
+        settings,
+        artists: tracker.track('artist', musicArtists, now),
+        arcadeGames: tracker.track('arcadeGame', arcadeGames, now),
+        smartLists: tracker.track('smartList', smartLists, now),
+        playlists: tracker.track('playlist', playlists, now),
+        deletions: tracker.deletions(now),
+      }) as { ok?: boolean; rewrites?: { from: string; to: string }[] } | boolean
       // Reflect main-process asset renames locally so <img src> resolves
       // to the new filename without a full reload.
       const rewrites = (typeof res === 'object' && res?.rewrites) || []
