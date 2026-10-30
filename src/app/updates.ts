@@ -13,3 +13,14 @@ export interface UpdateInfo {
   matchedAssetName?: string
   matchedAssetSha256?: string
 }
+
+// Progress of the in-app update, from download to install.
+export type DownloadState =
+  | { phase: 'idle' }
+  | { phase: 'downloading'; received: number; total: number }
+  | { phase: 'done'; path: string; size: number; verified: boolean }
+  | { phase: 'installing'; path: string }
+  | { phase: 'error'; message: string; path?: string }
+
+// Builds that `updates:apply` can install and restart on their own.
+export const AUTO_UPDATE_KINDS = new Set(['win-nsis', 'win-msi', 'win-portable', 'mac-arm64', 'mac-x64', 'linux-appimage', 'linux-deb', 'linux-rpm'])

@@ -29,14 +29,6 @@ import {
   assetSrc,
 } from './types'
 
-import {
-  getCategoryStats, getTopRated, getTopArtists, getTopStudios, getTopNetworks, getTopActors,
-  getTopGenres, getTopDirectors, getTopDevs, getTopPublishers, getTopPlatforms,
-  getTopMusicLabels, getTopMangaAuthors, getTopMangaArtists, getTopMagazines,
-  getMonthlyActivity, getAnimeEpisodesPerMonth, getSeriesEpisodesPerMonth,
-  getMoviesWatchedPerMonth, getMangaChaptersPerMonth, getMusicListensPerMonth,
-  getDistribution, getTimeInvested, formatHours,
-} from './insights/stats'
 // Detail modals + heavy pages are lazy-loaded so the initial bundle
 // stays lean; users only pay for a modal's JS on first open.
 import ItemCard from './ItemCard'
@@ -121,10 +113,6 @@ import {
   InsightsIcon, SettingsIcon, FolderIcon,
 } from './icons'
 
-import DistChart from './insights/DistChart'
-import Heatmap from './insights/Heatmap'
-import GenreHeatmap from './insights/GenreHeatmap'
-import BacklogChart from './insights/BacklogChart'
 import { pickImageToDataUrl, imageDropHandlers, assetBasename, downloadImageAsset } from './utils/files'
 // Side-effect import that seeds getFetchersFor() with every source.
 import './fetchers'
@@ -141,11 +129,16 @@ import { syncAiring, syncSeriesAiring, type AiringApi, type SeriesApi, type Tmdb
 import { aniListAnimePatch, aniListCover, aniListTitle, weekdayOfTimestamp, type AniListMedia } from './utils/anilist'
 import { useItemFormState } from './editor/useItemFormState'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
+import StatsView from './views/StatsView'
+import UpdateModal from './components/UpdateModal'
+import ShortcutsCheatsheet from './components/ShortcutsCheatsheet'
+import BrokenAssetsModal from './components/BrokenAssetsModal'
+import WelcomeModal from './components/WelcomeModal'
 import { resetForm as resetFormImpl, loadItemIntoForm as loadItemIntoFormImpl, type FormSetters } from './editor/formActions'
 import { applyPatchFieldsToForm } from './editor/applyPatch'
 
 import './App.css'
-import { getLanguage, locale, plural, setLanguage as applyUiLanguage, t, tk, type Language } from './i18n'
+import { getLanguage, plural, setLanguage as applyUiLanguage, t, tk, type Language } from './i18n'
 import {
   type Layout, type GroupBy, type SortBy, type FolderSort, type ArtistSort,
   getUniqueTags, groupItems, filterAndSort, sortOptionsFor, sortFolders,
@@ -162,7 +155,7 @@ import BehaviorSettings from './settings/BehaviorSettings'
 import LibrariesSettings from './settings/LibrariesSettings'
 import ShortcutsSettings from './settings/ShortcutsSettings'
 import IntegrationsSettings from './settings/IntegrationsSettings'
-import { APP_VERSION, type UpdateInfo } from './app/updates'
+import { APP_VERSION, AUTO_UPDATE_KINDS, type DownloadState, type UpdateInfo } from './app/updates'
 import type { ToolId } from './app/tools'
 import type { BrokenAsset } from './app/brokenAssets'
 import DataSettings from './settings/DataSettings'
@@ -185,8 +178,6 @@ interface AppData {
 // Date#getDay() index → the weekday values used by `airingDay`.
 const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
-// Builds that `updates:apply` can install and restart on their own.
-const AUTO_UPDATE_KINDS = new Set(['win-nsis', 'win-msi', 'win-portable', 'mac-arm64', 'mac-x64', 'linux-appimage', 'linux-deb', 'linux-rpm'])
 
 
 const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'calendar', 'playlists'])
@@ -461,12 +452,6 @@ function App() {
   const [updateCheckError, setUpdateCheckError] = useState<string | null>(null)
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false)
   const [updateInstallKind, setUpdateInstallKind] = useState<string>('unknown')
-  type DownloadState =
-    | { phase: 'idle' }
-    | { phase: 'downloading'; received: number; total: number }
-    | { phase: 'done'; path: string; size: number; verified: boolean }
-    | { phase: 'installing'; path: string }
-    | { phase: 'error'; message: string; path?: string }
   const [downloadState, setDownloadState] = useState<DownloadState>({ phase: 'idle' })
   const [updateModalOpen, setUpdateModalOpen] = useState(false)
 
@@ -2596,462 +2581,7 @@ function App() {
             )
           })()}
 
-          {specialView === 'stats' && (
-            <>
-              <div className="content-scroll">
-              {(() => {
-                const enabledCats = CATEGORIES.filter((c) => !settings.enabledCategories || settings.enabledCategories.includes(c.id))
-                const rows = enabledCats.map((c) => getTimeInvested(c.id, items.filter((i) => i.categoryId === c.id)))
-                const totalMinutes = rows.reduce((acc, r) => acc + r.minutes, 0)
-                return (
-                  <section className="time-invested">
-                    <header>
-                      <h3 className="insights-subheading">{t('Time invested')}</h3>
-                      <span className="time-invested-total">{t('{totalMinutes} across your libraries', { totalMinutes: formatHours(totalMinutes) })}</span>
-                    </header>
-                    <div className="time-invested-grid">
-                      {rows.filter((r) => r.minutes > 0 || (r.units && r.units.count > 0)).map((r) => {
-                        const cat = enabledCats.find((c) => c.id === r.categoryId)!
-                        return (
-                          <button key={r.categoryId} type="button" className={statsCategory === r.categoryId ? 'time-invested-tile active' : 'time-invested-tile'} onClick={() => setStatsCategory(cat.id)}>
-                            <span className="time-invested-icon"><CategoryIcon id={cat.id} /></span>
-                            <span className="time-invested-label">{cat.label}</span>
-                            <span className="time-invested-value">{r.minutes > 0 ? formatHours(r.minutes) : t('{count} {label}', { count: r.units!.count.toLocaleString(locale()), label: r.units!.label })}</span>
-                            {r.minutes > 0 && r.units && r.units.count > 0 && <span className="time-invested-sub">{r.units.count.toLocaleString(locale())} {r.units.label}</span>}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </section>
-                )
-              })()}
-              <h2 className="page-section-title stats-library-title"><CategoryIcon id={statsCategory} /> {CATEGORIES.find((c) => c.id === statsCategory)?.label}</h2>
-              <DistChart data={getDistribution(statsCategory, items.filter((i) => i.categoryId === statsCategory))} mode={chartMode} />
-
-              <Heatmap items={items.filter((i) => i.categoryId === statsCategory)} />
-
-              <div className="stats-bar">
-                {getCategoryStats(statsCategory, items.filter((i) => i.categoryId === statsCategory)).map((s) => (
-                  <div key={s.label} className="stat-pill">
-                    <span className="stat-value">{s.value}</span>
-                    <span className="stat-label">{s.label}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="insights-row">
-                <div className="insights-col">
-                  <h3 className="insights-subheading">{t('Completed per month')}</h3>
-                  <div className="bar-chart month-chart">
-                    {getMonthlyActivity(items.filter((i) => i.categoryId === statsCategory)).map((m) => (
-                      <div key={m.label} className="bar-row">
-                        <span className="bar-label">{m.label}</span>
-                        <div className="bar-track">
-                          <div className="bar-fill" style={{ width: `${Math.min(100, m.value * 20)}%`, background: 'var(--accent)' }} />
-                        </div>
-                        <span className="bar-value">{m.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="insights-col">
-                  <h3 className="insights-subheading">{t('Top rated')}</h3>
-                  <div className="top-rated-list">
-                    {getTopRated(items.filter((i) => i.categoryId === statsCategory)).length === 0 && <p className="hint">{t('No ratings yet.')}</p>}
-                    {getTopRated(items.filter((i) => i.categoryId === statsCategory)).map((i, idx) => (
-                      <div key={i.id} className="top-rated-row">
-                        <span className="top-rated-rank">#{idx + 1}</span>
-                        <span className="top-rated-title">{i.title}</span>
-                        <span className="top-rated-score">★ {i.rating}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {statsCategory === 'musica' && (
-                  <>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top artists')}</h3>
-                      <div className="top-rated-list">
-                        {getTopArtists(musicArtists, musicList).length === 0 && <p className="hint">{t('No artists with items yet.')}</p>}
-                        {getTopArtists(musicArtists, musicList).map((a, idx) => (
-                          <div key={a.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{a.name}</span>
-                            <span className="top-rated-score">{a.count} {a.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top genres')}</h3>
-                      <div className="top-rated-list">
-                        {getTopGenres(items.filter((i) => i.categoryId === 'musica')).length === 0 && <p className="hint">{t('No genres yet.')}</p>}
-                        {getTopGenres(items.filter((i) => i.categoryId === 'musica')).map((g, idx) => (
-                          <div key={g.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{g.name}</span>
-                            <span className="top-rated-score">{g.count} {g.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top labels')}</h3>
-                      <div className="top-rated-list">
-                        {getTopMusicLabels(items.filter((i) => i.categoryId === 'musica')).length === 0 && <p className="hint">{t('No labels yet.')}</p>}
-                        {getTopMusicLabels(items.filter((i) => i.categoryId === 'musica')).map((l, idx) => (
-                          <div key={l.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{l.name}</span>
-                            <span className="top-rated-score">{l.count} {l.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Listens per month')}</h3>
-                      <div className="bar-chart month-chart">
-                        {getMusicListensPerMonth(items.filter((i) => i.categoryId === 'musica')).map((m) => (
-                          <div key={m.label} className="bar-row">
-                            <span className="bar-label">{m.label}</span>
-                            <div className="bar-track">
-                              <div className="bar-fill" style={{ width: `${Math.min(100, m.value * 12)}%`, background: 'var(--accent)' }} />
-                            </div>
-                            <span className="bar-value">{m.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {statsCategory === 'anime' && (
-                  <>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Episodes watched per month')}</h3>
-                      <div className="bar-chart month-chart">
-                        {getAnimeEpisodesPerMonth(items.filter((i) => isAnimeLikeCategory(i.categoryId))).map((m) => (
-                          <div key={m.label} className="bar-row">
-                            <span className="bar-label">{m.label}</span>
-                            <div className="bar-track">
-                              <div className="bar-fill" style={{ width: `${Math.min(100, m.value * 4)}%`, background: 'var(--accent)' }} />
-                            </div>
-                            <span className="bar-value">{m.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top studios')}</h3>
-                      <div className="top-rated-list">
-                        {getTopStudios(items.filter((i) => isAnimeLikeCategory(i.categoryId))).length === 0 && <p className="hint">{t('No studios yet.')}</p>}
-                        {getTopStudios(items.filter((i) => isAnimeLikeCategory(i.categoryId))).map((s, idx) => (
-                          <div key={s.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{s.name}</span>
-                            <span className="top-rated-score">{s.count} {s.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {statsCategory === 'series' && (
-                  <>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Episodes watched per month')}</h3>
-                      <div className="bar-chart month-chart">
-                        {getSeriesEpisodesPerMonth(items.filter((i) => i.categoryId === 'series')).map((m) => (
-                          <div key={m.label} className="bar-row">
-                            <span className="bar-label">{m.label}</span>
-                            <div className="bar-track">
-                              <div className="bar-fill" style={{ width: `${Math.min(100, m.value * 4)}%`, background: 'var(--accent)' }} />
-                            </div>
-                            <span className="bar-value">{m.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top networks')}</h3>
-                      <div className="top-rated-list">
-                        {getTopNetworks(items.filter((i) => i.categoryId === 'series')).length === 0 && <p className="hint">{t('No networks yet.')}</p>}
-                        {getTopNetworks(items.filter((i) => i.categoryId === 'series')).map((n, idx) => (
-                          <div key={n.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{n.name}</span>
-                            <span className="top-rated-score">{n.count} {n.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top actors')}</h3>
-                      <div className="top-rated-list">
-                        {getTopActors(items.filter((i) => i.categoryId === 'series')).length === 0 && <p className="hint">{t('No actors yet.')}</p>}
-                        {getTopActors(items.filter((i) => i.categoryId === 'series')).map((a, idx) => (
-                          <div key={a.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{a.name}</span>
-                            <span className="top-rated-score">{a.count} {a.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {statsCategory === 'videojuegos' && (
-                  <>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top developers')}</h3>
-                      <div className="top-rated-list">
-                        {getTopDevs(items.filter((i) => i.categoryId === 'videojuegos')).length === 0 && <p className="hint">{t('No developers yet.')}</p>}
-                        {getTopDevs(items.filter((i) => i.categoryId === 'videojuegos')).map((d, idx) => (
-                          <div key={d.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{d.name}</span>
-                            <span className="top-rated-score">{d.count} {d.count === 1 ? 'game' : 'games'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top publishers')}</h3>
-                      <div className="top-rated-list">
-                        {getTopPublishers(items.filter((i) => i.categoryId === 'videojuegos')).length === 0 && <p className="hint">{t('No publishers yet.')}</p>}
-                        {getTopPublishers(items.filter((i) => i.categoryId === 'videojuegos')).map((p, idx) => (
-                          <div key={p.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{p.name}</span>
-                            <span className="top-rated-score">{p.count} {p.count === 1 ? 'game' : 'games'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top platforms')}</h3>
-                      <div className="top-rated-list">
-                        {getTopPlatforms(items.filter((i) => i.categoryId === 'videojuegos')).length === 0 && <p className="hint">{t('No platforms yet.')}</p>}
-                        {getTopPlatforms(items.filter((i) => i.categoryId === 'videojuegos')).map((p, idx) => (
-                          <div key={p.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{p.name}</span>
-                            <span className="top-rated-score">{p.count} {p.count === 1 ? 'game' : 'games'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top genres')}</h3>
-                      <div className="top-rated-list">
-                        {getTopGenres(items.filter((i) => i.categoryId === 'videojuegos')).length === 0 && <p className="hint">{t('No genres yet.')}</p>}
-                        {getTopGenres(items.filter((i) => i.categoryId === 'videojuegos')).map((g, idx) => (
-                          <div key={g.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{g.name}</span>
-                            <span className="top-rated-score">{g.count} {g.count === 1 ? 'game' : 'games'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {statsCategory === 'peliculas' && (
-                  <>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Movies watched per month')}</h3>
-                      <div className="bar-chart month-chart">
-                        {getMoviesWatchedPerMonth(items.filter((i) => i.categoryId === 'peliculas')).map((m) => (
-                          <div key={m.label} className="bar-row">
-                            <span className="bar-label">{m.label}</span>
-                            <div className="bar-track">
-                              <div className="bar-fill" style={{ width: `${Math.min(100, m.value * 12)}%`, background: 'var(--accent)' }} />
-                            </div>
-                            <span className="bar-value">{m.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top directors')}</h3>
-                      <div className="top-rated-list">
-                        {getTopDirectors(items.filter((i) => i.categoryId === 'peliculas')).length === 0 && <p className="hint">{t('No directors yet.')}</p>}
-                        {getTopDirectors(items.filter((i) => i.categoryId === 'peliculas')).map((d, idx) => (
-                          <div key={d.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{d.name}</span>
-                            <span className="top-rated-score">{d.count} {d.count === 1 ? 'movie' : 'movies'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top actors')}</h3>
-                      <div className="top-rated-list">
-                        {getTopActors(items.filter((i) => i.categoryId === 'peliculas')).length === 0 && <p className="hint">{t('No actors yet.')}</p>}
-                        {getTopActors(items.filter((i) => i.categoryId === 'peliculas')).map((a, idx) => (
-                          <div key={a.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{a.name}</span>
-                            <span className="top-rated-score">{a.count} {a.count === 1 ? 'movie' : 'movies'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top genres')}</h3>
-                      <div className="top-rated-list">
-                        {getTopGenres(items.filter((i) => i.categoryId === 'peliculas')).length === 0 && <p className="hint">{t('No genres yet.')}</p>}
-                        {getTopGenres(items.filter((i) => i.categoryId === 'peliculas')).map((g, idx) => (
-                          <div key={g.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{g.name}</span>
-                            <span className="top-rated-score">{g.count} {g.count === 1 ? 'movie' : 'movies'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {isMangaLike(statsCategory) && (
-                  <>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Chapters read per month')}</h3>
-                      <div className="bar-chart month-chart">
-                        {getMangaChaptersPerMonth(items.filter((i) => i.categoryId === statsCategory)).map((m) => (
-                          <div key={m.label} className="bar-row">
-                            <span className="bar-label">{m.label}</span>
-                            <div className="bar-track">
-                              <div className="bar-fill" style={{ width: `${Math.min(100, m.value * 4)}%`, background: 'var(--accent)' }} />
-                            </div>
-                            <span className="bar-value">{m.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top authors')}</h3>
-                      <div className="top-rated-list">
-                        {getTopMangaAuthors(items.filter((i) => i.categoryId === statsCategory)).length === 0 && <p className="hint">{t('No authors yet.')}</p>}
-                        {getTopMangaAuthors(items.filter((i) => i.categoryId === statsCategory)).map((a, idx) => (
-                          <div key={a.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{a.name}</span>
-                            <span className="top-rated-score">{a.count} {a.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top artists')}</h3>
-                      <div className="top-rated-list">
-                        {getTopMangaArtists(items.filter((i) => i.categoryId === statsCategory)).length === 0 && <p className="hint">{t('No artists yet.')}</p>}
-                        {getTopMangaArtists(items.filter((i) => i.categoryId === statsCategory)).map((a, idx) => (
-                          <div key={a.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{a.name}</span>
-                            <span className="top-rated-score">{a.count} {a.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="insights-col">
-                      <h3 className="insights-subheading">{t('Top magazines')}</h3>
-                      <div className="top-rated-list">
-                        {getTopMagazines(items.filter((i) => i.categoryId === statsCategory)).length === 0 && <p className="hint">{t('No magazines yet.')}</p>}
-                        {getTopMagazines(items.filter((i) => i.categoryId === statsCategory)).map((mg, idx) => (
-                          <div key={mg.name} className="top-rated-row">
-                            <span className="top-rated-rank">#{idx + 1}</span>
-                            <span className="top-rated-title">{mg.name}</span>
-                            <span className="top-rated-score">{mg.count} {mg.count === 1 ? 'item' : 'items'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-                {statsCategory === 'libros' && (() => {
-                  const books = items.filter((i) => i.categoryId === 'libros')
-                  const pagesPerMonth: { label: string; value: number }[] = (() => {
-                    const map: Record<string, number> = {}
-                    for (const b of books) {
-                      if (!b.finishedAt) continue
-                      const m = /^\d{4}-(\d{2})/.exec(b.finishedAt); if (!m) continue
-                      map[m[1]] = (map[m[1]] ?? 0) + parseInt(b.totalPages || '0', 10)
-                    }
-                    return Array.from({ length: 12 }, (_, i) => {
-                      const k = (i + 1).toString().padStart(2, '0')
-                      return { label: new Date(2000, i, 1).toLocaleString('en', { month: 'short' }), value: map[k] ?? 0 }
-                    })
-                  })()
-                  const tally = (getter: (b: typeof books[number]) => string[] | undefined) => {
-                    const m: Record<string, number> = {}
-                    for (const b of books) for (const v of getter(b) ?? []) m[v] = (m[v] ?? 0) + 1
-                    return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8)
-                  }
-                  const topAuthors = tally((b) => b.authors)
-                  const publishers: Record<string, number> = {}
-                  for (const b of books) if (b.publisher) publishers[b.publisher] = (publishers[b.publisher] ?? 0) + 1
-                  const topPublishers = Object.entries(publishers).sort((a, b) => b[1] - a[1]).slice(0, 8)
-                  const maxPages = Math.max(1, ...pagesPerMonth.map((m) => m.value))
-                  return (
-                    <>
-                      <div className="insights-col">
-                        <h3 className="insights-subheading">{t('Pages read per month')}</h3>
-                        <div className="bar-chart month-chart">
-                          {pagesPerMonth.map((m) => (
-                            <div key={m.label} className="bar-row">
-                              <span className="bar-label">{m.label}</span>
-                              <div className="bar-track">
-                                <div className="bar-fill" style={{ width: `${(m.value / maxPages) * 100}%`, background: 'var(--accent)' }} />
-                              </div>
-                              <span className="bar-value">{m.value}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="insights-col">
-                        <h3 className="insights-subheading">{t('Top authors')}</h3>
-                        <div className="top-rated-list">
-                          {topAuthors.length === 0 && <p className="hint">{t('No authors yet.')}</p>}
-                          {topAuthors.map(([name, count], idx) => (
-                            <div key={name} className="top-rated-row">
-                              <span className="top-rated-rank">#{idx + 1}</span>
-                              <span className="top-rated-title">{name}</span>
-                              <span className="top-rated-score">{count} {count === 1 ? 'book' : 'books'}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="insights-col">
-                        <h3 className="insights-subheading">{t('Top publishers')}</h3>
-                        <div className="top-rated-list">
-                          {topPublishers.length === 0 && <p className="hint">{t('No publishers yet.')}</p>}
-                          {topPublishers.map(([name, count], idx) => (
-                            <div key={name} className="top-rated-row">
-                              <span className="top-rated-rank">#{idx + 1}</span>
-                              <span className="top-rated-title">{name}</span>
-                              <span className="top-rated-score">{count} {count === 1 ? 'book' : 'books'}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  )
-                })()}
-              </div>
-
-              <GenreHeatmap items={items} enabledCategories={settings.enabledCategories} />
-              <BacklogChart items={items} enabledCategories={settings.enabledCategories} />
-              </div>
-            </>
-          )}
+          {specialView === 'stats' && <StatsView items={items} musicArtists={musicArtists} musicList={musicList} settings={settings} statsCategory={statsCategory} setStatsCategory={setStatsCategory} chartMode={chartMode} />}
 
           {specialView === 'home' && (
             <Suspense fallback={<div style={{ padding: 32 }} className="hint">{t('Loading…')}</div>}>
@@ -3409,91 +2939,7 @@ function App() {
         </div>
       </div>
 
-      {!settings.welcomeShown && items.length === 0 && loaded && (
-        <div className="modal-overlay">
-          <div className="modal-box welcome-modal">
-            <p className="modal-brand">{t('Welcome to Omnio')}</p>
-            {welcomeStep === 'libraries' ? (
-              <>
-                <p className="modal-message">
-                  {t('Which libraries do you want to enable? You can turn them on or off later in')}{' '}<b>{t('Settings → Libraries')}</b>.
-                </p>
-                <div className="library-toggle-list welcome-libs">
-                  {CATEGORIES.map((cat) => {
-                    const checked = welcomePicks[cat.id] ?? true
-                    return (
-                      <label key={cat.id} className="library-toggle-row">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => setWelcomePicks((p) => ({ ...p, [cat.id]: !checked }))}
-                        />
-                        <span className="library-toggle-icon"><CategoryIcon id={cat.id} /></span>
-                        <span>{cat.label}</span>
-                      </label>
-                    )
-                  })}
-                </div>
-                <div className="modal-actions" style={{ gap: 8 }}>
-                  <span style={{ marginRight: 'auto', fontSize: 12, color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>1 / 3</span>
-                  <button className="danger-solid" onClick={() => {
-                    const picked = CATEGORIES.filter((c) => welcomePicks[c.id] ?? true).map((c) => c.id)
-                    setSettings((s) => ({ ...s, enabledCategories: picked.length > 0 ? picked : CATEGORIES.map((c) => c.id) }))
-                    const firstEnabled = picked[0]
-                    if (firstEnabled) setActiveCategory(firstEnabled)
-                    setWelcomeStep('keys')
-                  }}>{t('Continue →')}</button>
-                </div>
-              </>
-            ) : welcomeStep === 'keys' ? (
-              <>
-                <p className="modal-message">
-                  {t('API keys for metadata sources — optional but they unlock the ↗ Fetch buttons in the editors. All free, keyless sources (AniList, MAL, Kitsu, MangaDex, MusicBrainz, OpenLibrary) work out of the box.')}
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span style={{ fontSize: 12, color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('SteamGridDB (game covers/banners/logos)')}</span>
-                    <input type="password" placeholder={t('Free key at steamgriddb.com/profile/preferences/api')} value={settings.sgdbApiKey ?? ''} onChange={(e) => setSettings((s) => ({ ...s, sgdbApiKey: e.target.value }))} />
-                  </label>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span style={{ fontSize: 12, color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('TMDb (movies + series)')}</span>
-                    <input type="password" placeholder={t('Free v3 key at themoviedb.org/settings/api')} value={settings.tmdbApiKey ?? ''} onChange={(e) => setSettings((s) => ({ ...s, tmdbApiKey: e.target.value }))} />
-                  </label>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span style={{ fontSize: 12, color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('IGDB (games full metadata) — Twitch Client ID + Secret')}</span>
-                    <input type="text" placeholder={t('Client ID (dev.twitch.tv/console/apps)')} value={settings.igdbClientId ?? ''} onChange={(e) => setSettings((s) => ({ ...s, igdbClientId: e.target.value }))} />
-                    <input type="password" placeholder={t('Client Secret')} value={settings.igdbClientSecret ?? ''} onChange={(e) => setSettings((s) => ({ ...s, igdbClientSecret: e.target.value }))} />
-                  </label>
-                </div>
-                <div className="modal-actions" style={{ gap: 8, marginTop: 16 }}>
-                  <span style={{ marginRight: 'auto', fontSize: 12, color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>2 / 3</span>
-                  <button className="secondary-btn" onClick={() => setWelcomeStep('libraries')}>{t('← Back')}</button>
-                  <button className="secondary-btn" onClick={() => setWelcomeStep('tips')}>{t('Skip →')}</button>
-                  <button className="danger-solid" onClick={() => setWelcomeStep('tips')}>{t('Continue →')}</button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="modal-message">
-                  {t('You\'re all set. A few tips to get started:')}
-                </p>
-                <ul className="welcome-tips">
-                  <li>{t('Pick a library from the Home dashboard.')}</li>
-                  <li>{t('Click')}{' '}<b>{t('+ Add')}</b>{' '}{t('or use')}{' '}<b>{t('↗ Fetch metadata')}</b>{' '}{t('in the editor to fill fields from AniList / TMDb / IGDB / etc.')}</li>
-                  <li>{t('Personalize theme, density, card fields and card zoom in')}{' '}<b>{t('Settings')}</b>.</li>
-                  <li>{t('Press')}{' '}<b>?</b>{' '}{t('anytime for the shortcuts cheatsheet ·')}{' '}<b>{t('Ctrl+K')}</b>{' '}{t('for global search ·')}{' '}<b>{t('F5')}</b>{' '}{t('to refresh.')}</li>
-                  <li>{t('Right-click any card for quick actions (open, edit, duplicate, move, delete).')}</li>
-                </ul>
-                <div className="modal-actions" style={{ gap: 8 }}>
-                  <span style={{ marginRight: 'auto', fontSize: 12, color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>3 / 3</span>
-                  <button className="secondary-btn" onClick={() => setWelcomeStep('keys')}>{t('← Back')}</button>
-                  <button className="danger-solid" onClick={() => setSettings((s) => ({ ...s, welcomeShown: true }))}>{t('Get started')}</button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {!settings.welcomeShown && items.length === 0 && loaded && <WelcomeModal settings={settings} setSettings={setSettings} welcomeStep={welcomeStep} setWelcomeStep={setWelcomeStep} welcomePicks={welcomePicks} setWelcomePicks={setWelcomePicks} setActiveCategory={setActiveCategory} />}
 
       {editingCollectionId && (
         <div className="modal-overlay" onClick={closeCollectionEditModal}>
@@ -3908,103 +3354,9 @@ function App() {
         />
       )}
 
-      {shortcutsOpen && (
-        <div className="modal-overlay" onClick={() => setShortcutsOpen(false)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620, width: '90vw' }}>
-            <div className="modal-header">
-              <h2>{t('Keyboard shortcuts')}</h2>
-              <button type="button" className="panel-close" onClick={() => setShortcutsOpen(false)}>✕</button>
-            </div>
-            <div className="modal-body">
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px 32px' }}>
-                {[
-                  { section: t('Navigation'), rows: [
-                    ['Ctrl+K', t('Global search across every library')],
-                    ['Ctrl+F', t('Search inside the current library')],
-                    ['F5', t('Refresh the library from disk')],
-                    ['?', t('Show this cheatsheet')],
-                    [t('Esc'), t('Close any open modal, panel or detail view')],
-                  ]},
-                  { section: t('Editing'), rows: [
-                    ['Ctrl+Z', t('Undo the last change')],
-                    ['Ctrl+Shift+Z', t('Redo')],
-                    ['Ctrl+Y', t('Redo (alt)')],
-                  ]},
-                  { section: t('Selection'), rows: [
-                    ['Shift+click', t('Toggle multi-select on a card')],
-                    [t('Click'), t('When any card is selected, single click toggles too')],
-                  ]},
-                  { section: t('Detail views'), rows: [
-                    [t('Edit'), t('Opens the full editor pre-filled with the item')],
-                    [t('Duplicate'), t('Creates a "(Copy)" of the current item')],
-                  ]},
-                ].map((g) => (
-                  <div key={g.section}>
-                    <h3 style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-dim)', marginBottom: 8 }}>{g.section}</h3>
-                    <table style={{ width: '100%', fontSize: 13 }}>
-                      <tbody>
-                        {g.rows.map(([k, d]) => (
-                          <tr key={k}>
-                            <td style={{ padding: '4px 0', width: 130 }}>
-                              <kbd style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 4, padding: '2px 6px', fontFamily: 'var(--font-mono)', fontSize: 11 }}>{k}</kbd>
-                            </td>
-                            <td style={{ padding: '4px 0', color: 'var(--text-dim)' }}>{d}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {shortcutsOpen && <ShortcutsCheatsheet setShortcutsOpen={setShortcutsOpen} />}
 
-      {brokenAssetsOpen && (
-        <div className="modal-overlay" onClick={() => setBrokenAssetsOpen(false)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, width: '90vw', maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
-            <div className="modal-header">
-              <h2>{t('Broken cover audit')}</h2>
-              <button type="button" className="panel-close" onClick={() => setBrokenAssetsOpen(false)}>✕</button>
-            </div>
-            <div className="modal-body" style={{ overflowY: 'auto' }}>
-              {brokenAssets.length === 0 ? (
-                <p className="hint">{t('No broken references. Every asset path in your library resolves to a real file on disk.')}</p>
-              ) : (
-                <>
-                  <p className="hint">{plural(brokenAssets.length, '{n} reference point to a file that no longer exists. Click', '{n} references point to a file that no longer exists. Click')}{' '}<strong>{t('Clear')}</strong>{' '}{t('to blank the field — the item updates live, no reload needed. Then re-open the item and re-fetch cleanly.')}</p>
-                  <div className="settings-actions" style={{ marginBottom: 12 }}>
-                    <button type="button" className="secondary-btn" onClick={() => {
-                      brokenAssets.forEach((b) => applyClearedRefLocally(b))
-                      const n = brokenAssets.length
-                      setBrokenAssets([])
-                      setToast(plural(n, 'Cleared {n} reference', 'Cleared {n} references'))
-                    }}>{t('Clear all {brokenAssets}', { brokenAssets: brokenAssets.length })}</button>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {brokenAssets.map((b, i) => (
-                      <div key={`${b.itemId}-${b.field}-${i}`} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 12px', background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 600 }}>{b.itemTitle}</div>
-                          <div className="hint" style={{ margin: 0, fontSize: 12 }}>
-                            <code>{b.category}</code> · {b.field} · <code style={{ opacity: 0.7 }}>{b.rel}</code>
-                          </div>
-                        </div>
-                        <button type="button" className="secondary-btn" onClick={() => {
-                          applyClearedRefLocally(b)
-                          setBrokenAssets((list) => list.filter((_, j) => j !== i))
-                          setToast(t('Reference cleared'))
-                        }}>{t('Clear')}</button>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {brokenAssetsOpen && <BrokenAssetsModal brokenAssets={brokenAssets} setBrokenAssets={setBrokenAssets} setBrokenAssetsOpen={setBrokenAssetsOpen} applyClearedRefLocally={applyClearedRefLocally} setToast={setToast} />}
 
       <BulkActionBar
         items={items}
@@ -4463,61 +3815,7 @@ function App() {
       />
 
 
-      {updateModalOpen && updateInfo && (
-        <div className="modal-overlay" onClick={() => downloadState.phase !== 'downloading' && downloadState.phase !== 'installing' && setUpdateModalOpen(false)}>
-          <div className="modal-box" style={{ width: 440 }} onClick={(e) => e.stopPropagation()}>
-            <p className="modal-brand">{t('Update to Omnio {latest}', { latest: updateInfo.latest })}</p>
-            {downloadState.phase === 'downloading' && (() => {
-              const pct = downloadState.total > 0 ? Math.floor((downloadState.received / downloadState.total) * 100) : 0
-              const mb = (n: number) => (n / (1024 * 1024)).toFixed(1)
-              return (
-                <>
-                  <p className="modal-message">{t('Downloading {matchedAssetName}…', { matchedAssetName: updateInfo.matchedAssetName })}</p>
-                  <div className="update-progress"><div className="update-progress-bar" style={{ width: `${pct}%` }} /></div>
-                  <p className="hint" style={{ marginTop: 8 }}>
-                    {t('{received} MB{value} · {pct}%', { received: mb(downloadState.received), value: downloadState.total > 0 ? ` ${t('/ {total} MB', { total: mb(downloadState.total) })}` : '', pct: pct })}
-                  </p>
-                </>
-              )
-            })()}
-            {downloadState.phase === 'done' && (() => {
-              const auto = downloadState.verified && AUTO_UPDATE_KINDS.has(updateInstallKind)
-              return (
-                <>
-                  <p className="modal-message">
-                    {auto ? t('Download complete and verified. Omnio will close, install the update and open again.') : downloadState.verified ? t('Download complete. This build can\'t update itself, so open the file from its folder to install it.') : t('Download complete, but it couldn\'t be verified, so Omnio won\'t install it on its own. You can open it from its folder.')}
-                  </p>
-                  {auto && updateInstallKind === 'win-msi' && <p className="hint">{t('Windows may ask for permission once.')}</p>}
-                  {auto && (updateInstallKind === 'linux-deb' || updateInstallKind === 'linux-rpm') && <p className="hint">{t('Linux will ask for your password to install the package.')}</p>}
-                  <div className="modal-actions">
-                    <button className="ghost" onClick={() => setUpdateModalOpen(false)}>{t('Later')}</button>
-                    <button className="primary" onClick={finalizeUpdate}>{auto ? t('Install and restart') : t('Show in folder')}</button>
-                  </div>
-                </>
-              )
-            })()}
-            {downloadState.phase === 'installing' && (
-              <p className="modal-message">{t('Installing… Omnio will open again in a moment.')}</p>
-            )}
-            {downloadState.phase === 'error' && (() => {
-              const failedPath = downloadState.path
-              return (
-                <>
-                  <p className="modal-message" style={{ color: 'var(--danger)' }}>
-                    {failedPath ? t('The update couldn\'t be installed: {message}', { message: downloadState.message }) : t('Download failed: {message}', { message: downloadState.message })}
-                  </p>
-                  <div className="modal-actions">
-                    <button className="ghost" onClick={() => setUpdateModalOpen(false)}>{t('Close')}</button>
-                    {failedPath
-                      ? <button className="primary" onClick={() => { void invoke('updates:reveal', failedPath); setUpdateModalOpen(false) }}>{t('Show in folder')}</button>
-                      : <button className="primary" onClick={startAssistedDownload}>{t('Retry')}</button>}
-                  </div>
-                </>
-              )
-            })()}
-          </div>
-        </div>
-      )}
+      {updateModalOpen && updateInfo && <UpdateModal updateInfo={updateInfo} downloadState={downloadState} updateInstallKind={updateInstallKind} setUpdateModalOpen={setUpdateModalOpen} startAssistedDownload={startAssistedDownload} finalizeUpdate={finalizeUpdate} />}
 
       {alertMsg && (
         <div className="modal-overlay">
