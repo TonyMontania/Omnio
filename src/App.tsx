@@ -21,7 +21,6 @@ import {
   DEFAULT_MOVIE_FIELDS,
   DEFAULT_BOOK_FIELDS,
   DEFAULT_VN_FIELDS,
-  BAND_STATUS_OPTIONS,
 } from './types'
 
 import {
@@ -68,7 +67,6 @@ import { PLUGINS } from './plugins/registry'
 import type { PluginDef, PluginPageMeta } from './plugins/registry'
 import { subscribePluginCounts } from './plugins/counts'
 const ArtistDetailView  = lazy(() => import('./ArtistDetailView'))
-const ArtistImagePicker = lazy(() => import('./ArtistImagePicker'))
 import { ChangeTracker, type Tombstone } from './utils/changeTracker'
 import { limitGroups, useProgressiveList } from './utils/useProgressiveList'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
@@ -113,13 +111,10 @@ import {
   InsightsIcon, SettingsIcon, FolderIcon,
 } from './icons'
 
-import { pickImageToDataUrl, imageDropHandlers, assetBasename, downloadImageAsset } from './utils/files'
+import { pickImageToDataUrl, assetBasename, downloadImageAsset } from './utils/files'
 // Side-effect import that seeds getFetchersFor() with every source.
 import './fetchers'
 import { getFetchersFor } from './fetchers/registry'
-import ConcertLogEditor from './components/editors/ConcertLogEditor'
-import TagEditor from './components/editors/TagEditor'
-import BandMembersEditor from './components/editors/BandMembersEditor'
 import FiltersDropdown from './components/editors/FiltersDropdown'
 import { invoke } from './utils/ipc'
 import { buildItemFromForm as buildItemFromFormImpl } from './editor/buildItemFromForm'
@@ -129,6 +124,7 @@ import { syncAiring, syncSeriesAiring, type AiringApi, type SeriesApi, type Tmdb
 import { aniListAnimePatch, aniListCover, aniListTitle, weekdayOfTimestamp, type AniListMedia } from './utils/anilist'
 import { useItemFormState } from './editor/useItemFormState'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
+import ArtistEditorPanel, { type ArtistEditorTab } from './editor/ArtistEditorPanel'
 import StatsView from './views/StatsView'
 import UpdateModal from './components/UpdateModal'
 import ShortcutsCheatsheet from './components/ShortcutsCheatsheet'
@@ -338,7 +334,7 @@ function App() {
   const [viewingArtist, setViewingArtist] = useState<MusicArtist | null>(null)
   const [artistPanelOpen, setArtistPanelOpen] = useState(false)
   const [editingArtistId, setEditingArtistId] = useState<string | null>(null)
-  const [artistEditorTab, setArtistEditorTab] = useState<'overview' | 'details' | 'members' | 'concerts'>('overview')
+  const [artistEditorTab, setArtistEditorTab] = useState<ArtistEditorTab>('overview')
   const [artistNameField, setArtistNameField] = useState('')
   const [artistPhotoField, setArtistPhotoField] = useState('')
   const [artistImageSearch, setArtistImageSearch] = useState<'photo' | 'banner' | null>(null)
@@ -3002,130 +2998,7 @@ function App() {
         </Suspense>
       )}
 
-      {artistPanelOpen && (
-        // No overlay-click dismiss — matches other editors; Esc still closes.
-        <div className="modal-overlay">
-          <div className="modal-panel artist-editor-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, width: '94vw', maxHeight: '88vh' }}>
-            <div className="modal-header">
-              <h2>{t('Edit Artist')}</h2>
-              <button type="button" className="panel-close" onClick={closeArtistPanel}>✕</button>
-            </div>
-            <div className="editor-tabs-bar" role="tablist">
-              {(['overview', 'details', 'members', 'concerts'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  className={artistEditorTab === tab ? 'editor-tab active' : 'editor-tab'}
-                  onClick={() => setArtistEditorTab(tab)}
-                >{tab.charAt(0).toUpperCase() + tab.slice(1)}</button>
-              ))}
-            </div>
-            <div className="modal-body">
-              <div className="form">
-                {artistEditorTab === 'overview' && (
-                  <>
-                    <div className="field-group">
-                      <label>{t('Name')}</label>
-                      <input value={artistNameField} onChange={(e) => setArtistNameField(e.target.value)} />
-                    </div>
-                    <div className="field-group image-drop" {...imageDropHandlers(setArtistPhotoField)}>
-                      <label>{t('Photo')}</label>
-                      <input
-                        placeholder={artistPhotoField.startsWith('data:') ? t('Image uploaded from your PC') : t('Image URL · drop here to upload')}
-                        value={artistPhotoField.startsWith('data:') ? '' : artistPhotoField}
-                        onChange={(e) => setArtistPhotoField(e.target.value)}
-                      />
-                      <div className="upload-row">
-                        <button type="button" className="upload-btn" onClick={() => artistPhotoFileInputRef.current?.click()}>{t('Upload from PC')}</button>
-                        <button type="button" className="upload-btn" onClick={() => setArtistImageSearch('photo')}>{t('Search online')}</button>
-                        {artistPhotoField && <button type="button" className="upload-btn clear" onClick={() => setArtistPhotoField('')}>{t('Clear')}</button>}
-                      </div>
-                      <input type="file" accept="image/*" ref={artistPhotoFileInputRef} style={{ display: 'none' }} onChange={handleArtistPhotoFile} />
-                    </div>
-                    <div className="field-group image-drop" {...imageDropHandlers(setArtistBannerField)}>
-                      <label>{t('Banner image')}</label>
-                      <input
-                        placeholder={artistBannerField.startsWith('data:') ? t('Image uploaded from your PC') : t('Image URL · drop here to upload')}
-                        value={artistBannerField.startsWith('data:') ? '' : artistBannerField}
-                        onChange={(e) => setArtistBannerField(e.target.value)}
-                      />
-                      <div className="upload-row">
-                        <button type="button" className="upload-btn" onClick={() => artistBannerFileInputRef.current?.click()}>{t('Upload from PC')}</button>
-                        <button type="button" className="upload-btn" onClick={() => setArtistImageSearch('banner')}>{t('Search online')}</button>
-                        {artistBannerField && <button type="button" className="upload-btn clear" onClick={() => setArtistBannerField('')}>{t('Clear')}</button>}
-                      </div>
-                      <input type="file" accept="image/*" ref={artistBannerFileInputRef} style={{ display: 'none' }} onChange={handleArtistBannerFile} />
-                    </div>
-                    {artistImageSearch && (
-                      <Suspense fallback={null}>
-                        <ArtistImagePicker
-                          artistName={artistNameField.trim()}
-                          target={artistImageSearch}
-                          onPick={artistImageSearch === 'photo' ? setArtistPhotoField : setArtistBannerField}
-                          onClose={() => setArtistImageSearch(null)}
-                        />
-                      </Suspense>
-                    )}
-                  </>
-                )}
-                {artistEditorTab === 'details' && (
-                  <>
-                    <div className="field-group">
-                      <label>{t('Origin')}</label>
-                      <input value={artistOrigin} onChange={(e) => setArtistOrigin(e.target.value)} placeholder={t('e.g. London, England')} />
-                    </div>
-                    <div className="field-row">
-                      <div className="field-group">
-                        <label>{t('Status')}</label>
-                        <select value={artistBandStatus} onChange={(e) => setArtistBandStatus(e.target.value as BandStatus | '')}>
-                          <option value="">{t('Unspecified')}</option>
-                          {BAND_STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                        </select>
-                      </div>
-                      <div className="field-group">
-                        <label>{t('Years active')}</label>
-                        <div className="field-row">
-                          <input value={artistActiveFrom} onChange={(e) => setArtistActiveFrom(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder={t('From')} />
-                          <input value={artistActiveTo} onChange={(e) => setArtistActiveTo(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder={t('To')} />
-                        </div>
-                      </div>
-                    </div>
-                    <TagEditor
-                      label={t('Genres')}
-                      placeholder={t('Add genre')}
-                      tags={artistGenres}
-                      onAdd={(g) => setArtistGenres((prev) => prev.includes(g) ? prev : [...prev, g])}
-                      onRemove={(i) => setArtistGenres((prev) => prev.filter((_, idx) => idx !== i))}
-                    />
-                    <TagEditor
-                      label={t('Labels')}
-                      placeholder={t('Add record label')}
-                      tags={artistLabels}
-                      onAdd={(l) => setArtistLabels((prev) => prev.includes(l) ? prev : [...prev, l])}
-                      onRemove={(i) => setArtistLabels((prev) => prev.filter((_, idx) => idx !== i))}
-                    />
-                  </>
-                )}
-                {artistEditorTab === 'members' && (
-                  <div className="field-group">
-                    <label>{t('Members')}</label>
-                    <BandMembersEditor members={artistMembers} onChange={setArtistMembers} />
-                  </div>
-                )}
-                {artistEditorTab === 'concerts' && (
-                  <ConcertLogEditor entries={artistConcerts} onChange={setArtistConcerts} />
-                )}
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button type="button" className="danger-btn" onClick={() => { const id = editingArtistId!; closeArtistPanel(); handleDeleteArtist(id) }} style={{ marginRight: 'auto' }}>{t('Delete')}</button>
-              <button type="button" className="ghost-btn" onClick={closeArtistPanel}>{t('Cancel')}</button>
-              <button type="button" className="primary-btn" onClick={handleSaveArtistEdit}>{t('Save changes')}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {artistPanelOpen && <ArtistEditorPanel editingArtistId={editingArtistId} artistEditorTab={artistEditorTab} setArtistEditorTab={setArtistEditorTab} artistNameField={artistNameField} setArtistNameField={setArtistNameField} artistPhotoField={artistPhotoField} setArtistPhotoField={setArtistPhotoField} artistBannerField={artistBannerField} setArtistBannerField={setArtistBannerField} artistImageSearch={artistImageSearch} setArtistImageSearch={setArtistImageSearch} artistOrigin={artistOrigin} setArtistOrigin={setArtistOrigin} artistBandStatus={artistBandStatus} setArtistBandStatus={setArtistBandStatus} artistGenres={artistGenres} setArtistGenres={setArtistGenres} artistActiveFrom={artistActiveFrom} setArtistActiveFrom={setArtistActiveFrom} artistActiveTo={artistActiveTo} setArtistActiveTo={setArtistActiveTo} artistLabels={artistLabels} setArtistLabels={setArtistLabels} artistMembers={artistMembers} setArtistMembers={setArtistMembers} artistConcerts={artistConcerts} setArtistConcerts={setArtistConcerts} artistPhotoFileInputRef={artistPhotoFileInputRef} artistBannerFileInputRef={artistBannerFileInputRef} handleArtistPhotoFile={handleArtistPhotoFile} handleArtistBannerFile={handleArtistBannerFile} closeArtistPanel={closeArtistPanel} handleSaveArtistEdit={handleSaveArtistEdit} handleDeleteArtist={handleDeleteArtist} />}
 
       <GlobalSearch
         open={searchOpen}
