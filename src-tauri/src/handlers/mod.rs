@@ -9,5 +9,6 @@ pub mod install_scan;
 pub mod notify;
 pub mod plugins;
 pub mod storage;
+pub mod sync;
 pub mod system;
 pub mod updates;

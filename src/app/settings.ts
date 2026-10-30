@@ -69,6 +69,11 @@ export interface Settings {
   // "Rating" stays as your preference in Games without leaking into Music.
   categorySortModes?: Record<string, string>
   rememberCategorySort?: boolean
+  // PC side of phone sync: whether this PC accepts syncs, and the code
+  // the phone has to send. Never synced itself (settings stay per device).
+  syncServer?: { enabled: boolean; code: string }
+  // Phone side: the PC last synced with.
+  syncRemote?: { address: string; code: string; name?: string; lastSyncAt?: number }
   // Card-grid zoom. sm = denser, md = default, lg / xl = bigger covers.
   // Applies globally so every library respects the same preference.
   cardZoom?: 'sm' | 'md' | 'lg' | 'xl'

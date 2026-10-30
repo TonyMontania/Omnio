@@ -10,7 +10,7 @@
 // actions, or via the "skip" button.
 
 import { CATEGORIES } from './categories'
-import { DownloadIcon, KeyIcon, PlusIcon } from './icons'
+import { DownloadIcon, KeyIcon, PlusIcon, SyncIcon } from './icons'
 import type { CategoryId } from './types/items'
 import { t } from './i18n'
 
@@ -19,9 +19,11 @@ interface Props {
   onAddFirst: (categoryId: CategoryId) => void
   onOpenIntegrations: () => void
   onDismiss: () => void
+  /** Phone only: bring the library over from Omnio on a PC. */
+  onSyncFromPc?: () => void
 }
 
-export default function FirstRunWizard({ onImport, onAddFirst, onOpenIntegrations, onDismiss }: Props) {
+export default function FirstRunWizard({ onImport, onAddFirst, onOpenIntegrations, onDismiss, onSyncFromPc }: Props) {
   return (
     <div className="modal-overlay first-run-overlay" onClick={onDismiss}>
       <div className="modal-panel first-run-panel" onClick={(e) => e.stopPropagation()}>
@@ -34,6 +36,14 @@ export default function FirstRunWizard({ onImport, onAddFirst, onOpenIntegration
         </div>
 
         <div className="first-run-cards">
+          {onSyncFromPc && (
+            <button type="button" className="first-run-card" onClick={onSyncFromPc}>
+              <div className="first-run-card-icon"><SyncIcon size={18} /></div>
+              <h3>{t('Bring your library from your PC')}</h3>
+              <p>{t('Already use Omnio on a computer? Sync this phone with it over your Wi-Fi. Or skip this and use Omnio on this phone on its own.')}</p>
+            </button>
+          )}
+
           <button type="button" className="first-run-card" onClick={onImport}>
             <div className="first-run-card-icon"><DownloadIcon size={18} /></div>
             <h3>{t('Import an existing library')}</h3>

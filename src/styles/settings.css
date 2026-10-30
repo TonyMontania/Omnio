@@ -436,3 +436,11 @@
 }
 .settings-form .field-group > :is(.pills, .yesno) > .pill:hover { color: var(--text); background: none; }
 .settings-form .field-group > :is(.pills, .yesno) > .pill.active { background: var(--surface-hover); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--border); }
+
+/* Settings → Sync: the code and address the phone needs. */
+.sync-pair { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.sync-pair > div { display: flex; flex-direction: column; gap: 4px; }
+.sync-pair-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); }
+.sync-pair-value { font-family: var(--font-mono); font-size: 26px; font-weight: 600; letter-spacing: .08em; color: var(--accent); }
+.sync-pair-value.small { font-size: 16px; letter-spacing: .02em; color: var(--text); padding-top: 8px; }
+.sync-error { color: var(--danger); }

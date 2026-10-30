@@ -147,6 +147,10 @@ pub fn run() {
             handlers::fetchers::anilist_season,
             handlers::fetchers::vndb_user_list,
             handlers::notify::notify_desktop,
+            handlers::sync::sync_server_set,
+            handlers::sync::sync_discover,
+            handlers::sync::sync_remote,
+            handlers::sync::sync_assets,
             // Plugin sandbox — generic infra for locally-installed
             // renderer overlays under `src/categories/<slug>/`.
             handlers::install_scan::install_scan,

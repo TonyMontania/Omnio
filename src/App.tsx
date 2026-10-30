@@ -46,6 +46,9 @@ import LibraryPickerModal from './components/LibraryPickerModal'
 import PlaylistPickerModal from './components/PlaylistPickerModal'
 import ImageLightbox from './components/ImageLightbox'
 import FirstRunWizard from './FirstRunWizard'
+import SyncSettings from './settings/SyncSettings'
+import { useSyncServer } from './hooks/useSyncServer'
+import { isPhoneApp } from './sync/syncWithPc'
 import Toast from './Toast'
 import BulkActionBar from './BulkActionBar'
 import Sidebar from './Sidebar'
@@ -97,7 +100,7 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
-  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
+  SyncIcon, ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
   PaletteIcon, GearIcon, StackIcon, KeyboardIcon, ArchiveIcon, LinkIcon, WrenchIcon,
 } from './icons'
 
@@ -317,7 +320,7 @@ function App() {
     [unlockedPluginDefs, settings.hiddenPlugins],
   )
   const [viewing, setViewing] = useState<AnyItem | null>(null)
-  const [settingsTab, setSettingsTab] = useState<'appearance' | 'behavior' | 'libraries' | 'cards' | 'customFields' | 'shortcuts' | 'data' | 'integrations' | 'maintenance'>('appearance')
+  const [settingsTab, setSettingsTab] = useState<'appearance' | 'behavior' | 'libraries' | 'cards' | 'customFields' | 'shortcuts' | 'data' | 'sync' | 'integrations' | 'maintenance'>('appearance')
   const [welcomeStep, setWelcomeStep] = useState<'libraries' | 'keys' | 'tips'>('libraries')
   const [welcomePicks, setWelcomePicks] = useState<Record<string, boolean>>({})
   const [statsCategory, setStatsCategory] = useState<CategoryId>(CATEGORIES[0].id)
@@ -394,6 +397,10 @@ function App() {
   const importInputRef = useRef<HTMLInputElement>(null)
   const [chartMode, setChartMode] = useState<'pie' | 'bar'>('pie')
   const { toast, setToast } = useToast()
+  // A phone wrote a merged library to this PC: show it.
+  const syncServerInfo = useSyncServer(loaded, settings.syncServer, () => {
+    void loadFromDisk({ applySettings: false }).then(() => setToast(t('Library synced with your phone')))
+  })
   const [dupOpen, setDupOpen] = useState(false)
   const [brokenAssetsOpen, setBrokenAssetsOpen] = useState(false)
   const [genreNormalizerOpen, setGenreNormalizerOpen] = useState(false)
@@ -2152,6 +2159,7 @@ function App() {
                 <button className={settingsTab === 'shortcuts' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('shortcuts')}><span className="settings-nav-icon"><KeyboardIcon /></span>{t('Keyboard shortcuts')}</button>
                 <div className="settings-nav-group-label">{t('Data')}</div>
                 <button className={settingsTab === 'data' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('data')}><span className="settings-nav-icon"><ArchiveIcon /></span>{t('Backup, import & export')}</button>
+                <button className={settingsTab === 'sync' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('sync')}><span className="settings-nav-icon"><SyncIcon /></span>{t('Sync')}</button>
                 <button className={settingsTab === 'integrations' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('integrations')}><span className="settings-nav-icon"><LinkIcon /></span>{t('Integrations & network')}</button>
                 <button className={settingsTab === 'maintenance' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('maintenance')}><span className="settings-nav-icon"><WrenchIcon /></span>{t('Maintenance & about')}</button>
               </aside>
@@ -2170,6 +2178,8 @@ function App() {
                 {settingsTab === 'shortcuts' && <ShortcutsSettings settings={settings} setSettings={setSettings} />}
 
                 {settingsTab === 'data' && <DataSettings pickFolder={pickFolder} settings={settings} setSettings={setSettings} items={items} musicArtists={musicArtists} smartLists={smartLists} setSmartLists={setSmartLists} setToast={setToast} askConfirm={askConfirm} exportScope={exportScope} setExportScope={setExportScope} exporting={exporting} setExporting={setExporting} includeKeysInExport={includeKeysInExport} setIncludeKeysInExport={setIncludeKeysInExport} handleExport={handleExport} handleImportBackup={handleImportBackup} handleImportFile={handleImportFile} importInputRef={importInputRef} settingsFileInputRef={settingsFileInputRef} saveExportInApp={saveExportInApp} openTool={openTool} />}
+
+                {settingsTab === 'sync' && <SyncSettings settings={settings} setSettings={setSettings} setToast={setToast} serverInfo={syncServerInfo} reloadLibrary={() => loadFromDisk({ applySettings: false })} />}
 
                 {settingsTab === 'integrations' && <IntegrationsSettings settings={settings} setSettings={setSettings} setToast={setToast} setApiGuide={setApiGuide} updateInfo={updateInfo} updateCheckState={updateCheckState} updateCheckError={updateCheckError} runUpdateCheck={runUpdateCheck} startAssistedDownload={startAssistedDownload} />}
 
@@ -3031,6 +3041,7 @@ function App() {
         <FirstRunWizard
           onImport={() => { setSettings((s) => ({ ...s, welcomeShown: true })); setSpecialView('settings') }}
           onOpenIntegrations={() => { setSettings((s) => ({ ...s, welcomeShown: true })); setSpecialView('settings') }}
+          onSyncFromPc={isPhoneApp() ? () => { setSettings((s) => ({ ...s, welcomeShown: true })); setSettingsTab('sync'); setSpecialView('settings') } : undefined}
           onAddFirst={(cat) => { setSettings((s) => ({ ...s, welcomeShown: true })); switchCategory(cat); setTimeout(() => openAddPanel(), 0) }}
           onDismiss={() => setSettings((s) => ({ ...s, welcomeShown: true }))}
         />

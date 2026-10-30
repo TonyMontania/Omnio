@@ -29,6 +29,12 @@
   margin-top: -6px; background: var(--accent); color: var(--bg);
 }
 
+/* While typing, the keyboard needs the room more than the bar does. */
+:root:has(input:focus, textarea:focus, [contenteditable="true"]:focus) .app[data-layout="mobile"] {
+  --mobile-nav-h: 0px;
+}
+:root:has(input:focus, textarea:focus, [contenteditable="true"]:focus) .app[data-layout="mobile"] .mobile-nav { display: none; }
+
 /* ---- Menu: the sidebar slides in from the left ---- */
 .mobile-drawer {
   position: fixed; top: var(--titlebar-h, 0px); left: 0; bottom: var(--mobile-nav-h); z-index: 790;
@@ -123,7 +129,7 @@
 
 /* ---- Settings: section list scrolls sideways above the content ---- */
 .app[data-layout="mobile"] .settings-layout {
-  grid-template-columns: minmax(0, 1fr); gap: 12px; margin: -12px -12px 0; padding: 12px;
+  grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; margin: -12px -12px 0; padding: 12px;
 }
 .app[data-layout="mobile"] .settings-sidebar {
   position: static; display: flex; flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none;

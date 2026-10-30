@@ -83,6 +83,9 @@ mime_guess = "2"
 # `omnio-asset://games/cover/Metro%202033.jpg` → `games/cover/Metro 2033.jpg`.
 urlencoding = "2"
 
+# Small blocking HTTP server for PC <-> phone sync on the local network.
+tiny_http = "0.12"
+
 # Cross-platform "well-known" folders (Home / Desktop / Downloads / …)
 # used by fs_common_locations for the in-app file picker's sidebar.
 dirs = "5"

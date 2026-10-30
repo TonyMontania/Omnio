@@ -439,3 +439,12 @@ export function TrashIcon({ size = 16 }: { size?: number }) {
     </Icon>
   )
 }
+
+export function SyncIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path d="M19.5 9A8 8 0 0 0 5.2 7.2L4 8.5M4.5 15a8 8 0 0 0 14.3 1.8L20 15.5" />
+      <path d="M4 4v4.5h4.5M20 20v-4.5h-4.5" />
+    </Icon>
+  )
+}
