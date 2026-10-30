@@ -105,6 +105,7 @@ const ArtistDetailView  = lazy(() => import('./ArtistDetailView'))
 const ArtistImagePicker = lazy(() => import('./ArtistImagePicker'))
 import ReleaseNotes from './components/ReleaseNotes'
 import { ChangeTracker, type Tombstone } from './utils/changeTracker'
+import { limitGroups, useProgressiveList } from './utils/useProgressiveList'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
 const DetailModalRouter = lazy(() => import('./components/DetailModalRouter'))
 const DuplicatesModal   = lazy(() => import('./DuplicatesModal'))
@@ -1668,6 +1669,10 @@ function App() {
     },
     [scopedItems, search, filterTags, filterStatus, statusFilter, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree, activeSmartList],
   )
+  // Long libraries draw a page of cards at a time; changing the view
+  // starts again from the top, editing an item keeps the current depth.
+  const listViewKey = [activeCategory, activeCollectionId, search, sortBy, statusFilter, minRating, groupBy, layout, activeSmartList?.id, filterTags.join(), filterStatus.join(), filterPlatforms.join(), filterGenres.join()].join('|')
+  const progressiveList = useProgressiveList(visibleItems.length, listViewKey)
 
   const editingItem = items.find((i) => i.id === editingId) || null
 
@@ -4659,7 +4664,7 @@ function App() {
                               </div>
                             )
                           )}
-                          {visibleItems.map((item) => {
+                          {visibleItems.slice(0, progressiveList.limit).map((item) => {
                             const libraryCustomFields = settings.libraryCustomFields?.[item.categoryId] ?? []
                             const libraryCustomFieldsShown: Record<string, boolean> = {}
                             for (const f of libraryCustomFields) if (f.showOnCard) libraryCustomFieldsShown[f.id] = true
@@ -4690,17 +4695,18 @@ function App() {
                               />
                             )
                           })}
+                          {progressiveList.hasMore && <div ref={progressiveList.sentinelRef} className="list-sentinel" aria-hidden />}
                         </div>
                       )
                     }
                     const groups = groupItems(visibleItems, groupBy, activeCategory)
                     return (
                       <div className="library-groups">
-                        {groups.map(({ key, label, list }) => (
+                        {limitGroups(groups, progressiveList.limit).map(({ key, label, list, total }) => (
                           <section key={key} className="library-group">
                             <header className="library-group-header">
                               <span className="library-group-label">{label}</span>
-                              <span className="library-group-count">{list.length}</span>
+                              <span className="library-group-count">{total}</span>
                             </header>
                             <div className={`${layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}${deleteMode ? ' delete-mode' : ''}`}>
                               {list.map((item) => (
@@ -4728,6 +4734,7 @@ function App() {
                             </div>
                           </section>
                         ))}
+                        {progressiveList.hasMore && <div ref={progressiveList.sentinelRef} className="list-sentinel" aria-hidden />}
                       </div>
                     )
                   })()}

@@ -371,3 +371,6 @@
 .status-dot.status-plan_to_read { background: var(--status-plan_to_read); }
 .status-dot.status-reading { background: var(--status-reading); }
 .status-dot.status-paused { background: var(--status-paused); }
+
+/* Marks the end of the cards drawn so far; reaching it draws the next page. */
+.list-sentinel { grid-column: 1 / -1; height: 1px; }
