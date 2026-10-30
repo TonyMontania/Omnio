@@ -26,15 +26,15 @@ import type {
 import type { ArcadeGame } from './types/arcade'
 
 import {
-  GAME_FIELD_OPTIONS, DEFAULT_GAME_FIELDS,
-  MUSIC_FIELD_OPTIONS, DEFAULT_MUSIC_FIELDS,
-  MANGA_STATUS_OPTIONS, MANGA_FIELD_OPTIONS, DEFAULT_MANGA_FIELDS,
+  DEFAULT_GAME_FIELDS,
+  DEFAULT_MUSIC_FIELDS,
+  MANGA_STATUS_OPTIONS, DEFAULT_MANGA_FIELDS,
   ANIME_STATUS_OPTIONS,
-  ANIME_FIELD_OPTIONS, DEFAULT_ANIME_FIELDS, WEEKDAY_OPTIONS,
-  SERIES_STATUS_OPTIONS, SERIES_FIELD_OPTIONS, DEFAULT_SERIES_FIELDS,
-  MOVIE_FIELD_OPTIONS, DEFAULT_MOVIE_FIELDS,
-  BOOK_FIELD_OPTIONS, DEFAULT_BOOK_FIELDS,
-  VN_FIELD_OPTIONS, DEFAULT_VN_FIELDS,
+  DEFAULT_ANIME_FIELDS, WEEKDAY_OPTIONS,
+  SERIES_STATUS_OPTIONS, DEFAULT_SERIES_FIELDS,
+  DEFAULT_MOVIE_FIELDS,
+  DEFAULT_BOOK_FIELDS,
+  DEFAULT_VN_FIELDS,
   BAND_STATUS_OPTIONS,
   AGE_RATING_OPTIONS, GAME_STATUS_OPTIONS, AIRING_STATUS_OPTIONS, ANIME_FORMAT_OPTIONS, ANIME_SEASON_OPTIONS, ANIME_SOURCE_OPTIONS, DEMOGRAPHIC_OPTIONS, GAME_SOURCE_OPTIONS, MANGA_SOURCE_OPTIONS, MOVIE_SOURCE_OPTIONS, MUSIC_SOURCE_OPTIONS, OWNERSHIP_OPTIONS, PUBLICATION_STATUS_OPTIONS, SERIES_FORMAT_OPTIONS,
 } from './types'
@@ -63,8 +63,6 @@ import PageControls from './components/PageControls'
 import { airingWeekday, isCurrentlyAiring } from './utils/airing'
 import { applyAutoStatus } from './utils/autoStatus'
 import { matchAction } from './utils/keyboardActions'
-import ShortcutsEditor from './components/ShortcutsEditor'
-import LibraryCustomFieldsEditor from './components/LibraryCustomFieldsEditor'
 import LibraryCustomFieldsSection from './components/LibraryCustomFieldsSection'
 import { useFolderPicker } from './components/FolderPickerHost'
 import QuickAddPopover from './components/QuickAddPopover'
@@ -177,16 +175,24 @@ import { resetForm as resetFormImpl, loadItemIntoForm as loadItemIntoFormImpl, t
 import { applyPatchFieldsToForm } from './editor/applyPatch'
 
 import './App.css'
-import { getLanguage, LANGUAGES, locale, plural, setLanguage as applyUiLanguage, t, tk, type Language } from './i18n'
+import { getLanguage, locale, plural, setLanguage as applyUiLanguage, t, tk, type Language } from './i18n'
 import {
   type Layout, type GroupBy, type SortBy, type FolderSort, type ArtistSort,
   getUniqueTags, groupItems, filterAndSort, sortOptionsFor, sortFolders,
   GROUP_OPTIONS, FOLDER_SORTS, ARTIST_SORTS, FOLDER_LAYOUTS,
 } from './app/library'
 import {
-  type Settings, type ItemTemplate, THEME_OPTIONS, ACCENT_OPTIONS, DEFAULT_SETTINGS,
+  type Settings, type ItemTemplate, DEFAULT_SETTINGS,
 } from './app/settings'
 import { markSquareCover } from './app/groupCovers'
+import CardFieldsSettings from './settings/CardFieldsSettings'
+import CustomFieldsSettings from './settings/CustomFieldsSettings'
+import AppearanceSettings from './settings/AppearanceSettings'
+import BehaviorSettings from './settings/BehaviorSettings'
+import LibrariesSettings from './settings/LibrariesSettings'
+import ShortcutsSettings from './settings/ShortcutsSettings'
+import IntegrationsSettings from './settings/IntegrationsSettings'
+import { APP_VERSION, type UpdateInfo } from './app/updates'
 
 interface AppData {
   items: AnyItem[]
@@ -201,8 +207,6 @@ interface AppData {
   deletions?: Tombstone[]
 }
 
-// Sourced from package.json so About can't drift from the packaged version.
-const APP_VERSION = __APP_VERSION__
 // Views that publish their own top-bar meta (like plugins do).
 // Date#getDay() index → the weekday values used by `airingDay`.
 const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
@@ -493,7 +497,7 @@ function App() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [sgdbOpen, setSgdbOpen] = useState<null | 'grids' | 'heroes' | 'logos'>(null)
   const [bundleSgdbFor, setBundleSgdbFor] = useState<null | { entryId: string; title: string }>(null)
-  const [updateInfo, setUpdateInfo] = useState<null | { current: string; latest: string; htmlUrl?: string; publishedAt?: string; notes?: string; matchedAssetUrl?: string; matchedAssetName?: string; matchedAssetSha256?: string }>(null)
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null)
   const [updateCheckState, setUpdateCheckState] = useState<'idle' | 'checking' | 'up-to-date' | 'error'>('idle')
   const [updateCheckError, setUpdateCheckError] = useState<string | null>(null)
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false)
@@ -3283,393 +3287,17 @@ function App() {
               </aside>
               <div className="settings-main">
               <div className="settings-form">
-                {settingsTab === 'appearance' && (
-                  <>
-                    <div className="field-group">
-                      <label>{t('Language')}</label>
-                      <div className="yesno">
-                        {LANGUAGES.map((l) => (
-                          <button key={l.value} type="button" className={(settings.language ?? 'en') === l.value ? 'pill active' : 'pill'} onClick={() => switchLanguage(l.value)}>{l.label}</button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Theme')}</label>
-                      {[t('Original'), t('Cool'), t('Vibrant'), t('Warm')].map((family) => {
-                        const themes = THEME_OPTIONS.filter((th) => th.family === family)
-                        if (themes.length === 0) return null
-                        return (
-                          <div key={family} className="theme-family">
-                            <span className="theme-family-label">{family}</span>
-                            <div className="theme-grid">
-                              {themes.map((th) => (
-                                <button key={th.value} type="button" className={settings.theme === th.value ? 'theme-swatch active' : 'theme-swatch'} onClick={() => setSettings((s) => ({ ...s, theme: th.value }))}>
-                                  <div className="theme-swatch-preview">
-                                    {th.swatch.map((c, idx) => <span key={idx} style={{ background: c }} />)}
-                                  </div>
-                                  <span className="theme-swatch-label">{th.label}</span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Accent color')}</label>
-                      <div className="accent-grid">
-                        {ACCENT_OPTIONS.map((a) => (
-                          <button key={a.value} type="button" title={a.label} className={settings.accent === a.value ? 'accent-swatch active' : 'accent-swatch'} onClick={() => setSettings((s) => ({ ...s, accent: a.value }))}>
-                            {a.value === 'default'
-                              ? <span className="accent-dot default-accent">{t('A')}</span>
-                              : <span className="accent-dot" style={{ background: a.swatch }} />}
-                            <span className="accent-label">{a.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Density')}</label>
-                      <div className="yesno">
-                        <button type="button" className={settings.density === 'comfortable' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, density: 'comfortable' }))}>{t('Comfortable')}</button>
-                        <button type="button" className={settings.density === 'compact' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, density: 'compact' }))}>{t('Compact')}</button>
-                      </div>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Card zoom')}</label>
-                      <div className="yesno">
-                        {(['sm','md','lg','xl'] as const).map((z) => (
-                          <button key={z} type="button" className={(settings.cardZoom ?? 'md') === z ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, cardZoom: z }))}>{z === 'sm' ? t('Small') : z === 'md' ? t('Medium') : z === 'lg' ? t('Large') : t('Extra large')}</button>
-                        ))}
-                      </div>
-                      <p className="hint">{t('Controls how big the covers show in Grid layout. Smaller fits more per row; larger makes each cover more prominent.')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Default view')}</label>
-                      <select
-                        value={settings.defaultLayout}
-                        onChange={(e) => { const v = e.target.value as Layout; setSettings((s) => ({ ...s, defaultLayout: v })); setLayout(v) }}
-                      >
-                        <option value="grid">{t('Grid')}</option>
-                        <option value="list">{t('List')}</option>
-                        <option value="compact">{t('Compact')}</option>
-                      </select>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Animations')}</label>
-                      <div className="yesno">
-                        <button type="button" className={settings.motion === 'auto' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, motion: 'auto' }))}>{t('On')}</button>
-                        <button type="button" className={settings.motion === 'reduced' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, motion: 'reduced' }))}>{t('Reduced')}</button>
-                      </div>
-                    </div>
-                  </>
-                )}
+                {settingsTab === 'appearance' && <AppearanceSettings settings={settings} setSettings={setSettings} setLayout={setLayout} switchLanguage={switchLanguage} />}
 
-                {settingsTab === 'behavior' && (
-                  <>
-                    <div className="field-group">
-                      <label>{t('Confirm before deleting')}</label>
-                      <div className="yesno">
-                        <button type="button" className={settings.confirmDelete ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, confirmDelete: true }))}>{t('Yes')}</button>
-                        <button type="button" className={!settings.confirmDelete ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, confirmDelete: false }))}>{t('No')}</button>
-                      </div>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Auto-mark as finished when you rate')}</label>
-                      <div className="yesno">
-                        <button type="button" className={(settings.autoStatusOnRate !== false) ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, autoStatusOnRate: true }))}>{t('Yes')}</button>
-                        <button type="button" className={(settings.autoStatusOnRate === false) ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, autoStatusOnRate: false }))}>{t('No')}</button>
-                      </div>
-                      <p className="hint">{t('Giving an item a rating (or setting a finished date) bumps its status to the "finished" bucket if it was still in backlog / in-progress. Games specifically go to')}{' '}<b>{t('Played')}</b> — <b>{t('Completed')}</b>{' '}{t('stays reserved for your "I 100%\'d it / got every achievement" flag. Every other library goes to Completed / Watched / Read / Listened. Off = every status change is manual.')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Stamp today\'s date when auto-completing')}</label>
-                      <div className="yesno">
-                        <button type="button" className={(settings.autoFinishedAtOnComplete !== false) ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, autoFinishedAtOnComplete: true }))}>{t('Yes')}</button>
-                        <button type="button" className={(settings.autoFinishedAtOnComplete === false) ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, autoFinishedAtOnComplete: false }))}>{t('No')}</button>
-                      </div>
-                      <p className="hint">{t('Only affects items that had no finished date when the auto-completion fires — an existing date is never overwritten.')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Desktop notifications for new episodes')}</label>
-                      <div className="yesno">
-                        <button type="button" className={settings.notifyNewEpisodes ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, notifyNewEpisodes: true }))}>{t('Yes')}</button>
-                        <button type="button" className={!settings.notifyNewEpisodes ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, notifyNewEpisodes: false }))}>{t('No')}</button>
-                      </div>
-                      <button type="button" className="secondary-btn compact" style={{ alignSelf: 'flex-start' }} onClick={async () => {
-                        const shown = await window.ipcRenderer.invoke('notify:desktop', 'Omnio', 'Notifications are working.')
-                        if (!shown) setToast(t('Your system blocked the notification. Check its notification settings for Omnio.'))
-                      }}>{t('Send a test notification')}</button>
-                      <p className="hint">{t('While Omnio is open, it lets you know when a new episode of an anime, donghua or series you\'re')}{' '}<b>watching</b>{' '}{t('comes out. Air times come from AniList, and from TMDb for series (needs your TMDb key in Integrations).')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Remember sort per library')}</label>
-                      <div className="yesno">
-                        <button type="button" className={settings.rememberCategorySort ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, rememberCategorySort: true }))}>{t('Yes')}</button>
-                        <button type="button" className={!settings.rememberCategorySort ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, rememberCategorySort: false, categorySortModes: {} }))}>{t('No')}</button>
-                      </div>
-                      <p className="hint">{t('When on, each library keeps whichever sort you left it in ("Rating" in Games, "Alphabetical" in Music…). When off, every library opens sorted by "Most recent".')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('On startup, open')}</label>
-                      <div className="yesno">
-                        <button type="button" className={settings.startupCategory === 'home' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, startupCategory: 'home' }))}>{t('Home dashboard')}</button>
-                        <button type="button" className={settings.startupCategory === 'last' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, startupCategory: 'last' }))}>{t('Last used category')}</button>
-                        <button type="button" className={settings.startupCategory === 'first' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, startupCategory: 'first' }))}>{t('First category')}</button>
-                      </div>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Item templates')}</label>
-                      <p className="hint">{t('When you save a template from the Add panel ("Save as template"), new items in that category prefill status / tags / (games: platforms · ownership · source). Clear one below.')}</p>
-                      {(() => {
-                        const entries = Object.entries(settings.itemTemplates ?? {})
-                          .filter(([id]) => CATEGORIES.some((c) => c.id === id))
-                        if (entries.length === 0) {
-                          return <p className="hint" style={{ marginTop: 6, opacity: 0.7 }}>{t('No templates saved yet.')}</p>
-                        }
-                        return (
-                          <div className="library-toggle-list stacked" style={{ marginTop: 6 }}>
-                            {entries.map(([id, tpl]) => {
-                              const cat = CATEGORIES.find((c) => c.id === id)
-                              if (!cat || !tpl) return null
-                              const parts: string[] = []
-                              if (tpl.gameStatus) parts.push(tpl.gameStatus.replace(/_/g, ' '))
-                              if (tpl.watchStatus) parts.push(tpl.watchStatus.replace(/_/g, ' '))
-                              if (tpl.seriesStatus) parts.push(tpl.seriesStatus.replace(/_/g, ' '))
-                              if (tpl.mangaStatus) parts.push(tpl.mangaStatus.replace(/_/g, ' '))
-                              if (tpl.bookStatus) parts.push(tpl.bookStatus.replace(/_/g, ' '))
-                              if (tpl.visualNovelStatus) parts.push(tpl.visualNovelStatus.replace(/_/g, ' '))
-                              if (tpl.consumed !== undefined) parts.push(tpl.consumed ? 'consumed' : 'unconsumed')
-                              if (tpl.ownership) parts.push(tpl.ownership)
-                              if (tpl.gameSource) parts.push(tpl.gameSource)
-                              if (tpl.platforms && tpl.platforms.length > 0) parts.push(`platforms: ${tpl.platforms.join(', ')}`)
-                              if (tpl.tags && tpl.tags.length > 0) parts.push(`tags: ${tpl.tags.join(', ')}`)
-                              return (
-                                <div key={id} className="library-toggle-row" style={{ justifyContent: 'space-between' }}>
-                                  <span className="library-toggle-icon"><CategoryIcon id={id} /></span>
-                                  <span style={{ flex: 1 }}>
-                                    <b>{cat.label}</b>
-                                    {parts.length > 0 && <span style={{ marginLeft: 8, color: 'var(--text-dim)', fontSize: 12 }}>{parts.join(' · ')}</span>}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    className="secondary-btn"
-                                    onClick={() => setSettings((s) => {
-                                      const rest = { ...(s.itemTemplates ?? {}) }
-                                      delete rest[id]
-                                      return { ...s, itemTemplates: rest }
-                                    })}
-                                  >{t('Clear')}</button>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        )
-                      })()}
-                    </div>
-                  </>
-                )}
+                {settingsTab === 'behavior' && <BehaviorSettings settings={settings} setSettings={setSettings} setToast={setToast} />}
 
-                {settingsTab === 'libraries' && (
-                  <>
-                    <div className="field-group">
-                      <label>{t('Enabled libraries')}</label>
-                      <p className="hint">{t('Uncheck a library to hide it from Home and insights. Your data is preserved even if you disable one.')}</p>
-                      <div className="library-toggle-list">
-                        {CATEGORIES.map((cat) => {
-                          const enabled = !settings.enabledCategories || settings.enabledCategories.includes(cat.id)
-                          return (
-                            <label key={cat.id} className="library-toggle-row">
-                              <input
-                                type="checkbox"
-                                checked={enabled}
-                                onChange={() => setSettings((s) => {
-                                  const current = s.enabledCategories ?? CATEGORIES.map((c) => c.id)
-                                  const next = enabled ? current.filter((id) => id !== cat.id) : [...current, cat.id]
-                                  return { ...s, enabledCategories: next }
-                                })}
-                              />
-                              <span className="library-toggle-icon"><CategoryIcon id={cat.id} /></span>
-                              <span>{cat.label}</span>
-                            </label>
-                          )
-                        })}
-                      </div>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Extras')}</label>
-                      <p className="hint">{t('Optional sections that live outside the standard libraries. Disabling one only hides its sidebar entry — the data stays intact.')}</p>
-                      <div className="library-toggle-list">
-                        <label className="library-toggle-row">
-                          <input
-                            type="checkbox"
-                            checked={settings.arcadeEnabled !== false}
-                            onChange={() => setSettings((s) => ({ ...s, arcadeEnabled: s.arcadeEnabled === false ? true : false }))}
-                          />
-                          <span className="library-toggle-icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                              <rect x="3" y="6" width="18" height="12" rx="2" />
-                              <path d="M8 10v4M6 12h4" />
-                              <circle cx="15" cy="11" r="1" fill="currentColor" />
-                              <circle cx="17.5" cy="13.5" r="1" fill="currentColor" />
-                            </svg>
-                          </span>
-                          <span>{t('Arcade')}</span>
-                        </label>
-                      </div>
-                    </div>
-                    {unlockedPluginDefs.length > 0 && (
-                      <div className="field-group">
-                        <label>{t('Plugins')}</label>
-                        <p className="hint">{t('Optional libraries you\'ve unlocked. Uncheck to hide from the sidebar — your data stays intact and the toggle stays here so you can bring it back anytime.')}</p>
-                        <div className="library-toggle-list">
-                          {unlockedPluginDefs.map((plug) => {
-                            const Icon = plug.icon
-                            const hidden = settings.hiddenPlugins?.includes(plug.slug) ?? false
-                            return (
-                              <label key={plug.slug} className="library-toggle-row">
-                                <input
-                                  type="checkbox"
-                                  checked={!hidden}
-                                  onChange={() => setSettings((s) => {
-                                    const set = new Set(s.hiddenPlugins ?? [])
-                                    if (hidden) set.delete(plug.slug)
-                                    else set.add(plug.slug)
-                                    return { ...s, hiddenPlugins: Array.from(set) }
-                                  })}
-                                  title={hidden ? t('Show {label} in the sidebar again', { label: plug.label }) : t('Hide {label} from the sidebar', { label: plug.label })}
-                                />
-                                <span className="library-toggle-icon"><Icon /></span>
-                                <span>{plug.label}</span>
-                              </label>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
+                {settingsTab === 'libraries' && <LibrariesSettings settings={settings} setSettings={setSettings} unlockedPluginDefs={unlockedPluginDefs} />}
 
-                {settingsTab === 'cards' && (
-                  <div className="settings-grid-card">
-                    <div className="settings-grid-2">
-                      <div className="settings-grid-item">
-                        <div className="settings-grid-item-title">{t('Games')}</div>
-                        <div className="pills">
-                          {GAME_FIELD_OPTIONS.map((f) => (
-                            <button key={f.value} type="button" className={settings.gameFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, gameFields: { ...s.gameFields, [f.value]: !s.gameFields[f.value] } }))}>{f.label}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="settings-grid-item">
-                        <div className="settings-grid-item-title">{t('Music')}</div>
-                        <div className="pills">
-                          {MUSIC_FIELD_OPTIONS.map((f) => (
-                            <button key={f.value} type="button" className={settings.musicFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, musicFields: { ...s.musicFields, [f.value]: !s.musicFields[f.value] } }))}>{f.label}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="settings-grid-item">
-                        <div className="settings-grid-item-title">{t('Manga, Manhwa, Manhua & Western Comics')}</div>
-                        <div className="pills">
-                          {MANGA_FIELD_OPTIONS.map((f) => (
-                            <button key={f.value} type="button" className={settings.mangaFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, mangaFields: { ...s.mangaFields, [f.value]: !s.mangaFields[f.value] } }))}>{f.label}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="settings-grid-item">
-                        <div className="settings-grid-item-title">{t('Movies')}</div>
-                        <div className="pills">
-                          {MOVIE_FIELD_OPTIONS.map((f) => (
-                            <button key={f.value} type="button" className={settings.movieFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, movieFields: { ...s.movieFields, [f.value]: !s.movieFields[f.value] } }))}>{f.label}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="settings-grid-item">
-                        <div className="settings-grid-item-title">{t('Anime')}</div>
-                        <div className="pills">
-                          {ANIME_FIELD_OPTIONS.map((f) => (
-                            <button key={f.value} type="button" className={settings.animeFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, animeFields: { ...s.animeFields, [f.value]: !s.animeFields[f.value] } }))}>{f.label}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="settings-grid-item">
-                        <div className="settings-grid-item-title">{t('Series')}</div>
-                        <div className="pills">
-                          {SERIES_FIELD_OPTIONS.map((f) => (
-                            <button key={f.value} type="button" className={settings.seriesFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, seriesFields: { ...s.seriesFields, [f.value]: !s.seriesFields[f.value] } }))}>{f.label}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="settings-grid-item">
-                        <div className="settings-grid-item-title">{t('Books')}</div>
-                        <div className="pills">
-                          {BOOK_FIELD_OPTIONS.map((f) => (
-                            <button key={f.value} type="button" className={settings.bookFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, bookFields: { ...s.bookFields, [f.value]: !s.bookFields[f.value] } }))}>{f.label}</button>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="settings-grid-item">
-                        <div className="settings-grid-item-title">{t('Visual Novels')}</div>
-                        <div className="pills">
-                          {VN_FIELD_OPTIONS.map((f) => (
-                            <button key={f.value} type="button" className={settings.vnFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, vnFields: { ...s.vnFields, [f.value]: !s.vnFields[f.value] } }))}>{f.label}</button>
-                          ))}
-                        </div>
-                      </div>
-                      {visiblePlugins.filter((p) => p.cardFields && p.cardFields.length > 0).map((plug) => {
-                        const overrides = settings.pluginCardFields?.[plug.slug] ?? {}
-                        return (
-                          <div key={plug.slug} className="settings-grid-item">
-                            <div className="settings-grid-item-title">{plug.label}</div>
-                            <div className="pills">
-                              {plug.cardFields!.map((f) => {
-                                const on = overrides[f.value] ?? f.default ?? true
-                                return (
-                                  <button
-                                    key={f.value}
-                                    type="button"
-                                    className={on ? 'pill active' : 'pill'}
-                                    onClick={() => setSettings((s) => ({
-                                      ...s,
-                                      pluginCardFields: {
-                                        ...(s.pluginCardFields ?? {}),
-                                        [plug.slug]: { ...(s.pluginCardFields?.[plug.slug] ?? {}), [f.value]: !on },
-                                      },
-                                    }))}
-                                  >{f.label}</button>
-                                )
-                              })}
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
+                {settingsTab === 'cards' && <CardFieldsSettings settings={settings} setSettings={setSettings} visiblePlugins={visiblePlugins} />}
 
-                {settingsTab === 'customFields' && (
-                  <>
-                    <div className="settings-section-title">{t('Custom fields per library')}</div>
-                    <p className="hint" style={{ marginTop: 0 }}>
-                      {t('Add fields Omnio doesn\'t ship with — every item in the picked library grows the same extra inputs at the bottom of its editor. Renaming a field keeps existing values; removing a field just hides them (values reappear if you add the field back).')}
-                    </p>
-                    <LibraryCustomFieldsEditor
-                      fields={settings.libraryCustomFields ?? {}}
-                      onChange={(next) => setSettings((s) => ({ ...s, libraryCustomFields: next }))}
-                    />
-                  </>
-                )}
+                {settingsTab === 'customFields' && <CustomFieldsSettings settings={settings} setSettings={setSettings} />}
 
-                {settingsTab === 'shortcuts' && (
-                  <>
-                    <div className="settings-section-title">{t('Keyboard shortcuts')}</div>
-                    <ShortcutsEditor
-                      overrides={settings.shortcutOverrides ?? {}}
-                      onChange={(next) => setSettings((s) => ({ ...s, shortcutOverrides: next }))}
-                    />
-                  </>
-                )}
+                {settingsTab === 'shortcuts' && <ShortcutsSettings settings={settings} setSettings={setSettings} />}
 
                 {settingsTab === 'data' && (
                   <>
@@ -3870,150 +3498,7 @@ function App() {
                   </>
                 )}
 
-                {settingsTab === 'integrations' && (
-                  <>
-                    <div className="settings-section-title">{t('Network')}</div>
-                    <div className="field-group">
-                      <label>{t('HTTP proxy (optional)')}</label>
-                      <input
-                        type="text"
-                        placeholder="http://user:pass@host:port"
-                        value={settings.httpProxy ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, httpProxy: e.target.value }))}
-                        onBlur={() => window.ipcRenderer.invoke('proxy:apply', settings.httpProxy ?? '').then((r) => {
-                          setToast(r?.ok ? (settings.httpProxy ? t('Proxy applied') : t('Proxy cleared')) : t('Proxy failed: {error}', { error: r?.error ?? 'unknown' }))
-                        })}
-                      />
-                      <p className="hint">
-                        {t('Routes every outbound request from Omnio (metadata fetchers, cover downloads, in-app updater) through the given HTTP(S) proxy. Useful for Docker / NAS deployments behind a corporate firewall or a Pi-hole. Leave empty for a direct connection. Takes effect on blur; also re-applied on every startup.')}
-                      </p>
-                    </div>
-                    <div className="settings-section-title">{t('Integrations · API keys')}</div>
-                    {/* Sorted alphabetically by service name so users can scan the list. */}
-                    <div className="field-group">
-                      <label className="api-key-label">
-                        <span>{t('AniDB client name (Anime · Donghua)')}</span>
-                        <button type="button" className="api-key-help" onClick={() => setApiGuide('anidb')} title={t('How to fill the AniDB form')}>{t('? How to fill')}</button>
-                      </label>
-                      <input
-                        type="text"
-                        placeholder={t('e.g. omnio')}
-                        value={settings.anidbClient ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, anidbClient: e.target.value }))}
-                      />
-                      <p className="hint">
-                        {t('AniDB\'s HTTP API requires a client name registered at')}{' '}<code>anidb.net/software/add</code>{t('. Enter the name here to enable the AniDB deep-fetch button in the anime / donghua editors. Deep metadata (creators per episode, weighted tags, cross-refs) — coexists with AniList / MAL / Kitsu. Rate-limited to one request per two seconds per AniDB\'s terms.')}
-                      </p>
-                    </div>
-                    <div className="field-group">
-                      <label className="api-key-label">
-                        <span>{t('ComicVine (Western Comics)')}</span>
-                        <button type="button" className="api-key-help" onClick={() => setApiGuide('comicvine')} title={t('Where to get the ComicVine key')}>{t('? How to fill')}</button>
-                      </label>
-                      <input
-                        type="password"
-                        placeholder={t('Paste your ComicVine key…')}
-                        value={settings.comicvineApiKey ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, comicvineApiKey: e.target.value }))}
-                      />
-                      <p className="hint">{t('Free key at')}{' '}<code>comicvine.gamespot.com/api/</code>{' '}{t('— Marvel, DC, Image, indies.')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label className="api-key-label">
-                        <span>{t('IGDB (Games — full metadata) — Twitch Client ID + Secret')}</span>
-                        <button type="button" className="api-key-help" onClick={() => setApiGuide('igdb')} title={t('How to register a Twitch app for IGDB')}>{t('? How to fill')}</button>
-                      </label>
-                      <input
-                        type="text"
-                        placeholder={t('Client ID')}
-                        value={settings.igdbClientId ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, igdbClientId: e.target.value }))}
-                      />
-                      <input
-                        type="password"
-                        placeholder={t('Client Secret')}
-                        value={settings.igdbClientSecret ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, igdbClientSecret: e.target.value }))}
-                        style={{ marginTop: 6 }}
-                      />
-                      <p className="hint">{t('Free Twitch app at')}{' '}<code>dev.twitch.tv/console/apps</code>{' '}{t('(Application Integration, any localhost redirect).')}</p>
-                    </div>
-                    <div className="field-group">
-                      <label className="api-key-label">
-                        <span>{t('SteamGridDB (Games — covers / banners / logos)')}</span>
-                        <button type="button" className="api-key-help" onClick={() => setApiGuide('sgdb')} title={t('Where to get the SteamGridDB key')}>{t('? How to fill')}</button>
-                      </label>
-                      <input
-                        type="password"
-                        placeholder={t('Paste your SteamGridDB key…')}
-                        value={settings.sgdbApiKey ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, sgdbApiKey: e.target.value }))}
-                      />
-                      <p className="hint">{t('Free key at')}{' '}<code>steamgriddb.com/profile/preferences/api</code>.</p>
-                    </div>
-                    <div className="field-group">
-                      <label className="api-key-label">
-                        <span>{t('TMDb (Movies + Series)')}</span>
-                        <button type="button" className="api-key-help" onClick={() => setApiGuide('tmdb')} title={t('How to fill the TMDb v3 API form')}>{t('? How to fill')}</button>
-                      </label>
-                      <input
-                        type="password"
-                        placeholder={t('Paste your TMDb v3 API key…')}
-                        value={settings.tmdbApiKey ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, tmdbApiKey: e.target.value }))}
-                      />
-                      <p className="hint">{t('Free v3 key at')}{' '}<code>themoviedb.org/settings/api</code>.</p>
-                    </div>
-                    <div className="field-group">
-                      <label>{t('Last.fm (Music)')}</label>
-                      <input
-                        type="password"
-                        placeholder={t('Free API key from last.fm/api/account/create…')}
-                        value={settings.lastFmApiKey ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, lastFmApiKey: e.target.value }))}
-                      />
-                      <input
-                        type="text"
-                        placeholder={t('Your Last.fm username')}
-                        value={settings.lastFmUsername ?? ''}
-                        onChange={(e) => setSettings((s) => ({ ...s, lastFmUsername: e.target.value }))}
-                        style={{ marginTop: 6 }}
-                      />
-                      <p className="hint">{t('Feeds the "Sync from Last.fm" importer — maps your top-scrobbled albums onto the Music library and pre-fills playcounts.')}</p>
-                    </div>
-
-                    <p className="hint" style={{ marginTop: -6 }}>{t('AniList, Kitsu, MangaDex, MusicBrainz and MyAnimeList need no key — they work out of the box.')}</p>
-
-                    <div className="settings-section-title">{t('Updates')}</div>
-                    <div className="field-group">
-                      <label>{t('Check for updates')}</label>
-                      <div className="settings-actions">
-                        <button type="button" className="secondary-btn" onClick={() => runUpdateCheck(false)} disabled={updateCheckState === 'checking'}>
-                          {updateCheckState === 'checking' ? t('Checking…') : t('Check for updates')}
-                        </button>
-                        {updateInfo?.matchedAssetUrl && (
-                          <button type="button" className="secondary-btn" onClick={startAssistedDownload}>
-                            {t('⬇ Update to {latest}', { latest: updateInfo.latest })}
-                          </button>
-                        )}
-                        {updateInfo && (
-                          <button type="button" className="secondary-btn" onClick={() => { if (updateInfo.htmlUrl) invoke('updates:open-url', updateInfo.htmlUrl) }}>
-                            {t('↗ Open release page')}
-                          </button>
-                        )}
-                      </div>
-                      {updateCheckState === 'up-to-date' && !updateInfo && (
-                        <p className="hint">{t('You\'re on the latest — v{APP_VERSION}.', { APP_VERSION: APP_VERSION })}</p>
-                      )}
-                      {updateCheckState === 'error' && (
-                        <p className="hint" style={{ color: 'var(--danger)' }}>{t('Couldn\'t reach GitHub: {updateCheckError}', { updateCheckError: updateCheckError })}</p>
-                      )}
-                      {updateInfo && (
-                        <p className="hint">{t('Omnio {latest} released. You\'re on {current}. Downloads work for portable, NSIS, DMG, AppImage — pick your build on the release page.', { latest: updateInfo.latest, current: updateInfo.current })}</p>
-                      )}
-                    </div>
-                  </>
-                )}
+                {settingsTab === 'integrations' && <IntegrationsSettings settings={settings} setSettings={setSettings} setToast={setToast} setApiGuide={setApiGuide} updateInfo={updateInfo} updateCheckState={updateCheckState} updateCheckError={updateCheckError} runUpdateCheck={runUpdateCheck} startAssistedDownload={startAssistedDownload} />}
 
                 {settingsTab === 'maintenance' && (
                   <>
