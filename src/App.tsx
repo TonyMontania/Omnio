@@ -117,6 +117,8 @@ import { useAutoBackup } from './hooks/useAutoBackup'
 import { useImageZoom } from './hooks/useImageZoom'
 import { useLibraryData } from './hooks/useLibraryData'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+import { useIsMobile } from './hooks/useIsMobile'
+import MobileNav from './mobile/MobileNav'
 import { findOrphanedItemAssets, isLocalAssetPath, persistItemImages } from './data/itemAssets'
 import type { SaveImage } from './data/loadLibrary'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
@@ -1822,6 +1824,9 @@ function App() {
   // With app-drawn window controls every view keeps a top bar, even one
   // that hasn't published its meta yet, so the controls have a place.
   const customTitleBar = usesCustomTitleBar()
+  // Phone layout: bottom bar, and the sidebar as a slide-in menu.
+  const isMobile = useIsMobile()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const navMeta: typeof pageMeta = pageMeta ?? (customTitleBar ? { icon: null, title: '' } : null)
 
   // Applied during render so every t() call below already sees it; the
@@ -1845,7 +1850,7 @@ function App() {
       data-accent={settings.accent === 'default' ? undefined : settings.accent}
       data-density={settings.density}
       data-motion={settings.motion}
-      data-layout="sidebar"
+      data-layout={isMobile ? 'mobile' : 'sidebar'}
       data-sidebar={settings.sidebarCollapsed ? 'collapsed' : 'expanded'}
       data-card-zoom={settings.cardZoom ?? 'md'}
       data-titlebar={customTitleBar ? 'custom' : undefined}
@@ -1869,6 +1874,12 @@ function App() {
         </div>
       )}
       <div className="body" key={uiLanguage}>
+        {isMobile && mobileMenuOpen && <div className="mobile-drawer-backdrop" onClick={() => setMobileMenuOpen(false)} />}
+        <div
+          className={isMobile ? `mobile-drawer${mobileMenuOpen ? ' open' : ''}` : 'sidebar-slot'}
+          // Picking anything in the menu closes it on phones.
+          onClickCapture={isMobile ? (e) => { if ((e.target as HTMLElement).closest('button, a')) setTimeout(() => setMobileMenuOpen(false), 0) } : undefined}
+        >
         <Sidebar
           items={items}
           collections={collections}
@@ -1884,7 +1895,7 @@ function App() {
             activePluginSlug ? { kind: 'plugin', slug: activePluginSlug } :
             { kind: 'library', categoryId: activeCategory }
           }
-          collapsed={!!settings.sidebarCollapsed}
+          collapsed={!isMobile && !!settings.sidebarCollapsed}
           onToggleCollapsed={() => setSettings((s) => ({ ...s, sidebarCollapsed: !s.sidebarCollapsed }))}
           onOpenHome={() => { setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }}
           onOpenLibrary={(id) => { setActivePluginSlug(null); switchCategory(id); closePanel(); closeAllDetailViews() }}
@@ -1907,6 +1918,7 @@ function App() {
           visiblePlugins={visiblePlugins}
           onOpenPlugin={(slug) => { setSpecialView('none'); setActivePluginSlug(slug); closePanel(); closeAllDetailViews() }}
         />
+        </div>
 
         <div className="main-column">
       {navMeta && (
@@ -2222,6 +2234,17 @@ function App() {
         )}
         </div>
       </div>
+
+      {isMobile && (
+        <MobileNav
+          homeActive={specialView === 'home'}
+          menuOpen={mobileMenuOpen}
+          onHome={() => { setMobileMenuOpen(false); setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }}
+          onMenu={() => setMobileMenuOpen((v) => !v)}
+          onSearch={() => { setMobileMenuOpen(false); setSearchOpen(true) }}
+          onAdd={() => { setMobileMenuOpen(false); setQuickAddOpen(true) }}
+        />
+      )}
 
       {!settings.welcomeShown && items.length === 0 && loaded && <WelcomeModal settings={settings} setSettings={setSettings} welcomeStep={welcomeStep} setWelcomeStep={setWelcomeStep} welcomePicks={welcomePicks} setWelcomePicks={setWelcomePicks} setActiveCategory={setActiveCategory} />}
 

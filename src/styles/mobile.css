@@ -1,0 +1,137 @@
+/* Phone layout. Applies while .app has data-layout="mobile" (window up to
+   720px wide, see hooks/useIsMobile.ts): bottom bar instead of the
+   sidebar, single-column pages, full-screen editors and dialogs. */
+
+/* On wide screens the sidebar wrapper doesn't take part in layout. */
+.sidebar-slot { display: contents; }
+
+.app[data-layout="mobile"] {
+  --mobile-nav-h: calc(58px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---- Bottom bar ---- */
+.mobile-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 800;
+  height: var(--mobile-nav-h);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--surface); border-top: 1px solid var(--border-soft);
+}
+.mobile-nav button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: none; border: 0; color: var(--text-faint); font-size: 11px; font-weight: 500;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mobile-nav button svg { width: 22px; height: 22px; }
+.mobile-nav button.on { color: var(--accent); }
+.mobile-nav-add svg {
+  width: 22px !important; height: 22px !important; padding: 3px; border-radius: 50%; box-sizing: content-box;
+  margin-top: -6px; background: var(--accent); color: var(--bg);
+}
+
+/* ---- Menu: the sidebar slides in from the left ---- */
+.mobile-drawer {
+  position: fixed; top: var(--titlebar-h, 0px); left: 0; bottom: var(--mobile-nav-h); z-index: 790;
+  width: min(300px, 84vw); display: flex;
+  transform: translateX(-100%); transition: transform .2s ease;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, .35);
+}
+.mobile-drawer.open { transform: none; }
+.mobile-drawer .sidebar { width: 100%; flex: 1 1 auto; border-right: 0; }
+.mobile-drawer .sidebar-toggle { display: none; }
+.mobile-drawer-backdrop {
+  position: fixed; inset: var(--titlebar-h, 0px) 0 var(--mobile-nav-h) 0; z-index: 780;
+  background: rgba(0, 0, 0, .45);
+}
+.app[data-motion="reduced"] .mobile-drawer { transition: none; }
+
+/* ---- Page frame ---- */
+.app[data-layout="mobile"] .main-column { padding-bottom: var(--mobile-nav-h); min-width: 0; }
+.app[data-layout="mobile"] .content { --content-pad-x: 12px; padding-top: 12px; }
+.app[data-layout="mobile"] .topnav { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+.app[data-layout="mobile"] .topnav-page { flex: 1 1 100%; flex-wrap: wrap; row-gap: 8px; }
+.app[data-layout="mobile"] .topnav-page-actions {
+  flex: 1 1 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
+}
+.app[data-layout="mobile"] .topnav-page-actions::-webkit-scrollbar { display: none; }
+.app[data-layout="mobile"] .update-banner { flex-wrap: wrap; gap: 8px; }
+
+/* ---- Library cards: 3 across on most phones ---- */
+.app[data-layout="mobile"] .list.grid,
+.app[data-layout="mobile"][data-card-zoom] .list.grid {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 14px 10px;
+}
+.app[data-layout="mobile"] .folder-grid-grid.groups { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+
+/* ---- Home: one column ---- */
+.app[data-layout="mobile"] .home-board { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.app[data-layout="mobile"] .home-board > * { grid-column: 1 / -1 !important; }
+.app[data-layout="mobile"] .home-bignum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app[data-layout="mobile"] .home-currently-hero { grid-template-columns: 88px 1fr; gap: 14px; padding: 14px; min-height: 0; }
+.app[data-layout="mobile"] .home-currently-hero-cover { width: 88px; font-size: 28px; }
+
+/* ---- Detail pages: cover above the title ---- */
+.app[data-layout="mobile"] .hero-body { flex-direction: column; align-items: flex-start; gap: 12px; padding: 0 14px; margin-top: -48px; }
+.app[data-layout="mobile"] .item-hero .hero-body { margin-top: -64px; }
+.app[data-layout="mobile"] .hero-stage { height: clamp(110px, 18vh, 170px); }
+.app[data-layout="mobile"] .hero-cover { width: 112px; }
+.app[data-layout="mobile"] .hero-cover.square { width: 128px; }
+.app[data-layout="mobile"] .hero-actions { padding-bottom: 0; }
+.app[data-layout="mobile"] .hero-stats div { min-width: 0; flex: 1 1 40%; }
+.app[data-layout="mobile"] .hero-logo { left: 14px; top: 12px; max-width: 60%; }
+
+/* ---- Editors and dialogs fill the screen ---- */
+.app[data-layout="mobile"] .panel-backdrop,
+.app[data-layout="mobile"] .es-backdrop { padding: 0; }
+.app[data-layout="mobile"] .detail-panel,
+.app[data-layout="mobile"] .detail-panel.fullscreen,
+.app[data-layout="mobile"] .es-panel {
+  width: 100vw; max-width: 100vw;
+  height: calc(100dvh - var(--titlebar-h, 0px)); max-height: calc(100dvh - var(--titlebar-h, 0px));
+  border-radius: 0; border: 0;
+}
+/* Editors and dialogs cover the bottom bar while open. */
+.app[data-layout="mobile"] .panel-backdrop,
+.app[data-layout="mobile"] .es-backdrop,
+.app[data-layout="mobile"] .modal-overlay,
+.app[data-layout="mobile"] .cmdk-backdrop { z-index: 850; }
+.app[data-layout="mobile"] .panel-header { padding: 12px 14px; gap: 8px; }
+.app[data-layout="mobile"] .panel-header h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Footer: secondary actions on top, Cancel and Save across the width. */
+.app[data-layout="mobile"] .panel-footer {
+  flex-wrap: wrap; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.app[data-layout="mobile"] .panel-footer > button,
+.app[data-layout="mobile"] .panel-footer .bulk-drop > button { padding: 7px 10px; font-size: 13px; }
+.app[data-layout="mobile"] .panel-footer-right { flex: 1 1 100%; display: flex; gap: 8px; margin: 0; }
+.app[data-layout="mobile"] .panel-footer-right button { flex: 1; }
+/* The live preview needs width a phone doesn't have. */
+.app[data-layout="mobile"] .edit-preview-col { display: none; }
+.app[data-layout="mobile"] .editor-tabs-bar { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+.app[data-layout="mobile"] .es-panel {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "tabs" "main" "foot";
+}
+.app[data-layout="mobile"] .es-side { display: none; }
+.app[data-layout="mobile"] .modal-overlay { padding: 12px; align-items: flex-end; }
+.app[data-layout="mobile"] .modal-box,
+.app[data-layout="mobile"] .modal-panel {
+  width: 100% !important; max-width: 100% !important; max-height: calc(100dvh - 24px - var(--titlebar-h, 0px));
+}
+.app[data-layout="mobile"] .cmdk-panel { width: calc(100vw - 24px); margin-top: 12px; }
+.app[data-layout="mobile"] .cmdk-foot { display: none; }
+
+/* ---- Settings: section list scrolls sideways above the content ---- */
+.app[data-layout="mobile"] .settings-layout {
+  grid-template-columns: minmax(0, 1fr); gap: 12px; margin: -12px -12px 0; padding: 12px;
+}
+.app[data-layout="mobile"] .settings-sidebar {
+  position: static; display: flex; flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding: 6px; border-radius: var(--radius-sm);
+}
+.app[data-layout="mobile"] .settings-sidebar .settings-nav-group-label { display: none; }
+.app[data-layout="mobile"] .settings-sidebar .settings-nav-btn { flex: 0 0 auto; white-space: nowrap; width: auto; }
+.app[data-layout="mobile"] .theme-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+
+/* ---- Release calendar: upcoming list above the month (the columns are inline styles) ---- */
+.app[data-layout="mobile"] .release-calendar-cols { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }

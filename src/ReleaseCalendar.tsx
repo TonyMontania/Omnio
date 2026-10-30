@@ -328,7 +328,7 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
   return (
     <div className="release-calendar">
       <div className="content-scroll">
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 3fr)', gap: 24, alignItems: 'start' }}>
+        <div className="release-calendar-cols" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 3fr)', gap: 24, alignItems: 'start' }}>
 
           <section>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
