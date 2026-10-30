@@ -7,6 +7,9 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { t } from '../i18n'
 import { DownloadIcon, MoreIcon, SettingsIcon, TrashIcon } from '../icons'
 
+// Touch screens have no keyboard to show the shortcut for.
+const touchOnly = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+
 export interface Choice<T extends string> { value: T; label: string; icon?: ReactNode }
 
 interface Props<S extends string, G extends string, L extends string> {
@@ -61,7 +64,7 @@ export default function LibraryControls<S extends string, G extends string, L ex
     <div className="ctl">
       <label className="search-box">
         <span aria-hidden>⌕</span>
-        <input ref={p.searchRef} value={p.search} onChange={(e) => p.onSearch(e.target.value)} placeholder={t('Search (Ctrl+F)')} aria-label={t('Search by title')} />
+        <input ref={p.searchRef} value={p.search} onChange={(e) => p.onSearch(e.target.value)} placeholder={touchOnly ? t('Search') : t('Search (Ctrl+F)')} aria-label={t('Search by title')} />
         {p.search && <button type="button" aria-label={t('Clear search')} onClick={() => p.onSearch('')}>×</button>}
       </label>
 
