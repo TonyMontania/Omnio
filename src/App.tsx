@@ -31,7 +31,6 @@ import LibraryControls from './components/LibraryControls'
 import PageControls from './components/PageControls'
 import { airingWeekday, isCurrentlyAiring } from './utils/airing'
 import { applyAutoStatus } from './utils/autoStatus'
-import { matchAction } from './utils/keyboardActions'
 import { useFolderPicker } from './components/FolderPickerHost'
 import QuickAddPopover from './components/QuickAddPopover'
 import ApiRegistrationGuide from './components/ApiRegistrationGuide'
@@ -117,6 +116,9 @@ import { useAiringSync } from './hooks/useAiringSync'
 import { useAutoBackup } from './hooks/useAutoBackup'
 import { useImageZoom } from './hooks/useImageZoom'
 import { useLibraryData } from './hooks/useLibraryData'
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+import { findOrphanedItemAssets, isLocalAssetPath, persistItemImages } from './data/itemAssets'
+import type { SaveImage } from './data/loadLibrary'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
 import LibraryView from './views/LibraryView'
 import ArtistEditorPanel, { type ArtistEditorTab } from './editor/ArtistEditorPanel'
@@ -547,45 +549,23 @@ function App() {
 
 
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      const inField = (e.target as HTMLElement | null)?.matches?.('input, textarea, [contenteditable="true"]')
-      const action = matchAction(e, settings.shortcutOverrides)
-      if (!action) return
-      // Only search actions run inside a text field; everything else bails
-      // so a rebound Ctrl+Z doesn't fight the field's own undo.
-      const okInField = action === 'focus-search' || action === 'open-global-search'
-      if (inField && !okInField) return
-      switch (action) {
-        case 'focus-search':
-          if (subView === 'items' && specialView === 'none') {
-            e.preventDefault(); searchInputRef.current?.focus()
-          }
-          return
-        case 'open-global-search':
-          e.preventDefault(); setSearchOpen(true); return
-        case 'undo':
-          e.preventDefault(); undo(); return
-        case 'redo':
-        case 'redo-alt':
-          e.preventDefault(); redo(); return
-        case 'refresh':
-          e.preventDefault(); loadFromDisk({ applySettings: false }).then(() => setToast(t('Library refreshed'))); return
-        case 'shortcuts':
-          e.preventDefault(); setShortcutsOpen(true); return
-        case 'home':
-          e.preventDefault(); setSpecialView('home'); closePanel(); closeAllDetailViews(); return
-      }
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subView, specialView, settings.shortcutOverrides])
+  useKeyboardShortcuts(settings.shortcutOverrides, {
+    'focus-search': () => {
+      if (subView !== 'items' || specialView !== 'none') return false
+      searchInputRef.current?.focus()
+    },
+    'open-global-search': () => setSearchOpen(true),
+    undo,
+    redo,
+    'redo-alt': redo,
+    refresh: () => { void loadFromDisk({ applySettings: false }).then(() => setToast(t('Library refreshed'))) },
+    shortcuts: () => setShortcutsOpen(true),
+    home: () => { setSpecialView('home'); closePanel(); closeAllDetailViews() },
+  })
 
 
   // Next episodes and new-episode notifications (see hooks/useAiringSync.ts).
   useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
-
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -604,41 +584,6 @@ function App() {
   }, [alertMsg, confirmState, viewing, viewingArtist, artistPanelOpen, panelOpen])
 
 
-  // Toggle `.editor-hidden` per section based on the active tab, then keep
-  // it in sync as fetchers add nodes post-render. Sections without
-  // data-belongs-to default to 'notes'. attributes is deliberately not
-  // observed so our own class writes don't self-trigger.
-  useEffect(() => {
-    if (!panelOpen) return
-    const root = document.querySelector<HTMLElement>('.form[data-editor-tab]')
-    if (!root) return
-    const apply = () => {
-      const headers = Array.from(root.querySelectorAll<HTMLElement>('.form-section-header'))
-      if (headers.length === 0) return
-      const firstHeader = headers[0]
-      // Section 0 (fetch-metadata + basic-info block) shows only in overview.
-      let node: ChildNode | null = root.firstChild
-      while (node && node !== firstHeader) {
-        if (node instanceof HTMLElement) node.classList.toggle('editor-hidden', editorTab !== 'overview')
-        node = node.nextSibling
-      }
-      for (let i = 0; i < headers.length; i++) {
-        const h = headers[i]
-        const belongsTo = h.getAttribute('data-belongs-to') ?? 'notes'
-        const show = belongsTo === editorTab
-        const next = headers[i + 1]
-        let cur: ChildNode | null = h
-        while (cur && cur !== next) {
-          if (cur instanceof HTMLElement) cur.classList.toggle('editor-hidden', !show)
-          cur = cur.nextSibling
-        }
-      }
-    }
-    apply()
-    const observer = new MutationObserver(apply)
-    observer.observe(root, { childList: true, subtree: true })
-    return () => observer.disconnect()
-  }, [editorTab, panelOpen, editingId, activeCategory])
 
   // Surface image:download failures — otherwise a bad URL / rate-limit leaves
   // the item with no cover and no visible reason why.
@@ -652,8 +597,6 @@ function App() {
   }, [])
 
   useAutoBackup(settings, setSettings, setToast)
-
-
 
   // Clicking an <img class="zoomable"> opens the lightbox (see hooks/useImageZoom.ts).
   const { zoomState, setZoomState } = useImageZoom()
@@ -1281,98 +1224,17 @@ function App() {
     vnEditions, vnPublishers, vnCommunityRating, vnDevStatus, vnDescription,
     vnReview, vndbId, nsfw,
   })
-  const persistDataUrl = async (val: string | undefined, categoryId: string, kind: string, basename?: string): Promise<string | undefined> => {
-    if (!val || !val.startsWith('data:')) return val
-    const rel = await window.ipcRenderer.invoke('image:save', categoryId, kind, val, basename)
-    return typeof rel === 'string' ? rel : val
+  // Saves an uploaded image (data URL) as an asset file through the backend.
+  const saveImageFile: SaveImage = async (categoryId, kind, dataUrl, basename) => {
+    const rel = await window.ipcRenderer.invoke('image:save', categoryId, kind, dataUrl, basename)
+    return typeof rel === 'string' ? rel : null
   }
 
-  const persistItemImages = async (item: AnyItem): Promise<AnyItem> => {
-    const t = item.title
-    const cover = await persistDataUrl(item.cover, item.categoryId, 'cover', assetBasename(t, 'cover'))
-    const bannerImage = await persistDataUrl(item.bannerImage, item.categoryId, 'banner', assetBasename(t, 'banner'))
-    const bannerImage2 = await persistDataUrl(item.bannerImage2, item.categoryId, 'banner', assetBasename(t, 'banner', 2))
-    const logoImage = await persistDataUrl(item.logoImage, item.categoryId, 'logo', assetBasename(t, 'logo'))
-    let volumeCovers = item.volumeCovers
-    if (volumeCovers && volumeCovers.length > 0) {
-      volumeCovers = await Promise.all(volumeCovers.map(async (v) => ({ ...v, cover: (await persistDataUrl(v.cover, item.categoryId, 'volume', assetBasename(t, 'volume', v.number))) ?? v.cover })))
-    }
-    let singleCovers = item.singleCovers
-    if (singleCovers && singleCovers.length > 0) {
-      singleCovers = await Promise.all(singleCovers.map(async (s) => ({ ...s, cover: (await persistDataUrl(s.cover, item.categoryId, 'single', assetBasename(t, 'single', s.name))) ?? s.cover })))
-    }
-    let editions = item.editions
-    if (editions && editions.length > 0) {
-      editions = await Promise.all(editions.map(async (e) => ({ ...e, cover: await persistDataUrl(e.cover, item.categoryId, 'edition', assetBasename(t, 'edition', e.name)) })))
-    }
-    // Character-card uploads arrive as data URLs; fetched art is already
-    // an asset path and persistDataUrl no-ops on it.
-    let vnCharacters = item.vnCharacters
-    if (vnCharacters && vnCharacters.length > 0) {
-      vnCharacters = await Promise.all(vnCharacters.map(async (c, i) => ({
-        ...c,
-        image: (await persistDataUrl(c.image, item.categoryId, 'character', assetBasename(t, 'char', c.name || i + 1))) ?? c.image,
-      })))
-    }
-    let vnCovers = item.vnCovers
-    if (vnCovers && vnCovers.length > 0) {
-      vnCovers = await Promise.all(vnCovers.map(async (v, i) => ({
-        ...v,
-        path: (await persistDataUrl(v.path, item.categoryId, 'cover', assetBasename(t, 'cover', v.releaseTitle || i + 1))) ?? v.path,
-      })))
-    }
-    let vnScreenshots = item.vnScreenshots
-    if (vnScreenshots && vnScreenshots.length > 0) {
-      vnScreenshots = await Promise.all(vnScreenshots.map(async (s, i) => ({
-        ...s,
-        path: (await persistDataUrl(s.path, item.categoryId, 'screenshot', assetBasename(t, 'screen', i + 1))) ?? s.path,
-      })))
-    }
-    return { ...item, cover, bannerImage, bannerImage2, logoImage, volumeCovers, singleCovers, editions, vnCharacters, vnCovers, vnScreenshots }
-  }
-
-  // Only relative asset/ paths — never data URLs, remote URLs, or blob:/file:.
-  const isLocalAssetPath = (val: string | undefined | null): val is string => {
-    if (!val) return false
-    return !/^(data:|https?:|file:|blob:|omnio-asset:)/i.test(val)
-  }
 
   const deleteAssetFile = (rel: string | undefined | null) => {
     if (isLocalAssetPath(rel)) window.ipcRenderer.invoke('image:delete', rel)
   }
 
-  // Collects asset paths the old item referenced but the new one doesn't.
-  const findOrphanedItemAssets = (oldItem: AnyItem | undefined, newItem: AnyItem): string[] => {
-    if (!oldItem) return []
-    const orphans: string[] = []
-    const check = (oldVal: string | undefined, newVal: string | undefined) => {
-      if (isLocalAssetPath(oldVal) && oldVal !== newVal) orphans.push(oldVal)
-    }
-    check(oldItem.cover, newItem.cover)
-    check(oldItem.bannerImage, newItem.bannerImage)
-    check(oldItem.bannerImage2, newItem.bannerImage2)
-    check(oldItem.logoImage, newItem.logoImage)
-    const newVolIds = new Set((newItem.volumeCovers ?? []).map((v) => v.id))
-    ;(oldItem.volumeCovers ?? []).forEach((oldV) => {
-      if (!newVolIds.has(oldV.id)) {
-        if (isLocalAssetPath(oldV.cover)) orphans.push(oldV.cover)
-      } else {
-        const newV = newItem.volumeCovers!.find((v) => v.id === oldV.id)
-        if (newV && isLocalAssetPath(oldV.cover) && oldV.cover !== newV.cover) orphans.push(oldV.cover)
-      }
-    })
-    const newSingleIds = new Set((newItem.singleCovers ?? []).map((s) => s.id))
-    ;(oldItem.singleCovers ?? []).forEach((oldS) => {
-      const newS = newItem.singleCovers?.find((s) => s.id === oldS.id)
-      if ((!newSingleIds.has(oldS.id) || (newS && oldS.cover !== newS.cover)) && isLocalAssetPath(oldS.cover)) orphans.push(oldS.cover)
-    })
-    const newEdIds = new Set((newItem.editions ?? []).map((e) => e.id))
-    ;(oldItem.editions ?? []).forEach((oldE) => {
-      const newE = newItem.editions?.find((e) => e.id === oldE.id)
-      if ((!newEdIds.has(oldE.id) || (newE && oldE.cover !== newE.cover)) && isLocalAssetPath(oldE.cover)) orphans.push(oldE.cover!)
-    })
-    return orphans
-  }
 
   const handleSave = async () => {
     if (!title.trim()) return
@@ -1462,14 +1324,14 @@ function App() {
       const createdAt = oldItem?.createdAt ?? Date.now()
       const built = withSidecarFields(oldItem, withEfinishPolish(withGamePolish(withVnEndings(withPlaythroughs(withLibraryCustom(withBasedOn(buildItemFromForm(editingId, createdAt))))))))
       const withAuto = applyAutoStatus(oldItem ?? null, built, autoStatusOpts)
-      const updated = await persistItemImages(withAuto)
+      const updated = await persistItemImages(withAuto, saveImageFile)
       findOrphanedItemAssets(oldItem, updated).forEach(deleteAssetFile)
       setItems((prev) => prev.map((it) => (it.id === editingId ? updated : it)))
       if (viewing && viewing.id === editingId) setViewing(updated)
     } else {
       const built = withEfinishPolish(withGamePolish(withVnEndings(withPlaythroughs(withLibraryCustom(withBasedOn(buildItemFromForm(crypto.randomUUID(), Date.now())))))))
       const withAuto = applyAutoStatus(null, built, autoStatusOpts)
-      const created = await persistItemImages(withAuto)
+      const created = await persistItemImages(withAuto, saveImageFile)
       setItems((prev) => [...prev, created])
     }
     setToast(t('Saved'))

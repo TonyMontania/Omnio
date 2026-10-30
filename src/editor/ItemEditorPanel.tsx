@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from 'react'
 import ItemCard from '../ItemCard'
 import { type ItemTemplate, type Settings } from '../app/settings'
@@ -163,6 +164,42 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     vnReview, vnScreenshots, vnStaff, vndbId, volumeCovers, volumesRead, watchStatus, watchedWhere,
     writers,
   } = form
+
+  // Toggle `.editor-hidden` per section based on the active tab, then keep
+  // it in sync as fetchers add nodes post-render. Sections without
+  // data-belongs-to default to 'notes'. attributes is deliberately not
+  // observed so our own class writes don't self-trigger.
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>('.form[data-editor-tab]')
+    if (!root) return
+    const apply = () => {
+      const headers = Array.from(root.querySelectorAll<HTMLElement>('.form-section-header'))
+      if (headers.length === 0) return
+      const firstHeader = headers[0]
+      // Section 0 (fetch-metadata + basic-info block) shows only in overview.
+      let node: ChildNode | null = root.firstChild
+      while (node && node !== firstHeader) {
+        if (node instanceof HTMLElement) node.classList.toggle('editor-hidden', editorTab !== 'overview')
+        node = node.nextSibling
+      }
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i]
+        const belongsTo = h.getAttribute('data-belongs-to') ?? 'notes'
+        const show = belongsTo === editorTab
+        const next = headers[i + 1]
+        let cur: ChildNode | null = h
+        while (cur && cur !== next) {
+          if (cur instanceof HTMLElement) cur.classList.toggle('editor-hidden', !show)
+          cur = cur.nextSibling
+        }
+      }
+    }
+    apply()
+    const observer = new MutationObserver(apply)
+    observer.observe(root, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [editorTab, editingId, activeCategory])
+
   return (
     <>
       <div className="panel-backdrop">
