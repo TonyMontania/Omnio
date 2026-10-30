@@ -191,6 +191,10 @@ fn compute_storage_root(app: &AppHandle) -> Result<PathBuf, String> {
 // platform. Move it into the app-data root the first time a newer build
 // starts, unless that root already holds a library.
 pub async fn migrate_from_install_dir(root: &Path) {
+    // Phone builds never kept a library next to the app.
+    if cfg!(mobile) {
+        return;
+    }
     let Ok(exe) = std::env::current_exe() else { return };
     let Some(old_root) = exe.parent() else { return };
     if old_root == root || is_dev_binary(&exe) {

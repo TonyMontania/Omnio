@@ -6,6 +6,12 @@ description = "Local-first hobby tracker — Rust POC of the Tauri backend"
 authors = ["Tony <eze.bigplanet@gmail.com>"]
 license = "MIT"
 
+# The app is a library so the Android build can load it; main.rs is the
+# desktop launcher.
+[lib]
+name = "omnio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
@@ -58,10 +64,11 @@ base64 = "0.22"
 img-parts = "0.3"
 
 # HTTP client for image:download + updates:download + fetchers. Uses
-# schannel on Windows (default-tls feature) so we don't drag an OpenSSL
-# build dep in. `stream` enables Response::bytes_stream for progress-
-# reporting downloads.
-reqwest = { version = "0.12", default-features = false, features = ["default-tls", "json", "stream"] }
+# the system TLS on desktop (schannel on Windows) so we don't drag an
+# OpenSSL build dep in, and rustls on Android, which has no system TLS
+# a Rust crate can link. `stream` enables Response::bytes_stream for
+# progress-reporting downloads.
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream"] }
 
 # `StreamExt::next` for iterating reqwest's bytes_stream during
 # progress-reporting downloads. Small; only pulled by updates.rs today.
@@ -90,3 +97,9 @@ flate2 = "1"
 # Only enabled by the release bundle build to lock down webview
 # security; matches Tauri's default template.
 custom-protocol = ["tauri/custom-protocol"]
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["default-tls"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }

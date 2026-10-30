@@ -648,13 +648,13 @@ fn relaunch_after_exit(exe: &Path) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
-#[cfg(unix)]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 fn shell_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 
 /// Waits for this process to exit, then runs `then` in a detached shell.
-#[cfg(unix)]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 fn after_exit(then: &str) -> Result<(), String> {
     let script = format!(
         "while kill -0 {pid} 2>/dev/null; do sleep 0.3; done; {then}",

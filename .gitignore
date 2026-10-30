@@ -18,7 +18,8 @@ release
 # Cargo build artifacts (~5-8 GB in debug + release). The nested
 # .gitignore under src-tauri/ also covers this; belt and braces.
 src-tauri/target/
-src-tauri/gen/
+src-tauri/gen/*
+!src-tauri/gen/android/
 
 # User data — never commit anyone's actual library
 data.json

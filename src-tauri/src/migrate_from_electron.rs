@@ -50,6 +50,11 @@ fn electron_storage_root() -> Option<PathBuf> {
             .or_else(|| std::env::var("HOME").ok().map(|s| PathBuf::from(s).join(".config")))
             .map(|p| p.join("Omnio"))
     }
+    // There was never an Electron build for phones.
+    #[cfg(mobile)]
+    {
+        None
+    }
 }
 
 /// Copy the Electron library into `new_root` if we detect one and the

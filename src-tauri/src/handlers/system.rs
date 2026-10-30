@@ -464,16 +464,25 @@ pub async fn fs_path_info(path: String) -> PathInfoOut {
 // the Electron version, so the renderer's null-check works unchanged.
 #[tauri::command]
 pub async fn dialog_pick_directory(app: AppHandle, title: Option<String>) -> Option<String> {
-    let (tx, rx) = oneshot::channel::<Option<FilePath>>();
-    let dialog_title = title.unwrap_or_else(|| "Choose a folder".to_string());
-    app.dialog()
-        .file()
-        .set_title(&dialog_title)
-        .pick_folder(move |picked| {
-            let _ = tx.send(picked);
-        });
-    let picked = rx.await.ok().flatten()?;
-    file_path_to_pathbuf(&picked).map(|p| p.display().to_string())
+    // Phones have no folder picker; the renderer treats None as a cancel.
+    #[cfg(mobile)]
+    {
+        let _ = (app, title);
+        None
+    }
+    #[cfg(desktop)]
+    {
+        let (tx, rx) = oneshot::channel::<Option<FilePath>>();
+        let dialog_title = title.unwrap_or_else(|| "Choose a folder".to_string());
+        app.dialog()
+            .file()
+            .set_title(&dialog_title)
+            .pick_folder(move |picked| {
+                let _ = tx.send(picked);
+            });
+        let picked = rx.await.ok().flatten()?;
+        file_path_to_pathbuf(&picked).map(|p| p.display().to_string())
+    }
 }
 
 // -- export:site -----------------------------------------------------

@@ -9,6 +9,7 @@
     "dev": "tauri dev",
     "build": "tauri build",
     "build:debug": "tauri build --debug",
+    "android:build": "node scripts/android-build.mjs",
     "tauri": "tauri",
     "renderer:dev": "vite",
     "renderer:build": "tsc && vite build",

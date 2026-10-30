@@ -2,4 +2,6 @@
 target/
 
 # Generated Tauri artifacts.
-gen/
+gen/*
+# The Android project is kept; its own .gitignore drops build output.
+!gen/android/
