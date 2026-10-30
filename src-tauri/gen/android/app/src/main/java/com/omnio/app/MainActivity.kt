@@ -3,6 +3,7 @@ package com.omnio.app
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -21,5 +22,10 @@ class MainActivity : TauriActivity() {
       view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
       WindowInsetsCompat.CONSUMED
     }
+  }
+
+  override fun onWebViewCreate(webView: WebView) {
+    // In-app updates hand the downloaded APK to the system installer.
+    webView.addJavascriptInterface(ApkInstaller(this), "OmnioAndroid")
   }
 }

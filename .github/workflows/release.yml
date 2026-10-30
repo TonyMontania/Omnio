@@ -8,6 +8,7 @@
 #   * Windows: `Omnio_<version>_x64-setup.exe`      (NSIS installer)
 #              `Omnio_<version>_x64_en-US.msi`      (MSI installer)
 #              `Omnio_<version>_windows-portable.zip` (portable EXE)
+#   * Android: `Omnio_<version>_android-arm64.apk`  (signed; see build-android)
 #   * macOS:   `Omnio_<version>_aarch64.dmg`
 #              `Omnio_<version>_x64.dmg`
 #   * Linux:   `omnio_<version>_amd64.AppImage`
@@ -21,7 +22,8 @@
 #
 # The in-app updater (`updates:check` → `updates:install-kind`)
 # matches assets on filename suffix (`-setup.exe`, `aarch64.dmg`,
-# `x64.dmg`, `.AppImage`, `.deb`, `.rpm`, `windows-portable.zip`), so
+# `x64.dmg`, `.AppImage`, `.deb`, `.rpm`, `windows-portable.zip`,
+# `android-arm64.apk`), so
 # Tauri's default names Just Work with the existing GitHub Releases
 # assisted-download flow. Nothing here is signed — Windows SmartScreen
 # and macOS Gatekeeper warn on first launch. Documented in the README.
@@ -275,6 +277,81 @@ jobs:
   # SHA256s pulled from the freshly-uploaded assets, then upload the
   # stamped files back to the release. Runs after every matrix build
   # completes so the assets are guaranteed to exist.
+  # Android APK (64-bit ARM phones), signed with the release key so the
+  # in-app updater can install it over the previous version. Needs two
+  # repository secrets: ANDROID_KEYSTORE_BASE64 (the .jks, base64) and
+  # ANDROID_KEYSTORE_PASSWORD (store and key password, alias `omnio`).
+  # Without them the job skips the APK instead of failing the release.
+  build-android:
+    needs: build-tauri
+    runs-on: ubuntu-22.04
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Signing key
+        id: key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::notice::Android signing secrets not set; skipping the APK."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/omnio-release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/omnio-release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=omnio"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > src-tauri/gen/android/keystore.properties
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Node
+        if: steps.key.outputs.ready == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Java
+        if: steps.key.outputs.ready == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Rust (Android target)
+        if: steps.key.outputs.ready == 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Cargo registry + build
+        if: steps.key.outputs.ready == 'true'
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Build APK
+        if: steps.key.outputs.ready == 'true'
+        shell: bash
+        run: |
+          npm ci
+          NDK_HOME="$ANDROID_NDK_LATEST_HOME" node scripts/android-build.mjs
+
+      - name: Upload APK to release
+        if: steps.key.outputs.ready == 'true'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release upload "$GITHUB_REF_NAME" "release/Omnio_${version}_android-arm64.apk" --repo "${{ github.repository }}" --clobber
+
   package-channels:
     needs: build-tauri
     runs-on: ubuntu-22.04

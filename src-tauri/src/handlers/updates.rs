@@ -287,6 +287,9 @@ pub fn updates_install_kind() -> InstallKindResult {
             _ => ("mac-x64", "x64.dmg"),
         },
         "linux" => detect_linux_install_kind(),
+        // The renderer hands the APK to Android's installer itself
+        // (window.OmnioAndroid), so updates_apply never sees this kind.
+        "android" => ("android-apk", "android-arm64.apk"),
         _ => ("unknown", ""),
     };
     InstallKindResult {

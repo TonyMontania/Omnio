@@ -77,6 +77,15 @@ export function useUpdater() {
       setUpdateModalOpen(false)
       return
     }
+    // Android installs through the system installer, which the app reaches
+    // through the bridge MainActivity adds (ApkInstaller.kt).
+    if (updateInstallKind === 'android-apk') {
+      const status = (window as Window & { OmnioAndroid?: { installApk(path: string): string } }).OmnioAndroid?.installApk(path)
+      if (status === 'started') setDownloadState({ phase: 'installing', path })
+      else if (status === 'needs-permission') setDownloadState({ ...downloadState, notice: t('Allow Omnio to install apps in the screen that just opened, then come back and tap Install again.') })
+      else setDownloadState({ phase: 'error', message: t('Android didn\'t accept the downloaded file.'), path })
+      return
+    }
     setDownloadState({ phase: 'installing', path })
     const r = await invoke('updates:apply', path, updateInstallKind)
     if (!r.ok) setDownloadState({ phase: 'error', message: r.error, path })

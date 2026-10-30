@@ -35,19 +35,21 @@ export default function UpdateModal({ updateInfo, downloadState, updateInstallKi
           return (
             <>
               <p className="modal-message">
-                {auto ? t('Download complete and verified. Omnio will close, install the update and open again.') : downloadState.verified ? t('Download complete. This build can\'t update itself, so open the file from its folder to install it.') : t('Download complete, but it couldn\'t be verified, so Omnio won\'t install it on its own. You can open it from its folder.')}
+                {auto && updateInstallKind === 'android-apk' ? t('Download complete and verified. Tap Install to update Omnio.') : auto ? t('Download complete and verified. Omnio will close, install the update and open again.') : downloadState.verified ? t('Download complete. This build can\'t update itself, so open the file from its folder to install it.') : t('Download complete, but it couldn\'t be verified, so Omnio won\'t install it on its own. You can open it from its folder.')}
               </p>
               {auto && updateInstallKind === 'win-msi' && <p className="hint">{t('Windows may ask for permission once.')}</p>}
+              {auto && updateInstallKind === 'android-apk' && <p className="hint">{t('Android asks you to confirm the update. The first time, it also asks you to allow Omnio to install apps.')}</p>}
+              {downloadState.notice && <p className="hint">{downloadState.notice}</p>}
               {auto && (updateInstallKind === 'linux-deb' || updateInstallKind === 'linux-rpm') && <p className="hint">{t('Linux will ask for your password to install the package.')}</p>}
               <div className="modal-actions">
                 <button className="ghost" onClick={() => setUpdateModalOpen(false)}>{t('Later')}</button>
-                <button className="primary" onClick={finalizeUpdate}>{auto ? t('Install and restart') : t('Show in folder')}</button>
+                <button className="primary" onClick={finalizeUpdate}>{auto && updateInstallKind === 'android-apk' ? t('Install') : auto ? t('Install and restart') : t('Show in folder')}</button>
               </div>
             </>
           )
         })()}
         {downloadState.phase === 'installing' && (
-          <p className="modal-message">{t('Installing… Omnio will open again in a moment.')}</p>
+          <p className="modal-message">{updateInstallKind === 'android-apk' ? t('Follow the steps on screen to finish the update.') : t('Installing… Omnio will open again in a moment.')}</p>
         )}
         {downloadState.phase === 'error' && (() => {
           const failedPath = downloadState.path

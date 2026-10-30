@@ -2728,6 +2728,13 @@ const es: Record<string, string> = {
   'Library synced with your phone': 'Biblioteca sincronizada con tu teléfono',
   'Bring your library from your PC': 'Trae tu biblioteca de la PC',
   'Already use Omnio on a computer? Sync this phone with it over your Wi-Fi. Or skip this and use Omnio on this phone on its own.': '¿Ya usas Omnio en una computadora? Sincroniza este teléfono con ella por tu Wi-Fi. O sáltate esto y usa Omnio en este teléfono por su cuenta.',
+  // In-app updates on Android
+  'Install': 'Instalar',
+  'Download complete and verified. Tap Install to update Omnio.': 'Descarga completa y verificada. Toca Instalar para actualizar Omnio.',
+  'Android asks you to confirm the update. The first time, it also asks you to allow Omnio to install apps.': 'Android te pide confirmar la actualización. La primera vez también te pide permitir que Omnio instale apps.',
+  'Allow Omnio to install apps in the screen that just opened, then come back and tap Install again.': 'Permite que Omnio instale apps en la pantalla que se acaba de abrir y después vuelve y toca Instalar otra vez.',
+  'Android didn\'t accept the downloaded file.': 'Android no aceptó el archivo descargado.',
+  'Follow the steps on screen to finish the update.': 'Sigue los pasos en pantalla para terminar la actualización.',
 }
 
 export default es
