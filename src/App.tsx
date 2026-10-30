@@ -31,10 +31,7 @@ import {
 // Detail modals + heavy pages are lazy-loaded so the initial bundle
 // stays lean; users only pay for a modal's JS on first open.
 import ItemCard from './ItemCard'
-import KanbanView from './views/KanbanView'
-import DiaryView from './views/DiaryView'
-import TimelineView from './views/TimelineView'
-import { patchItemStatus, getUniversalStatusOptions, getUniversalStatusValue } from './utils/statusUniversal'
+import { getUniversalStatusOptions, getUniversalStatusValue } from './utils/statusUniversal'
 import LibraryControls from './components/LibraryControls'
 import PageControls from './components/PageControls'
 import { airingWeekday, isCurrentlyAiring } from './utils/airing'
@@ -68,7 +65,7 @@ import type { PluginDef, PluginPageMeta } from './plugins/registry'
 import { subscribePluginCounts } from './plugins/counts'
 const ArtistDetailView  = lazy(() => import('./ArtistDetailView'))
 import { ChangeTracker, type Tombstone } from './utils/changeTracker'
-import { limitGroups, useProgressiveList } from './utils/useProgressiveList'
+import { useProgressiveList } from './utils/useProgressiveList'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
 const DetailModalRouter = lazy(() => import('./components/DetailModalRouter'))
 const DuplicatesModal   = lazy(() => import('./DuplicatesModal'))
@@ -124,6 +121,7 @@ import { syncAiring, syncSeriesAiring, type AiringApi, type SeriesApi, type Tmdb
 import { aniListAnimePatch, aniListCover, aniListTitle, weekdayOfTimestamp, type AniListMedia } from './utils/anilist'
 import { useItemFormState } from './editor/useItemFormState'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
+import LibraryView from './views/LibraryView'
 import ArtistEditorPanel, { type ArtistEditorTab } from './editor/ArtistEditorPanel'
 import StatsView from './views/StatsView'
 import UpdateModal from './components/UpdateModal'
@@ -137,13 +135,12 @@ import './App.css'
 import { getLanguage, plural, setLanguage as applyUiLanguage, t, tk, type Language } from './i18n'
 import {
   type Layout, type GroupBy, type SortBy, type FolderSort, type ArtistSort,
-  getUniqueTags, groupItems, filterAndSort, sortOptionsFor, sortFolders,
+  getUniqueTags, filterAndSort, sortOptionsFor, 
   GROUP_OPTIONS, FOLDER_SORTS, ARTIST_SORTS, FOLDER_LAYOUTS,
 } from './app/library'
 import {
   type Settings, type ItemTemplate, DEFAULT_SETTINGS,
 } from './app/settings'
-import { markSquareCover } from './app/groupCovers'
 import CardFieldsSettings from './settings/CardFieldsSettings'
 import CustomFieldsSettings from './settings/CustomFieldsSettings'
 import AppearanceSettings from './settings/AppearanceSettings'
@@ -2703,182 +2700,7 @@ function App() {
             </>
           )}
 
-          {specialView === 'none' && !activePluginSlug && (
-            <>
-              {subView === 'artists' ? (
-                <div className="content-scroll">
-                  <div className={`folder-grid folder-grid-${classicLayout}`}>
-                    {musicArtists.length === 0 && <p className="empty">{t('No artists yet.')}</p>}
-                    {sortFolders(
-                      musicArtists.filter((a) => !search.trim() || a.name.toLowerCase().includes(search.trim().toLowerCase())),
-                      folderSort,
-                      (a) => musicList.filter((m) => m.artist === a.name).length,
-                    ).map((a) => {
-                      const n = musicList.filter((m) => m.artist === a.name).length
-                      const line = [`${n} ${n === 1 ? 'release' : 'releases'}`, a.genres?.[0], a.origin].filter(Boolean).join(' · ')
-                      return (
-                        <div key={a.id} className="folder-card artist-card" onClick={() => setViewingArtist(a)}>
-                          <button className="delete" onClick={(e) => { e.stopPropagation(); handleDeleteArtist(a.id) }}>✕</button>
-                          <div className="folder-art circle">
-                            {a.photo
-                              ? <img className="folder-photo" src={assetSrc(a.photo)} alt={a.name} loading="lazy" />
-                              : <div className="folder-photo placeholder">{a.name.slice(0, 1).toUpperCase()}</div>}
-                          </div>
-                          <h3 title={a.name}>{a.name}</h3>
-                          <span className="folder-count" title={line}>{line}</span>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-              ) : showFolderListing ? (
-                <div className="content-scroll">
-                  <div className={`folder-grid folder-grid-${classicLayout} groups`}>
-                    {categoryCollections.length === 0 && <p className="empty">{t('You haven\'t created any groups here yet.')}</p>}
-                    {sortFolders(
-                      categoryCollections.filter((c) => !search.trim() || c.name.toLowerCase().includes(search.trim().toLowerCase())),
-                      folderSort,
-                      (c) => c.itemIds.length,
-                    ).map((c) => (
-                      <div key={c.id} className="folder-card" onClick={() => { setActiveCollectionId(c.id); resetListControls(); setSortBy('custom') }}>
-                        <button className="folder-edit" onClick={(e) => { e.stopPropagation(); openCollectionEditModal(c) }} title={t('Edit group')}>✎</button>
-                        <button className="delete" onClick={(e) => { e.stopPropagation(); handleDeleteCollection(c.id) }}>✕</button>
-                        <div className={c.cover ? 'folder-art logo' : 'folder-art'}>
-                          {c.cover && <img className="folder-backdrop" src={assetSrc(c.cover)} alt="" aria-hidden loading="lazy" />}
-                          {c.cover
-                            ? <img className="folder-photo" src={assetSrc(c.cover)} alt={c.name} loading="lazy" onLoad={markSquareCover} />
-                            : <span className="folder-icon"><FolderIcon /></span>}
-                        </div>
-                        <h3 title={c.name}>{c.name}</h3>
-                        <span className="folder-count">{plural(c.itemIds.length, '{n} item', '{n} items')}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div className="content-scroll">
-                  {sortBy === 'custom' && <p className="hint drag-hint">{t('Drag cards to reorder them.')}</p>}
-                  {deleteMode && <p className="hint drag-hint" style={{ color: 'var(--danger)' }}>{t('Delete mode — click the red ✕ on any card to remove it.')}</p>}
-
-                  {layout === 'kanban' ? (
-                    getUniversalStatusOptions(activeCategory).length === 0 ? (
-                      <p className="hint">{t('This library doesn\'t have a status enum, so the Kanban view isn\'t available. Switch to Grid or List.')}</p>
-                    ) : (
-                      <KanbanView
-                        items={visibleItems}
-                        categoryId={activeCategory}
-                        onOpen={openEditPanel}
-                        onSetStatus={(id, status) => {
-                          setItems((prev) => prev.map((it) => {
-                            if (it.id !== id) return it
-                            return { ...it, ...patchItemStatus(it.categoryId, status) }
-                          }))
-                        }}
-                      />
-                    )
-                  ) : layout === 'timeline' ? (
-                    <TimelineView items={visibleItems} onOpen={openEditPanel} />
-                  ) : layout === 'diary' ? (
-                    <DiaryView items={visibleItems} onOpen={openEditPanel} />
-                  ) : (() => {
-                    if (groupBy === 'none') {
-                      return (
-                        <div className={`${layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}${deleteMode ? ' delete-mode' : ''}`}>
-                          {visibleItems.length === 0 && (
-                            itemsInCategory.length === 0 ? (
-                              <div className="empty-state">
-                                <div className="empty-state-icon"><CategoryIcon id={activeCategory} /></div>
-                                <h3>{t('Your {label} library is empty', { label: current?.label.toLowerCase() })}</h3>
-                                <p>{t('Add your first {singular} to start tracking.', { singular: current?.singular ?? 'item' })}</p>
-                                <button className="add-btn" onClick={openAddPanel}>{t('+ Add {singular}', { singular: current?.singular ?? 'item' })}</button>
-                              </div>
-                            ) : (
-                              <div className="empty-state small">
-                                <p>{t('No items match your filters.')}</p>
-                                <button className="secondary-btn" onClick={() => { resetListControls() }}>{t('Clear filters')}</button>
-                              </div>
-                            )
-                          )}
-                          {visibleItems.slice(0, progressiveList.limit).map((item) => {
-                            const libraryCustomFields = settings.libraryCustomFields?.[item.categoryId] ?? []
-                            const libraryCustomFieldsShown: Record<string, boolean> = {}
-                            for (const f of libraryCustomFields) if (f.showOnCard) libraryCustomFieldsShown[f.id] = true
-                            return (
-                              <ItemCard
-                                key={item.id}
-                                item={item}
-                                layout={layout as 'list' | 'grid' | 'compact'}
-                                onOpen={openEditPanel}
-                                onDelete={handleDelete} onToggleFavorite={toggleItemFavorite}
-                                onToggleSelect={toggleSelect}
-                                selected={selectedIds.has(item.id)}
-                                selectionActive={selectedIds.size > 0}
-                                draggableEnabled={sortBy === 'custom'}
-                                onDragStartItem={setDraggedId}
-                                onDropItem={activeCollection ? handleReorder : handleReorderCategory}
-                                gameFields={settings.gameFields}
-                                musicFields={settings.musicFields}
-                                mangaFields={settings.mangaFields}
-                                movieFields={settings.movieFields}
-                                animeFields={settings.animeFields}
-                                seriesFields={settings.seriesFields}
-                                bookFields={settings.bookFields}
-                                vnFields={settings.vnFields}
-                                libraryCustomFields={libraryCustomFields}
-                                libraryCustomFieldsShown={libraryCustomFieldsShown}
-                                onContextMenu={(it, x, y) => setCtxMenu({ item: it, x, y })}
-                              />
-                            )
-                          })}
-                          {progressiveList.hasMore && <div ref={progressiveList.sentinelRef} className="list-sentinel" aria-hidden />}
-                        </div>
-                      )
-                    }
-                    const groups = groupItems(visibleItems, groupBy, activeCategory)
-                    return (
-                      <div className="library-groups">
-                        {limitGroups(groups, progressiveList.limit).map(({ key, label, list, total }) => (
-                          <section key={key} className="library-group">
-                            <header className="library-group-header">
-                              <span className="library-group-label">{label}</span>
-                              <span className="library-group-count">{total}</span>
-                            </header>
-                            <div className={`${layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}${deleteMode ? ' delete-mode' : ''}`}>
-                              {list.map((item) => (
-                                <ItemCard
-                                  key={item.id}
-                                  item={item}
-                                  layout={layout as 'list' | 'grid' | 'compact'}
-                                  onOpen={openEditPanel}
-                                  onDelete={handleDelete} onToggleFavorite={toggleItemFavorite}
-                                  onToggleSelect={toggleSelect}
-                                  selected={selectedIds.has(item.id)}
-                                  selectionActive={selectedIds.size > 0}
-                                  draggableEnabled={false}
-                                  gameFields={settings.gameFields}
-                                  musicFields={settings.musicFields}
-                                  mangaFields={settings.mangaFields}
-                                  movieFields={settings.movieFields}
-                                  animeFields={settings.animeFields}
-                                  seriesFields={settings.seriesFields}
-                                  bookFields={settings.bookFields}
-                                  vnFields={settings.vnFields}
-                                  onContextMenu={(it, x, y) => setCtxMenu({ item: it, x, y })}
-                                />
-                              ))}
-                            </div>
-                          </section>
-                        ))}
-                        {progressiveList.hasMore && <div ref={progressiveList.sentinelRef} className="list-sentinel" aria-hidden />}
-                      </div>
-                    )
-                  })()}
-                  </div>
-                </>
-              )}
-            </>
-          )}
+          {specialView === 'none' && !activePluginSlug && <LibraryView activeCategory={activeCategory} current={current} settings={settings} setItems={setItems} itemsInCategory={itemsInCategory} visibleItems={visibleItems} musicArtists={musicArtists} musicList={musicList} categoryCollections={categoryCollections} activeCollection={activeCollection} setActiveCollectionId={setActiveCollectionId} showFolderListing={showFolderListing} subView={subView} layout={layout} classicLayout={classicLayout} groupBy={groupBy} sortBy={sortBy} setSortBy={setSortBy} folderSort={folderSort} search={search} deleteMode={deleteMode} selectedIds={selectedIds} progressiveList={progressiveList} openAddPanel={openAddPanel} openEditPanel={openEditPanel} resetListControls={resetListControls} handleDelete={handleDelete} toggleItemFavorite={toggleItemFavorite} toggleSelect={toggleSelect} setDraggedId={setDraggedId} handleReorder={handleReorder} handleReorderCategory={handleReorderCategory} setCtxMenu={setCtxMenu} handleDeleteCollection={handleDeleteCollection} openCollectionEditModal={openCollectionEditModal} setViewingArtist={setViewingArtist} handleDeleteArtist={handleDeleteArtist} />}
             </>
           )}
         </main>

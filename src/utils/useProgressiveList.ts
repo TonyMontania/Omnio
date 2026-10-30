@@ -34,6 +34,8 @@ export function useProgressiveList(total: number, resetKey: string, step = PROGR
   return { limit, sentinelRef, hasMore: limit < total }
 }
 
+export type ProgressiveList = ReturnType<typeof useProgressiveList>
+
 /**
  * Cuts grouped lists to `limit` entries in total, keeping group order and
  * dropping groups that would be empty. `total` keeps each group's full size
