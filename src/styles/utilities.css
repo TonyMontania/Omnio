@@ -141,7 +141,7 @@
   padding: 14px 18px;
   border-bottom: 1px solid var(--border-soft);
 }
-.cmdk-search-icon { color: var(--text-faint); font-size: 16px; }
+.cmdk-search-icon { display: inline-flex; color: var(--text-faint); font-size: 16px; }
 .cmdk-input {
   flex: 1;
   background: transparent;

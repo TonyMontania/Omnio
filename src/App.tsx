@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy } from 'react'
+import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy, Fragment } from 'react'
 
 import {
   CATEGORIES,
@@ -100,7 +100,7 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
-  SyncIcon, ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
+  SyncIcon, ChevronIcon, ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
   PaletteIcon, GearIcon, StackIcon, KeyboardIcon, ArchiveIcon, LinkIcon, WrenchIcon,
 } from './icons'
 
@@ -167,6 +167,22 @@ const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', '
 
 
 const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'calendar', 'playlists'])
+
+type SettingsTab = 'appearance' | 'behavior' | 'libraries' | 'cards' | 'customFields' | 'shortcuts' | 'data' | 'sync' | 'integrations' | 'maintenance'
+
+// Settings sections in display order, grouped under the sidebar headings.
+const SETTINGS_SECTIONS: { id: SettingsTab; label: string; group: string; icon: React.ReactNode }[] = [
+  { id: 'appearance', label: tk('Appearance'), group: tk('Look & feel'), icon: <PaletteIcon /> },
+  { id: 'behavior', label: tk('Behavior'), group: tk('Look & feel'), icon: <GearIcon /> },
+  { id: 'libraries', label: tk('Enabled libraries'), group: tk('Libraries'), icon: <StackIcon /> },
+  { id: 'cards', label: tk('Card fields'), group: tk('Libraries'), icon: <GridIcon /> },
+  { id: 'customFields', label: tk('Custom fields'), group: tk('Libraries'), icon: <PencilIcon /> },
+  { id: 'shortcuts', label: tk('Keyboard shortcuts'), group: tk('Libraries'), icon: <KeyboardIcon /> },
+  { id: 'data', label: tk('Backup, import & export'), group: tk('Data'), icon: <ArchiveIcon /> },
+  { id: 'sync', label: tk('Sync'), group: tk('Data'), icon: <SyncIcon /> },
+  { id: 'integrations', label: tk('Integrations & network'), group: tk('Data'), icon: <LinkIcon /> },
+  { id: 'maintenance', label: tk('Maintenance & about'), group: tk('Data'), icon: <WrenchIcon /> },
+]
 
 function App() {
   const { pickFolder, pickSaveFile, pickOpenFile } = useFolderPicker()
@@ -320,7 +336,10 @@ function App() {
     [unlockedPluginDefs, settings.hiddenPlugins],
   )
   const [viewing, setViewing] = useState<AnyItem | null>(null)
-  const [settingsTab, setSettingsTab] = useState<'appearance' | 'behavior' | 'libraries' | 'cards' | 'customFields' | 'shortcuts' | 'data' | 'sync' | 'integrations' | 'maintenance'>('appearance')
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance')
+  // Phones show the section list first; picking one opens it full-screen.
+  const [settingsSectionOpen, setSettingsSectionOpen] = useState(false)
+  const isMobile = useIsMobile()
   const [welcomeStep, setWelcomeStep] = useState<'libraries' | 'keys' | 'tips'>('libraries')
   const [welcomePicks, setWelcomePicks] = useState<Record<string, boolean>>({})
   const [statsCategory, setStatsCategory] = useState<CategoryId>(CATEGORIES[0].id)
@@ -1698,7 +1717,11 @@ function App() {
         ),
       }
     }
-    if (specialView === 'settings') return { icon: <SettingsIcon />, title: tk('Settings') }
+    if (specialView === 'settings') {
+      const section = SETTINGS_SECTIONS.find((s) => s.id === settingsTab)
+      if (isMobile && settingsSectionOpen && section) return { icon: section.icon, title: section.label, onBack: () => setSettingsSectionOpen(false) }
+      return { icon: <SettingsIcon />, title: tk('Settings') }
+    }
     if (viewingArtist && specialView === 'none') {
       const n = musicList.filter((m) => m.artist === viewingArtist.name).length
       return {
@@ -1834,9 +1857,32 @@ function App() {
   // that hasn't published its meta yet, so the controls have a place.
   const customTitleBar = usesCustomTitleBar()
   // Phone layout: bottom bar, and the sidebar as a slide-in menu.
-  const isMobile = useIsMobile()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const navMeta: typeof pageMeta = pageMeta ?? (customTitleBar ? { icon: null, title: '' } : null)
+  const goHome = () => { setMobileMenuOpen(false); setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }
+
+  // Android's back gesture asks window.__omnioBack first (MainActivity.kt):
+  // close whatever is on top, then step back a page, then go Home. False
+  // lets Android send the app to the background.
+  const backRef = useRef<() => boolean>(() => false)
+  backRef.current = () => {
+    const sheet = document.querySelector<HTMLElement>('.mobile-sheet-backdrop')
+    if (sheet) { sheet.click(); return true }
+    if (mobileMenuOpen) { setMobileMenuOpen(false); return true }
+    if (searchOpen) { setSearchOpen(false); return true }
+    if (document.querySelector('.modal-overlay, .panel-backdrop, .es-backdrop, .hero-actions .pop, .er-menu')) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      return true
+    }
+    if (navMeta?.onBack) { navMeta.onBack(); return true }
+    if (specialView !== 'home') { goHome(); return true }
+    return false
+  }
+  useEffect(() => {
+    const w = window as Window & { __omnioBack?: () => boolean }
+    w.__omnioBack = () => backRef.current()
+    return () => { delete w.__omnioBack }
+  }, [])
 
   // Applied during render so every t() call below already sees it; the
   // keyed body remounts the screens when it changes. Until settings load,
@@ -2147,21 +2193,19 @@ function App() {
 
           {specialView === 'settings' && (
             <>
-              <div className="settings-layout">
+              {/* On phones the section list and each section are separate
+                  screens; the top bar's back arrow returns to the list. */}
+              <div className="settings-layout" data-mobile-view={settingsSectionOpen ? 'section' : 'list'}>
               <aside className="settings-sidebar">
-                <div className="settings-nav-group-label">{t('Look & feel')}</div>
-                <button className={settingsTab === 'appearance' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('appearance')}><span className="settings-nav-icon"><PaletteIcon /></span>{t('Appearance')}</button>
-                <button className={settingsTab === 'behavior' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('behavior')}><span className="settings-nav-icon"><GearIcon /></span>{t('Behavior')}</button>
-                <div className="settings-nav-group-label">{t('Libraries')}</div>
-                <button className={settingsTab === 'libraries' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('libraries')}><span className="settings-nav-icon"><StackIcon /></span>{t('Enabled libraries')}</button>
-                <button className={settingsTab === 'cards' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('cards')}><span className="settings-nav-icon"><GridIcon /></span>{t('Card fields')}</button>
-                <button className={settingsTab === 'customFields' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('customFields')}><span className="settings-nav-icon"><PencilIcon /></span>{t('Custom fields')}</button>
-                <button className={settingsTab === 'shortcuts' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('shortcuts')}><span className="settings-nav-icon"><KeyboardIcon /></span>{t('Keyboard shortcuts')}</button>
-                <div className="settings-nav-group-label">{t('Data')}</div>
-                <button className={settingsTab === 'data' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('data')}><span className="settings-nav-icon"><ArchiveIcon /></span>{t('Backup, import & export')}</button>
-                <button className={settingsTab === 'sync' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('sync')}><span className="settings-nav-icon"><SyncIcon /></span>{t('Sync')}</button>
-                <button className={settingsTab === 'integrations' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('integrations')}><span className="settings-nav-icon"><LinkIcon /></span>{t('Integrations & network')}</button>
-                <button className={settingsTab === 'maintenance' ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => setSettingsTab('maintenance')}><span className="settings-nav-icon"><WrenchIcon /></span>{t('Maintenance & about')}</button>
+                {SETTINGS_SECTIONS.filter((s) => !(isMobile && s.id === 'shortcuts')).map((s, i, list) => (
+                  <Fragment key={s.id}>
+                    {(i === 0 || list[i - 1].group !== s.group) && <div className="settings-nav-group-label">{t(s.group)}</div>}
+                    <button className={settingsTab === s.id ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => { setSettingsTab(s.id); setSettingsSectionOpen(true) }}>
+                      <span className="settings-nav-icon">{s.icon}</span>{t(s.label)}
+                      <span className="settings-nav-chevron"><ChevronIcon open={false} /></span>
+                    </button>
+                  </Fragment>
+                ))}
               </aside>
               <div className="settings-main">
               <div className="settings-form">
@@ -2251,7 +2295,7 @@ function App() {
         <MobileNav
           homeActive={specialView === 'home'}
           menuOpen={mobileMenuOpen}
-          onHome={() => { setMobileMenuOpen(false); setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }}
+          onHome={goHome}
           onMenu={() => setMobileMenuOpen((v) => !v)}
           onSearch={() => { setMobileMenuOpen(false); setSearchOpen(true) }}
           onAdd={() => { setMobileMenuOpen(false); setQuickAddOpen(true) }}
@@ -3041,7 +3085,7 @@ function App() {
         <FirstRunWizard
           onImport={() => { setSettings((s) => ({ ...s, welcomeShown: true })); setSpecialView('settings') }}
           onOpenIntegrations={() => { setSettings((s) => ({ ...s, welcomeShown: true })); setSpecialView('settings') }}
-          onSyncFromPc={isPhoneApp() ? () => { setSettings((s) => ({ ...s, welcomeShown: true })); setSettingsTab('sync'); setSpecialView('settings') } : undefined}
+          onSyncFromPc={isPhoneApp() ? () => { setSettings((s) => ({ ...s, welcomeShown: true })); setSettingsTab('sync'); setSettingsSectionOpen(true); setSpecialView('settings') } : undefined}
           onAddFirst={(cat) => { setSettings((s) => ({ ...s, welcomeShown: true })); switchCategory(cat); setTimeout(() => openAddPanel(), 0) }}
           onDismiss={() => setSettings((s) => ({ ...s, welcomeShown: true }))}
         />

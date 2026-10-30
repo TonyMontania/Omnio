@@ -119,25 +119,185 @@
   grid-template-areas: "head" "tabs" "main" "foot";
 }
 .app[data-layout="mobile"] .es-side { display: none; }
-.app[data-layout="mobile"] .modal-overlay { padding: 12px; align-items: flex-end; }
+/* Dialogs rise from the bottom as sheets, the way Android shows them. */
+.app[data-layout="mobile"] .modal-overlay { padding: 0; align-items: flex-end; }
 .app[data-layout="mobile"] .modal-box,
 .app[data-layout="mobile"] .modal-panel {
-  width: 100% !important; max-width: 100% !important; max-height: calc(100dvh - 24px - var(--titlebar-h, 0px));
+  width: 100% !important; max-width: 100% !important; max-height: calc(92dvh - var(--titlebar-h, 0px));
+  margin: 0; border: 0; border-radius: 18px 18px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: mobile-sheet-in .2s ease-out;
 }
-.app[data-layout="mobile"] .cmdk-panel { width: calc(100vw - 24px); margin-top: 12px; }
+.app[data-layout="mobile"] :is(.modal-box, .modal-panel)::before {
+  content: ''; display: block; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--border);
+}
+.app[data-motion="reduced"] :is(.modal-box, .modal-panel) { animation: none; }
+/* The artist editor is an editor, so it gets the whole screen like the others. */
+.app[data-layout="mobile"] .modal-panel.artist-editor-modal {
+  height: 100dvh; max-height: 100dvh !important; border-radius: 0; padding-bottom: 0; animation: none;
+  display: flex; flex-direction: column;
+}
+.app[data-layout="mobile"] .modal-panel.artist-editor-modal::before { display: none; }
+.app[data-layout="mobile"] .artist-editor-modal .modal-body { flex: 1 1 auto; overflow-y: auto; padding: 16px; }
+/* Back arrow in the top bar: a plain icon, not a boxed desktop button. */
+.app[data-layout="mobile"] .topnav-back { width: 40px; height: 40px; border: 0; background: none; margin-left: -8px; }
+/* Search is a full screen with a back arrow, not a floating palette. */
+.cmdk-back { display: none; }
+.app[data-layout="mobile"] .cmdk-backdrop { padding: 0; align-items: stretch; background: var(--bg); }
+.app[data-layout="mobile"] .cmdk-panel {
+  width: 100vw; max-width: 100vw; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0;
+}
+.app[data-layout="mobile"] .cmdk-input-row { min-height: 56px; padding: 0 12px 0 4px; gap: 4px; }
+.app[data-layout="mobile"] .cmdk-back {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text);
+}
+.app[data-layout="mobile"] :is(.cmdk-search-icon, .cmdk-kbd) { display: none; }
+.app[data-layout="mobile"] .cmdk-input { font-size: 17px; }
 .app[data-layout="mobile"] .cmdk-foot { display: none; }
 
-/* ---- Settings: section list scrolls sideways above the content ---- */
+/* ---- Settings: a list of sections, each opening as its own screen ---- */
+.settings-nav-chevron { display: none; }
 .app[data-layout="mobile"] .settings-layout {
   grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; margin: -12px -12px 0; padding: 12px;
 }
+.app[data-layout="mobile"] .settings-layout[data-mobile-view="list"] .settings-main { display: none; }
+.app[data-layout="mobile"] .settings-layout[data-mobile-view="section"] .settings-sidebar { display: none; }
 .app[data-layout="mobile"] .settings-sidebar {
-  position: static; display: flex; flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none;
-  padding: 6px; border-radius: var(--radius-sm);
+  position: static; display: flex; flex-direction: column; gap: 0;
+  padding: 4px 0; background: none; border: 0;
 }
-.app[data-layout="mobile"] .settings-sidebar .settings-nav-group-label { display: none; }
-.app[data-layout="mobile"] .settings-sidebar .settings-nav-btn { flex: 0 0 auto; white-space: nowrap; width: auto; }
+.app[data-layout="mobile"] .settings-sidebar .settings-nav-group-label { padding: 18px 8px 6px; }
+.app[data-layout="mobile"] .settings-sidebar .settings-nav-btn {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  min-height: 54px; padding: 0 8px; border-radius: var(--radius-sm); font-size: 15px; color: var(--text);
+}
+.app[data-layout="mobile"] .settings-sidebar .settings-nav-btn.active { background: none; color: var(--text); font-weight: inherit; }
+.app[data-layout="mobile"] .settings-sidebar .settings-nav-btn:active { background: var(--surface-hover); }
+.app[data-layout="mobile"] .settings-sidebar .settings-nav-icon { width: 22px; color: var(--accent); }
+.app[data-layout="mobile"] .settings-sidebar .settings-nav-icon svg { width: 20px; height: 20px; }
+.app[data-layout="mobile"] .settings-nav-chevron { display: inline-flex; margin-left: auto; color: var(--text-faint); }
 .app[data-layout="mobile"] .theme-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 
 /* ---- Release calendar: upcoming list above the month (the columns are inline styles) ---- */
 .app[data-layout="mobile"] .release-calendar-cols { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+
+/* ---- Editors: an Android-style screen instead of a desktop dialog ---- */
+.mobile-editor-bar {
+  display: flex; align-items: center; gap: 2px; flex: 0 0 auto;
+  height: 56px; padding: 0 12px 0 4px;
+  background: var(--surface); border-bottom: 1px solid var(--border-soft);
+}
+.mobile-editor-bar h2 {
+  flex: 1; min-width: 0; margin: 0 0 0 4px;
+  font-family: var(--font-display); font-size: 19px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mobile-editor-icon {
+  flex: 0 0 auto; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 50%; color: var(--text); -webkit-tap-highlight-color: transparent;
+}
+.mobile-editor-icon:active { background: var(--surface-hover); }
+.mobile-editor-save {
+  flex: 0 0 auto; height: 36px; padding: 0 18px; margin-left: 4px; border: 0; border-radius: 18px;
+  background: var(--accent); color: #1a1408; font: inherit; font-size: 14px; font-weight: 600;
+}
+
+/* Bottom sheet for the ⋮ menu. */
+.mobile-sheet-backdrop { position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, .5); }
+.mobile-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 901;
+  max-height: 70dvh; overflow-y: auto;
+  padding: 6px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface); border-radius: 18px 18px 0 0;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, .35);
+  animation: mobile-sheet-in .18s ease-out;
+}
+.mobile-sheet-handle { width: 36px; height: 4px; margin: 6px auto 10px; border-radius: 2px; background: var(--border); }
+.mobile-sheet-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  width: 100%; min-height: 52px; padding: 0 22px;
+  background: none; border: 0; color: var(--text); font: inherit; font-size: 15px; text-align: left;
+}
+.mobile-sheet-row:active { background: var(--surface-hover); }
+.mobile-sheet-row.danger { color: var(--danger); }
+.mobile-sheet-row.back { justify-content: flex-start; color: var(--text-dim); font-weight: 600; }
+@keyframes mobile-sheet-in { from { transform: translateY(100%); } }
+.app[data-motion="reduced"] .mobile-sheet { animation: none; }
+
+/* The editor fills the screen: bar, tabs, then the form scrolls. */
+.app[data-layout="mobile"] .detail-panel.fullscreen { display: flex; flex-direction: column; }
+.app[data-layout="mobile"] .detail-panel .edit-columns { flex: 1 1 auto; min-height: 0; }
+.app[data-layout="mobile"] .detail-panel .edit-form-col {
+  height: auto; max-height: none; padding: 0 16px 32px;
+}
+.app[data-layout="mobile"] .es-panel { grid-template-areas: "head" "tabs" "main"; grid-template-rows: auto auto minmax(0, 1fr); }
+.app[data-layout="mobile"] .es-panel > .mobile-editor-bar { grid-area: head; }
+.app[data-layout="mobile"] .es-main { padding: 16px 16px 32px; }
+
+/* Tabs: a full-width strip that stays put while the form scrolls. */
+.app[data-layout="mobile"] .detail-panel .editor-tabs-bar,
+.app[data-layout="mobile"] .artist-editor-modal .editor-tabs-bar,
+.app[data-layout="mobile"] .es-tabs {
+  position: sticky; top: 0; z-index: 3;
+  display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 0;
+  margin: 0 -16px 16px; padding: 0 4px; overflow-x: auto; scrollbar-width: none;
+  background: var(--surface);
+}
+.app[data-layout="mobile"] .artist-editor-modal .editor-tabs-bar { margin: 0; }
+.app[data-layout="mobile"] .es-tabs { margin: 0; }
+.app[data-layout="mobile"] .editor-tabs-bar::-webkit-scrollbar,
+.app[data-layout="mobile"] .es-tabs::-webkit-scrollbar { display: none; }
+.app[data-layout="mobile"] .editor-tab,
+.app[data-layout="mobile"] .es-tabs button {
+  flex: 0 0 auto; min-height: 48px; padding: 0 16px; font-size: 12.5px;
+}
+
+/* Fields sized for a thumb. */
+.app[data-layout="mobile"] :is(.detail-panel, .es-panel, .artist-editor-modal, .modal-panel, .modal-box) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select) {
+  min-height: 44px; font-size: 16px;
+}
+.app[data-layout="mobile"] :is(.detail-panel, .es-panel, .artist-editor-modal) textarea { font-size: 16px; }
+.app[data-layout="mobile"] .rating-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.app[data-layout="mobile"] .rating-dot { width: 100%; min-width: 0; height: 40px; font-size: 14px; }
+
+/* Editor rows built as fixed desktop columns (tracks, achievements,
+   volumes, playthroughs…) wrap instead, so nothing runs off the screen. */
+.app[data-layout="mobile"] :is(.detail-panel, .es-panel, .artist-editor-modal) .field-row { flex-wrap: wrap; }
+.app[data-layout="mobile"] :is(.detail-panel, .es-panel, .artist-editor-modal) .field-row > .field-group { flex: 1 1 140px; min-width: 0; }
+.app[data-layout="mobile"] :is(.detail-panel, .es-panel, .artist-editor-modal) :is(
+  .track-editor-row, .achievement-add-row, .playthrough-row, .volume-add-row, .season-row, .dlc-row,
+  .bundle-row, .related-row, .edition-cover-row, .save-files-row, .concert-row, .concert-add-row,
+  .chapter-notes-row, .book-highlight-row, .upload-row, .track-group-row
+) {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.app[data-layout="mobile"] :is(.detail-panel, .es-panel, .artist-editor-modal) :is(
+  .track-editor-row, .achievement-add-row, .playthrough-row, .volume-add-row, .season-row, .dlc-row,
+  .bundle-row, .related-row, .edition-cover-row, .save-files-row, .concert-row, .concert-add-row,
+  .chapter-notes-row, .book-highlight-row, .upload-row, .track-group-row
+) > :is(input, select, textarea) {
+  flex: 1 1 120px; min-width: 0; width: auto;
+}
+.app[data-layout="mobile"] .achievement-add-row input { font-size: 16px !important; padding: 10px 12px !important; }
+.app[data-layout="mobile"] .rewatch-kind { min-width: 0; flex: 1 1 140px; }
+
+/* Detail pages: the ⋯ menu opens as a bottom sheet. The ::before is the
+   dimmed backdrop; a tap on it reaches the menu element, which closes it. */
+.app[data-layout="mobile"] :is(.hero-actions .pop, .er-menu) {
+  position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 901;
+  width: auto; max-height: 70dvh; margin: 0; padding: 14px 8px calc(14px + env(safe-area-inset-bottom, 0px));
+  border: 0; border-radius: 18px 18px 0 0; background: var(--surface);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, .35);
+  animation: mobile-sheet-in .18s ease-out;
+}
+.app[data-layout="mobile"] :is(.hero-actions .pop, .er-menu)::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, .5);
+}
+.app[data-layout="mobile"] .hero-actions .pop .pop-list button,
+.app[data-layout="mobile"] .er-menu button {
+  min-height: 52px; padding: 0 16px; font-size: 15px; border: 0; background: none; text-align: left; width: 100%;
+}
+/* While one is open, its containers drop their own stacking layer so the
+   sheet can sit above the bottom bar. */
+.app[data-layout="mobile"] :has(.hero-actions .pop, .er-menu):not(.app) { z-index: auto; }

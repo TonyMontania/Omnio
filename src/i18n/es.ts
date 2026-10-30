@@ -1609,7 +1609,7 @@ const es: Record<string, string> = {
   'Releases, tracklist, artists + Cover Art': 'Lanzamientos, lista de temas, artistas + Cover Art',
   'Metadata + tags + staff + characters + cover': 'Metadatos + etiquetas + equipo + personajes + portada',
   'Authors, publisher, page count, ISBN + cover': 'Autores, editorial, cantidad de páginas, ISBN + portada',
-  'One local library for every hobby you track — games, music, movies, series, anime, donghua, manga family and books. No accounts, no cloud, no telemetry. Your data stays on your computer.': 'Una biblioteca local para todos tus pasatiempos: juegos, música, películas, series, anime, donghua, manga y similares, y libros. Sin cuentas, sin nube, sin telemetría. Tus datos se quedan en tu computadora.',
+  'One local library for every hobby you track — games, music, movies, series, anime, donghua, manga family and books. No accounts, no cloud, no telemetry. Your data stays on your device.': 'Una biblioteca local para todos tus pasatiempos: juegos, música, películas, series, anime, donghua, manga y similares, y libros. Sin cuentas, sin nube, sin telemetría. Tus datos se quedan en tu dispositivo.',
   'Import an existing library': 'Importar una biblioteca existente',
   'Steam · Letterboxd · MAL / AniList XML · Discogs · Last.fm · Trakt · Kindle highlights · Excel / CSV / Notion.': 'Steam · Letterboxd · XML de MAL / AniList · Discogs · Last.fm · Trakt · Subrayados de Kindle · Excel / CSV / Notion.',
   'Set up metadata sources': 'Configurar fuentes de metadatos',

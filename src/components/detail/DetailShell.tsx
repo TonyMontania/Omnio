@@ -8,6 +8,7 @@ import type { AnyItem } from '../../types'
 import { assetSrc } from '../../types'
 import CoverPlaceholder from '../CoverPlaceholder'
 import { t } from '../../i18n'
+import { CopyIcon, DownloadIcon, MoreIcon, PencilIcon } from '../../icons'
 
 export interface DetailTab {
   id: string
@@ -77,14 +78,16 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
             {meta && <p className="hero-meta">{meta}</p>}
           </div>
           <div className="hero-actions">
-            <button type="button" className="add-btn" onClick={onEdit}>{t('✎ Edit')}</button>
+            <button type="button" className="add-btn" onClick={onEdit}><PencilIcon size={14} />{t('Edit')}</button>
             <div className="pop-wrap" ref={menuRef}>
-              <button type="button" className={`icon-btn${menuOpen ? ' on' : ''}`} aria-label={t('More actions')} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>⋯</button>
+              <button type="button" className={`icon-btn${menuOpen ? ' on' : ''}`} aria-label={t('More actions')} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><MoreIcon /></button>
               {menuOpen && (
-                <div className="pop" role="menu">
+                // On phones the menu is a bottom sheet; a tap on its dimmed
+                // backdrop lands on this element and closes it.
+                <div className="pop" role="menu" onClick={(e) => { if (e.target === e.currentTarget) setMenuOpen(false) }}>
                   <div className="pop-list">
-                    <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDuplicate() }}><span className="pop-icon" aria-hidden>⧉</span>{t('Duplicate')}</button>
-                    <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onExport() }}><span className="pop-icon" aria-hidden>↓</span>{t('Export as JSON')}</button>
+                    <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDuplicate() }}><span className="pop-icon" aria-hidden><CopyIcon /></span>{t('Duplicate')}</button>
+                    <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onExport() }}><span className="pop-icon" aria-hidden><DownloadIcon /></span>{t('Export as JSON')}</button>
                   </div>
                 </div>
               )}

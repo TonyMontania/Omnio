@@ -7,7 +7,7 @@ import { cachedLastChanges, cachedThread, isNewerVersion, versionPatchFrom } fro
 import type { TagPrefs } from './constants'
 import ServiceLogo from '../../components/ServiceLogo'
 import { formatBytes, formatDateTime } from '../../utils/format'
-import { FileIcon, SaveIcon } from '../../icons'
+import { FileIcon, MoreIcon, SaveIcon } from '../../icons'
 import { locale, plural, t } from '../../i18n'
 
 interface Props {
@@ -271,9 +271,9 @@ export default function ErogeDetailView({ game, f95Cookie, onEdit, onDelete, onU
               )}
               <button className="er-btn" onClick={onEdit}>{t('Edit')}</button>
               <div className="er-menu-wrap">
-                <button className="er-btn er-btn-icon" aria-label={t('More actions')} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>⋯</button>
+                <button className="er-btn er-btn-icon" aria-label={t('More actions')} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><MoreIcon /></button>
                 {menuOpen && (
-                  <div className="er-menu" role="menu" onMouseLeave={() => setMenuOpen(false)}>
+                  <div className="er-menu" role="menu" onMouseLeave={() => setMenuOpen(false)} onClick={(e) => { if (e.target === e.currentTarget) setMenuOpen(false) }}>
                     {menu.map((m) => (
                       <button key={m.label} role="menuitem" className={m.danger ? 'danger' : ''} onClick={() => { setMenuOpen(false); m.onClick() }}>{m.label}</button>
                     ))}

@@ -3,7 +3,9 @@ import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from 'react'
 import BandMembersEditor from '../components/editors/BandMembersEditor'
 import ConcertLogEditor from '../components/editors/ConcertLogEditor'
 import TagEditor from '../components/editors/TagEditor'
-import { t } from '../i18n'
+import { t, tk } from '../i18n'
+import { useIsMobile } from '../hooks/useIsMobile'
+import MobileEditorBar from '../mobile/MobileEditorBar'
 import { BAND_STATUS_OPTIONS, type BandStatus, type BandMember, type ConcertEntry } from '../types'
 import { imageDropHandlers } from '../utils/files'
 
@@ -49,15 +51,27 @@ interface Props {
 }
 
 // Add / edit panel for a music artist: photo, banner, details, members and concerts.
+const ARTIST_TAB_LABELS = { overview: tk('Overview'), details: tk('Details'), members: tk('Members'), concerts: tk('Concerts') }
+
 export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, setArtistEditorTab, artistNameField, setArtistNameField, artistPhotoField, setArtistPhotoField, artistBannerField, setArtistBannerField, artistImageSearch, setArtistImageSearch, artistOrigin, setArtistOrigin, artistBandStatus, setArtistBandStatus, artistGenres, setArtistGenres, artistActiveFrom, setArtistActiveFrom, artistActiveTo, setArtistActiveTo, artistLabels, setArtistLabels, artistMembers, setArtistMembers, artistConcerts, setArtistConcerts, artistPhotoFileInputRef, artistBannerFileInputRef, handleArtistPhotoFile, handleArtistBannerFile, closeArtistPanel, handleSaveArtistEdit, handleDeleteArtist }: Props) {
+  const isMobile = useIsMobile()
   return (
     // No overlay-click dismiss — matches other editors; Esc still closes.
     <div className="modal-overlay">
       <div className="modal-panel artist-editor-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, width: '94vw', maxHeight: '88vh' }}>
-        <div className="modal-header">
-          <h2>{t('Edit Artist')}</h2>
-          <button type="button" className="panel-close" onClick={closeArtistPanel}>✕</button>
-        </div>
+        {isMobile ? (
+          <MobileEditorBar
+            title={t('Edit Artist')}
+            onBack={closeArtistPanel}
+            onSave={handleSaveArtistEdit}
+            actions={[{ label: t('Delete'), danger: true, onClick: () => { const id = editingArtistId!; closeArtistPanel(); handleDeleteArtist(id) } }]}
+          />
+        ) : (
+          <div className="modal-header">
+            <h2>{t('Edit Artist')}</h2>
+            <button type="button" className="panel-close" onClick={closeArtistPanel}>✕</button>
+          </div>
+        )}
         <div className="editor-tabs-bar" role="tablist">
           {(['overview', 'details', 'members', 'concerts'] as const).map((tab) => (
             <button
@@ -66,7 +80,7 @@ export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, se
               role="tab"
               className={artistEditorTab === tab ? 'editor-tab active' : 'editor-tab'}
               onClick={() => setArtistEditorTab(tab)}
-            >{tab.charAt(0).toUpperCase() + tab.slice(1)}</button>
+            >{t(ARTIST_TAB_LABELS[tab])}</button>
           ))}
         </div>
         <div className="modal-body">
@@ -166,11 +180,11 @@ export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, se
             )}
           </div>
         </div>
-        <div className="modal-footer">
+        {!isMobile && <div className="modal-footer">
           <button type="button" className="danger-btn" onClick={() => { const id = editingArtistId!; closeArtistPanel(); handleDeleteArtist(id) }} style={{ marginRight: 'auto' }}>{t('Delete')}</button>
           <button type="button" className="ghost-btn" onClick={closeArtistPanel}>{t('Cancel')}</button>
           <button type="button" className="primary-btn" onClick={handleSaveArtistEdit}>{t('Save changes')}</button>
-        </div>
+        </div>}
       </div>
     </div>
   )

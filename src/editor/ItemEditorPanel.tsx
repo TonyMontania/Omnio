@@ -25,6 +25,8 @@ import { detectQuickAddUrl } from '../utils/quickAddUrl'
 import type { Category } from '../categories'
 import type { ItemFormState } from './useItemFormState'
 import { imageDropHandlers } from '../utils/files'
+import { useIsMobile } from '../hooks/useIsMobile'
+import MobileEditorBar from '../mobile/MobileEditorBar'
 
 // Label of a stored option value for the live preview ("owned" →
 // "Owned"); unknown values show as they are.
@@ -200,31 +202,64 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     return () => observer.disconnect()
   }, [editorTab, editingId, activeCategory])
 
+  const isMobile = useIsMobile()
+  const panelTitle = editingId ? t('Edit {label}', { label: current?.label }) : t('Add {label}', { label: current?.label })
+  const saveAsTemplate = () => {
+    const template = captureCurrentTemplate()
+    setSettings((s) => ({
+      ...s,
+      itemTemplates: { ...(s.itemTemplates ?? {}), [activeCategory]: template },
+    }))
+    setToast(t('Template saved for {label}', { label: current?.label ?? t('this category') }))
+  }
+  const clearFields = () => askConfirm(t('Clear every field in this editor? The item stays in your library — Save changes only overwrites when you press it.'), () => resetForm())
+  const moveTo = (c: Category) => askConfirm(
+    t('Move "{title}" to {label}? Category-specific fields stay on the item and reappear if you move it back.', { title: title || 'this item', label: c.label }),
+    () => {
+      if (!editingId) return
+      setItems((all) => all.map((it) => it.id === editingId ? { ...it, categoryId: c.id } : it))
+      setCollections((all) => all.map((col) => col.categoryId === c.id ? col : { ...col, itemIds: col.itemIds.filter((id) => id !== editingId) }))
+      setToast(t('Moved to {label}', { label: c.label }))
+      closePanel()
+    },
+  )
+  const otherLibraries = CATEGORIES.filter((c) => c.id !== activeCategory)
+
   return (
     <>
       <div className="panel-backdrop">
       <aside className="detail-panel fullscreen">
+        {isMobile ? (
+          <MobileEditorBar
+            title={panelTitle}
+            onBack={() => closePanel()}
+            onSave={handleSave}
+            saveLabel={editingId ? t('Save') : t('Add')}
+            actions={[
+              ...(!editingId ? [{ label: t('Save as template'), onClick: saveAsTemplate }] : []),
+              { label: t('Clear fields'), onClick: clearFields },
+              ...(editingId ? [
+                { label: t('Move to library'), options: otherLibraries.map((c) => ({ label: c.label, onClick: () => moveTo(c) })) },
+                { label: t('Delete'), danger: true, onClick: handleDeleteFromPanel },
+              ] : []),
+            ]}
+          />
+        ) : (
         <div className="panel-header">
-        <h3>{editingId ? t('Edit {label}', { label: current?.label }) : t('Add {label}', { label: current?.label })}</h3>
+        <h3>{panelTitle}</h3>
         <div className="panel-header-actions">
           {!editingId && (
             <button
               type="button"
               className="ghost"
               title={t('Save the current status / tags / platforms as the default for new {label}', { label: current?.label ?? 'items' })}
-              onClick={() => {
-                const template = captureCurrentTemplate()
-                setSettings((s) => ({
-                  ...s,
-                  itemTemplates: { ...(s.itemTemplates ?? {}), [activeCategory]: template },
-                }))
-                setToast(t('Template saved for {label}', { label: current?.label ?? t('this category') }))
-              }}
+              onClick={saveAsTemplate}
             >{t('Save as template')}</button>
           )}
           <button className="panel-close" onClick={() => closePanel()}>✕</button>
         </div>
       </div>
+        )}
       <>
           <div className="edit-columns">
           <aside className="edit-preview-col">
@@ -1107,28 +1142,17 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
           </div>
           </div>
 
+          {!isMobile && (
           <div className="panel-footer">
             {editingId && <button className="danger" onClick={handleDeleteFromPanel}>{t('Delete')}</button>}
-            <button type="button" className="ghost" onClick={() => askConfirm(t('Clear every field in this editor? The item stays in your library — Save changes only overwrites when you press it.'), () => resetForm())}>{t('Clear fields')}</button>
+            <button type="button" className="ghost" onClick={clearFields}>{t('Clear fields')}</button>
             {editingId && (
               <div className="bulk-drop">
                 <button type="button" className="ghost" onClick={() => setMoveMenuOpen((v) => !v)}>{t('Move to library ▾')}</button>
                 {moveMenuOpen && (
                   <div className="bulk-menu">
-                    {CATEGORIES.filter((c) => c.id !== activeCategory).map((c) => (
-                      <button key={c.id} type="button" onClick={() => {
-                        setMoveMenuOpen(false)
-                        askConfirm(
-                          t('Move "{title}" to {label}? Category-specific fields stay on the item and reappear if you move it back.', { title: title || 'this item', label: c.label }),
-                          () => {
-                            if (!editingId) return
-                            setItems((all) => all.map((it) => it.id === editingId ? { ...it, categoryId: c.id } : it))
-                            setCollections((all) => all.map((col) => col.categoryId === c.id ? col : { ...col, itemIds: col.itemIds.filter((id) => id !== editingId) }))
-                            setToast(t('Moved to {label}', { label: c.label }))
-                            closePanel()
-                          },
-                        )
-                      }}>{c.label}</button>
+                    {otherLibraries.map((c) => (
+                      <button key={c.id} type="button" onClick={() => { setMoveMenuOpen(false); moveTo(c) }}>{c.label}</button>
                     ))}
                   </div>
                 )}
@@ -1139,6 +1163,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               <button className="primary" onClick={handleSave}>{editingId ? t('Save changes') : t('Add')}</button>
             </div>
           </div>
+          )}
         </>
     </aside>
     </div>

@@ -9,6 +9,7 @@
 // Dismissed permanently the first time the user takes any of the three
 // actions, or via the "skip" button.
 
+import { useEffect } from 'react'
 import { CATEGORIES } from './categories'
 import { DownloadIcon, KeyIcon, PlusIcon, SyncIcon } from './icons'
 import type { CategoryId } from './types/items'
@@ -24,6 +25,13 @@ interface Props {
 }
 
 export default function FirstRunWizard({ onImport, onAddFirst, onOpenIntegrations, onDismiss, onSyncFromPc }: Props) {
+  // Escape (and Android's back gesture, which sends it) skips the welcome.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onDismiss() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onDismiss])
+
   return (
     <div className="modal-overlay first-run-overlay" onClick={onDismiss}>
       <div className="modal-panel first-run-panel" onClick={(e) => e.stopPropagation()}>
@@ -31,7 +39,7 @@ export default function FirstRunWizard({ onImport, onAddFirst, onOpenIntegration
           <img src="omnio-logo.svg" alt="" className="first-run-logo" />
           <h1>{t('Welcome to Omnio')}</h1>
           <p className="first-run-tagline">
-            {t('One local library for every hobby you track — games, music, movies, series, anime, donghua, manga family and books. No accounts, no cloud, no telemetry. Your data stays on your computer.')}
+            {t('One local library for every hobby you track — games, music, movies, series, anime, donghua, manga family and books. No accounts, no cloud, no telemetry. Your data stays on your device.')}
           </p>
         </div>
 

@@ -5,6 +5,8 @@
 
 import { useEffect, type ReactNode } from 'react'
 import { t } from '../../i18n'
+import { useIsMobile } from '../../hooks/useIsMobile'
+import MobileEditorBar, { type MobileEditorAction } from '../../mobile/MobileEditorBar'
 
 export type EditorTabId =
   | 'overview' | 'identity' | 'progress' | 'media'
@@ -46,6 +48,8 @@ interface Props {
   saveLabel?: string
   /** Left side of the footer, e.g. a Delete button. */
   footerStart?: ReactNode
+  /** The same secondary actions for the phone layout's ⋮ menu. */
+  mobileActions?: MobileEditorAction[]
 }
 
 export default function EditorShell(p: Props) {
@@ -54,6 +58,7 @@ export default function EditorShell(p: Props) {
     .filter((t): t is EditorTab => !!t)
   const current = ordered.find((t) => t.id === p.activeTab) ?? ordered[0]
   const { onCancel, onSubmit } = p
+  const isMobile = useIsMobile()
 
   // Escape closes; Ctrl/Cmd+S saves from any tab.
   useEffect(() => {
@@ -73,10 +78,14 @@ export default function EditorShell(p: Props) {
         aria-label={p.title}
         onSubmit={(e) => { e.preventDefault(); onSubmit() }}
       >
-        <header className="es-head">
-          <h2>{p.title}</h2>
-          <button type="button" className="es-close" onClick={onCancel} aria-label={t('Close')}>✕</button>
-        </header>
+        {isMobile ? (
+          <MobileEditorBar title={p.title} onBack={onCancel} onSave={onSubmit} saveLabel={p.saveLabel} actions={p.mobileActions} />
+        ) : (
+          <header className="es-head">
+            <h2>{p.title}</h2>
+            <button type="button" className="es-close" onClick={onCancel} aria-label={t('Close')}>✕</button>
+          </header>
+        )}
 
         <aside className="es-side">
           <span className="es-side-label">{t('Live preview')}</span>
@@ -112,12 +121,12 @@ export default function EditorShell(p: Props) {
           <div className="es-grid" key={current?.id}>{current?.content}</div>
         </div>
 
-        <footer className="es-foot">
+        {!isMobile && <footer className="es-foot">
           <div className="es-foot-start">{p.footerStart}</div>
           <span className="es-foot-hint">{t('Ctrl+S to save')}</span>
           <button type="button" className="es-btn" onClick={onCancel}>{t('Cancel')}</button>
           <button type="submit" className="es-btn primary">{p.saveLabel ?? t('Save')}</button>
-        </footer>
+        </footer>}
       </form>
     </div>
   )

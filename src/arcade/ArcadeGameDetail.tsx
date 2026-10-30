@@ -10,6 +10,7 @@ import ArcadeMiniGrid from './ArcadeMiniGrid'
 import GridEditor from './GridEditor'
 import ScoreChart from './ScoreChart'
 import { locale, t } from '../i18n'
+import { MoreIcon, TrashIcon } from '../icons'
 
 type Tab = 'grid' | 'runs' | 'progression'
 
@@ -93,12 +94,12 @@ export default function ArcadeGameDetail(props: Props) {
               </button>
             )}
             <div className="pop-wrap" ref={menuRef}>
-              <button type="button" className={`icon-btn${menuOpen ? ' on' : ''}`} aria-label={t('More actions')} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>⋯</button>
+              <button type="button" className={`icon-btn${menuOpen ? ' on' : ''}`} aria-label={t('More actions')} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><MoreIcon /></button>
               {menuOpen && (
-                <div className="pop" role="menu">
+                <div className="pop" role="menu" onClick={(e) => { if (e.target === e.currentTarget) setMenuOpen(false) }}>
                   <div className="pop-list">
                     <button type="button" role="menuitem" className="danger" onClick={() => { setMenuOpen(false); onDelete() }}>
-                      <span className="pop-icon" aria-hidden>✕</span>{t('Delete game')}
+                      <span className="pop-icon" aria-hidden><TrashIcon /></span>{t('Delete game')}
                     </button>
                   </div>
                 </div>

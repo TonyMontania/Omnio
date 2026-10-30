@@ -8,6 +8,7 @@ import { assetSrc } from './types'
 import { CATEGORIES } from './categories'
 import { getUniversalStatusOptions, getUniversalStatusValue, statusTone } from './utils/statusUniversal'
 import { t } from './i18n'
+import { ArrowLeftIcon, SearchIcon } from './icons'
 
 // Action verbs the palette can execute on Enter. Each maps to a
 // callback wired at the App level so we don't reach into router
@@ -302,7 +303,8 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
     <div className="cmdk-backdrop" onClick={onClose}>
       <div className="cmdk-panel" onClick={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
         <div className="cmdk-input-row">
-          <span className="cmdk-search-icon" aria-hidden>⌕</span>
+          <button type="button" className="cmdk-back" onClick={onClose} aria-label={t('Back')}><ArrowLeftIcon size={22} /></button>
+          <span className="cmdk-search-icon" aria-hidden><SearchIcon size={16} /></span>
           <input
             ref={inputRef}
             className="cmdk-input"
