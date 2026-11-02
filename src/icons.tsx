@@ -281,14 +281,6 @@ export function SearchIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-export function MenuIcon({ size = 16 }: { size?: number }) {
-  return (
-    <Icon size={size}>
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </Icon>
-  )
-}
-
 export function MusicNoteIcon({ size = 16 }: { size?: number }) {
   return (
     <Icon size={size}>

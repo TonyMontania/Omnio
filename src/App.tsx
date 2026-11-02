@@ -124,6 +124,7 @@ import { useLibraryData } from './hooks/useLibraryData'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useIsMobile } from './hooks/useIsMobile'
 import MobileNav from './mobile/MobileNav'
+import MobileLibrariesView from './mobile/MobileLibrariesView'
 import { findOrphanedItemAssets, isLocalAssetPath, persistItemImages } from './data/itemAssets'
 import type { SaveImage } from './data/loadLibrary'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
@@ -227,7 +228,7 @@ function App() {
   // ItemCard only supports the three classic layouts; degrade for special views.
   const classicLayout: 'list' | 'grid' | 'compact' =
     layout === 'list' || layout === 'compact' ? layout : 'grid'
-  const [specialView, setSpecialView] = useState<'none' | 'home' | 'simulcastBoard' | 'stats' | 'calendar' | 'settings' | 'arcade' | 'playlists'>('none')
+  const [specialView, setSpecialView] = useState<'none' | 'home' | 'libraries' | 'simulcastBoard' | 'stats' | 'calendar' | 'settings' | 'arcade' | 'playlists'>('none')
   const [activeSmartListId, setActiveSmartListId] = useState<string | null>(null)
   const [smartListsModalOpen, setSmartListsModalOpen] = useState(false)
   const [apiGuide, setApiGuide] = useState<ApiGuideId | null>(null)
@@ -1717,6 +1718,7 @@ function App() {
         ),
       }
     }
+    if (specialView === 'libraries') return { icon: <StackIcon />, title: tk('Libraries') }
     if (specialView === 'settings') {
       const section = SETTINGS_SECTIONS.find((s) => s.id === settingsTab)
       if (isMobile && settingsSectionOpen && section) return { icon: section.icon, title: section.label, onBack: () => setSettingsSectionOpen(false) }
@@ -1856,10 +1858,10 @@ function App() {
   // With app-drawn window controls every view keeps a top bar, even one
   // that hasn't published its meta yet, so the controls have a place.
   const customTitleBar = usesCustomTitleBar()
-  // Phone layout: bottom bar, and the sidebar as a slide-in menu.
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const navMeta: typeof pageMeta = pageMeta ?? (customTitleBar ? { icon: null, title: '' } : null)
-  const goHome = () => { setMobileMenuOpen(false); setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }
+  const goHome = () => { setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }
+  // Phone Libraries tab: every library and section, as a screen.
+  const openLibrariesTab = () => { setActivePluginSlug(null); setSpecialView('libraries'); closePanel(); closeAllDetailViews() }
 
   // Android's back gesture asks window.__omnioBack first (MainActivity.kt):
   // close whatever is on top, then step back a page, then go Home. False
@@ -1868,13 +1870,16 @@ function App() {
   backRef.current = () => {
     const sheet = document.querySelector<HTMLElement>('.mobile-sheet-backdrop')
     if (sheet) { sheet.click(); return true }
-    if (mobileMenuOpen) { setMobileMenuOpen(false); return true }
     if (searchOpen) { setSearchOpen(false); return true }
+    const menu = document.querySelector<HTMLElement>('.pop, .filters-menu, .er-menu')
+    if (menu) { menu.click(); return true }
     if (document.querySelector('.modal-overlay, .panel-backdrop, .es-backdrop, .hero-actions .pop, .er-menu')) {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
       return true
     }
     if (navMeta?.onBack) { navMeta.onBack(); return true }
+    // On phones, a library or section returns to the Libraries tab first.
+    if (isMobile && specialView !== 'home' && specialView !== 'libraries') { openLibrariesTab(); return true }
     if (specialView !== 'home') { goHome(); return true }
     return false
   }
@@ -1883,6 +1888,20 @@ function App() {
     w.__omnioBack = () => backRef.current()
     return () => { delete w.__omnioBack }
   }, [])
+
+  // On phones menus are bottom sheets whose dimmed backdrop belongs to the
+  // menu element itself (mobile.css). A tap there counts as a tap outside,
+  // which every menu already closes on.
+  useEffect(() => {
+    if (!isMobile) return
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.matches?.('.pop, .filters-menu')) {
+        document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+      }
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [isMobile])
 
   // Applied during render so every t() call below already sees it; the
   // keyed body remounts the screens when it changes. Until settings load,
@@ -1929,12 +1948,9 @@ function App() {
         </div>
       )}
       <div className="body" key={uiLanguage}>
-        {isMobile && mobileMenuOpen && <div className="mobile-drawer-backdrop" onClick={() => setMobileMenuOpen(false)} />}
-        <div
-          className={isMobile ? `mobile-drawer${mobileMenuOpen ? ' open' : ''}` : 'sidebar-slot'}
-          // Picking anything in the menu closes it on phones.
-          onClickCapture={isMobile ? (e) => { if ((e.target as HTMLElement).closest('button, a')) setTimeout(() => setMobileMenuOpen(false), 0) } : undefined}
-        >
+        {/* Phones reach these from the Libraries tab instead. */}
+        {!isMobile && (
+        <div className="sidebar-slot">
         <Sidebar
           items={items}
           collections={collections}
@@ -1950,7 +1966,7 @@ function App() {
             activePluginSlug ? { kind: 'plugin', slug: activePluginSlug } :
             { kind: 'library', categoryId: activeCategory }
           }
-          collapsed={!isMobile && !!settings.sidebarCollapsed}
+          collapsed={!!settings.sidebarCollapsed}
           onToggleCollapsed={() => setSettings((s) => ({ ...s, sidebarCollapsed: !s.sidebarCollapsed }))}
           onOpenHome={() => { setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }}
           onOpenLibrary={(id) => { setActivePluginSlug(null); switchCategory(id); closePanel(); closeAllDetailViews() }}
@@ -1974,6 +1990,7 @@ function App() {
           onOpenPlugin={(slug) => { setSpecialView('none'); setActivePluginSlug(slug); closePanel(); closeAllDetailViews() }}
         />
         </div>
+        )}
 
         <div className="main-column">
       {navMeta && (
@@ -2107,6 +2124,23 @@ function App() {
             )
           })()}
 
+          {specialView === 'libraries' && (
+            <MobileLibrariesView
+              items={items}
+              enabledCategories={settings.enabledCategories}
+              arcadeEnabled={settings.arcadeEnabled}
+              visiblePlugins={visiblePlugins}
+              pluginCounts={pluginCounts}
+              onOpenLibrary={(id) => { setActivePluginSlug(null); switchCategory(id); closePanel(); closeAllDetailViews() }}
+              onOpenPlugin={(slug) => { setSpecialView('none'); setActivePluginSlug(slug); closePanel(); closeAllDetailViews() }}
+              onOpenArcade={() => { setSpecialView('arcade'); setActivePluginSlug(null) }}
+              onOpenCalendar={() => setSpecialView('calendar')}
+              onOpenPlaylists={() => setSpecialView('playlists')}
+              onOpenStats={() => setSpecialView('stats')}
+              onOpenRandomizer={() => setRandomizerOpen(true)}
+              onOpenSettings={() => { setSettingsSectionOpen(false); setSpecialView('settings') }}
+            />
+          )}
           {specialView === 'stats' && <StatsView items={items} musicArtists={musicArtists} musicList={musicList} settings={settings} statsCategory={statsCategory} setStatsCategory={setStatsCategory} chartMode={chartMode} />}
 
           {specialView === 'home' && (
@@ -2294,11 +2328,10 @@ function App() {
       {isMobile && (
         <MobileNav
           homeActive={specialView === 'home'}
-          menuOpen={mobileMenuOpen}
           onHome={goHome}
-          onMenu={() => setMobileMenuOpen((v) => !v)}
-          onSearch={() => { setMobileMenuOpen(false); setSearchOpen(true) }}
-          onAdd={() => { setMobileMenuOpen(false); setQuickAddOpen(true) }}
+          onLibraries={openLibrariesTab}
+          onSearch={() => setSearchOpen(true)}
+          onAdd={() => setQuickAddOpen(true)}
         />
       )}
 
