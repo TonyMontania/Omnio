@@ -6,17 +6,13 @@ import { useState } from 'react'
 import { t } from '../i18n'
 import { TrophyIcon } from '../icons'
 import type { Achievement } from '../types'
+import { isSpoiler } from '../utils/steamAchievements'
 
 export function AchievementIcon({ achievement }: { achievement: Achievement }) {
   const unlocked = !!achievement.unlockedAt
   const src = unlocked ? achievement.icon : (achievement.iconLocked ?? achievement.icon)
   if (!src) return <span className={unlocked ? 'achievement-icon fallback unlocked' : 'achievement-icon fallback'}><TrophyIcon size={18} /></span>
   return <img className={unlocked ? 'achievement-icon' : 'achievement-icon locked'} src={src} alt="" loading="lazy" />
-}
-
-/** True when the description would give away a hidden, still-locked achievement. */
-export function isSpoiler(achievement: Achievement): boolean {
-  return !!achievement.hidden && !achievement.unlockedAt && !!achievement.description
 }
 
 export function AchievementDescription({ achievement }: { achievement: Achievement }) {

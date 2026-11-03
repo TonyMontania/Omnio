@@ -15,6 +15,11 @@ export interface SteamAchievement {
   percent?: number
 }
 
+/** True when the description would give away a hidden, still-locked achievement. */
+export function isSpoiler(achievement: Achievement): boolean {
+  return !!achievement.hidden && !achievement.unlockedAt && !!achievement.description
+}
+
 /** Steam's language name for the app's language. */
 export function steamLanguage(language: Language): string {
   return language === 'es' ? 'spanish' : 'english'

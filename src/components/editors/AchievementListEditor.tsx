@@ -11,9 +11,9 @@
 import { useState } from 'react'
 import type { Achievement } from '../../types'
 import { getLanguage, plural, t } from '../../i18n'
-import { AchievementIcon, AchievementRarity, isSpoiler } from '../AchievementParts'
+import { AchievementIcon, AchievementRarity } from '../AchievementParts'
 import { TrashIcon } from '../../icons'
-import { fetchSteamAchievements, mergeSteamAchievements, parseSteamAppId } from '../../utils/steamAchievements'
+import { fetchSteamAchievements, isSpoiler, mergeSteamAchievements, parseSteamAppId } from '../../utils/steamAchievements'
 
 type Props = {
   entries: Achievement[]
