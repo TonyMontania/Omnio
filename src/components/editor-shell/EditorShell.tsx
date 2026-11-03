@@ -16,7 +16,7 @@ const TAB_ORDER: EditorTabId[] = ['overview', 'identity', 'progress', 'media', '
 
 const TAB_LABELS: Record<EditorTabId, string> = {
   overview: t('Overview'),
-  identity: t('Identity'),
+  identity: t('Details'),
   progress: t('Progress'),
   media: t('Media'),
   history: t('History'),

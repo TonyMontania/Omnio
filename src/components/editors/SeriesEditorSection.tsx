@@ -89,7 +89,7 @@ export default function SeriesEditorSection(props: SeriesEditorSectionProps) {
       <TagEditor label={t('Cast')} placeholder={t('Add actor')} tags={cast} onAdd={(c) => setCast((prev) => prev.includes(c) ? prev : [...prev, c])} onRemove={(i) => setCast((prev) => prev.filter((_, idx) => idx !== i))} />
       <TagEditor label={t('Genres')} placeholder={t('Add genre')} tags={genres} onAdd={(g) => setGenres((prev) => prev.includes(g) ? prev : [...prev, g])} onRemove={(i) => setGenres((prev) => prev.filter((_, idx) => idx !== i))} />
       <div className="form-section-header" data-belongs-to="progress">
-        <span className="form-section-title">{t('Progress')}</span>
+        <span className="form-section-title">{t('Seasons & episodes')}</span>
         <span className="form-section-hint">{t('Watch status · seasons watched · per-episode tracking')}</span>
       </div>
       <div className="field-row">

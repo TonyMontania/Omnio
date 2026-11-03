@@ -166,7 +166,7 @@ export default function BookEditorSection(props: BookEditorSectionProps) {
       </div>
 
       <div className="form-section-header" data-belongs-to="progress">
-        <span className="form-section-title">{t('Progress')}</span>
+        <span className="form-section-title">{t('Reading progress')}</span>
         <span className="form-section-hint">{t('Pages read / total · start date')}</span>
       </div>
       <div className="field-grid two">

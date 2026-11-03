@@ -229,7 +229,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
       />
 
       <div className="form-section-header" data-belongs-to="progress">
-        <span className="form-section-title">{t('Progress')}</span>
+        <span className="form-section-title">{t('Play & achievements')}</span>
         <span className="form-section-hint">{t('Status · time played · achievements · save files')}</span>
       </div>
       <div className="field-group">
@@ -252,7 +252,11 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
           <input placeholder="0" value={achievementsTotal} onChange={(e) => setAchievementsTotal(e.target.value.replace(/\D/g, ''))} inputMode="numeric" />
         </div>
       </div>
-      <AchievementListEditor entries={achievementsList} onChange={setAchievementsList} steamAppId={steamAppIdFromLinks(storeLinks)} onTotalChange={(n) => setAchievementsTotal(String(n))} />
+      <AchievementListEditor entries={achievementsList} onChange={(next) => {
+        setAchievementsList(next)
+        // The quick counter follows the list once there is one.
+        if (next.length > 0) setAchievementsUnlocked(String(next.filter((a) => a.unlockedAt).length))
+      }} steamAppId={steamAppIdFromLinks(storeLinks)} onTotalChange={(n) => setAchievementsTotal(String(n))} />
       <PcgwSavePaths
         gameTitle={title}
         pcgwPage={pcgwPage}

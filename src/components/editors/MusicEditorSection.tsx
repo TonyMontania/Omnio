@@ -130,27 +130,11 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
       <div className="field-row">
         <div className="field-group">
           <label>{t('Format')}</label>
-          <select value={mediaOwnership} onChange={(e) => {
-            const next = e.target.value as MediaOwnership | ''
-            setMediaOwnership(next)
-            // Purely digital or unset — no discs to count.
-            if (next === 'digital' || next === 'neither' || next === '') setDiscCount('')
-          }}>
+          <select value={mediaOwnership} onChange={(e) => setMediaOwnership(e.target.value as MediaOwnership | '')}>
             <option value="">{t('— unspecified')}</option>
             {MEDIA_OWNERSHIP_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
-        {(mediaOwnership === 'physical' || mediaOwnership === 'both') && (
-          <div className="field-group">
-            <label>{t('Discs')}</label>
-            <input
-              value={discCount}
-              onChange={(e) => setDiscCount(e.target.value)}
-              placeholder={t('e.g. 1 or 2')}
-              inputMode="numeric"
-            />
-          </div>
-        )}
       </div>
       <div className="field-group">
         <label>{t('Vinyl condition')}{' '}<span style={{ fontSize: 11, color: 'var(--text-dim)', marginLeft: 6 }}>{t('Goldmine grading scale — leave blank if you don\'t own a physical copy')}</span></label>
@@ -185,7 +169,7 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
             <input value={label} onChange={(e) => setLabel(e.target.value)} />
           </div>
           <div className="form-section-header" data-belongs-to="progress">
-            <span className="form-section-title">{t('Progress')}</span>
+            <span className="form-section-title">{t('Songs')}</span>
             <span className="form-section-hint">{t('Listened toggle · tracklist · per-track rating')}</span>
           </div>
           <div className="field-group">
@@ -208,6 +192,20 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
               <button type="button" className={hasTracks ? 'pill active' : 'pill'} onClick={() => setHasTracks(true)}>{t('Yes')}</button>
               <button type="button" className={!hasTracks ? 'pill active' : 'pill'} onClick={() => { setHasTracks(false); setTracks([]) }}>{t('No')}</button>
             </div>
+            {hasTracks && (
+              // Digital releases can be multi-disc too; 2 or more splits the
+              // song list into one section per disc.
+              <div className="field-group compact">
+                <label>{t('Discs')}</label>
+                <input
+                  value={discCount}
+                  onChange={(e) => setDiscCount(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                  placeholder="1"
+                  inputMode="numeric"
+                  style={{ maxWidth: 90 }}
+                />
+              </div>
+            )}
             {hasTracks && (
               <TrackListEditor
                 tracks={tracks}
@@ -302,7 +300,7 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
             </div>
           </div>
           <div className="form-section-header" data-belongs-to="progress">
-            <span className="form-section-title">{t('Progress')}</span>
+            <span className="form-section-title">{t('Songs')}</span>
             <span className="form-section-hint">{t('Listened toggle · tracklist · per-track rating')}</span>
           </div>
           <div className="field-group">

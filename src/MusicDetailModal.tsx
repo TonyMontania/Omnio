@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getMusicTypeLabel, isAlbumLikeMusic, getTotalDuration, getMusicSourceLabel, getVinylConditionLabel, assetSrc } from './types'
 import { StarRatingDisplay } from './StarRating'
+import { CheckIcon } from './icons'
 import type { Item, AnyItem, MusicItem, Collection } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import { exportItemAsJson } from './utils/files'
@@ -139,12 +140,16 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
           return Array.from(map.entries()).map(([disc, list]) => ({ disc, list: list! }))
         })()
 
+        // The Artist column only earns its width when some song credits
+        // someone other than the album artist.
+        const albumArtist = (item.artist ?? '').trim()
+        const showArtist = item.tracks!.some((tr) => !!tr.artist?.trim() && tr.artist.trim() !== albumArtist)
         const renderRow = (tr: typeof item.tracks[0]) => (
           <tr key={tr.id}>
             <td className="col-fav">{tr.favorite && <span className="track-fav-star" aria-label={t('Favourite')}>★</span>}</td>
             <td className="col-num">{tr.number}</td>
             <td className="col-title">{tr.name}</td>
-            <td className="col-artist">
+            {showArtist && <td className="col-artist">
               {(() => {
                 const raw = tr.artist?.trim()
                 if (!raw) return null
@@ -169,10 +174,10 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
                   </span>
                 )
               })()}
-            </td>
+            </td>}
             <td className="col-duration">{tr.duration}</td>
             <td className="col-rating">{tr.rating ? <StarRatingDisplay value={tr.rating} /> : null}</td>
-            <td className="col-listened">{tr.listened ? '✓' : ''}</td>
+            <td className="col-listened">{tr.listened && <CheckIcon size={14} />}</td>
             <td className="col-lyrics">
               <button type="button" className={tr.lyrics ? 'lyrics-btn has-lyrics' : 'lyrics-btn'} onClick={() => openLyrics(tr)}>
                 {tr.lyrics ? t('View') : t('+ Add')}
@@ -196,7 +201,7 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
                       <th className="col-fav"></th>
                       <th className="col-num" style={{ width: numColumnWidth(list.map((t) => t.number)) }}>#</th>
                       <th className="col-title">{t('Title')}</th>
-                      <th className="col-artist">{t('Artist')}</th>
+                      {showArtist && <th className="col-artist">{t('Artist')}</th>}
                       <th className="col-duration">{t('Duration')}</th>
                       <th className="col-rating">{t('Rating')}</th>
                       <th className="col-listened">{t('Listened')}</th>

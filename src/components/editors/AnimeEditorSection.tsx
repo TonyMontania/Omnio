@@ -140,7 +140,7 @@ export default function AnimeEditorSection(props: AnimeEditorSectionProps) {
         </select>
       </div>
       <div className="form-section-header" data-belongs-to="progress">
-        <span className="form-section-title">{t('Progress')}</span>
+        <span className="form-section-title">{t('Episodes')}</span>
         <span className="form-section-hint">{t('Watch status · airing · episodes watched · episode list')}</span>
       </div>
       <div className="field-row">

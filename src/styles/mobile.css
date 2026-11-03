@@ -356,3 +356,4 @@
 /* Exception to the 44px field rule above: these rows stack four fields. */
 .app[data-layout="mobile"] .detail-panel .achievement-row input { min-height: 30px !important; font-size: 14px !important; }
 .app[data-layout="mobile"] .detail-panel .achievement-row .achievement-desc { font-size: 13px; }
+.app[data-layout="mobile"] .achievement-view-label { display: none; }

@@ -110,7 +110,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
         onRemove={(i) => setGenres((prev) => prev.filter((_, idx) => idx !== i))}
       />
       <div className="form-section-header" data-belongs-to="progress">
-        <span className="form-section-title">{t('Progress')}</span>
+        <span className="form-section-title">{t('Chapters')}</span>
         <span className="form-section-hint">{t('Reading status · chapters / volumes read · chapter list')}</span>
       </div>
       <div className="field-row">

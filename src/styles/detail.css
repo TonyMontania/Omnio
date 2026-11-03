@@ -257,7 +257,9 @@
 .season-episodes-table { margin-top: 0; }
 .track-table th { text-align: left; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); padding: 5px 6px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
 .track-table td { padding: 5px 6px; font-size: 13px; color: var(--text-dim); border-bottom: 1px solid var(--border-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.track-table { min-width: 720px; }
+.track-table { min-width: 560px; }
+/* The editor adds inputs and a disc column, so its title needs more room. */
+.track-table.editable { min-width: 1040px; }
 .col-fav { width: 22px; text-align: center; }
 .col-num { width: 48px; }
 .col-artist { width: 220px; }
@@ -367,8 +369,9 @@
 .bundle-view-text { display: flex; flex-direction: column; gap: 4px; }
 .bundle-view-name { font-size: 13px; color: var(--text); line-height: 1.3; }
 .col-listened { width: 66px; text-align: center; }
-.col-lyrics { width: 68px; text-align: center; }
-.lyrics-btn { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 3px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; }
+/* Wide enough for the longest label ("+ Agregar" in Spanish). */
+.col-lyrics { width: 104px; text-align: center; }
+.lyrics-btn { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 3px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; white-space: nowrap; }
 .lyrics-btn:hover { color: var(--text); border-color: var(--text-faint); background: var(--surface-hover); }
 .lyrics-btn.has-lyrics { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 
@@ -703,7 +706,8 @@
    children content-width by default, which collapsed the table.
    width: 100% pulls the table (which already declares width: 100%)
    back to the full available column. */
-.track-disc-group { width: 100%; }
+/* The table keeps a minimum width; narrower windows scroll it sideways. */
+.track-disc-group { width: 100%; overflow-x: auto; }
 
 /* Based-on / adapted-as edges — cross-library adaptation links. */
 .based-on-display {

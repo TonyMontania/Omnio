@@ -31,6 +31,21 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
   const [manualAppId, setManualAppId] = useState('')
   const [importing, setImporting] = useState(false)
   const [status, setStatus] = useState<{ error: boolean; text: string } | null>(null)
+  // Bulk editing: pick achievements, then move them to the base game or a
+  // named section (a DLC), or mark them all unlocked / locked at once.
+  const [selecting, setSelecting] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [bulkSection, setBulkSection] = useState('')
+  const toggleSelected = (id: string) => setSelected((prev) => {
+    const next = new Set(prev)
+    if (next.has(id)) next.delete(id); else next.add(id)
+    return next
+  })
+  const applyToSelected = (patch: (a: Achievement) => Achievement) => {
+    onChange(entries.map((e) => (selected.has(e.id) ? patch(e) : e)))
+    setSelected(new Set())
+  }
+  const today = () => new Date().toISOString().slice(0, 10)
 
   const add = () => {
     if (!name.trim()) return
@@ -89,6 +104,31 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
         <input placeholder={t('Description (optional)')} value={description} onChange={(e) => setDescription(e.target.value)} />
         <button type="button" onClick={add} disabled={!name.trim()}>{t('+ Add')}</button>
       </div>
+      {entries.length > 0 && (
+        <div className="achievement-bulk">
+          {!selecting ? (
+            <button type="button" className="secondary-btn compact" onClick={() => setSelecting(true)}>{t('Select…')}</button>
+          ) : (
+            <>
+              <div className="achievement-bulk-row">
+                <span className="achievement-bulk-count">{plural(selected.size, '{n} achievement selected', '{n} achievements selected')}</span>
+                <button type="button" className="secondary-btn compact" onClick={() => setSelected(new Set(entries.map((e) => e.id)))}>{t('Select all')}</button>
+                <button type="button" className="secondary-btn compact" onClick={() => setSelected(new Set())}>{t('Select none')}</button>
+                <button type="button" className="secondary-btn compact" onClick={() => { setSelecting(false); setSelected(new Set()) }}>{t('Done')}</button>
+              </div>
+              <div className="achievement-bulk-row">
+                <button type="button" className="secondary-btn compact" disabled={selected.size === 0} onClick={() => applyToSelected((a) => ({ ...a, group: undefined }))}>{t('Base game')}</button>
+                <input list="achievement-sections" placeholder={t('DLC name')} value={bulkSection} onChange={(e) => setBulkSection(e.target.value)} />
+                <button type="button" className="secondary-btn compact" disabled={selected.size === 0 || !bulkSection.trim()} onClick={() => applyToSelected((a) => ({ ...a, group: bulkSection.trim() }))}>{t('Move to DLC')}</button>
+              </div>
+              <div className="achievement-bulk-row">
+                <button type="button" className="secondary-btn compact" disabled={selected.size === 0} onClick={() => applyToSelected((a) => (a.unlockedAt ? a : { ...a, unlockedAt: today() }))}>{t('Mark unlocked')}</button>
+                <button type="button" className="secondary-btn compact" disabled={selected.size === 0} onClick={() => applyToSelected((a) => ({ ...a, unlockedAt: undefined }))}>{t('Mark locked')}</button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
       {sections.length > 0 && (
         <datalist id="achievement-sections">
           {sectionNames.map((g) => <option key={g} value={g} />)}
@@ -104,7 +144,12 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
           )}
           <ul className="achievement-list">
             {sec.items.map((a) => (
-              <li key={a.id} className={a.unlockedAt ? 'achievement-row unlocked' : 'achievement-row'}>
+              <li
+                key={a.id}
+                className={[ 'achievement-row', a.unlockedAt ? 'unlocked' : '', selecting && selected.has(a.id) ? 'selected' : '' ].filter(Boolean).join(' ')}
+                onClick={selecting ? (e) => { if (!(e.target as HTMLElement).closest('input, button')) toggleSelected(a.id) } : undefined}
+              >
+                {selecting && <input type="checkbox" className="achievement-select" checked={selected.has(a.id)} onChange={() => toggleSelected(a.id)} aria-label={t('Select {name}', { name: a.name })} />}
                 <AchievementIcon achievement={a} />
                 <div className="achievement-body">
                   <input className="achievement-name" value={a.name} onChange={(e) => updateField(a.id, 'name', e.target.value)} />

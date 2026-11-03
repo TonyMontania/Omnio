@@ -18,13 +18,14 @@ import TagEditor from '../components/editors/TagEditor'
 import VisualNovelEditorSection from '../components/editors/VisualNovelEditorSection'
 import VnEndingsEditor from '../components/editors/VnEndingsEditor'
 import { type FetcherRegistration, getFetchersFor, resolveHint } from '../fetchers/registry'
-import { locale, plural, t, tk } from '../i18n'
+import { locale, plural, t } from '../i18n'
 import { AGE_RATING_OPTIONS, AIRING_STATUS_OPTIONS, ANIME_FORMAT_OPTIONS, ANIME_SEASON_OPTIONS, ANIME_SOURCE_OPTIONS, ANIME_STATUS_OPTIONS, type AnyItem, type Collection, DEMOGRAPHIC_OPTIONS, GAME_SOURCE_OPTIONS, GAME_STATUS_OPTIONS, type Item, MANGA_SOURCE_OPTIONS, MANGA_STATUS_OPTIONS, MOVIE_SOURCE_OPTIONS, MUSIC_SOURCE_OPTIONS, OWNERSHIP_OPTIONS, PUBLICATION_STATUS_OPTIONS, SERIES_FORMAT_OPTIONS, SERIES_STATUS_OPTIONS, assetSrc, isMangaLike, renderMiniMarkdown } from '../types'
 import { type CategoryId } from '../types/items'
 import { detectQuickAddUrl } from '../utils/quickAddUrl'
 import type { Category } from '../categories'
 import type { ItemFormState } from './useItemFormState'
 import { imageDropHandlers } from '../utils/files'
+import { editorTabLabel, type EditorTab } from './tabLabels'
 import { useIsMobile } from '../hooks/useIsMobile'
 import MobileEditorBar from '../mobile/MobileEditorBar'
 
@@ -34,18 +35,7 @@ function optionLabel<T extends string>(options: { value: T; label: string }[], v
   return options.find((o) => o.value === value)?.label ?? value
 }
 
-export type EditorTab = 'overview' | 'identity' | 'progress' | 'media' | 'history' | 'related' | 'notes'
-
-// Tab names of the item editor, translated when shown.
-const EDITOR_TAB_LABELS: Record<EditorTab, string> = {
-  overview: tk('Overview'),
-  identity: tk('Identity'),
-  progress: tk('Progress'),
-  media: tk('Media'),
-  history: tk('History'),
-  related: tk('Related'),
-  notes: tk('Notes'),
-}
+export type { EditorTab }
 
 interface Props {
   form: ItemFormState
@@ -502,7 +492,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   role="tab"
                   className={editorTab === tab ? 'editor-tab active' : 'editor-tab'}
                   onClick={() => setEditorTab(tab)}
-                >{t(EDITOR_TAB_LABELS[tab])}</button>
+                >{t(editorTabLabel(activeCategory, tab))}</button>
               ))}
             </div>
 

@@ -391,6 +391,7 @@ export default function ErogeEditor({ initial, allGames, f95Cookie, onSave, onCa
     },
     {
       id: 'identity',
+      label: t('Details'),
       content: <>
         <Field label={t('Original title')} wide><input type="text" value={game.originalTitle ?? ''} onChange={(e) => set('originalTitle', e.target.value)} placeholder="蒼海のレディ・スパイ" /></Field>
         <Field label={t('Creator')}><input type="text" value={game.creator ?? ''} onChange={(e) => set('creator', e.target.value)} /></Field>
@@ -415,6 +416,7 @@ export default function ErogeEditor({ initial, allGames, f95Cookie, onSave, onCa
     },
     {
       id: 'progress',
+      label: t('Status & versions'),
       content: <>
         <Field label={t('Development status')}>
           <select value={game.status ?? ''} onChange={(e) => set('status', e.target.value as F95Status)}>

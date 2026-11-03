@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { getOwnershipLabel, getGameStatus, getGameSourceLabel, getAgeRatingLabel, assetSrc } from './types'
 import { GameStatusIcon } from './icons'
-import { AchievementDescription, AchievementIcon, AchievementRarity } from './components/AchievementParts'
-import { groupAchievements } from './utils/steamAchievements'
+import AchievementsBoard from './components/AchievementsBoard'
 import type { Item, AnyItem, GameItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import ImageLightbox from './components/ImageLightbox'
@@ -90,7 +89,11 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
       stats={[
         [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
         [t('Time played'), item.playTime ? t('{playTime}h', { playTime: item.playTime }) : null],
-        [t('Achievements'), item.achievementsUnlocked || item.achievementsTotal ? t('{achievementsUnlocked} / {achievementsTotal}', { achievementsUnlocked: item.achievementsUnlocked || '0', achievementsTotal: item.achievementsTotal || '?' }) : null],
+        [t('Achievements'), item.achievementsUnlocked || item.achievementsTotal || item.achievements?.length ? t('{achievementsUnlocked} / {achievementsTotal}', {
+          // With a list, count from it; the typed counter is the fallback.
+          achievementsUnlocked: item.achievements?.length ? String(item.achievements.filter((a) => a.unlockedAt).length) : item.achievementsUnlocked || '0',
+          achievementsTotal: item.achievementsTotal || (item.achievements?.length ? String(item.achievements.length) : '?'),
+        }) : null],
         [t('Finished'), item.finishedAt ? formatDay(item.finishedAt) : null],
       ]}
       onEdit={onEdit}
@@ -191,40 +194,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
           count: item.achievements?.length,
           hidden: !item.achievements || item.achievements.length === 0,
           content: <>
-          {item.achievements && item.achievements.length > 0 && (() => {
-            const unlocked = item.achievements!.filter((a) => a.unlockedAt).length
-            const sections = groupAchievements(item.achievements!)
-            return (
-              <div className="field-group">
-                <label>{t('Achievements ({unlocked} / {achievements} unlocked)', { unlocked: unlocked, achievements: item.achievements!.length })}</label>
-                {sections.map((sec) => (
-                  <div key={sec.group ?? ''} className="achievement-section">
-                    {(sections.length > 1 || sec.group) && (
-                      <div className="achievement-section-head">
-                        <span>{sec.group ?? t('Base game')}</span>
-                        <span className="achievement-section-count">{t('{unlocked} / {total}', { unlocked: sec.unlocked, total: sec.items.length })}</span>
-                      </div>
-                    )}
-                    <ul className="achievement-list detail">
-                      {sec.items.map((a) => (
-                        <li key={a.id} className={a.unlockedAt ? 'achievement-row unlocked' : 'achievement-row'}>
-                          <AchievementIcon achievement={a} />
-                          <div className="achievement-body">
-                            <div className="achievement-name-static">{a.name}</div>
-                            <AchievementDescription achievement={a} />
-                            <div className="achievement-meta">
-                              {a.unlockedAt && <div className="achievement-date-static">{t('Unlocked {unlockedAt}', { unlockedAt: a.unlockedAt.slice(0, 10) })}</div>}
-                              <AchievementRarity achievement={a} />
-                            </div>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )
-          })()}
+          {item.achievements && item.achievements.length > 0 && <AchievementsBoard achievements={item.achievements} />}
 
         </>,
         },

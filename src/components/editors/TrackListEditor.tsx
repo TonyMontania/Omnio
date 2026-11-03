@@ -164,7 +164,7 @@ export default function TrackListEditor({ tracks, mainArtist, albumTitle, discCo
           {groupedTracks.map(({ disc, list }) => (
             <div key={disc || 'single'} className="track-disc-group">
               {isMultiDisc && <div className="track-disc-divider">{t('Disc {disc}', { disc: disc })}{' '}<span className="track-disc-count">· {plural(list.length, '{n} track', '{n} tracks')}</span></div>}
-              <table className="track-table">
+              <table className="track-table editable">
                 <thead>
                   <tr>
                     <th className="col-fav"></th>

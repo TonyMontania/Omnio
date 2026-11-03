@@ -97,7 +97,7 @@ export default function MovieEditorSection(props: MovieEditorSectionProps) {
         <input value={franchise} onChange={(e) => setFranchise(e.target.value)} placeholder={t('e.g. Fast & Furious')} />
       </div>
       <div className="form-section-header" data-belongs-to="progress">
-        <span className="form-section-title">{t('Progress')}</span>
+        <span className="form-section-title">{t('Viewing')}</span>
         <span className="form-section-hint">{t('Watched status · rewatch count')}</span>
       </div>
       <div className="field-group">
