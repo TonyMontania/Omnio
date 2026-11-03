@@ -1806,9 +1806,113 @@ pub async fn artist_images_search(name: String, state: State<'_, AppState>) -> R
     Ok(result)
 }
 
+// ===================================================================
+// Steam achievements — names, descriptions and icons in the requested
+// language (Steam serves English where a game has no translation) from
+// the public community page, plus each one's global unlock rate. No key.
+// ===================================================================
+const STEAM_ACH_ICON_BASE: &str = "https://shared.akamai.steamstatic.com/community_assets/images/apps";
+
+/// Finds the object holding the achievement groups inside the page data.
+/// Parts of that data are JSON stored as strings, so those are opened too.
+fn find_achievement_groups(v: &Value) -> Option<Value> {
+    match v {
+        Value::Object(map) => {
+            let has_groups = map.get("groups").and_then(Value::as_array)
+                .is_some_and(|g| g.iter().any(|x| x.get("achievements").is_some()));
+            if has_groups { return Some(v.clone()) }
+            map.values().find_map(find_achievement_groups)
+        }
+        Value::Array(list) => list.iter().find_map(find_achievement_groups),
+        Value::String(text) if text.starts_with(['{', '[']) && text.contains("\"groups\"") => {
+            serde_json::from_str::<Value>(text).ok().as_ref().and_then(find_achievement_groups)
+        }
+        _ => None,
+    }
+}
+
+/// Reads the achievements out of the community page's embedded data
+/// (`<script id="valve-ssr-data">`). Returns them with the language the
+/// page was asked for.
+fn parse_steam_achievements(html: &str, appid: u32) -> Option<(Vec<Value>, String)> {
+    let tag = html.find("id=\"valve-ssr-data\"")?;
+    let body_start = tag + html[tag..].find('>')? + 1;
+    let body_end = body_start + html[body_start..].find("</script>")?;
+    let outer: Value = serde_json::from_str(&html[body_start..body_end]).ok()?;
+    let data = find_achievement_groups(&outer)?;
+    let icon = |file: Option<&str>| file.filter(|f| !f.is_empty()).map(|f| format!("{STEAM_ACH_ICON_BASE}/{appid}/{f}"));
+    let list = data.get("groups")?.as_array()?.iter()
+        .flat_map(|g| g.get("achievements").and_then(Value::as_array).cloned().unwrap_or_default())
+        .filter(|a| !a.get("archived").and_then(Value::as_bool).unwrap_or(false))
+        .map(|a| json!({
+            "apiName": a.get("api_name").and_then(Value::as_str).unwrap_or_default(),
+            "name": a.get("name").and_then(Value::as_str).unwrap_or_default(),
+            "description": a.get("description").and_then(Value::as_str).unwrap_or_default(),
+            "hidden": a.get("hidden").and_then(Value::as_bool).unwrap_or(false),
+            "icon": icon(a.get("icon_achieved").and_then(Value::as_str)),
+            "iconLocked": icon(a.get("icon_unachieved").and_then(Value::as_str)),
+        }))
+        .collect::<Vec<_>>();
+    let language = data.get("language").and_then(Value::as_str).unwrap_or("english").to_string();
+    Some((list, language))
+}
+
+#[command]
+pub async fn steam_achievements(appid: u32, language: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    // Steam language names are plain lowercase words ("spanish", "latam").
+    let lang = if !language.is_empty() && language.chars().all(|c| c.is_ascii_lowercase()) { language } else { "english".into() };
+    let client = get_http_client(&state);
+    let page = format!("https://steamcommunity.com/achievements/{appid}?l={lang}");
+    let html = match client.get(&page).header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)").send().await {
+        Ok(r) if r.status().is_success() => r.text().await.unwrap_or_default(),
+        Ok(r) => return Ok(err(format!("HTTP {}", r.status().as_u16()))),
+        Err(e) => return Ok(err(e.to_string())),
+    };
+    let Some((mut list, served)) = parse_steam_achievements(&html, appid) else {
+        return Ok(err("This game has no achievements on Steam."));
+    };
+    // Global unlock rates are optional: the list is still useful without them.
+    let rates_url = format!("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid={appid}");
+    if let Ok(resp) = client.get(&rates_url).send().await {
+        if let Ok(body) = resp.json::<Value>().await {
+            let rates = body.pointer("/achievementpercentages/achievements").and_then(Value::as_array).cloned().unwrap_or_default();
+            for a in list.iter_mut() {
+                let api = a.get("apiName").and_then(Value::as_str).unwrap_or_default().to_string();
+                let pct = rates.iter().find(|r| r.get("name").and_then(Value::as_str) == Some(api.as_str()))
+                    .and_then(|r| r.get("percent"))
+                    .and_then(|p| p.as_f64().or_else(|| p.as_str().and_then(|s| s.parse().ok())));
+                if let Some(pct) = pct { a["percent"] = json!(pct) }
+            }
+        }
+    }
+    Ok(ok(json!({ "language": served, "achievements": list })))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn steam_achievements_parse_embedded_data() {
+        let inner = json!({ "appid": 10, "language": "spanish", "groups": [
+            { "id": 0, "achievements": [
+                { "api_name": "A", "name": "Afortunado", "description": "Primer amuleto", "hidden": false, "archived": false, "icon_achieved": "a.jpg", "icon_unachieved": "b.jpg" },
+                { "api_name": "OLD", "name": "Gone", "archived": true },
+            ] },
+            { "id": 1, "achievements": [ { "api_name": "D", "name": "DLC", "hidden": true, "icon_achieved": "" } ] },
+        ] }).to_string();
+        let query_data = json!({ "queries": [{ "state": { "data": serde_json::from_str::<Value>(&inner).unwrap() } }] }).to_string();
+        let outer = json!({ "route": "/achievements/:appid", "renderContext": { "queryData": query_data } }).to_string();
+        let html = format!("<html><script type=\"application/json\" id=\"valve-ssr-data\" nonce=\"x\">{outer}</script></html>");
+        let (list, lang) = parse_steam_achievements(&html, 10).unwrap();
+        assert_eq!(lang, "spanish");
+        assert_eq!(list.len(), 2);
+        assert_eq!(list[0]["name"], "Afortunado");
+        assert_eq!(list[0]["icon"], format!("{STEAM_ACH_ICON_BASE}/10/a.jpg"));
+        assert_eq!(list[1]["hidden"], true);
+        assert!(list[1]["icon"].is_null());
+        assert!(parse_steam_achievements("<html></html>", 10).is_none());
+    }
 
     #[test]
     fn artist_images_parse_both_sources() {

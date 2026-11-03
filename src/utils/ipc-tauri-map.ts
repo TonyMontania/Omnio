@@ -82,6 +82,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'sync:remote': ['address', 'code', 'method', 'path', 'body'],
   'sync:assets': ['address', 'code'],
   'steam:library': ['profileInput'],
+  'steam:achievements': ['appid', 'language'],
   'openlibrary:search': ['term'],
   'openlibrary:work': ['workKey'],
   'vndb:search': ['term'],

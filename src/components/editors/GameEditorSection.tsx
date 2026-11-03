@@ -16,6 +16,7 @@ import BundleGamesEditor from './BundleGamesEditor'
 import PcgwSavePaths from './PcgwSavePaths'
 import SaveFilesEditor from './SaveFilesEditor'
 import AchievementListEditor from './AchievementListEditor'
+import { steamAppIdFromLinks } from '../../utils/steamAchievements'
 import ScreenshotsGallery from './ScreenshotsGallery'
 import AnimeItemPicker from './AnimeItemPicker'
 import PlaythroughsEditor from './PlaythroughsEditor'
@@ -251,7 +252,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
           <input placeholder="0" value={achievementsTotal} onChange={(e) => setAchievementsTotal(e.target.value.replace(/\D/g, ''))} inputMode="numeric" />
         </div>
       </div>
-      <AchievementListEditor entries={achievementsList} onChange={setAchievementsList} />
+      <AchievementListEditor entries={achievementsList} onChange={setAchievementsList} steamAppId={steamAppIdFromLinks(storeLinks)} onTotalChange={(n) => setAchievementsTotal(String(n))} />
       <PcgwSavePaths
         gameTitle={title}
         pcgwPage={pcgwPage}

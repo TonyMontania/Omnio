@@ -1841,6 +1841,27 @@
    Unlocked entries get a subtle accent tint on the left border.
    ------------------------------------------------------------------------- */
 
+/* Import from Steam: optional app-id field, then the button. */
+.achievement-steam-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.achievement-steam-row input { flex: 1 1 auto; min-width: 0; }
+.achievement-steam-row button { flex: 0 0 auto; }
+.achievement-icon {
+  display: block; width: 36px; height: 36px; flex: 0 0 auto;
+  border-radius: 6px; object-fit: cover; background: var(--surface);
+}
+.achievement-icon.locked { opacity: .75; }
+.achievement-icon.fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--text-faint); border: 1px solid var(--border-soft); }
+.achievement-icon.fallback.unlocked { color: var(--accent); }
+.achievement-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.achievement-meta:empty { display: none; }
+.achievement-percent { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .03em; color: var(--text-faint); }
+.achievement-percent.rare { color: var(--accent); }
+.achievement-desc.spoiler:not(:focus) { filter: blur(4px); }
+.achievement-spoiler {
+  align-self: flex-start; padding: 0; background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: 12px; font-style: italic; color: var(--text-faint); text-align: left;
+}
+.achievement-spoiler:hover { color: var(--text-dim); }
 .achievement-add-row {
   display: grid;
   grid-template-columns: minmax(180px, 1fr) minmax(220px, 2fr) auto;

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getOwnershipLabel, getGameStatus, getGameSourceLabel, getAgeRatingLabel, assetSrc } from './types'
 import { GameStatusIcon } from './icons'
+import { AchievementDescription, AchievementIcon, AchievementRarity } from './components/AchievementParts'
 import type { Item, AnyItem, GameItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import ImageLightbox from './components/ImageLightbox'
@@ -202,11 +203,14 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
                 <ul className="achievement-list detail">
                   {sorted.map((a) => (
                     <li key={a.id} className={a.unlockedAt ? 'achievement-row unlocked' : 'achievement-row'}>
-                      <span className="achievement-toggle-icon">{a.unlockedAt ? '★' : '☆'}</span>
+                      <AchievementIcon achievement={a} />
                       <div className="achievement-body">
                         <div className="achievement-name-static">{a.name}</div>
-                        {a.description && <div className="achievement-desc-static">{a.description}</div>}
-                        {a.unlockedAt && <div className="achievement-date-static">{t('Unlocked {unlockedAt}', { unlockedAt: a.unlockedAt.slice(0, 10) })}</div>}
+                        <AchievementDescription achievement={a} />
+                        <div className="achievement-meta">
+                          {a.unlockedAt && <div className="achievement-date-static">{t('Unlocked {unlockedAt}', { unlockedAt: a.unlockedAt.slice(0, 10) })}</div>}
+                          <AchievementRarity achievement={a} />
+                        </div>
                       </div>
                     </li>
                   ))}

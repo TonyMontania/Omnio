@@ -223,6 +223,13 @@ export interface Achievement {
   description?: string
   unlockedAt?: string
   icon?: string
+  // Filled when imported from Steam: its internal name (to match on the
+  // next import), the greyed-out icon shown while locked, whether Steam
+  // hides it until unlocked, and the share of players who have it.
+  apiName?: string
+  iconLocked?: string
+  hidden?: boolean
+  percent?: number
 }
 
 export interface Screenshot {

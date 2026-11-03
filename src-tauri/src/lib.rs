@@ -127,6 +127,7 @@ pub fn run() {
             handlers::fetchers::tmdb_details,
             handlers::fetchers::anilist_search,
             handlers::fetchers::steam_library,
+            handlers::fetchers::steam_achievements,
             handlers::fetchers::openlibrary_search,
             handlers::fetchers::openlibrary_work,
             handlers::fetchers::vndb_search,

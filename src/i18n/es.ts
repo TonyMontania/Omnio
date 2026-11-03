@@ -2728,6 +2728,15 @@ const es: Record<string, string> = {
   'Library synced with your phone': 'Biblioteca sincronizada con tu teléfono',
   'Bring your library from your PC': 'Trae tu biblioteca de la PC',
   'Already use Omnio on a computer? Sync this phone with it over your Wi-Fi. Or skip this and use Omnio on this phone on its own.': '¿Ya usas Omnio en una computadora? Sincroniza este teléfono con ella por tu Wi-Fi. O sáltate esto y usa Omnio en este teléfono por su cuenta.',
+  // Achievements imported from Steam
+  '{pct}% of players': '{pct}% de los jugadores',
+  'Add the game\'s Steam store link, or paste its Steam app ID or URL here.': 'Agrega el enlace de Steam del juego, o pega aquí su ID de Steam o su URL.',
+  'Hidden achievement — tap to reveal': 'Logro oculto: toca para verlo',
+  'Imported {n} achievement from Steam.': 'Se importó {n} logro de Steam.',
+  'Imported {n} achievements from Steam.': 'Se importaron {n} logros de Steam.',
+  'Steam app ID or store URL': 'ID de Steam o URL de la tienda',
+  'Steam import failed: {error}': 'Falló la importación de Steam: {error}',
+  'Update from Steam': 'Actualizar desde Steam',
   // In-app updates on Android
   'Install': 'Instalar',
   'Download complete and verified. Tap Install to update Omnio.': 'Descarga completa y verificada. Toca Instalar para actualizar Omnio.',
