@@ -230,6 +230,8 @@ export interface Achievement {
   iconLocked?: string
   hidden?: boolean
   percent?: number
+  // Section it belongs to, e.g. a DLC's name; none means the base game.
+  group?: string
 }
 
 export interface Screenshot {

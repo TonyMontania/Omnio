@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeSteamAchievements, parseSteamAppId, steamAppIdFromLinks, steamLanguage, type SteamAchievement } from './steamAchievements'
+import { groupAchievements, mergeSteamAchievements, parseSteamAppId, steamAppIdFromLinks, steamLanguage, type SteamAchievement } from './steamAchievements'
 
 const steam = (apiName: string, name: string, extra: Partial<SteamAchievement> = {}): SteamAchievement =>
   ({ apiName, name, description: `${name} desc`, hidden: false, icon: `${apiName}.jpg`, iconLocked: `${apiName}-gray.jpg`, ...extra })
@@ -51,5 +51,32 @@ describe('mergeSteamAchievements', () => {
   it('keeps achievements typed in by hand that Steam does not list', () => {
     const out = mergeSteamAchievements([{ id: 'm', name: 'Beat it blindfolded' }], [steam('X', 'X')], newId)
     expect(out.map((a) => a.name)).toEqual(['X', 'Beat it blindfolded'])
+  })
+})
+
+describe('sections', () => {
+  it('keeps a hand-set section unless Steam names one', () => {
+    const existing = [{ id: 'a', name: 'A', apiName: 'A', group: 'Phantom Liberty' }, { id: 'b', name: 'B', apiName: 'B', group: 'Old' }]
+    const out = mergeSteamAchievements(existing, [steam('A', 'A'), steam('B', 'B', { group: 'Expansion' })], () => 'x')
+    expect(out.map((a) => a.group)).toEqual(['Phantom Liberty', 'Expansion'])
+  })
+
+  it('puts the base game first, then sections in order of appearance', () => {
+    const sections = groupAchievements([
+      { id: '1', name: 'Zeta', group: 'DLC 1' },
+      { id: '2', name: 'Beta' },
+      { id: '3', name: 'Alpha', unlockedAt: '2026-01-01' },
+      { id: '4', name: 'Gamma', group: 'DLC 2', unlockedAt: '2026-02-01' },
+      { id: '5', name: 'Delta', group: ' DLC 1 ' },
+    ])
+    expect(sections.map((s) => [s.group, s.items.map((a) => a.name), s.unlocked])).toEqual([
+      [null, ['Alpha', 'Beta'], 1],
+      ['DLC 1', ['Delta', 'Zeta'], 0],
+      ['DLC 2', ['Gamma'], 1],
+    ])
+  })
+
+  it('leaves out an empty base game', () => {
+    expect(groupAchievements([{ id: '1', name: 'A', group: 'X' }]).map((s) => s.group)).toEqual(['X'])
   })
 })

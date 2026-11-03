@@ -346,3 +346,13 @@
 .mlib-row-icon { display: inline-flex; color: var(--accent); }
 .mlib-row-icon svg { width: 20px; height: 20px; }
 .mlib-row-chevron { margin-left: auto; display: inline-flex; color: var(--text-faint); }
+
+/* Achievement rows: the Unlocked toggle and delete drop to a second line. */
+.app[data-layout="mobile"] .achievement-row { flex-wrap: wrap; row-gap: 8px; }
+.app[data-layout="mobile"] .achievement-row .achievement-body { flex-basis: calc(100% - 46px); }
+.app[data-layout="mobile"] .achievement-unlock { margin-left: 46px; min-height: 36px; }
+.app[data-layout="mobile"] .achievement-delete { margin-left: auto; min-width: 36px; min-height: 36px; }
+.app[data-layout="mobile"] .achievement-row { align-items: flex-start; }
+/* Exception to the 44px field rule above: these rows stack four fields. */
+.app[data-layout="mobile"] .detail-panel .achievement-row input { min-height: 30px !important; font-size: 14px !important; }
+.app[data-layout="mobile"] .detail-panel .achievement-row .achievement-desc { font-size: 13px; }

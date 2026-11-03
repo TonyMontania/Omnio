@@ -4,16 +4,17 @@
 // imported from Steam (names, descriptions and icons in the app's
 // language, English where the game has no translation).
 //
-// Each row: icon (tap to mark unlocked), name, optional description,
-// unlock date and Steam's unlock rate. Sorting: unlocked first (most
-// recent), then locked alphabetized.
+// Rows are split into the base game and sections (DLC), which Steam
+// fills in when the developer grouped them and the user can set per row.
+// Each row: icon, name, optional description, section, unlock date,
+// Steam's unlock rate and an Unlocked toggle.
 
 import { useState } from 'react'
 import type { Achievement } from '../../types'
 import { getLanguage, plural, t } from '../../i18n'
 import { AchievementIcon, AchievementRarity } from '../AchievementParts'
-import { TrashIcon } from '../../icons'
-import { fetchSteamAchievements, isSpoiler, mergeSteamAchievements, parseSteamAppId } from '../../utils/steamAchievements'
+import { CheckIcon, TrashIcon } from '../../icons'
+import { fetchSteamAchievements, groupAchievements, isSpoiler, mergeSteamAchievements, parseSteamAppId } from '../../utils/steamAchievements'
 
 type Props = {
   entries: Achievement[]
@@ -68,11 +69,8 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
   }
 
   const unlockedCount = entries.filter((e) => e.unlockedAt).length
-  const sorted = [...entries].sort((a, b) => {
-    if (!!a.unlockedAt !== !!b.unlockedAt) return a.unlockedAt ? -1 : 1
-    if (a.unlockedAt && b.unlockedAt) return b.unlockedAt.localeCompare(a.unlockedAt)
-    return a.name.localeCompare(b.name)
-  })
+  const sections = groupAchievements(entries)
+  const sectionNames = sections.map((sec) => sec.group).filter((g): g is string => !!g)
 
   return (
     <div className="field-group">
@@ -91,34 +89,58 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
         <input placeholder={t('Description (optional)')} value={description} onChange={(e) => setDescription(e.target.value)} />
         <button type="button" onClick={add} disabled={!name.trim()}>{t('+ Add')}</button>
       </div>
-      {sorted.length > 0 && (
-        <ul className="achievement-list">
-          {sorted.map((a) => (
-            <li key={a.id} className={a.unlockedAt ? 'achievement-row unlocked' : 'achievement-row'}>
-              <button
-                type="button"
-                className="achievement-toggle"
-                onClick={() => toggleUnlocked(a.id)}
-                title={a.unlockedAt ? t('Mark as locked') : t('Mark as unlocked')}
-              ><AchievementIcon achievement={a} /></button>
-              <div className="achievement-body">
-                <input className="achievement-name" value={a.name} onChange={(e) => updateField(a.id, 'name', e.target.value)} />
-                {a.description !== undefined && (
-                  // Hidden, still-locked achievements stay blurred until the field is focused.
-                  <input className={isSpoiler(a) ? 'achievement-desc spoiler' : 'achievement-desc'} placeholder={t('Description')} value={a.description ?? ''} onChange={(e) => updateField(a.id, 'description', e.target.value || undefined)} />
-                )}
-                <div className="achievement-meta">
-                  {a.unlockedAt && (
-                    <input className="achievement-date" type="date" value={a.unlockedAt.slice(0, 10)} onChange={(e) => updateField(a.id, 'unlockedAt', e.target.value || undefined)} />
-                  )}
-                  <AchievementRarity achievement={a} />
-                </div>
-              </div>
-              <button type="button" className="achievement-delete" onClick={() => remove(a.id)} title={t('Delete')} aria-label={t('Delete')}><TrashIcon size={14} /></button>
-            </li>
-          ))}
-        </ul>
+      {sections.length > 0 && (
+        <datalist id="achievement-sections">
+          {sectionNames.map((g) => <option key={g} value={g} />)}
+        </datalist>
       )}
+      {sections.map((sec) => (
+        <div key={sec.group ?? ''} className="achievement-section">
+          {(sections.length > 1 || sec.group) && (
+            <div className="achievement-section-head">
+              <span>{sec.group ?? t('Base game')}</span>
+              <span className="achievement-section-count">{t('{unlocked} / {total}', { unlocked: sec.unlocked, total: sec.items.length })}</span>
+            </div>
+          )}
+          <ul className="achievement-list">
+            {sec.items.map((a) => (
+              <li key={a.id} className={a.unlockedAt ? 'achievement-row unlocked' : 'achievement-row'}>
+                <AchievementIcon achievement={a} />
+                <div className="achievement-body">
+                  <input className="achievement-name" value={a.name} onChange={(e) => updateField(a.id, 'name', e.target.value)} />
+                  {a.description !== undefined && (
+                    // Hidden, still-locked achievements stay blurred until the field is focused.
+                    <input className={isSpoiler(a) ? 'achievement-desc spoiler' : 'achievement-desc'} placeholder={t('Description')} value={a.description ?? ''} onChange={(e) => updateField(a.id, 'description', e.target.value || undefined)} />
+                  )}
+                  <div className="achievement-meta">
+                    <input
+                      className="achievement-group"
+                      list="achievement-sections"
+                      placeholder={t('Base game')}
+                      title={t('Section — e.g. the DLC this achievement comes from')}
+                      value={a.group ?? ''}
+                      onChange={(e) => updateField(a.id, 'group', e.target.value || undefined)}
+                    />
+                    {a.unlockedAt && (
+                      <input className="achievement-date" type="date" value={a.unlockedAt.slice(0, 10)} onChange={(e) => updateField(a.id, 'unlockedAt', e.target.value || undefined)} />
+                    )}
+                    <AchievementRarity achievement={a} />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={a.unlockedAt ? 'achievement-unlock on' : 'achievement-unlock'}
+                  onClick={() => toggleUnlocked(a.id)}
+                  aria-pressed={!!a.unlockedAt}
+                >
+                  <CheckIcon size={14} />{a.unlockedAt ? t('Unlocked') : t('Mark unlocked')}
+                </button>
+                <button type="button" className="achievement-delete" onClick={() => remove(a.id)} title={t('Delete')} aria-label={t('Delete')}><TrashIcon size={14} /></button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   )
 }

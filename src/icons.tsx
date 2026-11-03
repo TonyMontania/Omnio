@@ -476,3 +476,11 @@ export function TrophyIcon({ size = 16 }: { size?: number }) {
     </Icon>
   )
 }
+
+export function CheckIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Icon>
+  )
+}

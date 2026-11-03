@@ -1890,8 +1890,7 @@
   gap: 4px;
 }
 .achievement-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
   gap: 10px;
   align-items: center;
   padding: 6px 10px;
@@ -1904,22 +1903,31 @@
   border-left-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
 }
-.achievement-toggle {
-  background: transparent;
-  border: none;
-  color: var(--text-faint);
-  cursor: pointer;
-  font-size: 16px;
-  padding: 0 4px;
+.achievement-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
+/* Unlocked toggle: outlined while locked, filled once unlocked. */
+.achievement-unlock {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+  background: transparent; color: var(--text-dim); font: inherit; font-size: 12px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: background .12s, color .12s, border-color .12s;
 }
-.achievement-toggle-icon {
-  color: var(--text-faint);
-  font-size: 16px;
-  padding: 0 4px;
+.achievement-unlock:hover { border-color: var(--accent); color: var(--text); }
+.achievement-unlock svg { opacity: .45; }
+.achievement-unlock.on { background: var(--accent); border-color: var(--accent); color: #1a1408; font-weight: 600; }
+.achievement-unlock.on svg { opacity: 1; }
+.achievement-group {
+  width: 150px !important; padding: 2px 6px !important; font-size: 11px !important;
+  background: transparent !important; border: 1px dashed var(--border) !important; color: var(--text-dim) !important;
 }
-.achievement-row.unlocked .achievement-toggle,
-.achievement-row.unlocked .achievement-toggle-icon { color: var(--accent); }
-.achievement-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.achievement-group:focus { border-style: solid !important; background: var(--surface) !important; }
+/* Base game and DLC sections. */
+.achievement-section + .achievement-section { margin-top: 14px; }
+.achievement-section-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 10px 0 2px; padding-bottom: 4px; border-bottom: 1px solid var(--border-soft);
+  font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text);
+}
+.achievement-section-count { font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--accent); }
 .achievement-name {
   background: transparent !important;
   border: 1px solid transparent !important;

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getOwnershipLabel, getGameStatus, getGameSourceLabel, getAgeRatingLabel, assetSrc } from './types'
 import { GameStatusIcon } from './icons'
 import { AchievementDescription, AchievementIcon, AchievementRarity } from './components/AchievementParts'
+import { groupAchievements } from './utils/steamAchievements'
 import type { Item, AnyItem, GameItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import ImageLightbox from './components/ImageLightbox'
@@ -192,29 +193,35 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
           content: <>
           {item.achievements && item.achievements.length > 0 && (() => {
             const unlocked = item.achievements!.filter((a) => a.unlockedAt).length
-            const sorted = [...item.achievements!].sort((a, b) => {
-              if (!!a.unlockedAt !== !!b.unlockedAt) return a.unlockedAt ? -1 : 1
-              if (a.unlockedAt && b.unlockedAt) return b.unlockedAt.localeCompare(a.unlockedAt)
-              return a.name.localeCompare(b.name)
-            })
+            const sections = groupAchievements(item.achievements!)
             return (
               <div className="field-group">
                 <label>{t('Achievements ({unlocked} / {achievements} unlocked)', { unlocked: unlocked, achievements: item.achievements!.length })}</label>
-                <ul className="achievement-list detail">
-                  {sorted.map((a) => (
-                    <li key={a.id} className={a.unlockedAt ? 'achievement-row unlocked' : 'achievement-row'}>
-                      <AchievementIcon achievement={a} />
-                      <div className="achievement-body">
-                        <div className="achievement-name-static">{a.name}</div>
-                        <AchievementDescription achievement={a} />
-                        <div className="achievement-meta">
-                          {a.unlockedAt && <div className="achievement-date-static">{t('Unlocked {unlockedAt}', { unlockedAt: a.unlockedAt.slice(0, 10) })}</div>}
-                          <AchievementRarity achievement={a} />
-                        </div>
+                {sections.map((sec) => (
+                  <div key={sec.group ?? ''} className="achievement-section">
+                    {(sections.length > 1 || sec.group) && (
+                      <div className="achievement-section-head">
+                        <span>{sec.group ?? t('Base game')}</span>
+                        <span className="achievement-section-count">{t('{unlocked} / {total}', { unlocked: sec.unlocked, total: sec.items.length })}</span>
                       </div>
-                    </li>
-                  ))}
-                </ul>
+                    )}
+                    <ul className="achievement-list detail">
+                      {sec.items.map((a) => (
+                        <li key={a.id} className={a.unlockedAt ? 'achievement-row unlocked' : 'achievement-row'}>
+                          <AchievementIcon achievement={a} />
+                          <div className="achievement-body">
+                            <div className="achievement-name-static">{a.name}</div>
+                            <AchievementDescription achievement={a} />
+                            <div className="achievement-meta">
+                              {a.unlockedAt && <div className="achievement-date-static">{t('Unlocked {unlockedAt}', { unlockedAt: a.unlockedAt.slice(0, 10) })}</div>}
+                              <AchievementRarity achievement={a} />
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             )
           })()}

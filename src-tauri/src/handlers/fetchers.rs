@@ -1841,16 +1841,25 @@ fn parse_steam_achievements(html: &str, appid: u32) -> Option<(Vec<Value>, Strin
     let outer: Value = serde_json::from_str(&html[body_start..body_end]).ok()?;
     let data = find_achievement_groups(&outer)?;
     let icon = |file: Option<&str>| file.filter(|f| !f.is_empty()).map(|f| format!("{STEAM_ACH_ICON_BASE}/{appid}/{f}"));
+    // Developers can file achievements under groups, one per DLC; the
+    // base game's group has no DLC app id.
     let list = data.get("groups")?.as_array()?.iter()
-        .flat_map(|g| g.get("achievements").and_then(Value::as_array).cloned().unwrap_or_default())
-        .filter(|a| !a.get("archived").and_then(Value::as_bool).unwrap_or(false))
-        .map(|a| json!({
+        .flat_map(|g| {
+            let dlc = g.get("dlcappid").and_then(Value::as_u64).unwrap_or(0);
+            let group = g.get("name").and_then(Value::as_str).unwrap_or_default().to_string();
+            g.get("achievements").and_then(Value::as_array).cloned().unwrap_or_default()
+                .into_iter().map(move |a| (a, dlc, group.clone()))
+        })
+        .filter(|(a, _, _)| !a.get("archived").and_then(Value::as_bool).unwrap_or(false))
+        .map(|(a, dlc, group)| json!({
             "apiName": a.get("api_name").and_then(Value::as_str).unwrap_or_default(),
             "name": a.get("name").and_then(Value::as_str).unwrap_or_default(),
             "description": a.get("description").and_then(Value::as_str).unwrap_or_default(),
             "hidden": a.get("hidden").and_then(Value::as_bool).unwrap_or(false),
             "icon": icon(a.get("icon_achieved").and_then(Value::as_str)),
             "iconLocked": icon(a.get("icon_unachieved").and_then(Value::as_str)),
+            "dlcAppId": dlc,
+            "group": if dlc > 0 && !group.is_empty() { Some(group) } else { None },
         }))
         .collect::<Vec<_>>();
     let language = data.get("language").and_then(Value::as_str).unwrap_or("english").to_string();
@@ -1871,6 +1880,23 @@ pub async fn steam_achievements(appid: u32, language: String, state: State<'_, A
     let Some((mut list, served)) = parse_steam_achievements(&html, appid) else {
         return Ok(err("This game has no achievements on Steam."));
     };
+    // DLC groups without a name of their own take the DLC's store name.
+    let mut dlc_names: std::collections::HashMap<u64, String> = std::collections::HashMap::new();
+    for a in list.iter() {
+        let dlc = a.get("dlcAppId").and_then(Value::as_u64).unwrap_or(0);
+        if dlc == 0 || a.get("group").is_some_and(|g| !g.is_null()) || dlc_names.contains_key(&dlc) { continue }
+        let url = format!("https://store.steampowered.com/api/appdetails?appids={dlc}&filters=basic&l={lang}");
+        let name = match client.get(&url).send().await {
+            Ok(resp) => resp.json::<Value>().await.ok()
+                .and_then(|v| v.pointer(&format!("/{dlc}/data/name")).and_then(Value::as_str).map(String::from)),
+            Err(_) => None,
+        };
+        dlc_names.insert(dlc, name.unwrap_or_else(|| format!("DLC {dlc}")));
+    }
+    for a in list.iter_mut() {
+        let dlc = a.get("dlcAppId").and_then(Value::as_u64).unwrap_or(0);
+        if let Some(name) = dlc_names.get(&dlc) { a["group"] = json!(name) }
+    }
     // Global unlock rates are optional: the list is still useful without them.
     let rates_url = format!("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid={appid}");
     if let Ok(resp) = client.get(&rates_url).send().await {
@@ -1899,7 +1925,7 @@ mod tests {
                 { "api_name": "A", "name": "Afortunado", "description": "Primer amuleto", "hidden": false, "archived": false, "icon_achieved": "a.jpg", "icon_unachieved": "b.jpg" },
                 { "api_name": "OLD", "name": "Gone", "archived": true },
             ] },
-            { "id": 1, "achievements": [ { "api_name": "D", "name": "DLC", "hidden": true, "icon_achieved": "" } ] },
+            { "id": 1, "name": "Expansion", "dlcappid": 99, "achievements": [ { "api_name": "D", "name": "DLC", "hidden": true, "icon_achieved": "" } ] },
         ] }).to_string();
         let query_data = json!({ "queries": [{ "state": { "data": serde_json::from_str::<Value>(&inner).unwrap() } }] }).to_string();
         let outer = json!({ "route": "/achievements/:appid", "renderContext": { "queryData": query_data } }).to_string();
@@ -1911,6 +1937,9 @@ mod tests {
         assert_eq!(list[0]["icon"], format!("{STEAM_ACH_ICON_BASE}/10/a.jpg"));
         assert_eq!(list[1]["hidden"], true);
         assert!(list[1]["icon"].is_null());
+        assert!(list[0]["group"].is_null());
+        assert_eq!(list[1]["group"], "Expansion");
+        assert_eq!(list[1]["dlcAppId"], 99);
         assert!(parse_steam_achievements("<html></html>", 10).is_none());
     }
 

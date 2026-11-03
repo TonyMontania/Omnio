@@ -13,6 +13,8 @@ export interface SteamAchievement {
   icon: string | null
   iconLocked: string | null
   percent?: number
+  /** DLC the achievement belongs to, when the developer grouped them on Steam. */
+  group?: string | null
 }
 
 /** True when the description would give away a hidden, still-locked achievement. */
@@ -64,9 +66,42 @@ export function mergeSteamAchievements(existing: Achievement[], fetched: SteamAc
       apiName: s.apiName,
       hidden: s.hidden || undefined,
       percent: s.percent,
+      // Steam rarely says which DLC an achievement comes from; when it
+      // doesn't, a section set by hand is kept.
+      group: s.group ?? prev?.group,
     }
   })
   return [...merged, ...existing.filter((a) => !used.has(a.id))]
+}
+
+export interface AchievementSection {
+  /** The section's name, or null for the base game. */
+  group: string | null
+  items: Achievement[]
+  unlocked: number
+}
+
+/**
+ * Splits achievements into the base game, then each section in the order
+ * it first appears. Within a section: unlocked first (most recent first),
+ * then locked by name.
+ */
+export function groupAchievements(list: Achievement[]): AchievementSection[] {
+  const order: (string | null)[] = [null]
+  for (const a of list) {
+    const g = a.group?.trim() || null
+    if (!order.includes(g)) order.push(g)
+  }
+  return order
+    .map((group) => {
+      const items = list.filter((a) => (a.group?.trim() || null) === group).sort((a, b) => {
+        if (!!a.unlockedAt !== !!b.unlockedAt) return a.unlockedAt ? -1 : 1
+        if (a.unlockedAt && b.unlockedAt) return b.unlockedAt.localeCompare(a.unlockedAt)
+        return a.name.localeCompare(b.name)
+      })
+      return { group, items, unlocked: items.filter((a) => a.unlockedAt).length }
+    })
+    .filter((s) => s.items.length > 0)
 }
 
 export async function fetchSteamAchievements(appId: string, language: Language): Promise<SteamAchievement[]> {

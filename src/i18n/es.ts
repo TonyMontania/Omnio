@@ -2737,6 +2737,11 @@ const es: Record<string, string> = {
   'Steam app ID or store URL': 'ID de Steam o URL de la tienda',
   'Steam import failed: {error}': 'Falló la importación de Steam: {error}',
   'Update from Steam': 'Actualizar desde Steam',
+  '{unlocked} / {total}': '{unlocked} / {total}',
+  'Base game': 'Juego base',
+  'Mark unlocked': 'Marcar desbloqueado',
+  'Unlocked': 'Desbloqueado',
+  'Section — e.g. the DLC this achievement comes from': 'Sección: por ejemplo, el DLC del que viene este logro',
   // In-app updates on Android
   'Install': 'Instalar',
   'Download complete and verified. Tap Install to update Omnio.': 'Descarga completa y verificada. Toca Instalar para actualizar Omnio.',
