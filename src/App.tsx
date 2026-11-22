@@ -139,6 +139,8 @@ import BrokenAssetsModal from './components/BrokenAssetsModal'
 import WelcomeModal from './components/WelcomeModal'
 import { resetForm as resetFormImpl, loadItemIntoForm as loadItemIntoFormImpl, type FormSetters } from './editor/formActions'
 import { applyPatchFieldsToForm } from './editor/applyPatch'
+import { findPatchConflicts, withoutKept, type PatchConflict } from './editor/patchConflicts'
+import MetadataMergeModal from './components/MetadataMergeModal'
 
 import './App.css'
 import { getLanguage, plural, setLanguage as applyUiLanguage, t, tk, type Language } from './i18n'
@@ -1015,12 +1017,50 @@ function App() {
     )
   }
 
+  type FetchHints = { parentGameTitle?: string; vnRelations?: { vndbId: string; relation: string; title: string }[]; suggestedTags?: string[] }
+  type PendingMerge = { patch: Partial<AnyItem>; coverPath?: string; bannerPath?: string; sourceLabel: string; hints?: FetchHints; conflicts: PatchConflict[] }
+  const [pendingMerge, setPendingMerge] = useState<PendingMerge | null>(null)
+
+  // A downloaded image the user chose not to use doesn't stay on disk.
+  const discardFetchedImage = (path: string | undefined, current: string, saved: string | undefined) => {
+    if (path && isLocalAssetPath(path) && path !== current && path !== saved) window.ipcRenderer.invoke('image:delete', path)
+  }
+
+  // Fields that already hold something different go through the merge
+  // dialog; everything else is filled in straight away.
   const applyFetchedPatch = (
     patch: Partial<AnyItem>,
     coverPath?: string,
     bannerPath?: string,
     sourceLabel = t('Metadata'),
-    hints?: { parentGameTitle?: string; vnRelations?: { vndbId: string; relation: string; title: string }[]; suggestedTags?: string[] },
+    hints?: FetchHints,
+  ) => {
+    const current = buildItemFromForm(editingId ?? 'draft', 0)
+    const conflicts = findPatchConflicts(patch, current, activeCategory)
+    if (coverPath && cover && coverPath !== cover) conflicts.unshift({ key: 'cover', label: t('Cover'), current: cover, incoming: coverPath })
+    if (bannerPath && bannerImage && bannerPath !== bannerImage) conflicts.unshift({ key: 'bannerImage', label: t('Banner'), current: bannerImage, incoming: bannerPath })
+    if (conflicts.length === 0) { commitFetchedPatch(patch, coverPath, bannerPath, sourceLabel, hints); return }
+    setPendingMerge({ patch, coverPath, bannerPath, sourceLabel, hints, conflicts })
+  }
+
+  const resolveMerge = (kept: Set<string> | null) => {
+    const m = pendingMerge
+    setPendingMerge(null)
+    if (!m) return
+    const keepCover = !kept || kept.has('cover')
+    const keepBanner = !kept || kept.has('bannerImage')
+    if (keepCover) discardFetchedImage(m.coverPath, cover, editingItem?.cover)
+    if (keepBanner) discardFetchedImage(m.bannerPath, bannerImage, editingItem?.bannerImage)
+    if (!kept) return
+    commitFetchedPatch(withoutKept(m.patch, kept), keepCover ? undefined : m.coverPath, keepBanner ? undefined : m.bannerPath, m.sourceLabel, m.hints)
+  }
+
+  const commitFetchedPatch = (
+    patch: Partial<AnyItem>,
+    coverPath?: string,
+    bannerPath?: string,
+    sourceLabel = t('Metadata'),
+    hints?: FetchHints,
   ) => {
     // Buffered as chips so nothing overwrites the user's own tag list.
     if (hints?.suggestedTags && hints.suggestedTags.length > 0) {
@@ -2721,6 +2761,15 @@ function App() {
             setToast(isDlc ? t('DLC cover downloaded') : t('Bundle cover downloaded'))
           }}
           onClose={() => setBundleSgdbFor(null)}
+        />
+      )}
+
+      {pendingMerge && (
+        <MetadataMergeModal
+          sourceLabel={pendingMerge.sourceLabel}
+          conflicts={pendingMerge.conflicts}
+          onApply={(kept) => resolveMerge(kept)}
+          onCancel={() => resolveMerge(null)}
         />
       )}
 
