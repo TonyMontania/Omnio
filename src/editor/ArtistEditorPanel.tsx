@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from 'react'
+import ArtistAutofill from '../components/editors/ArtistAutofill'
 import BandMembersEditor from '../components/editors/BandMembersEditor'
+import type { ArtistProfile } from '../utils/artistProfile'
 import ConcertLogEditor from '../components/editors/ConcertLogEditor'
 import TagEditor from '../components/editors/TagEditor'
 import { t, tk } from '../i18n'
@@ -55,6 +57,21 @@ const ARTIST_TAB_LABELS = { overview: tk('Overview'), details: tk('Details'), me
 
 export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, setArtistEditorTab, artistNameField, setArtistNameField, artistPhotoField, setArtistPhotoField, artistBannerField, setArtistBannerField, artistImageSearch, setArtistImageSearch, artistOrigin, setArtistOrigin, artistBandStatus, setArtistBandStatus, artistGenres, setArtistGenres, artistActiveFrom, setArtistActiveFrom, artistActiveTo, setArtistActiveTo, artistLabels, setArtistLabels, artistMembers, setArtistMembers, artistConcerts, setArtistConcerts, artistPhotoFileInputRef, artistBannerFileInputRef, handleArtistPhotoFile, handleArtistBannerFile, closeArtistPanel, handleSaveArtistEdit, handleDeleteArtist }: Props) {
   const isMobile = useIsMobile()
+  const autofill = (
+    <ArtistAutofill
+      name={artistNameField}
+      current={{ origin: artistOrigin, bandStatus: artistBandStatus, activeFrom: artistActiveFrom, activeTo: artistActiveTo, genres: artistGenres, labels: artistLabels, members: artistMembers }}
+      onApply={(p: ArtistProfile) => {
+        if (p.origin) setArtistOrigin(p.origin)
+        if (p.bandStatus) setArtistBandStatus(p.bandStatus)
+        if (p.activeFrom) setArtistActiveFrom(p.activeFrom)
+        if (p.activeTo) setArtistActiveTo(p.activeTo)
+        if (p.genres) setArtistGenres(p.genres)
+        if (p.labels) setArtistLabels(p.labels)
+        if (p.members) setArtistMembers(p.members)
+      }}
+    />
+  )
   return (
     // No overlay-click dismiss — matches other editors; Esc still closes.
     <div className="modal-overlay">
@@ -91,6 +108,7 @@ export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, se
                   <label>{t('Name')}</label>
                   <input value={artistNameField} onChange={(e) => setArtistNameField(e.target.value)} />
                 </div>
+                {autofill}
                 <div className="field-group image-drop" {...imageDropHandlers(setArtistPhotoField)}>
                   <label>{t('Photo')}</label>
                   <input
@@ -170,10 +188,13 @@ export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, se
               </>
             )}
             {artistEditorTab === 'members' && (
+              <>
+              {artistMembers.length === 0 && autofill}
               <div className="field-group">
                 <label>{t('Members')}</label>
                 <BandMembersEditor members={artistMembers} onChange={setArtistMembers} />
               </div>
+              </>
             )}
             {artistEditorTab === 'concerts' && (
               <ConcertLogEditor entries={artistConcerts} onChange={setArtistConcerts} />

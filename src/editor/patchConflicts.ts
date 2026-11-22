@@ -60,7 +60,7 @@ export function isEmptyValue(v: unknown): boolean {
   return false
 }
 
-function same(a: unknown, b: unknown): boolean {
+export function same(a: unknown, b: unknown): boolean {
   if (typeof a === 'string' && typeof b === 'string') return a.trim() === b.trim()
   return JSON.stringify(a) === JSON.stringify(b)
 }

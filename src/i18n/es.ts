@@ -2837,6 +2837,18 @@ const es: Record<string, string> = {
   'Aliases': 'Alias',
   'Length (hours)': 'Duración (horas)',
   'Community rating': 'Puntuación de la comunidad',
+  'Person': 'Persona',
+  'Band': 'Banda',
+  'Active from': 'Activo desde',
+  'Active until': 'Activo hasta',
+  'Fill in profile automatically': 'Completar perfil automáticamente',
+  'Members with their periods and instruments, origin, status, years active, genres and labels, from MusicBrainz and Wikidata.': 'Integrantes con sus períodos e instrumentos, origen, estado, años de actividad, géneros y sellos, desde MusicBrainz y Wikidata.',
+  'Couldn\'t load the artist profile. Check your connection and try again.': 'No se pudo cargar el perfil del artista. Revisá tu conexión y probá de nuevo.',
+  'Couldn\'t reach MusicBrainz. Check your connection and try again.': 'No se pudo conectar con MusicBrainz. Revisá tu conexión y probá de nuevo.',
+  'Write the artist name first.': 'Escribí primero el nombre del artista.',
+  'No artist found with that name.': 'No se encontró ningún artista con ese nombre.',
+  'Profile filled in. Review it and save.': 'Perfil completado. Revisalo y guardá.',
+  'Nothing new to add.': 'No hay nada nuevo para agregar.',
 }
 
 export default es

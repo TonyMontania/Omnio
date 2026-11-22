@@ -415,6 +415,57 @@ pub async fn mb_search(term: String, state: State<'_, AppState>) -> Result<Value
 // which is what MB search itself returns. Without this, applying a hit
 // silently grabbed "the first Official release" and the user had no way
 // to pick e.g. the Deluxe tracklist over the original.
+// Artist search and lookup for filling an artist profile: line-up with
+// each member's periods and instruments, origin, years active, genres.
+#[command]
+pub async fn mb_artist_search(term: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    if term.trim().is_empty() { return Ok(err("Missing search term")); }
+    mb_throttle().await;
+    let url = format!("{MB_BASE}/artist?query={}&limit=10&fmt=json", url_encode(term.trim()));
+    let opts = ProxyJsonOptions { method: Method::GET, headers: mb_headers(), body: None, http_error_prefix: "HTTP" };
+    match proxy_json(&get_http_client(&state), &url, opts).await {
+        Ok(v) => Ok(ok(v.get("artists").cloned().unwrap_or(json!([])))),
+        Err(e) => Ok(err(e)),
+    }
+}
+
+#[command]
+pub async fn mb_artist(mbid: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    if mbid.trim().is_empty() { return Ok(err("Missing artist id")); }
+    mb_throttle().await;
+    let url = format!("{MB_BASE}/artist/{}?inc=artist-rels+genres+url-rels+label-rels&fmt=json", url_encode(mbid.trim()));
+    let opts = ProxyJsonOptions { method: Method::GET, headers: mb_headers(), body: None, http_error_prefix: "HTTP" };
+    match proxy_json(&get_http_client(&state), &url, opts).await {
+        Ok(v) => Ok(ok(v)),
+        Err(e) => Ok(err(e)),
+    }
+}
+
+// Wikidata entities by id (`Q15920`), in batches of 50 (the API limit).
+// `props` is e.g. "labels|claims"; `languages` e.g. "es|en".
+#[command]
+pub async fn wikidata_entities(ids: Vec<String>, props: String, languages: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let ids: Vec<String> = ids.into_iter()
+        .filter(|i| i.len() > 1 && i.starts_with('Q') && i[1..].chars().all(|c| c.is_ascii_digit()))
+        .collect();
+    let client = get_http_client(&state);
+    let mut all = serde_json::Map::new();
+    for chunk in ids.chunks(50) {
+        let url = format!(
+            "https://www.wikidata.org/w/api.php?{}",
+            qs(&[("action", "wbgetentities"), ("ids", &chunk.join("|")), ("props", &props), ("languages", &languages), ("languagefallback", "1"), ("format", "json")])
+        );
+        let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("User-Agent", OMNIO_UA), ("Accept", "application/json")], body: None, http_error_prefix: "HTTP" };
+        match proxy_json(&client, &url, opts).await {
+            Ok(v) => {
+                if let Some(Value::Object(m)) = v.get("entities") { all.extend(m.clone()); }
+            }
+            Err(e) => return Ok(err(e)),
+        }
+    }
+    Ok(ok(Value::Object(all)))
+}
+
 #[command]
 pub async fn mb_release_group_releases(
     releaseGroupId: String,

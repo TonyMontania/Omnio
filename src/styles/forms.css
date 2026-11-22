@@ -980,3 +980,13 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .exe-link-row { display: flex; gap: 6px; }
 .exe-link-row input { flex: 1 1 auto; min-width: 0; color: var(--text-dim); }
 .exe-link-row button { flex: 0 0 auto; }
+
+/* Artist editor: fill the profile from MusicBrainz + Wikidata. */
+.artist-autofill-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.artist-autofill-row .hint { margin: 0; flex: 1 1 220px; }
+.artist-autofill-hits { list-style: none; margin: 8px 0 0; padding: 4px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); max-height: 260px; overflow-y: auto; }
+.artist-autofill-hits button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px; background: transparent; border: none; border-radius: var(--radius-sm); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.artist-autofill-hits button:hover { background: var(--surface-2); }
+.artist-autofill-name { font-weight: 600; font-size: 13px; }
+.artist-autofill-detail { font-size: 12px; color: var(--text-dim); }
+.artist-autofill-hits .artist-autofill-cancel { color: var(--text-dim); font-size: 12px; }
