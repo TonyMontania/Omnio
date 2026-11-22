@@ -81,7 +81,7 @@ interface Props {
   handleToggleItemInCollection: (collectionId: string, itemId: string) => void
   setActiveFetcher: (id: string | null) => void
   setSgdbOpen: (kind: null | 'grids' | 'heroes' | 'logos') => void
-  setBundleSgdbFor: (target: null | { entryId: string; title: string }) => void
+  setBundleSgdbFor: (target: null | { entryId: string; title: string; list?: 'bundle' | 'dlc' }) => void
   setToast: (message: string) => void
   askConfirm: (message: string, onConfirm: () => void, suppressible?: boolean, onCancel?: () => void) => void
 }

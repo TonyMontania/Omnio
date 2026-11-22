@@ -2737,6 +2737,7 @@ const es: Record<string, string> = {
   'Steam app ID or store URL': 'ID de Steam o URL de la tienda',
   'Steam import failed: {error}': 'Falló la importación de Steam: {error}',
   'Update from Steam': 'Actualizar desde Steam',
+  'DLC cover downloaded': 'Portada del DLC descargada',
   // Bulk-editing achievements
   'Select…': 'Seleccionar…',
   '{n} achievement selected': '{n} logro seleccionado',

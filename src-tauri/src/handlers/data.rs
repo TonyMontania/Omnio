@@ -470,18 +470,20 @@ async fn rename_item_assets(it: &mut Map<String, Value>, rewrites: &mut Vec<Rewr
     }, rewrites)
     .await;
 
-    // Bundle sub-covers use the sub-game name (not the parent bundle
-    // title) so browsing games/bundle/ reads as one file per sub-game.
-    rename_array_field(it, "bundleContents", "cover", |entry| {
-        let name = entry.get("name").and_then(|v| v.as_str()).unwrap_or("");
-        let label = sanitize_asset_name(name);
-        if label.is_empty() {
-            None
-        } else {
-            Some(format!("{label} cover"))
-        }
-    }, rewrites)
-    .await;
+    // Bundle and DLC sub-covers use the entry's own name (not the parent
+    // game's title) so games/bundle/ and games/dlc/ read as one file each.
+    for list in ["bundleContents", "dlcList"] {
+        rename_array_field(it, list, "cover", |entry| {
+            let name = entry.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            let label = sanitize_asset_name(name);
+            if label.is_empty() {
+                None
+            } else {
+                Some(format!("{label} cover"))
+            }
+        }, rewrites)
+        .await;
+    }
 }
 
 async fn rename_artist_assets(a: &mut Map<String, Value>, rewrites: &mut Vec<Rewrite>) {

@@ -80,6 +80,7 @@ const ARRAY_ASSET_FIELDS: &[(&str, &str)] = &[
     ("singleCovers", "cover"),
     ("editions", "cover"),
     ("bundleContents", "cover"),
+    ("dlcList", "cover"),
     ("saveFiles", "path"),
     ("screenshots", "path"),
     ("achievements", "icon"),

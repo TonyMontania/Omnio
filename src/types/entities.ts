@@ -194,6 +194,7 @@ export interface DlcEntry {
   id: string
   name: string
   status: GameStatus
+  cover?: string
 }
 
 // Games bundled inside a parent item (Metal Gear Solid HD Collection).

@@ -420,6 +420,7 @@ pub async fn storage_audit_broken_assets() -> AuditResult {
             audit_array(obj, "singleCovers", "cover", "single", "name", &id, &title, &source, &mut broken).await;
             audit_array(obj, "editions", "cover", "edition", "name", &id, &title, &source, &mut broken).await;
             audit_array(obj, "bundleContents", "cover", "bundle", "name", &id, &title, &source, &mut broken).await;
+            audit_array(obj, "dlcList", "cover", "dlc", "name", &id, &title, &source, &mut broken).await;
         }
     }
     AuditResult { ok: true, broken }
@@ -643,6 +644,7 @@ fn clear_ref_on_item(obj: &mut serde_json::Map<String, Value>, field: &str) {
             "single" => ("singleCovers", "name"),
             "edition" => ("editions", "name"),
             "bundle" => ("bundleContents", "name"),
+            "dlc" => ("dlcList", "name"),
             _ => return,
         };
         if let Some(arr) = obj.get_mut(array_key).and_then(|v| v.as_array_mut()) {

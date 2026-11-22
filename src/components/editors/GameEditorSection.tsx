@@ -47,7 +47,7 @@ export interface GameEditorSectionProps {
   addonsList: DlcEntry[];               setAddonsList: Setter<DlcEntry[]>
   isBundle: boolean;                    setIsBundle: (v: boolean) => void
   bundleContents: BundleGame[];         setBundleContents: Setter<BundleGame[]>
-  setBundleSgdbFor: (v: { entryId: string; title: string } | null) => void
+  setBundleSgdbFor: (v: { entryId: string; title: string; list?: 'bundle' | 'dlc' } | null) => void
   pcgwPage: string | undefined;         setPcgwPage: (v: string | undefined) => void
   saveFiles: SaveFile[];                setSaveFiles: Setter<SaveFile[]>
   achievementsList: Achievement[];      setAchievementsList: Setter<Achievement[]>
@@ -329,15 +329,15 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
         <span className="form-section-title">{t('Related & recommendations')}</span>
         <span className="form-section-hint">{t('DLC, expansions, bundles, sequels, hand-picked recs')}</span>
       </div>
-      <GameSubItems
+      <BundleGamesEditor
         question={t('Has DLC or expansions?')}
         placeholder={t('DLC/expansion name')}
+        assetKind="dlc"
         enabled={hasDlc}
         onToggle={(v) => { setHasDlc(v); if (!v) setDlcList([]) }}
         entries={dlcList}
-        onAdd={(name) => setDlcList((prev) => [...prev, { id: crypto.randomUUID(), name, status: 'backlog' }])}
-        onRemove={(id) => setDlcList((prev) => prev.filter((d) => d.id !== id))}
-        onStatusChange={(id, s) => setDlcList((prev) => prev.map((d) => (d.id === id ? { ...d, status: s } : d)))}
+        onChange={setDlcList}
+        onRequestSgdb={(entryId, title) => setBundleSgdbFor({ entryId, title, list: 'dlc' })}
       />
       <GameSubItems
         question={t('Has addons or packs?')}

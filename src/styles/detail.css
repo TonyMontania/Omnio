@@ -1379,3 +1379,24 @@
   font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--radius-sm);
 }
+
+/* Game sub-entries (DLC, addons, bundled games): header with the view
+   switch, and the list view — rows that sit side by side in columns
+   instead of stretching across the whole page. */
+.subitems-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.subitems-list {
+  list-style: none; margin: 6px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px;
+}
+.subitems-list li {
+  display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px 6px 6px;
+  background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
+}
+.subitems-thumb {
+  flex: 0 0 32px; width: 32px; height: 44px; border-radius: 4px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); color: var(--text-faint); font-family: var(--font-display); font-size: 14px;
+}
+.subitems-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.subitems-name { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subitems-list .pill { flex: 0 0 auto; }

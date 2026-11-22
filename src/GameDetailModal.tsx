@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getOwnershipLabel, getGameStatus, getGameSourceLabel, getAgeRatingLabel, assetSrc } from './types'
-import { GameStatusIcon } from './icons'
 import AchievementsBoard from './components/AchievementsBoard'
+import SubItemsView from './components/detail/SubItemsView'
 import type { Item, AnyItem, GameItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import ImageLightbox from './components/ImageLightbox'
@@ -134,52 +134,14 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
           )}
 
           {item.bundleContents && item.bundleContents.length > 0 && (
-            <div className="field-group">
-              <label>{t('Bundle contents')}</label>
-              <div className="bundle-view-grid">
-                {item.bundleContents.map((b) => (
-                  <div key={b.id} className="bundle-view-card">
-                    <div className="bundle-view-cover">
-                      {b.cover
-                        ? <img className="zoomable" src={assetSrc(b.cover)} alt={b.name} data-zoom-group={`game-bundle-${item.id}`} data-zoom-label={b.name} />
-                        : <span>{b.name.charAt(0).toUpperCase()}</span>}
-                    </div>
-                    <div className="bundle-view-text">
-                      <div className="bundle-view-name">{b.name}</div>
-                      <span className="pill static">
-                        <GameStatusIcon value={b.status} /> {getGameStatus(b.status).label}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <SubItemsView title={t('Bundle contents')} entries={item.bundleContents} zoomGroup={`game-bundle-${item.id}`} />
           )}
 
-          {((item.dlcList && item.dlcList.length > 0) || (item.addonsList && item.addonsList.length > 0)) && (
-            <div className="dlc-addons-row">
-              {item.dlcList && item.dlcList.length > 0 && (
-                <div className="field-group">
-                  <label>{t('DLC & expansions')}</label>
-                  <ul className="tag-list">
-                    {item.dlcList.map((d) => (
-                      <li key={d.id}><span>{d.name}</span><span className="pill static"><GameStatusIcon value={d.status} /> {getGameStatus(d.status).label}</span></li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {item.addonsList && item.addonsList.length > 0 && (
-                <div className="field-group">
-                  <label>{t('Addons')}</label>
-                  <ul className="tag-list">
-                    {item.addonsList.map((d) => (
-                      <li key={d.id}><span>{d.name}</span></li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+          {item.dlcList && item.dlcList.length > 0 && (
+            <SubItemsView title={t('DLC & expansions')} entries={item.dlcList} zoomGroup={`game-dlc-${item.id}`} />
+          )}
+          {item.addonsList && item.addonsList.length > 0 && (
+            <SubItemsView title={t('Addons')} entries={item.addonsList.map(({ status: _status, ...rest }) => rest)} zoomGroup={`game-addons-${item.id}`} />
           )}
 
           <DetailReview review={item.gameReview} hasSpoilers={item.hasSpoilers} />

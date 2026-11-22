@@ -1,6 +1,6 @@
-// Editor for a game's bundled contents (Metal Gear Solid HD Collection →
-// MGS2 + MGS3, Devil May Cry HD → DMC1/2/3, and so on). Each entry keeps
-// its own cover and status; the parent Item carries the shared metadata.
+// Editor for a game's sub-entries that carry their own cover and status:
+// bundled games (Metal Gear Solid HD Collection → MGS2 + MGS3) and DLC /
+// expansions. The parent Item carries the shared metadata.
 
 import { useRef, useState } from 'react'
 import type { BundleGame, GameStatus } from '../../types'
@@ -10,12 +10,19 @@ import { t } from '../../i18n'
 
 export default function BundleGamesEditor({
   enabled, onToggle, entries, onChange, onRequestSgdb,
+  question = t('Is this a bundle / collection?'),
+  placeholder = t('Game inside the bundle (e.g. Metal Gear Solid 2)'),
+  assetKind = 'bundle',
 }: {
   enabled: boolean
   onToggle: (v: boolean) => void
   entries: BundleGame[]
   onChange: (next: BundleGame[]) => void
   onRequestSgdb?: (entryId: string, title: string) => void
+  question?: string
+  placeholder?: string
+  /** Asset folder the covers go to (games/bundle/, games/dlc/). */
+  assetKind?: 'bundle' | 'dlc'
 }) {
   const [draft, setDraft] = useState('')
 
@@ -31,7 +38,7 @@ export default function BundleGamesEditor({
 
   return (
     <div className="field-group">
-      <label>{t('Is this a bundle / collection?')}</label>
+      <label>{question}</label>
       <div className="yesno">
         <button type="button" className={enabled ? 'pill active' : 'pill'} onClick={() => onToggle(true)}>{t('Yes')}</button>
         <button type="button" className={!enabled ? 'pill active' : 'pill'} onClick={() => onToggle(false)}>{t('No')}</button>
@@ -40,7 +47,7 @@ export default function BundleGamesEditor({
         <div className="bundle-list">
           <div className="tag-list-input">
             <input
-              placeholder={t('Game inside the bundle (e.g. Metal Gear Solid 2)')}
+              placeholder={placeholder}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
@@ -50,7 +57,7 @@ export default function BundleGamesEditor({
           {entries.length > 0 && (
             <div className="bundle-rows">
               {entries.map((e) => (
-                <BundleRow key={e.id} entry={e} onPatch={(p) => patch(e.id, p)} onRemove={() => remove(e.id)} onRequestSgdb={onRequestSgdb} />
+                <BundleRow key={e.id} entry={e} assetKind={assetKind} onPatch={(p) => patch(e.id, p)} onRemove={() => remove(e.id)} onRequestSgdb={onRequestSgdb} />
               ))}
             </div>
           )}
@@ -60,8 +67,9 @@ export default function BundleGamesEditor({
   )
 }
 
-function BundleRow({ entry, onPatch, onRemove, onRequestSgdb }: {
+function BundleRow({ entry, assetKind, onPatch, onRemove, onRequestSgdb }: {
   entry: BundleGame
+  assetKind: 'bundle' | 'dlc'
   onPatch: (patch: Partial<BundleGame>) => void
   onRemove: () => void
   onRequestSgdb?: (entryId: string, title: string) => void
@@ -69,10 +77,10 @@ function BundleRow({ entry, onPatch, onRemove, onRequestSgdb }: {
   const fileInput = useRef<HTMLInputElement>(null)
 
   const uploadCover = pickImageToDataUrl(async (dataUrl) => {
-    // Bundle sub-covers live under games/bundle/ but are named "{sub-game
-    // name} cover.ext" so they read as one file per bundled game (rather
-    // than being disambiguated against the parent bundle title).
-    const rel = await window.ipcRenderer.invoke('image:save', 'videojuegos', 'bundle', dataUrl, assetBasename(entry.name, 'cover'))
+    // Sub-covers live under games/bundle/ or games/dlc/, named "{entry
+    // name} cover.ext" so they read as one file per entry (rather than
+    // being disambiguated against the parent game's title).
+    const rel = await window.ipcRenderer.invoke('image:save', 'videojuegos', assetKind, dataUrl, assetBasename(entry.name, 'cover'))
     if (rel) onPatch({ cover: rel })
   })
 

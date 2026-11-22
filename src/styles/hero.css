@@ -35,10 +35,14 @@
 .hero-chips span:first-child { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
 .hero-meta { margin: 0; font-size: 13px; color: var(--text-dim); }
 
-.hero-tabs { display: flex; gap: 4px; margin: 18px 0 18px; border-bottom: 1px solid var(--border-soft); overflow-x: auto; }
+/* Scrolls sideways when the tabs don't fit. The divider is an inset shadow
+   the active underline paints over, so nothing overhangs the row and no
+   vertical scrollbar appears. */
+.hero-tabs { display: flex; gap: 4px; margin: 18px 0 18px; box-shadow: inset 0 -1px 0 var(--border-soft); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.hero-tabs::-webkit-scrollbar { display: none; }
 .hero-tabs button {
   display: inline-flex; align-items: center; gap: 7px;
-  padding: 10px 14px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+  padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
   color: var(--text-dim); font: inherit; font-size: 13.5px; white-space: nowrap;
 }
 .hero-tabs button:hover { color: var(--text); }

@@ -113,6 +113,7 @@ export default function MaintenanceSettings({ setSettings, setItems, setCollecti
               singleCovers: it.singleCovers?.map((s) => ({ ...s, cover: swap(s.cover) ?? s.cover })),
               editions: it.editions?.map((e) => ({ ...e, cover: swap(e.cover) ?? e.cover })),
               bundleContents: it.bundleContents?.map((b) => ({ ...b, cover: swap(b.cover) ?? b.cover })),
+              dlcList: it.dlcList?.map((d) => ({ ...d, cover: swap(d.cover) ?? d.cover })),
             })))
             setMusicArtists((list) => list.map((a) => ({ ...a, photo: swap(a.photo), bannerImage: swap(a.bannerImage) })))
             setCollections((list) => list.map((g) => ({ ...g, cover: swap(g.cover) ?? g.cover })))

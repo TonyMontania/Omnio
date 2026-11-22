@@ -152,6 +152,7 @@ export function renameItemAssets(it: AnyItem, swap: AssetSwap): AnyItem {
     singleCovers: it.singleCovers?.map((s) => ({ ...s, cover: swap(s.cover) })),
     editions: it.editions?.map((e) => ({ ...e, cover: swap(e.cover) })),
     bundleContents: it.bundleContents?.map((b) => ({ ...b, cover: swap(b.cover) })),
+    dlcList: it.dlcList?.map((d) => ({ ...d, cover: swap(d.cover) })),
   }
 }
 
