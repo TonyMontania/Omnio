@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import { installIpcShim } from './utils/ipc-shim'
+import { installNativeDrop } from './utils/nativeDrop'
 import { installClientHardening } from './utils/hardenClient'
 import FolderPickerHost from './components/FolderPickerHost'
 
@@ -12,6 +13,7 @@ import FolderPickerHost from './components/FolderPickerHost'
 async function boot() {
   installClientHardening()
   await installIpcShim()
+  void installNativeDrop()
 
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>

@@ -8,6 +8,7 @@ import type { Screenshot } from '../../types'
 import { assetSrc } from '../../types'
 import ImageLightbox from '../ImageLightbox'
 import { t } from '../../i18n'
+import { baseName, dropZoneRef, nativeDropActive, pickFilesNatively } from '../../utils/nativeDrop'
 
 type Props = {
   gameTitle: string
@@ -22,6 +23,31 @@ export default function ScreenshotsGallery({ gameTitle, categoryId, screenshots,
   const [error, setError] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+
+  // Desktop: dropped or natively picked images are copied from their path.
+  const uploadPaths = async (paths: string[]) => {
+    if (!gameTitle.trim()) { setError(t('Give the game a title before adding screenshots.')); return }
+    const images = paths.filter((p) => /\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(p))
+    if (images.length === 0) return
+    setError(null)
+    setBusy(true)
+    const added: Screenshot[] = []
+    try {
+      for (const path of images) {
+        const res = await window.ipcRenderer.invoke('asset-blob:save-from-path', 'screenshots', categoryId, gameTitle.trim(), path) as { ok: boolean; entry?: Screenshot; error?: string }
+        if (res.ok && res.entry) added.push(res.entry)
+        else setError(t('Couldn\'t add {name}: {error}', { name: baseName(path), error: res.error ?? '' }))
+      }
+      if (added.length > 0) onChange([...added, ...screenshots])
+    } finally {
+      setBusy(false)
+    }
+  }
+  const pick = async () => {
+    const paths = await pickFilesNatively(t('Choose screenshots'))
+    if (paths === null) inputRef.current?.click()
+    else if (paths.length > 0) void uploadPaths(paths)
+  }
 
   const upload = async (files: FileList | File[]) => {
     if (!gameTitle.trim()) { setError(t('Give the game a title before adding screenshots.')); return }
@@ -62,12 +88,13 @@ export default function ScreenshotsGallery({ gameTitle, categoryId, screenshots,
     <div className="field-group">
       <label>{t('Screenshots')}</label>
       <div
+        ref={dropZoneRef(uploadPaths)}
         className={dragOver ? 'screenshots-drop dragover' : 'screenshots-drop'}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => {
           e.preventDefault(); setDragOver(false)
-          if (e.dataTransfer.files.length > 0) upload(e.dataTransfer.files)
+          if (!nativeDropActive() && e.dataTransfer.files.length > 0) upload(e.dataTransfer.files)
         }}
       >
         <input
@@ -81,7 +108,7 @@ export default function ScreenshotsGallery({ gameTitle, categoryId, screenshots,
             e.target.value = ''
           }}
         />
-        <button type="button" className="save-files-add" onClick={() => inputRef.current?.click()} disabled={busy}>
+        <button type="button" className="save-files-add" onClick={pick} disabled={busy}>
           {busy ? t('Uploading…') : t('+ Add screenshots')}
         </button>
         <span className="save-files-hint">{t('Drag images here · multiple accepted · any image format')}</span>

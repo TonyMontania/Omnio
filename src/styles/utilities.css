@@ -2026,7 +2026,8 @@
   border-radius: var(--radius-sm);
   transition: border-color 0.14s, background 0.14s;
 }
-.screenshots-drop.dragover {
+.screenshots-drop.dragover,
+.screenshots-drop[data-dropzone-active="1"] {
   border-color: var(--accent);
   border-style: solid;
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));

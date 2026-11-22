@@ -485,6 +485,32 @@ pub async fn dialog_pick_directory(app: AppHandle, title: Option<String>) -> Opt
     }
 }
 
+// -- dialog:pick-files ------------------------------------------------
+//
+// Native file picker (several at once). Returns paths, so the files can
+// be copied from disk instead of being read into the renderer first.
+// Phones have no native picker here; they keep using the web input.
+#[tauri::command]
+pub async fn dialog_pick_files(app: AppHandle, title: Option<String>) -> Vec<String> {
+    #[cfg(mobile)]
+    {
+        let _ = (app, title);
+        Vec::new()
+    }
+    #[cfg(desktop)]
+    {
+        let (tx, rx) = oneshot::channel::<Option<Vec<FilePath>>>();
+        let dialog_title = title.unwrap_or_else(|| "Choose files".to_string());
+        app.dialog().file().set_title(&dialog_title).pick_files(move |picked| {
+            let _ = tx.send(picked);
+        });
+        rx.await.ok().flatten().unwrap_or_default().iter()
+            .filter_map(file_path_to_pathbuf)
+            .map(|p| p.display().to_string())
+            .collect()
+    }
+}
+
 // -- export:site -----------------------------------------------------
 //
 // Original: `electron/handlers/system.ts` line 68. Writes

@@ -7,6 +7,7 @@ import { useRef, useState } from 'react'
 import type { SaveFile } from '../../types'
 import { formatBytes, formatDateTime } from '../../utils/format'
 import { t } from '../../i18n'
+import { baseName, dropZoneRef, nativeDropActive, pickFilesNatively } from '../../utils/nativeDrop'
 
 type Props = {
   gameTitle: string
@@ -55,6 +56,33 @@ export default function SaveFilesEditor({ gameTitle, categoryId, saveFiles, onCh
     }
   }
 
+  // Desktop: dropped or natively picked files are copied from their path,
+  // so archives (.zip, .7z, .rar) and large saves work too.
+  const uploadPaths = async (paths: string[]) => {
+    if (!gameTitle.trim()) {
+      setError(t('Give the game a title before adding save files.'))
+      return
+    }
+    setError(null)
+    setBusy(true)
+    const added: SaveFile[] = []
+    try {
+      for (const path of paths) {
+        const res = await window.ipcRenderer.invoke('asset-blob:save-from-path', 'saves', categoryId, gameTitle.trim(), path) as { ok: boolean; entry?: SaveFile; error?: string }
+        if (res.ok && res.entry) added.push(res.entry)
+        else setError(t('Couldn\'t add {name}: {error}', { name: baseName(path), error: res.error ?? '' }))
+      }
+      if (added.length > 0) onChange([...added, ...saveFiles])
+    } finally {
+      setBusy(false)
+    }
+  }
+  const pick = async () => {
+    const paths = await pickFilesNatively(t('Choose save files'))
+    if (paths === null) inputRef.current?.click()
+    else if (paths.length > 0) void uploadPaths(paths)
+  }
+
   const handleDelete = async (entry: SaveFile) => {
     const ok = await window.ipcRenderer.invoke('asset-blob:delete', entry.path) as boolean
     if (ok) onChange(saveFiles.filter((s) => s.id !== entry.id))
@@ -72,12 +100,13 @@ export default function SaveFilesEditor({ gameTitle, categoryId, saveFiles, onCh
     <div className="field-group">
       <label>{t('Save files')}</label>
       <div
+        ref={dropZoneRef(uploadPaths)}
         className={dragOver ? 'save-files-dropzone dragover' : 'save-files-dropzone'}
         onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => {
           e.preventDefault(); setDragOver(false)
-          if (e.dataTransfer.files.length > 0) uploadFiles(e.dataTransfer.files)
+          if (!nativeDropActive() && e.dataTransfer.files.length > 0) uploadFiles(e.dataTransfer.files)
         }}
       >
         <input
@@ -90,7 +119,7 @@ export default function SaveFilesEditor({ gameTitle, categoryId, saveFiles, onCh
             e.target.value = ''
           }}
         />
-        <button type="button" className="save-files-add" onClick={() => inputRef.current?.click()} disabled={busy}>
+        <button type="button" className="save-files-add" onClick={pick} disabled={busy}>
           {busy ? t('Uploading…') : t('+ Add save file(s)')}
         </button>
         <span className="save-files-hint">{t('Any extension · drag files here · multiple accepted')}</span>

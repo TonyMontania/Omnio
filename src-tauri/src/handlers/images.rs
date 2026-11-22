@@ -199,6 +199,32 @@ pub async fn image_delete(rel: String) -> bool {
 // Original: line 111. Persist opaque bytes (screenshots, save files)
 // under assets/<cat>/<kind>/<title>/<filename>. Collision suffixes
 // preserve history on repeated uploads.
+
+/// Where a blob goes: the absolute file (with a free name) and its
+/// relative asset path.
+async fn blob_target(kind: &str, category_id: &str, title: &str, filename: &str) -> Result<(PathBuf, String, String), String> {
+    if !paths::is_blob_kind(kind) {
+        return Err(format!("Unknown asset kind \"{kind}\""));
+    }
+    let safe_cat = safe_dir_fragment(paths::asset_folder_for_category(category_id));
+    let safe_title = safe_asset_fragment(if title.is_empty() { "untitled" } else { title });
+    let base_filename = if filename.is_empty() { format!("{kind}.bin") } else { filename.to_string() };
+    let safe_filename = safe_asset_fragment(&base_filename);
+    let dir = paths::get().assets_root.join(&safe_cat).join(kind).join(&safe_title);
+    fs::create_dir_all(&dir).await.map_err(|e| e.to_string())?;
+    let resolved = next_available_asset_name(&dir, &safe_filename).await;
+    let rel = format!("{safe_cat}/{kind}/{safe_title}/{resolved}");
+    Ok((dir.join(&resolved), rel, resolved))
+}
+
+async fn blob_entry(abs: &PathBuf, rel: String, resolved: String) -> BlobSaveResult {
+    let size = fs::metadata(abs).await.map(|m| m.len()).unwrap_or(0);
+    BlobSaveResult::Ok {
+        ok: true,
+        entry: BlobEntry { id: Uuid::new_v4().to_string(), filename: resolved, path: rel, size, added_at: iso_now() },
+    }
+}
+
 #[command]
 pub async fn asset_blob_save(
     kind: String,
@@ -207,42 +233,61 @@ pub async fn asset_blob_save(
     filename: String,
     data: Vec<u8>,
 ) -> BlobSaveResult {
-    if !paths::is_blob_kind(&kind) {
-        return BlobSaveResult::Err { ok: false, error: format!("Unknown asset kind \"{kind}\"") };
-    }
-    let safe_cat = safe_dir_fragment(paths::asset_folder_for_category(&categoryId));
-    let safe_title = safe_asset_fragment(if title.is_empty() { "untitled" } else { &title });
-    let base_filename = if filename.is_empty() {
-        format!("{kind}.bin")
-    } else {
-        filename
+    let (abs, rel, resolved) = match blob_target(&kind, &categoryId, &title, &filename).await {
+        Ok(t) => t,
+        Err(error) => return BlobSaveResult::Err { ok: false, error },
     };
-    let safe_filename = safe_asset_fragment(&base_filename);
-
-    let dir = paths::get()
-        .assets_root
-        .join(&safe_cat)
-        .join(&kind)
-        .join(&safe_title);
-    if let Err(e) = fs::create_dir_all(&dir).await {
-        return BlobSaveResult::Err { ok: false, error: e.to_string() };
-    }
-    let resolved = next_available_asset_name(&dir, &safe_filename).await;
-    let abs = dir.join(&resolved);
     if let Err(e) = fs::write(&abs, &data).await {
         return BlobSaveResult::Err { ok: false, error: e.to_string() };
     }
-    let size = fs::metadata(&abs).await.map(|m| m.len()).unwrap_or(0);
-    BlobSaveResult::Ok {
-        ok: true,
-        entry: BlobEntry {
-            id: Uuid::new_v4().to_string(),
-            filename: resolved.clone(),
-            path: format!("{safe_cat}/{kind}/{safe_title}/{resolved}"),
-            size,
-            added_at: iso_now(),
-        },
+    blob_entry(&abs, rel, resolved).await
+}
+
+// -- asset-blob:save-from-path -----------------------------------------
+//
+// Same as asset-blob:save for a file already on disk (dropped on the
+// window or picked in the native dialog): copied straight from its
+// path, so archives and large files don't travel through the IPC bridge.
+#[command]
+pub async fn asset_blob_save_from_path(
+    kind: String,
+    #[allow(non_snake_case)] categoryId: String,
+    title: String,
+    #[allow(non_snake_case)] sourcePath: String,
+) -> BlobSaveResult {
+    let source = PathBuf::from(&sourcePath);
+    match fs::metadata(&source).await {
+        Ok(m) if m.is_file() => {}
+        Ok(_) => return BlobSaveResult::Err { ok: false, error: "folders can't be added; compress it first".into() },
+        Err(e) => return BlobSaveResult::Err { ok: false, error: e.to_string() },
     }
+    let filename = source.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let (abs, rel, resolved) = match blob_target(&kind, &categoryId, &title, &filename).await {
+        Ok(t) => t,
+        Err(error) => return BlobSaveResult::Err { ok: false, error },
+    };
+    if let Err(e) = fs::copy(&source, &abs).await {
+        return BlobSaveResult::Err { ok: false, error: e.to_string() };
+    }
+    blob_entry(&abs, rel, resolved).await
+}
+
+// -- image:read-path ---------------------------------------------------
+//
+// An image dropped on the window arrives as a path; editors expect a data
+// URL (the same thing an upload produces), so read it into one.
+#[command]
+pub async fn image_read_path(path: String) -> Option<String> {
+    let mime = mime_guess::from_path(&path).first_or_octet_stream();
+    if mime.type_() != mime_guess::mime::IMAGE {
+        return None;
+    }
+    let meta = fs::metadata(&path).await.ok()?;
+    if !meta.is_file() || meta.len() > 50 * 1024 * 1024 {
+        return None;
+    }
+    let bytes = fs::read(&path).await.ok()?;
+    Some(format!("data:{};base64,{}", mime.essence_str(), B64.encode(bytes)))
 }
 
 // -- asset-blob:delete -----------------------------------------------

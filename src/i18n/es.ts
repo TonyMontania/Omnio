@@ -2738,6 +2738,9 @@ const es: Record<string, string> = {
   'Steam import failed: {error}': 'Falló la importación de Steam: {error}',
   'Update from Steam': 'Actualizar desde Steam',
   'DLC cover downloaded': 'Portada del DLC descargada',
+  'Couldn\'t add {name}: {error}': 'No se pudo agregar {name}: {error}',
+  'Choose save files': 'Elegir partidas guardadas',
+  'Choose screenshots': 'Elegir capturas',
   // Bulk-editing achievements
   'Select…': 'Seleccionar…',
   '{n} achievement selected': '{n} logro seleccionado',

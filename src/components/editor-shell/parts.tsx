@@ -2,6 +2,7 @@
 // grid; `wide` spans both columns for long values.
 
 import { useRef, useState, type ReactNode } from 'react'
+import { baseName, dropZoneRef, nativeDropActive, readDroppedImage } from '../../utils/nativeDrop'
 import { t } from '../../i18n'
 
 export function Field({ label, wide, hint, children }: { label: string; wide?: boolean; hint?: string; children: ReactNode }) {
@@ -63,12 +64,20 @@ export function ImageSlot({ label, src, shape = 'wide', onFile, onRemove, extra 
       <span className="es-label">{label}</span>
       <button
         type="button"
+        ref={dropZoneRef(async (paths) => {
+          // Desktop drops arrive as paths (nativeDrop.ts); hand on a File like an upload.
+          const dataUrl = await readDroppedImage(paths)
+          if (!dataUrl) return
+          const blob = await (await fetch(dataUrl)).blob()
+          onFile(new File([blob], baseName(paths[0]), { type: blob.type }))
+        })}
         className={`es-image-frame ${shape}${over ? ' over' : ''}`}
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => {
           e.preventDefault(); setOver(false)
+          if (nativeDropActive()) return
           const file = e.dataTransfer.files?.[0]
           if (file && file.type.startsWith('image/')) onFile(file)
         }}

@@ -4,6 +4,7 @@
 // writes bytes under assets/. These helpers just shorten "get a File out of
 // an event and turn it into a data URL".
 
+import { dropZoneRef, nativeDropActive, readDroppedImage } from './nativeDrop'
 import type { ChangeEvent } from 'react'
 import { invoke } from './ipc'
 
@@ -71,6 +72,11 @@ export function pickImageToDataUrl(onData: (dataUrl: string) => void) {
 // user dragging a text file over the cover slot doesn't corrupt state.
 export function imageDropHandlers(onData: (dataUrl: string) => void) {
   return {
+    // Desktop: files dropped on the window arrive as paths (nativeDrop.ts).
+    ref: dropZoneRef(async (paths) => {
+      const dataUrl = await readDroppedImage(paths)
+      if (dataUrl) onData(dataUrl)
+    }),
     onDragOver: (e: React.DragEvent) => {
       const hasFile = Array.from(e.dataTransfer.items ?? []).some((it) => it.kind === 'file')
       if (!hasFile) return
@@ -86,6 +92,7 @@ export function imageDropHandlers(onData: (dataUrl: string) => void) {
       e.preventDefault()
       const el = e.currentTarget as HTMLElement
       el.removeAttribute('data-dropzone-active')
+      if (nativeDropActive()) return
       const file = Array.from(e.dataTransfer.files ?? []).find((f) => f.type.startsWith('image/'))
       if (!file) return
       try { onData(await fileToDataUrl(file)) } catch { /* silent */ }
