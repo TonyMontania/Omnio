@@ -148,6 +148,8 @@ export interface GameFields {
   isBundle?: boolean
   bundleContents?: BundleGame[]
   pcgwPage?: string
+  // Executable Omnio watches to count time played (never launches it).
+  exePath?: string
   originalWorkId?: string
   // Sprint E — structured playthroughs / runs (see entities.ts).
   playthroughs?: import('./entities').Playthrough[]

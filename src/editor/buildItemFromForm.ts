@@ -70,6 +70,7 @@ export interface FormSnapshot {
   achievementsList: Achievement[]
   screenshots: Screenshot[]
   pcgwPage: string | undefined
+  exePath: string
   gameSource: GameSource | ''
   originalWorkId: string
   gameReview: string
@@ -259,6 +260,7 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       achievements: f.achievementsList.length > 0 ? f.achievementsList : undefined,
       screenshots: f.screenshots.length > 0 ? f.screenshots : undefined,
       pcgwPage: f.pcgwPage || undefined,
+      exePath: f.exePath.trim() || undefined,
       alternativeTitles: f.alternativeTitles.length > 0 ? f.alternativeTitles : undefined,
       gameSource: f.gameSource || undefined,
       originalWorkId: f.originalWorkId || undefined,

@@ -49,6 +49,7 @@ import FirstRunWizard from './FirstRunWizard'
 import SyncSettings from './settings/SyncSettings'
 import { useSyncServer } from './hooks/useSyncServer'
 import { canSyncAchievements, useAchievementSync } from './hooks/useAchievementSync'
+import { usePlaytimeWatcher } from './hooks/usePlaytimeWatcher'
 import { isPhoneApp } from './sync/syncWithPc'
 import Toast from './Toast'
 import BulkActionBar from './BulkActionBar'
@@ -420,6 +421,7 @@ function App() {
   const { toast, setToast } = useToast()
   // A phone wrote a merged library to this PC: show it.
   const { syncAchievements } = useAchievementSync(viewing, settings, setItems, setViewing, setToast)
+  usePlaytimeWatcher(items, setItems, setToast)
   const syncServerInfo = useSyncServer(loaded, settings.syncServer, () => {
     void loadFromDisk({ applySettings: false }).then(() => setToast(t('Library synced with your phone')))
   })
@@ -543,7 +545,7 @@ function App() {
     bookmarkChapter, setBookmarkChapter, bookmarkNote, setBookmarkNote, listeningNote, setListeningNote, hasDlc, setHasDlc,
     dlcList, setDlcList, hasAddons, setHasAddons, addonsList, setAddonsList, isBundle, setIsBundle,
     bundleContents, setBundleContents, saveFiles, setSaveFiles, achievementsList, setAchievementsList, screenshots, setScreenshots,
-    chapterNotes, setChapterNotes, pcgwPage, setPcgwPage, releaseYear, setReleaseYear, duration, setDuration,
+    chapterNotes, setChapterNotes, pcgwPage, setPcgwPage, exePath, setExePath, releaseYear, setReleaseYear, duration, setDuration,
     consumed, setConsumed, artist, setArtist, musicType, setMusicType, genres, setGenres,
     label, setLabel, partOfAlbum, setPartOfAlbum, partOfAlbumId, setPartOfAlbumId, hasTracks, setHasTracks,
     tracks, setTracks, singleCovers, setSingleCovers, editions, setEditions, unitCount, setUnitCount,
@@ -711,7 +713,7 @@ function App() {
     setTitle, setCover, setNotes, setTags, setRating, setFinishedAt, setCustomFields,
     setDevs, setPublishers, setAchievementsUnlocked, setAchievementsTotal, setReleaseDate, setBannerImage, setLogoImage, setDescription,
     setPlatforms, setOwnership, setGameStatus, setPlayTime,
-    setHasDlc, setDlcList, setHasAddons, setAddonsList, setIsBundle, setBundleContents, setSaveFiles, setAchievementsList, setScreenshots, setChapterNotes, setPcgwPage,
+    setHasDlc, setDlcList, setHasAddons, setAddonsList, setIsBundle, setBundleContents, setSaveFiles, setAchievementsList, setScreenshots, setChapterNotes, setPcgwPage, setExePath,
     setGameSource, setOriginalWorkId, setGameReview, setHasSpoilers, setFranchise,
     setReleaseYear, setDuration, setConsumed, setArtist, setMusicType, setGenres, setLabel, setPartOfAlbum, setPartOfAlbumId, setHasTracks, setTracks, setSingleCovers, setEditions,
     setMusicSource, setVinylCondition, setProducers, setMusicReview,
@@ -1231,7 +1233,7 @@ function App() {
     devs, publishers, achievementsUnlocked, achievementsTotal, releaseDate,
     bannerImage, logoImage, description, platforms, ownership, gameStatus,
     playTime, hasDlc, dlcList, hasAddons, addonsList, isBundle, bundleContents,
-    saveFiles, achievementsList, screenshots, pcgwPage, gameSource,
+    saveFiles, achievementsList, screenshots, pcgwPage, exePath, gameSource,
     originalWorkId, gameReview, hasSpoilers, franchise,
     releaseYear, duration, consumed, artist, musicType, genres, label,
     partOfAlbum, partOfAlbumId, hasTracks, tracks, singleCovers, editions,

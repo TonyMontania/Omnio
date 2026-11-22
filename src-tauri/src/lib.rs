@@ -153,6 +153,7 @@ pub fn run() {
             handlers::fetchers::anilist_season,
             handlers::fetchers::vndb_user_list,
             handlers::notify::notify_desktop,
+            handlers::playtime::playtime_watch,
             handlers::sync::sync_server_set,
             handlers::sync::sync_discover,
             handlers::sync::sync_remote,

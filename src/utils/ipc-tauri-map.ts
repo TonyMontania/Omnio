@@ -78,6 +78,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'anilist:season': ['season', 'year', 'page'],
   'vndb:user-list': ['user'],
   'notify:desktop': ['title', 'body'],
+  'playtime:watch': ['entries'],
 
   // -- PC <-> phone sync (handlers/sync.rs) ------------------------
   'sync:server-set': ['enabled', 'code'],

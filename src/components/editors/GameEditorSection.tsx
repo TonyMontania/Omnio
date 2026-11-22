@@ -16,6 +16,11 @@ import BundleGamesEditor from './BundleGamesEditor'
 import PcgwSavePaths from './PcgwSavePaths'
 import SaveFilesEditor from './SaveFilesEditor'
 import AchievementListEditor from './AchievementListEditor'
+import { pickFilesNatively } from '../../utils/nativeDrop'
+import { isTauriHost } from '../../utils/ipc-shim'
+
+// Play time from a running executable needs the desktop app.
+const canTrackPlaytime = isTauriHost() && !/Android/i.test(navigator.userAgent)
 import { steamAppIdFromLinks } from '../../utils/steamAchievements'
 import type { AchievementAccounts } from '../../utils/achievementSync'
 import ScreenshotsGallery from './ScreenshotsGallery'
@@ -52,6 +57,7 @@ export interface GameEditorSectionProps {
   bundleContents: BundleGame[];         setBundleContents: Setter<BundleGame[]>
   setBundleSgdbFor: (v: { entryId: string; title: string; list?: 'bundle' | 'dlc' } | null) => void
   pcgwPage: string | undefined;         setPcgwPage: (v: string | undefined) => void
+  exePath: string;                      setExePath: (v: string) => void
   saveFiles: SaveFile[];                setSaveFiles: Setter<SaveFile[]>
   achievementsList: Achievement[];      setAchievementsList: Setter<Achievement[]>
   screenshots: Screenshot[];            setScreenshots: Setter<Screenshot[]>
@@ -92,6 +98,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
     hasAddons, setHasAddons, addonsList, setAddonsList,
     isBundle, setIsBundle, bundleContents, setBundleContents, setBundleSgdbFor,
     pcgwPage, setPcgwPage,
+    exePath, setExePath,
     saveFiles, setSaveFiles,
     achievementsList, setAchievementsList,
     screenshots, setScreenshots,
@@ -245,6 +252,20 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
         <label>{t('Time played (hours.minutes)')}</label>
         <input placeholder={t('e.g. 22.49')} value={playTime} onChange={(e) => handlePlayTimeChange(e.target.value)} inputMode="decimal" />
       </div>
+      {canTrackPlaytime && (
+        <div className="field-group">
+          <label>{t('Count play time from the game\'s executable')}</label>
+          <div className="exe-link-row">
+            <input readOnly value={exePath} placeholder={t('No executable linked')} title={exePath || undefined} />
+            <button type="button" className="secondary-btn" onClick={async () => {
+              const paths = await pickFilesNatively(t('Choose the game\'s executable'))
+              if (paths && paths[0]) setExePath(paths[0])
+            }}>{t('Choose…')}</button>
+            {exePath && <button type="button" className="secondary-btn" onClick={() => setExePath('')}>{t('Unlink')}</button>}
+          </div>
+          <p className="hint">{t('While this program is running, Omnio adds the time to Time played. Omnio doesn\'t open the game; play it however you like.')}</p>
+        </div>
+      )}
       <div className="field-row">
         <div className="field-group">
           <label>{t('Achievements unlocked')}</label>

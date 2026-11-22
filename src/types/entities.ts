@@ -497,6 +497,8 @@ export interface AnyItem {
   // Cached PCGamingWiki page match so the save-paths panel doesn't
   // re-run opensearch every time the editor opens.
   pcgwPage?: string
+  // Executable Omnio watches to count time played (never launches it).
+  exePath?: string
   releaseYear?: string
   duration?: string
   consumed?: boolean

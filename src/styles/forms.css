@@ -975,3 +975,8 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 @media (max-width: 900px) {
   :is(.edit-form-col, .artist-editor-modal) .form > .field-group { width: 100% !important; }
 }
+
+/* Game executable linked for play time: path, then Choose / Unlink. */
+.exe-link-row { display: flex; gap: 6px; }
+.exe-link-row input { flex: 1 1 auto; min-width: 0; color: var(--text-dim); }
+.exe-link-row button { flex: 0 0 auto; }

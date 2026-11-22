@@ -2738,6 +2738,14 @@ const es: Record<string, string> = {
   'Steam import failed: {error}': 'Falló la importación de Steam: {error}',
   'Update from Steam': 'Actualizar desde Steam',
   'DLC cover downloaded': 'Portada del DLC descargada',
+  // Play time counted from a linked executable
+  'Count play time from the game\'s executable': 'Contar el tiempo de juego desde el ejecutable',
+  'Choose the game\'s executable': 'Elegir el ejecutable del juego',
+  'Choose…': 'Elegir…',
+  'No executable linked': 'No hay ejecutable vinculado',
+  'While this program is running, Omnio adds the time to Time played. Omnio doesn\'t open the game; play it however you like.': 'Mientras este programa esté abierto, Omnio suma el tiempo a Tiempo jugado. Omnio no abre el juego: juégalo como quieras.',
+  'Counting play time: {title}': 'Contando tiempo de juego: {title}',
+  '{title}: {time} played this session': '{title}: {time} jugados en esta sesión',
   // Achievement unlocks from Steam / RetroAchievements accounts
   'Steam account (achievement unlocks)': 'Cuenta de Steam (desbloqueos de logros)',
   'Steam Web API key…': 'Clave de la Web API de Steam…',

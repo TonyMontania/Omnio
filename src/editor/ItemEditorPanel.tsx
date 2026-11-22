@@ -114,7 +114,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     logoImage, magazine, mangaArtists, mangaAuthors, mangaDescription, mangaReview, mangaSource,
     mangadexId, mediaOwnership, movieBanner, movieDescription, movieReview, movieSource,
     musicReview, musicSource, musicType, network, notes, nsfw, originalWorkId, ownership,
-    pagesRead, partOfAlbum, partOfAlbumId, pcgwPage, platforms, playTime, playthroughs, producers,
+    pagesRead, partOfAlbum, partOfAlbumId, pcgwPage, exePath, platforms, playTime, playthroughs, producers,
     productionCompanies, protonRating, pubStatus, publisher, publishers, purchases, rating,
     readingStatus, recommendedItems, relatedItems, releaseDate, releaseYear, rewatches, saga,
     sagaIndex, saveFiles, screenshots, season, seasonYear, seasons, seriesDescription,
@@ -135,7 +135,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     setMangaAuthors, setMangaDescription, setMangaReview, setMangaSource, setMangadexId,
     setMediaOwnership, setMovieBanner, setMovieDescription, setMovieReview, setMovieSource,
     setMusicReview, setMusicSource, setMusicType, setNetwork, setNotes, setNsfw, setOriginalWorkId,
-    setOwnership, setPagesRead, setPartOfAlbum, setPartOfAlbumId, setPcgwPage, setPlatforms,
+    setOwnership, setPagesRead, setPartOfAlbum, setPartOfAlbumId, setPcgwPage, setExePath, setPlatforms,
     setPlayTime, setPlaythroughs, setProducers, setProductionCompanies, setProtonRating,
     setPubStatus, setPublisher, setPublishers, setPurchases, setRating, setReadingStatus,
     setRecommendedItems, setRelatedItems, setReleaseDate, setReleaseYear, setRewatches, setSaga,
@@ -659,6 +659,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   hasAddons={hasAddons} setHasAddons={setHasAddons} addonsList={addonsList} setAddonsList={setAddonsList}
                   isBundle={isBundle} setIsBundle={setIsBundle} bundleContents={bundleContents} setBundleContents={setBundleContents} setBundleSgdbFor={setBundleSgdbFor}
                   pcgwPage={pcgwPage} setPcgwPage={setPcgwPage}
+                  exePath={exePath} setExePath={setExePath}
                   saveFiles={saveFiles} setSaveFiles={setSaveFiles}
                   achievementsList={achievementsList} setAchievementsList={setAchievementsList}
                   screenshots={screenshots} setScreenshots={setScreenshots}

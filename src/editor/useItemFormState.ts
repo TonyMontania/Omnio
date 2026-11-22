@@ -59,6 +59,7 @@ export function useItemFormState() {
   const [screenshots, setScreenshots] = useState<Screenshot[]>([])
   const [chapterNotes, setChapterNotes] = useState<ChapterNote[]>([])
   const [pcgwPage, setPcgwPage] = useState<string | undefined>(undefined)
+  const [exePath, setExePath] = useState('')
   const [releaseYear, setReleaseYear] = useState('')
   const [duration, setDuration] = useState('')
   const [consumed, setConsumed] = useState(false)
@@ -229,6 +230,7 @@ export function useItemFormState() {
     screenshots, setScreenshots,
     chapterNotes, setChapterNotes,
     pcgwPage, setPcgwPage,
+    exePath, setExePath,
     releaseYear, setReleaseYear,
     duration, setDuration,
     consumed, setConsumed,
