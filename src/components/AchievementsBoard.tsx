@@ -3,13 +3,20 @@
 // view is remembered on this device.
 
 import { useState } from 'react'
-import { t } from '../i18n'
-import { CheckIcon, CompactIcon, GridIcon, ListIcon } from '../icons'
+import { locale, t } from '../i18n'
+import { CheckIcon, CompactIcon, GridIcon, ListIcon, SyncIcon } from '../icons'
 import type { Achievement } from '../types'
 import { groupAchievements, isSpoiler } from '../utils/steamAchievements'
 import { AchievementDescription, AchievementIcon, AchievementRarity } from './AchievementParts'
 
 type View = 'list' | 'grid' | 'compact'
+
+/** "20 Oct 2026, 14:32" when the time is known (synced), else just the date. */
+function formatUnlock(at: string): string {
+  if (at.length <= 10) return at
+  const d = new Date(at)
+  return Number.isNaN(d.getTime()) ? at.slice(0, 10) : d.toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
+}
 const VIEW_KEY = 'omnio.achievementView'
 
 function readView(): View {
@@ -21,8 +28,14 @@ function readView(): View {
   }
 }
 
-export default function AchievementsBoard({ achievements }: { achievements: Achievement[] }) {
+export default function AchievementsBoard({ achievements, onSync }: { achievements: Achievement[]; onSync?: () => Promise<void> }) {
   const [view, setView] = useState<View>(readView)
+  const [syncing, setSyncing] = useState(false)
+  const sync = async () => {
+    if (!onSync) return
+    setSyncing(true)
+    try { await onSync() } finally { setSyncing(false) }
+  }
   const choose = (v: View) => {
     setView(v)
     try { localStorage.setItem(VIEW_KEY, v) } catch { /* the choice just isn't remembered */ }
@@ -39,6 +52,11 @@ export default function AchievementsBoard({ achievements }: { achievements: Achi
     <div className="field-group">
       <div className="achievement-board-head">
         <label>{t('Achievements ({unlocked} / {achievements} unlocked)', { unlocked, achievements: achievements.length })}</label>
+        {onSync && (
+          <button type="button" className="secondary-btn compact achievement-sync" onClick={sync} disabled={syncing}>
+            <SyncIcon size={14} />{syncing ? t('Syncing…') : t('Sync unlocks')}
+          </button>
+        )}
         <div className="seg" role="tablist" aria-label={t('View')}>
           {views.map((v) => (
             <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={view === v.id ? 'on' : ''} onClick={() => choose(v.id)} title={v.label}>
@@ -64,7 +82,7 @@ export default function AchievementsBoard({ achievements }: { achievements: Achi
                     <div className="achievement-name-static">{a.name}</div>
                     <AchievementDescription achievement={a} />
                     <div className="achievement-meta">
-                      {a.unlockedAt && <div className="achievement-date-static">{t('Unlocked {unlockedAt}', { unlockedAt: a.unlockedAt.slice(0, 10) })}</div>}
+                      {a.unlockedAt && <div className="achievement-date-static">{t('Unlocked {unlockedAt}', { unlockedAt: formatUnlock(a.unlockedAt) })}</div>}
                       <AchievementRarity achievement={a} />
                     </div>
                   </div>

@@ -1914,9 +1914,133 @@ pub async fn steam_achievements(appid: u32, language: String, state: State<'_, A
     Ok(ok(json!({ "language": served, "achievements": list })))
 }
 
+// ===================================================================
+// Player progress: which achievements someone unlocked, and when.
+// Steam needs the player's own Web API key (free) and a public "game
+// details" setting; RetroAchievements needs a username + web API key.
+// ===================================================================
+
+/// SteamID64 from a profile URL, a 17-digit id or a custom (vanity) name.
+async fn resolve_steam_id(client: &reqwest::Client, key: &str, profile: &str) -> Result<String, String> {
+    let p = profile.trim().trim_end_matches('/');
+    if p.len() == 17 && p.chars().all(|c| c.is_ascii_digit()) {
+        return Ok(p.to_string());
+    }
+    if let Some(caps) = regex::Regex::new(r"(?i)steamcommunity\.com/profiles/(\d{17})").unwrap().captures(p) {
+        return Ok(caps[1].to_string());
+    }
+    let vanity = regex::Regex::new(r"(?i)steamcommunity\.com/id/([^/?#]+)").unwrap()
+        .captures(p).map(|c| c[1].to_string()).unwrap_or_else(|| p.to_string());
+    let url = format!("https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key={}&vanityurl={}", url_encode(key), url_encode(&vanity));
+    let body: Value = client.get(&url).send().await.map_err(|e| e.to_string())?
+        .json().await.map_err(|e| e.to_string())?;
+    match body.pointer("/response/steamid").and_then(Value::as_str) {
+        Some(id) => Ok(id.to_string()),
+        None => Err("Steam profile not found".into()),
+    }
+}
+
+#[command]
+pub async fn steam_player_achievements(key: String, profile: String, appid: u32, state: State<'_, AppState>) -> Result<Value, ()> {
+    if key.trim().is_empty() || profile.trim().is_empty() { return Ok(err("missing-account")); }
+    let client = get_http_client(&state);
+    let steam_id = match resolve_steam_id(&client, key.trim(), &profile).await {
+        Ok(id) => id,
+        Err(e) => return Ok(err(e)),
+    };
+    let url = format!(
+        "https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?key={}&steamid={steam_id}&appid={appid}",
+        url_encode(key.trim())
+    );
+    let resp = match client.get(&url).send().await {
+        Ok(r) => r,
+        Err(e) => return Ok(err(e.to_string())),
+    };
+    let status = resp.status();
+    let body: Value = resp.json().await.unwrap_or(Value::Null);
+    if let Some(e) = body.pointer("/playerstats/error").and_then(Value::as_str) {
+        // "Profile is not public", "Requested app has no stats", …
+        return Ok(err(e));
+    }
+    if status == reqwest::StatusCode::FORBIDDEN || status == reqwest::StatusCode::UNAUTHORIZED {
+        return Ok(err("invalid-key"));
+    }
+    let list = body.pointer("/playerstats/achievements").and_then(Value::as_array).cloned().unwrap_or_default();
+    let unlocks: Vec<Value> = list.iter().map(|a| json!({
+        "apiName": a.get("apiname").and_then(Value::as_str).unwrap_or_default(),
+        "achieved": a.get("achieved").and_then(Value::as_u64).unwrap_or(0) == 1,
+        "unlockTime": a.get("unlocktime").and_then(Value::as_u64).unwrap_or(0),
+    })).collect();
+    Ok(ok(json!({ "unlocks": unlocks })))
+}
+
+/// "2024-03-02 18:04:11" (UTC, as RetroAchievements writes it) → RFC 3339.
+fn ra_date(v: Option<&Value>) -> Option<String> {
+    let s = v?.as_str()?.trim();
+    if s.len() < 19 { return None }
+    Some(format!("{}T{}Z", &s[..10], &s[11..19]))
+}
+
+#[command]
+pub async fn ra_game_progress(user: String, key: String, game: u32, state: State<'_, AppState>) -> Result<Value, ()> {
+    if user.trim().is_empty() || key.trim().is_empty() { return Ok(err("missing-account")); }
+    let client = get_http_client(&state);
+    let url = format!(
+        "https://retroachievements.org/API/API_GetGameInfoAndUserProgress.php?u={}&y={}&g={game}",
+        url_encode(user.trim()), url_encode(key.trim())
+    );
+    let resp = match client.get(&url).header("User-Agent", OMNIO_UA).send().await {
+        Ok(r) => r,
+        Err(e) => return Ok(err(e.to_string())),
+    };
+    if resp.status() == reqwest::StatusCode::UNAUTHORIZED || resp.status() == reqwest::StatusCode::FORBIDDEN {
+        return Ok(err("invalid-key"));
+    }
+    let body: Value = match resp.json().await {
+        Ok(v) => v,
+        Err(e) => return Ok(err(e.to_string())),
+    };
+    let players = body.get("NumDistinctPlayers").and_then(Value::as_f64).filter(|n| *n > 0.0);
+    let mut list: Vec<(i64, Value)> = body.get("Achievements").and_then(Value::as_object)
+        .map(|m| m.values().cloned().collect::<Vec<_>>()).unwrap_or_default()
+        .into_iter().map(|a| {
+            let id = a.get("ID").and_then(Value::as_i64).unwrap_or(0);
+            let badge = a.get("BadgeName").and_then(Value::as_str).unwrap_or_default();
+            let awarded = a.get("NumAwarded").and_then(Value::as_f64);
+            // Hardcore unlocks are the stricter record; fall back to softcore.
+            let earned = ra_date(a.get("DateEarnedHardcore")).or_else(|| ra_date(a.get("DateEarned")));
+            let order = a.get("DisplayOrder").and_then(Value::as_i64).unwrap_or(id);
+            (order, json!({
+                "apiName": format!("ra:{game}:{id}"),
+                "name": a.get("Title").and_then(Value::as_str).unwrap_or_default(),
+                "description": a.get("Description").and_then(Value::as_str).unwrap_or_default(),
+                "hidden": false,
+                "icon": if badge.is_empty() { Value::Null } else { json!(format!("https://media.retroachievements.org/Badge/{badge}.png")) },
+                "iconLocked": if badge.is_empty() { Value::Null } else { json!(format!("https://media.retroachievements.org/Badge/{badge}_lock.png")) },
+                "percent": match (awarded, players) { (Some(a), Some(p)) => json!(a / p * 100.0), _ => Value::Null },
+                "unlockedAt": earned,
+            }))
+        }).collect();
+    if list.is_empty() {
+        return Ok(err("This game has no achievements on RetroAchievements."));
+    }
+    list.sort_by_key(|(order, _)| *order);
+    Ok(ok(json!({
+        "title": body.get("Title").and_then(Value::as_str).unwrap_or_default(),
+        "achievements": list.into_iter().map(|(_, v)| v).collect::<Vec<_>>(),
+    })))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ra_dates_become_rfc3339() {
+        assert_eq!(ra_date(Some(&json!("2024-03-02 18:04:11"))).as_deref(), Some("2024-03-02T18:04:11Z"));
+        assert_eq!(ra_date(Some(&json!(""))), None);
+        assert_eq!(ra_date(None), None);
+    }
 
     #[test]
     fn steam_achievements_parse_embedded_data() {

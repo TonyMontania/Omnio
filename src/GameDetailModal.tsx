@@ -40,12 +40,13 @@ interface Props {
   franchiseSections?: FranchiseSection[]
   franchiseViewMode?: 'year' | 'sections' | 'graph'
   franchiseGraph?: FranchiseGraph
+  onSyncAchievements?: () => Promise<void>
 }
 
 const timelineSortKey = (i: Item) => i.releaseDate || i.releaseYear || ''
 const yearOf = (i: Item) => timelineSortKey(i).slice(0, 4)
 
-export default function GameDetailModal({ item, groups, allGames, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
+export default function GameDetailModal({ item, groups, allGames, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph, onSyncAchievements }: Props) {
   const [screenshotLightbox, setScreenshotLightbox] = useState<number | null>(null)
   const gs = getGameStatus(item.gameStatus)
   const year = item.releaseDate ? new Date(item.releaseDate).getFullYear() : null
@@ -156,7 +157,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
           count: item.achievements?.length,
           hidden: !item.achievements || item.achievements.length === 0,
           content: <>
-          {item.achievements && item.achievements.length > 0 && <AchievementsBoard achievements={item.achievements} />}
+          {item.achievements && item.achievements.length > 0 && <AchievementsBoard achievements={item.achievements} onSync={onSyncAchievements} />}
 
         </>,
         },

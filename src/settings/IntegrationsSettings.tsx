@@ -101,6 +101,46 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
         <p className="hint">{t('Free key at')}{' '}<code>steamgriddb.com/profile/preferences/api</code>.</p>
       </div>
       <div className="field-group">
+        <label>{t('Steam account (achievement unlocks)')}</label>
+        <input
+          type="password"
+          placeholder={t('Steam Web API key…')}
+          value={settings.steamApiKey ?? ''}
+          onChange={(e) => setSettings((s) => ({ ...s, steamApiKey: e.target.value }))}
+        />
+        <input
+          placeholder={t('Your Steam profile (URL, ID or custom name)')}
+          value={settings.steamProfile ?? ''}
+          onChange={(e) => setSettings((s) => ({ ...s, steamProfile: e.target.value }))}
+          style={{ marginTop: 6 }}
+        />
+        <p className="hint">{t('Brings over which achievements you unlocked and exactly when. Free key at')}{' '}<code>steamcommunity.com/dev/apikey</code>{'. '}{t('Your profile\'s "Game details" have to be public.')}</p>
+      </div>
+      <div className="field-group">
+        <label>{t('RetroAchievements account')}</label>
+        <input
+          placeholder={t('RetroAchievements username')}
+          value={settings.raUsername ?? ''}
+          onChange={(e) => setSettings((s) => ({ ...s, raUsername: e.target.value }))}
+        />
+        <input
+          type="password"
+          placeholder={t('Web API key…')}
+          value={settings.raApiKey ?? ''}
+          onChange={(e) => setSettings((s) => ({ ...s, raApiKey: e.target.value }))}
+          style={{ marginTop: 6 }}
+        />
+        <p className="hint">{t('Imports a retro game\'s achievements with your unlocks. The key is under')}{' '}<code>retroachievements.org/settings</code>{' '}{t('(Keys → Web API Key).')}</p>
+      </div>
+      <div className="field-group">
+        <label>{t('Refresh unlocks when opening a game')}</label>
+        <div className="yesno">
+          <button type="button" className={settings.achievementAutoSync !== false ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, achievementAutoSync: true }))}>{t('Yes')}</button>
+          <button type="button" className={settings.achievementAutoSync === false ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, achievementAutoSync: false }))}>{t('No')}</button>
+        </div>
+        <p className="hint">{t('When a game linked to Steam or RetroAchievements opens, Omnio checks for new unlocks in the background (at most every few hours per game).')}</p>
+      </div>
+      <div className="field-group">
         <label className="api-key-label">
           <span>{t('TMDb (Movies + Series)')}</span>
           <button type="button" className="api-key-help" onClick={() => setApiGuide('tmdb')} title={t('How to fill the TMDb v3 API form')}>{t('? How to fill')}</button>

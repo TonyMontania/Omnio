@@ -639,6 +639,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
 
               {isVideojuegos && (
                 <GameEditorSection
+                  achievementAccounts={settings}
                   title={title}
                   editingId={editingId}
                   items={items}

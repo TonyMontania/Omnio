@@ -131,6 +131,8 @@ pub fn run() {
             handlers::fetchers::anilist_search,
             handlers::fetchers::steam_library,
             handlers::fetchers::steam_achievements,
+            handlers::fetchers::steam_player_achievements,
+            handlers::fetchers::ra_game_progress,
             handlers::fetchers::openlibrary_search,
             handlers::fetchers::openlibrary_work,
             handlers::fetchers::vndb_search,

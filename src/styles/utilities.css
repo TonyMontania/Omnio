@@ -1931,6 +1931,7 @@
 
 /* Game page: list / grid / compact views. */
 .achievement-board-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.achievement-sync { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 .achievement-grid {
   list-style: none; margin: 8px 0 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px;

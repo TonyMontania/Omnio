@@ -10,11 +10,12 @@
 // Steam's unlock rate and an Unlocked toggle.
 
 import { useState } from 'react'
-import type { Achievement } from '../../types'
+import type { Achievement, StoreLink } from '../../types'
 import { getLanguage, plural, t } from '../../i18n'
 import { AchievementIcon, AchievementRarity } from '../AchievementParts'
 import { CheckIcon, TrashIcon } from '../../icons'
 import { fetchSteamAchievements, groupAchievements, isSpoiler, mergeSteamAchievements, parseSteamAppId } from '../../utils/steamAchievements'
+import { hasRaAccount, hasSteamAccount, importFromRetroAchievements, parseRaGameId, raGameIdFrom, syncAchievementUnlocks, syncErrorText, type AchievementAccounts } from '../../utils/achievementSync'
 
 type Props = {
   entries: Achievement[]
@@ -23,9 +24,12 @@ type Props = {
   steamAppId?: string | null
   /** Called with Steam's achievement count after an import. */
   onTotalChange?: (total: number) => void
+  /** The player's Steam / RetroAchievements accounts, for their unlocks. */
+  accounts?: AchievementAccounts
+  storeLinks?: StoreLink[]
 }
 
-export default function AchievementListEditor({ entries, onChange, steamAppId, onTotalChange }: Props) {
+export default function AchievementListEditor({ entries, onChange, steamAppId, onTotalChange, accounts, storeLinks }: Props) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [manualAppId, setManualAppId] = useState('')
@@ -83,6 +87,41 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
     }
   }
 
+  // The player's own unlocks, with exact times, from Steam or RetroAchievements.
+  const raGame = raGameIdFrom(entries)
+  const [raInput, setRaInput] = useState('')
+  const syncUnlocks = async () => {
+    setImporting(true)
+    setStatus(null)
+    try {
+      const links = storeLinks?.length || !manualAppId ? storeLinks : [{ id: 'manual', store: 'steam', url: manualAppId } as StoreLink]
+      const next = await syncAchievementUnlocks(entries, links, accounts ?? {}, getLanguage())
+      onChange(next)
+      onTotalChange?.(next.length)
+      setStatus({ error: false, text: plural(next.filter((a) => a.unlockedAt).length, '{n} achievement unlocked.', '{n} achievements unlocked.') })
+    } catch (e) {
+      setStatus({ error: true, text: syncErrorText(e, t) })
+    } finally {
+      setImporting(false)
+    }
+  }
+  const importRa = async () => {
+    const game = raGame ?? parseRaGameId(raInput)
+    if (!game) { setStatus({ error: true, text: t('Paste the game\'s RetroAchievements ID or URL.') }); return }
+    setImporting(true)
+    setStatus(null)
+    try {
+      const next = await importFromRetroAchievements(entries, game, accounts ?? {})
+      onChange(next)
+      onTotalChange?.(next.length)
+      setStatus({ error: false, text: plural(next.length, 'Imported {n} achievement from RetroAchievements.', 'Imported {n} achievements from RetroAchievements.') })
+    } catch (e) {
+      setStatus({ error: true, text: syncErrorText(e, t) })
+    } finally {
+      setImporting(false)
+    }
+  }
+
   const unlockedCount = entries.filter((e) => e.unlockedAt).length
   const sections = groupAchievements(entries)
   const sectionNames = sections.map((sec) => sec.group).filter((g): g is string => !!g)
@@ -96,6 +135,17 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
         )}
         <button type="button" className="secondary-btn" onClick={importFromSteam} disabled={importing}>
           {importing ? t('Importing…') : entries.some((e) => e.apiName) ? t('Update from Steam') : t('Import from Steam')}
+        </button>
+        {hasSteamAccount(accounts) && !raGame && (
+          <button type="button" className="secondary-btn" onClick={syncUnlocks} disabled={importing}>{t('Sync my unlocks')}</button>
+        )}
+      </div>
+      <div className="achievement-steam-row">
+        {!raGame && (
+          <input placeholder={t('RetroAchievements game ID or URL')} value={raInput} onChange={(e) => setRaInput(e.target.value)} />
+        )}
+        <button type="button" className="secondary-btn" onClick={importRa} disabled={importing || !hasRaAccount(accounts)} title={hasRaAccount(accounts) ? undefined : t('Add your RetroAchievements account in Settings → Integrations first.')}>
+          {raGame ? t('Update from RetroAchievements') : t('Import from RetroAchievements')}
         </button>
       </div>
       {status && <p className={status.error ? 'hint sync-error' : 'hint'}>{status.text}</p>}

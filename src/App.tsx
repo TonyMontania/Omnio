@@ -48,6 +48,7 @@ import ImageLightbox from './components/ImageLightbox'
 import FirstRunWizard from './FirstRunWizard'
 import SyncSettings from './settings/SyncSettings'
 import { useSyncServer } from './hooks/useSyncServer'
+import { canSyncAchievements, useAchievementSync } from './hooks/useAchievementSync'
 import { isPhoneApp } from './sync/syncWithPc'
 import Toast from './Toast'
 import BulkActionBar from './BulkActionBar'
@@ -418,6 +419,7 @@ function App() {
   const [chartMode, setChartMode] = useState<'pie' | 'bar'>('pie')
   const { toast, setToast } = useToast()
   // A phone wrote a merged library to this PC: show it.
+  const { syncAchievements } = useAchievementSync(viewing, settings, setItems, setViewing, setToast)
   const syncServerInfo = useSyncServer(loaded, settings.syncServer, () => {
     void loadFromDisk({ applySettings: false }).then(() => setToast(t('Library synced with your phone')))
   })
@@ -2044,6 +2046,7 @@ function App() {
               onClose={() => setViewing(null)}
               onEdit={openEditFromModal}
               onDuplicate={handleDuplicate}
+              onSyncAchievements={canSyncAchievements(viewing, settings) ? () => syncAchievements(viewing) : undefined}
               onNavigate={(id) => { const target = items.find((i) => i.id === id); if (target) setViewing(target) }}
               onOpenCrossLibraryFranchise={(name) => setFranchiseTimelineOpen(name)}
               franchiseSections={settings.franchiseSections}

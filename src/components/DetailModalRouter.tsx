@@ -29,6 +29,8 @@ export interface DetailModalRouterProps {
   onClose: () => void
   onEdit: () => void
   onDuplicate: () => void
+  /** Refreshes a game's unlocks from the player's accounts (when linked). */
+  onSyncAchievements?: () => Promise<void>
   onNavigate: (id: string) => void
   onOpenCrossLibraryFranchise?: (franchise: string) => void
   franchiseSections?: Record<string, FranchiseSection[]>
@@ -42,7 +44,7 @@ function groupsFor(item: AnyItem, collections: Collection[]): Collection[] {
 }
 
 export default function DetailModalRouter(props: DetailModalRouterProps) {
-  const { viewing, items, collections, onClose, onEdit, onDuplicate, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraphs, onSaveTrackLyrics } = props
+  const { viewing, items, collections, onClose, onEdit, onDuplicate, onSyncAchievements, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraphs, onSaveTrackLyrics } = props
   if (!viewing) return null
   const ox = onOpenCrossLibraryFranchise
   const secs = viewing.franchise ? franchiseSections?.[viewing.franchise] : undefined
@@ -55,6 +57,7 @@ export default function DetailModalRouter(props: DetailModalRouterProps) {
     return wrap(
       <GameDetailModal
         item={viewing}
+        onSyncAchievements={onSyncAchievements}
         groups={groupsFor(viewing, collections)}
         allGames={items.filter((i) => i.categoryId === 'videojuegos')}
         onClose={onClose}

@@ -78,6 +78,15 @@ export interface Settings {
   // Applies globally so every library respects the same preference.
   cardZoom?: 'sm' | 'md' | 'lg' | 'xl'
   sgdbApiKey?: string
+  // Achievement progress from the player's own accounts: Steam Web API
+  // key + profile (URL, id or custom name), RetroAchievements username +
+  // web API key. achievementAutoSync refreshes a game's unlocks when its
+  // page opens (default on).
+  steamApiKey?: string
+  steamProfile?: string
+  raUsername?: string
+  raApiKey?: string
+  achievementAutoSync?: boolean
   tmdbApiKey?: string
   notifyNewEpisodes?: boolean
   igdbClientId?: string

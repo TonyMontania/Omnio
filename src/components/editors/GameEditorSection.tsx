@@ -17,6 +17,7 @@ import PcgwSavePaths from './PcgwSavePaths'
 import SaveFilesEditor from './SaveFilesEditor'
 import AchievementListEditor from './AchievementListEditor'
 import { steamAppIdFromLinks } from '../../utils/steamAchievements'
+import type { AchievementAccounts } from '../../utils/achievementSync'
 import ScreenshotsGallery from './ScreenshotsGallery'
 import AnimeItemPicker from './AnimeItemPicker'
 import PlaythroughsEditor from './PlaythroughsEditor'
@@ -26,6 +27,8 @@ import { t } from '../../i18n'
 type Setter<T> = (updater: T | ((prev: T) => T)) => void
 
 export interface GameEditorSectionProps {
+  /** The player's Steam / RetroAchievements accounts (from Settings). */
+  achievementAccounts?: AchievementAccounts
   title: string
   editingId: string | null
   items: Item[]
@@ -74,7 +77,7 @@ export interface GameEditorSectionProps {
 
 export default function GameEditorSection(props: GameEditorSectionProps) {
   const {
-    title, editingId, items, activeCategory, relatedCrossLibraryOptions,
+    title, editingId, items, activeCategory, relatedCrossLibraryOptions, achievementAccounts,
     devs, setDevs,
     publishers, setPublishers,
     achievementsUnlocked, setAchievementsUnlocked,
@@ -256,7 +259,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
         setAchievementsList(next)
         // The quick counter follows the list once there is one.
         if (next.length > 0) setAchievementsUnlocked(String(next.filter((a) => a.unlockedAt).length))
-      }} steamAppId={steamAppIdFromLinks(storeLinks)} onTotalChange={(n) => setAchievementsTotal(String(n))} />
+      }} steamAppId={steamAppIdFromLinks(storeLinks)} storeLinks={storeLinks} accounts={achievementAccounts} onTotalChange={(n) => setAchievementsTotal(String(n))} />
       <PcgwSavePaths
         gameTitle={title}
         pcgwPage={pcgwPage}
