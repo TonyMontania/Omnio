@@ -1,7 +1,7 @@
 // "Fill in the profile" for the artist editor: finds the artist on
 // MusicBrainz, the user picks the right one, and the profile (line-up with
 // periods and instruments, origin, status, years active, genres, labels)
-// comes from MusicBrainz + Wikidata. Fields that already hold something
+// comes from English Wikipedia, with MusicBrainz + Wikidata filling gaps. Fields that already hold something
 // different go through the same keep-or-replace dialog as item metadata.
 
 import { useState } from 'react'
@@ -108,7 +108,7 @@ export default function ArtistAutofill({ name, current, onApply }: Props) {
         <button type="button" className="secondary-btn compact" onClick={search} disabled={busy}>
           <SyncIcon size={14} />{busy ? t('Searching…') : t('Fill in profile automatically')}
         </button>
-        <span className="hint">{t('Members with their periods and instruments, origin, status, years active, genres and labels, from MusicBrainz and Wikidata.')}</span>
+        <span className="hint">{t('Members with their periods and instruments, origin, status, years active, genres and labels, from English Wikipedia, MusicBrainz and Wikidata.')}</span>
       </div>
       {done && <p className="hint">{done}</p>}
       {error && <p className="hint" style={{ color: 'var(--danger)' }}>{error}</p>}
@@ -127,7 +127,7 @@ export default function ArtistAutofill({ name, current, onApply }: Props) {
       )}
       {pending && (
         <MetadataMergeModal
-          sourceLabel="MusicBrainz / Wikidata"
+          sourceLabel="Wikipedia"
           conflicts={pending.conflicts}
           onApply={(kept) => { const p = pending.profile; setPending(null); finish(p, kept) }}
           onCancel={() => setPending(null)}

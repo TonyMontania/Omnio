@@ -48,3 +48,18 @@ describe('artist profile', () => {
     expect(joinOrigin('', 'Japan')).toBe('Japan')
   })
 })
+
+describe('members from Wikipedia', () => {
+  it('merges overlapping role periods into one tenure and keeps gaps as stints', async () => {
+    const { memberFromWiki } = await import('./artistProfile')
+    const m = memberFromWiki({
+      name: 'Dave', status: 'current', deceased: false,
+      segments: [
+        { roles: ['bass'], periods: [{ from: '1996', to: '1999' }, { from: '2000', to: '2017' }, { from: '2023', to: '' }] },
+        { roles: ['backing vocals'], periods: [{ from: '2002', to: '2017' }] },
+      ],
+    }, undefined, new Set())
+    expect(m).toMatchObject({ roles: ['Bass'], joinedIn: '1996', leftIn: '1999' })
+    expect(m.stints).toMatchObject([{ roles: ['Bass', 'Backing Vocals'], from: '2000', to: '2017' }, { roles: ['Bass'], from: '2023', to: undefined }])
+  })
+})

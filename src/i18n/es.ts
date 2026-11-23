@@ -2842,7 +2842,7 @@ const es: Record<string, string> = {
   'Active from': 'Activo desde',
   'Active until': 'Activo hasta',
   'Fill in profile automatically': 'Completar perfil automáticamente',
-  'Members with their periods and instruments, origin, status, years active, genres and labels, from MusicBrainz and Wikidata.': 'Integrantes con sus períodos e instrumentos, origen, estado, años de actividad, géneros y sellos, desde MusicBrainz y Wikidata.',
+  'Members with their periods and instruments, origin, status, years active, genres and labels, from English Wikipedia, MusicBrainz and Wikidata.': 'Integrantes con sus períodos e instrumentos, origen, estado, años de actividad, géneros y sellos, desde Wikipedia en inglés, MusicBrainz y Wikidata.',
   'Couldn\'t load the artist profile. Check your connection and try again.': 'No se pudo cargar el perfil del artista. Revisá tu conexión y probá de nuevo.',
   'Couldn\'t reach MusicBrainz. Check your connection and try again.': 'No se pudo conectar con MusicBrainz. Revisá tu conexión y probá de nuevo.',
   'Write the artist name first.': 'Escribí primero el nombre del artista.',

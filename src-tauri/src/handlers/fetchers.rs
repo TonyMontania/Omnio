@@ -441,6 +441,25 @@ pub async fn mb_artist(mbid: String, state: State<'_, AppState>) -> Result<Value
     }
 }
 
+// An English Wikipedia article's wikitext (redirects followed). The artist
+// profile reads its infobox and its "Band members" section.
+#[command]
+pub async fn wikipedia_wikitext(title: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    if title.trim().is_empty() { return Ok(err("Missing article title")); }
+    let url = format!(
+        "https://en.wikipedia.org/w/api.php?{}",
+        qs(&[("action", "parse"), ("page", title.trim()), ("prop", "wikitext"), ("redirects", "1"), ("format", "json"), ("formatversion", "2")])
+    );
+    let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("User-Agent", OMNIO_UA), ("Accept", "application/json")], body: None, http_error_prefix: "HTTP" };
+    match proxy_json(&get_http_client(&state), &url, opts).await {
+        Ok(v) => match v.get("parse") {
+            Some(p) => Ok(ok(json!({ "title": p.get("title"), "wikitext": p.get("wikitext") }))),
+            None => Ok(err(v.pointer("/error/info").and_then(|i| i.as_str()).unwrap_or("Article not found").to_string())),
+        },
+        Err(e) => Ok(err(e)),
+    }
+}
+
 // Wikidata entities by id (`Q15920`), in batches of 50 (the API limit).
 // `props` is e.g. "labels|claims"; `languages` e.g. "es|en".
 #[command]

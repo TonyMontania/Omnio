@@ -126,6 +126,7 @@ pub fn run() {
             handlers::fetchers::mb_artist_search,
             handlers::fetchers::mb_artist,
             handlers::fetchers::wikidata_entities,
+            handlers::fetchers::wikipedia_wikitext,
             handlers::fetchers::vgmdb_search,
             handlers::fetchers::vgmdb_album,
             handlers::fetchers::igdb_search,

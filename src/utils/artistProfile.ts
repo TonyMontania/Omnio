@@ -1,10 +1,12 @@
-// Fills an artist profile from MusicBrainz and Wikidata. MusicBrainz has
-// the line-up (each member's periods and instruments), years active and
-// genres; Wikidata adds record labels, a localized origin and which
-// members have died. Fetching goes through Rust (handlers/fetchers.rs);
-// everything here past the IPC calls is plain data shaping.
+// Fills an artist profile. English Wikipedia comes first (infobox and
+// "Band members" section, see wikipediaArtist.ts); MusicBrainz (line-up
+// with periods and instruments, years active, genres) and Wikidata
+// (labels, origin, which members have died) fill what it lacks.
+// Fetching goes through Rust (handlers/fetchers.rs); everything here past
+// the IPC calls is plain data shaping.
 
 import type { BandMember, BandStatus, MemberStint } from '../types'
+import { parseArtistArticle, type Period, type WikiArtist, type WikiMember } from './wikipediaArtist'
 
 export interface MbArtistHit {
   id: string
@@ -40,6 +42,7 @@ type WdValue = { id?: string; time?: string }
 type WdClaim = { mainsnak?: { datavalue?: { value?: WdValue | string } } }
 export interface WdEntity {
   labels?: Record<string, { value: string }>
+  sitelinks?: Record<string, { title: string }>
   claims?: Record<string, WdClaim[]>
 }
 
@@ -64,6 +67,8 @@ const ROLE_MAP: Record<string, string> = {
   'double bass': 'Bass', 'drums': 'Drums', 'drums (drum set)': 'Drums', 'drum set': 'Drums', 'percussion': 'Percussion',
   'keyboard': 'Keyboard', 'keyboards': 'Keyboard', 'piano': 'Piano', 'organ': 'Organ', 'hammond organ': 'Organ',
   'synthesizer': 'Synth', 'turntables': 'Turntables', 'saxophone': 'Saxophone', 'tenor saxophone': 'Saxophone',
+  'guitars': 'Guitar', 'synthesizers': 'Synth', 'synths': 'Synth', 'rap vocals': 'Rap', 'rap': 'Rap', 'sampler': 'Sample', 'samples': 'Sample',
+  'backing vocals': 'Backing Vocals', 'lead vocal': 'Lead Vocals', 'vocal': 'Vocals', 'drum': 'Drums', 'keys': 'Keyboard', 'electric bass': 'Bass',
   'alto saxophone': 'Saxophone', 'trumpet': 'Trumpet', 'trombone': 'Trombone', 'violin': 'Violin', 'cello': 'Cello', 'flute': 'Flute',
 }
 // Relation attributes that describe the membership, not an instrument.
@@ -186,8 +191,117 @@ const WD = {
   hasPart: 'P527', birthPlace: 'P19', citizenship: 'P27', workStart: 'P2031', workEnd: 'P2032', died: 'P570',
 }
 
-/** Puts the profile together from what both sources returned. */
+const thisYear = () => String(new Date().getFullYear())
+const periodKey = (p: Period) => `${p.from}-${p.to}`
+
+/**
+ * A member from the Wikipedia list: each distinct period becomes a tenure
+ * with the roles played in it; the first is the main one, the rest are
+ * stints. Members listed without years borrow them from MusicBrainz.
+ */
+export function memberFromWiki(w: WikiMember, mbMember: BandMember | undefined, deceased: Set<string>, bandFrom?: string): BandMember {
+  const byPeriod = new Map<string, { period: Period; roles: string[] }>()
+  const undated: string[] = []
+  for (const seg of w.segments) {
+    const roles = seg.roles.map(mapRole).filter((r): r is string => !!r)
+    if (seg.periods.length === 0) { undated.push(...roles); continue }
+    for (const p of seg.periods) {
+      const entry = byPeriod.get(periodKey(p)) ?? { period: p, roles: [] }
+      for (const r of roles) if (!entry.roles.includes(r)) entry.roles.push(r)
+      byPeriod.set(periodKey(p), entry)
+    }
+  }
+  // Overlapping periods are one tenure: "guitar 1996–2017" and
+  // "keyboards 2007–2017" make 1996–2017 with both.
+  const end = (p: Period) => p.to || '9999'
+  const tenures: { period: Period; roles: string[] }[] = []
+  for (const item of [...byPeriod.values()].sort((a, b) => a.period.from.localeCompare(b.period.from))) {
+    const last = tenures[tenures.length - 1]
+    if (last && item.period.from <= end(last.period)) {
+      if (end(item.period) > end(last.period)) last.period = { from: last.period.from, to: item.period.to }
+      for (const r of item.roles) if (!last.roles.includes(r)) last.roles.push(r)
+    } else tenures.push({ period: { ...item.period }, roles: [...item.roles] })
+  }
+  for (const tn of tenures) for (const r of undated) if (!tn.roles.includes(r)) tn.roles.push(r)
+  const tidy = (roles: string[]) => roles.sort((a, b) => Number(a === 'Backing Vocals') - Number(b === 'Backing Vocals'))
+  const isDeceased = w.deceased || deceased.has(nameKey(w.name)) || (w.link ? deceased.has(nameKey(w.link)) : false) || !!mbMember?.deceased
+
+  if (tenures.length === 0) {
+    // No years on Wikipedia: MusicBrainz's when it has them; a current
+    // member of a band whose page gives no years at all is taken as
+    // there from the start.
+    const dated = mbMember?.joinedIn ? mbMember : undefined
+    return {
+      id: crypto.randomUUID(),
+      name: w.name,
+      roles: undated.length ? tidy([...new Set(undated)]) : mbMember?.roles ?? [],
+      membership: w.status,
+      joinedIn: dated?.joinedIn ?? (w.status === 'current' ? bandFrom : undefined),
+      leftIn: dated?.leftIn,
+      deceased: isDeceased || undefined,
+      stints: dated?.stints?.filter((st) => st.from),
+    }
+  }
+  // A one-year period that is this year is still going.
+  const ongoing = (p: Period) => p.to === '' || (p.from === p.to && p.to === thisYear() && !w.status.startsWith('former'))
+  const [first, ...rest] = tenures
+  return {
+    id: crypto.randomUUID(),
+    name: w.name,
+    roles: tidy(first.roles),
+    membership: w.status,
+    joinedIn: first.period.from,
+    leftIn: ongoing(first.period) ? undefined : first.period.to,
+    deceased: isDeceased || undefined,
+    stints: rest.length ? rest.map((tn) => ({
+      id: crypto.randomUUID(),
+      roles: tidy(tn.roles),
+      from: tn.period.from,
+      to: ongoing(tn.period) ? undefined : tn.period.to,
+      touring: w.status.endsWith('touring') || undefined,
+    })) : undefined,
+  }
+}
+
+/** Puts the profile together from what the sources returned. Wikipedia
+ *  wins where it has the field; MusicBrainz and Wikidata fill the gaps. */
 export function buildArtistProfile(
+  mb: MbArtist,
+  wd: { entity?: WdEntity; refs: Record<string, WdEntity>; members: Record<string, WdEntity> },
+  languages: string[],
+  wiki?: WikiArtist,
+): ArtistProfile {
+  const base = buildFromDatabases(mb, wd, languages)
+  if (!wiki) return base
+  const isPerson = mb.type === 'Person'
+  const out: ArtistProfile = { ...base }
+  if (wiki.origin) out.origin = wiki.origin
+  if (wiki.genres.length) out.genres = wiki.genres.slice(0, 8)
+  if (wiki.labels.length) out.labels = wiki.labels.slice(0, 10)
+  if (wiki.periods.length) {
+    // A reunion dated this year is still going.
+    const sorted = [...wiki.periods]
+      .map((p) => (p.from === p.to && p.to === thisYear() ? { from: p.from, to: '' } : p))
+      .sort((a, b) => a.from.localeCompare(b.from))
+    const last = sorted.reduce((acc, p) => (p.to === '' || (acc.to !== '' && p.to > acc.to) ? p : acc))
+    out.activeFrom = sorted[0].from
+    out.activeTo = last.to || undefined
+    if (!isPerson) out.bandStatus = last.to === '' ? 'active' : 'disbanded'
+    else if (last.to === '') out.bandStatus = 'active'
+  }
+  if (!isPerson && wiki.members.length) {
+    const deceased = new Set<string>()
+    for (const m of base.members ?? []) if (m.deceased) deceased.add(nameKey(m.name))
+    for (const m of Object.values(wd.members)) {
+      if (claimYear(m, WD.died)) for (const l of Object.values(m.labels ?? {})) deceased.add(nameKey(l.value))
+    }
+    const mbByName = new Map((base.members ?? []).map((m) => [nameKey(m.name), m]))
+    out.members = wiki.members.map((w) => memberFromWiki(w, mbByName.get(nameKey(w.name)) ?? (w.link ? mbByName.get(nameKey(w.link)) : undefined), deceased, out.activeFrom))
+  }
+  return out
+}
+
+function buildFromDatabases(
   mb: MbArtist,
   wd: { entity?: WdEntity; refs: Record<string, WdEntity>; members: Record<string, WdEntity> },
   languages: string[],
@@ -249,7 +363,7 @@ export async function fetchArtistProfile(mbid: string, uiLanguage: string): Prom
   const wd: { entity?: WdEntity; refs: Record<string, WdEntity>; members: Record<string, WdEntity> } = { refs: {}, members: {} }
   if (qid) {
     try {
-      const main = await call<Record<string, WdEntity>>('wikidata:entities', [qid], 'claims', languages.join('|'))
+      const main = await call<Record<string, WdEntity>>('wikidata:entities', [qid], 'claims|sitelinks', languages.join('|'))
       wd.entity = main[qid]
       const refIds = [WD.label, WD.genre, WD.formedIn, WD.country, WD.birthPlace, WD.citizenship].flatMap((p) => claimIds(wd.entity, p))
       if (refIds.length) wd.refs = await call('wikidata:entities', Array.from(new Set(refIds)), 'labels', languages.join('|'))
@@ -259,5 +373,16 @@ export async function fetchArtistProfile(mbid: string, uiLanguage: string): Prom
       // Wikidata only adds detail: the MusicBrainz part still fills the profile.
     }
   }
-  return buildArtistProfile(mb, wd, languages)
+  // English Wikipedia: the article Wikidata links to, else one named
+  // like the artist if it is about a musician.
+  let wiki: WikiArtist | undefined
+  const title = wd.entity?.sitelinks?.enwiki?.title
+  try {
+    const page = await call<{ wikitext?: string }>('wikipedia:wikitext', title ?? mb.name)
+    const text = page.wikitext ?? ''
+    if (title || /\{\{\s*Infobox (?:musical artist|band)/i.test(text)) wiki = parseArtistArticle(text)
+  } catch {
+    // No article: the databases still fill the profile.
+  }
+  return buildArtistProfile(mb, wd, languages, wiki)
 }
