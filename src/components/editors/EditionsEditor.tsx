@@ -2,6 +2,7 @@
 // Each edition can carry its own cover and its own set of extra/alternate
 // tracks, reusing the same TrackListEditor as the main tracklist.
 
+import { withMainArtist } from '../../utils/trackArtist'
 import { useState, useRef } from 'react'
 import type { AlbumEdition, Track } from '../../types'
 import { assetSrc } from '../../types'
@@ -93,7 +94,7 @@ export default function EditionsEditor({ editions, mainArtist, onChange }: {
                   onToggleFavorite={(tid) => setEditionTracks(ed.id, (prev) => prev.map((t) => (t.id === tid ? { ...t, favorite: !t.favorite } : t)))}
                   onRatingChange={(tid, r) => setEditionTracks(ed.id, (prev) => prev.map((t) => (t.id === tid ? { ...t, rating: r || undefined } : t)))}
                   onArtistChange={(tid, a) => setEditionTracks(ed.id, (prev) => prev.map((t) => (t.id === tid ? { ...t, artist: a || undefined } : t)))}
-                  onFillAllArtist={() => setEditionTracks(ed.id, (prev) => prev.map((t) => ({ ...t, artist: mainArtist })))}
+                  onFillAllArtist={() => setEditionTracks(ed.id, (prev) => prev.map((t) => ({ ...t, artist: withMainArtist(t.artist, mainArtist) })))}
                   onToggleListened={(tid) => setEditionTracks(ed.id, (prev) => prev.map((t) => (t.id === tid ? { ...t, listened: !t.listened } : t)))}
                   onNumberChange={(tid, number) => setEditionTracks(ed.id, (prev) => prev.map((t) => (t.id === tid ? { ...t, number } : t)))}
                   onNameChange={(tid, name) => setEditionTracks(ed.id, (prev) => prev.map((t) => (t.id === tid ? { ...t, name } : t)))}

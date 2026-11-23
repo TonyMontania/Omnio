@@ -11,6 +11,7 @@
 // component becomes trivial to migrate: swap the prop bag for
 // `state.music` + `dispatch` and drop the individual setters.
 
+import { withMainArtist } from '../../utils/trackArtist'
 import type { AlbumEdition, Item, RelatedItem, MediaOwnership, MusicSource, MusicType, RewatchEntry, SingleCover, Track, VinylCondition } from '../../types'
 import { isAlbumLikeMusic, MUSIC_TYPE_OPTIONS, MUSIC_SOURCE_OPTIONS, VINYL_CONDITION_OPTIONS, MEDIA_OWNERSHIP_OPTIONS } from '../../types'
 import TagEditor from './TagEditor'
@@ -217,7 +218,7 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
                 onToggleFavorite={(id) => setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, favorite: !t.favorite } : t)))}
                 onRatingChange={(id, r) => setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, rating: r || undefined } : t)))}
                 onArtistChange={(id, a) => setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, artist: a || undefined } : t)))}
-                onFillAllArtist={() => setTracks((prev) => prev.map((t) => ({ ...t, artist })))}
+                onFillAllArtist={() => setTracks((prev) => prev.map((t) => ({ ...t, artist: withMainArtist(t.artist, artist) })))}
                 onToggleListened={(id) => setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, listened: !t.listened } : t)))}
                 onLyricsChange={(id, lyrics) => setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, lyrics } : t)))}
                 onNumberChange={(id, number) => setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, number } : t)))}
