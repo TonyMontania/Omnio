@@ -147,6 +147,8 @@ export interface GameFields {
   addonsList?: DlcEntry[]
   isBundle?: boolean
   bundleContents?: BundleGame[]
+  // Editions of the game (Standard, Deluxe, GOTY…), each with its own cover.
+  editions?: AlbumEdition[]
   pcgwPage?: string
   // Executable Omnio watches to count time played (never launches it).
   exePath?: string

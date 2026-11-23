@@ -26,7 +26,7 @@ const PUBLICATION: Partial<Record<EditorTab, string>> = {
 }
 
 const BY_LIBRARY: Partial<Record<CategoryId, Partial<Record<EditorTab, string>>>> = {
-  videojuegos: { progress: tk('Play & achievements'), media: tk('Screenshots'), history: tk('Playthroughs'), related: tk('DLC & related') },
+  videojuegos: { progress: tk('Play & achievements'), media: tk('Images'), history: tk('Playthroughs'), related: tk('DLC & related') },
   musica: { identity: tk('Album'), progress: tk('Songs'), media: tk('Artwork'), history: tk('Listens') },
   peliculas: { identity: tk('Cast & crew'), progress: tk('Viewing'), history: tk('Rewatches') },
   series: { identity: tk('Cast & crew'), progress: tk('Seasons & episodes'), history: tk('Rewatches') },

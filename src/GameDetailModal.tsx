@@ -134,6 +134,10 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
             </div>
           )}
 
+          {item.editions && item.editions.length > 0 && (
+            <SubItemsView title={t('Editions')} entries={item.editions} zoomGroup={`game-editions-${item.id}`} />
+          )}
+
           {item.bundleContents && item.bundleContents.length > 0 && (
             <SubItemsView title={t('Bundle contents')} entries={item.bundleContents} zoomGroup={`game-bundle-${item.id}`} />
           )}
@@ -142,7 +146,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
             <SubItemsView title={t('DLC & expansions')} entries={item.dlcList} zoomGroup={`game-dlc-${item.id}`} />
           )}
           {item.addonsList && item.addonsList.length > 0 && (
-            <SubItemsView title={t('Addons')} entries={item.addonsList.map(({ status: _status, ...rest }) => rest)} zoomGroup={`game-addons-${item.id}`} />
+            <SubItemsView title={t('Addons')} entries={item.addonsList.map(({ id, name, cover }) => ({ id, name, cover }))} zoomGroup={`game-addons-${item.id}`} />
           )}
 
           <DetailReview review={item.gameReview} hasSpoilers={item.hasSpoilers} />

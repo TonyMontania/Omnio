@@ -2856,6 +2856,10 @@ const es: Record<string, string> = {
   'Moved {n} files': 'Se movieron {n} archivos',
   'Organize now': 'Ordenar ahora',
   'in folders named in the interface language, and are moved and renamed on every save so browsing the folder in Explorer / Finder reads meaningfully. The': 'en carpetas con nombres en el idioma de la interfaz, y se mueven y renombran en cada guardado para que la carpeta se entienda al abrirla en el Explorador / Finder. El botón',
+  'Standard, Deluxe, Game of the Year… each with its own cover': 'Estándar, Deluxe, Game of the Year… cada una con su portada',
+  'Edition name (e.g. Deluxe Edition)': 'Nombre de la edición (por ej. Deluxe Edition)',
+  'Edition cover downloaded': 'Portada de la edición descargada',
+  'Images': 'Imágenes',
 }
 
 export default es

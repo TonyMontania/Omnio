@@ -3,7 +3,7 @@
 // takes value + setter for every field it renders. See that file's
 // header comment for the design rationale.
 
-import type { AgeRating, DeckCompat, DlcEntry, BundleGame, GameSource, GameStatus, Item, Ownership, Platform, Playthrough, ProtonRating, Purchase, RelatedItem, RewatchEntry, SaveFile, StoreLink, Achievement, Screenshot } from '../../types'
+import type { AgeRating, AlbumEdition, DeckCompat, DlcEntry, BundleGame, GameSource, GameStatus, Item, Ownership, Platform, Playthrough, ProtonRating, Purchase, RelatedItem, RewatchEntry, SaveFile, StoreLink, Achievement, Screenshot } from '../../types'
 import { OWNERSHIP_OPTIONS, GAME_STATUS_OPTIONS, GAME_SOURCE_OPTIONS, AGE_RATING_OPTIONS } from '../../types'
 import TagEditor from './TagEditor'
 import PlatformEditor from './PlatformEditor'
@@ -55,7 +55,8 @@ export interface GameEditorSectionProps {
   addonsList: DlcEntry[];               setAddonsList: Setter<DlcEntry[]>
   isBundle: boolean;                    setIsBundle: (v: boolean) => void
   bundleContents: BundleGame[];         setBundleContents: Setter<BundleGame[]>
-  setBundleSgdbFor: (v: { entryId: string; title: string; list?: 'bundle' | 'dlc' } | null) => void
+  editions: AlbumEdition[];             setEditions: Setter<AlbumEdition[]>
+  setBundleSgdbFor: (v: { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' } | null) => void
   pcgwPage: string | undefined;         setPcgwPage: (v: string | undefined) => void
   exePath: string;                      setExePath: (v: string) => void
   saveFiles: SaveFile[];                setSaveFiles: Setter<SaveFile[]>
@@ -97,6 +98,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
     hasDlc, setHasDlc, dlcList, setDlcList,
     hasAddons, setHasAddons, addonsList, setAddonsList,
     isBundle, setIsBundle, bundleContents, setBundleContents, setBundleSgdbFor,
+    editions, setEditions,
     pcgwPage, setPcgwPage,
     exePath, setExePath,
     saveFiles, setSaveFiles,
@@ -295,6 +297,19 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
       <PlaythroughsEditor
         playthroughs={playthroughs}
         onChange={setPlaythroughs}
+      />
+
+      <div className="form-section-header" data-belongs-to="media">
+        <span className="form-section-title">{t('Editions')}</span>
+        <span className="form-section-hint">{t('Standard, Deluxe, Game of the Year… each with its own cover')}</span>
+      </div>
+      <BundleGamesEditor
+        entries={editions}
+        onChange={setEditions}
+        showStatus={false}
+        assetKind="editions"
+        placeholder={t('Edition name (e.g. Deluxe Edition)')}
+        onRequestSgdb={(entryId, name) => setBundleSgdbFor({ entryId, title: `${title} ${name}`.trim(), list: 'editions' })}
       />
 
       <div className="form-section-header" data-belongs-to="media">

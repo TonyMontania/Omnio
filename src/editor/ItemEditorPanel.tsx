@@ -81,7 +81,7 @@ interface Props {
   handleToggleItemInCollection: (collectionId: string, itemId: string) => void
   setActiveFetcher: (id: string | null) => void
   setSgdbOpen: (kind: null | 'grids' | 'heroes' | 'logos') => void
-  setBundleSgdbFor: (target: null | { entryId: string; title: string; list?: 'bundle' | 'dlc' }) => void
+  setBundleSgdbFor: (target: null | { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' }) => void
   setToast: (message: string) => void
   askConfirm: (message: string, onConfirm: () => void, suppressible?: boolean, onCancel?: () => void) => void
 }
@@ -658,6 +658,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   hasDlc={hasDlc} setHasDlc={setHasDlc} dlcList={dlcList} setDlcList={setDlcList}
                   hasAddons={hasAddons} setHasAddons={setHasAddons} addonsList={addonsList} setAddonsList={setAddonsList}
                   isBundle={isBundle} setIsBundle={setIsBundle} bundleContents={bundleContents} setBundleContents={setBundleContents} setBundleSgdbFor={setBundleSgdbFor}
+                  editions={editions} setEditions={setEditions}
                   pcgwPage={pcgwPage} setPcgwPage={setPcgwPage}
                   exePath={exePath} setExePath={setExePath}
                   saveFiles={saveFiles} setSaveFiles={setSaveFiles}

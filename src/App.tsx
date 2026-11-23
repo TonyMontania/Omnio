@@ -495,7 +495,7 @@ function App() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [sgdbOpen, setSgdbOpen] = useState<null | 'grids' | 'heroes' | 'logos'>(null)
   // SteamGridDB cover for one bundled game or DLC entry of the game being edited.
-  const [bundleSgdbFor, setBundleSgdbFor] = useState<null | { entryId: string; title: string; list?: 'bundle' | 'dlc' }>(null)
+  const [bundleSgdbFor, setBundleSgdbFor] = useState<null | { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' }>(null)
   // In-app updates (see hooks/useUpdater.ts).
   const {
     updateInfo, updateCheckState, updateCheckError, updateBannerDismissed, setUpdateBannerDismissed,
@@ -2756,15 +2756,20 @@ function App() {
           kind="grids"
           saveAsKind={bundleSgdbFor.list ?? 'bundle'}
           onPick={(rel) => {
-            const isDlc = bundleSgdbFor.list === 'dlc'
-            const saved = (isDlc ? editingItem?.dlcList : editingItem?.bundleContents)?.find((b) => b.id === bundleSgdbFor.entryId)?.cover
-            const current = (isDlc ? dlcList : bundleContents).find((b) => b.id === bundleSgdbFor.entryId)?.cover
+            const list = bundleSgdbFor.list ?? 'bundle'
+            const id = bundleSgdbFor.entryId
+            const savedList = list === 'dlc' ? editingItem?.dlcList : list === 'editions' ? editingItem?.editions : editingItem?.bundleContents
+            const currentList = list === 'dlc' ? dlcList : list === 'editions' ? editions : bundleContents
+            const saved = savedList?.find((b) => b.id === id)?.cover
+            const current = currentList.find((b) => b.id === id)?.cover
             if (isLocalAssetPath(current) && current !== saved && current !== rel) {
               window.ipcRenderer.invoke('image:delete', current)
             }
-            if (isDlc) setDlcList((prev) => prev.map((d) => d.id === bundleSgdbFor.entryId ? { ...d, cover: rel } : d))
-            else setBundleContents((prev) => prev.map((b) => b.id === bundleSgdbFor.entryId ? { ...b, cover: rel } : b))
-            setToast(isDlc ? t('DLC cover downloaded') : t('Bundle cover downloaded'))
+            const withCover = <T extends { id: string; cover?: string }>(prev: T[]) => prev.map((b) => (b.id === id ? { ...b, cover: rel } : b))
+            if (list === 'dlc') setDlcList(withCover)
+            else if (list === 'editions') setEditions(withCover)
+            else setBundleContents(withCover)
+            setToast(list === 'dlc' ? t('DLC cover downloaded') : list === 'editions' ? t('Edition cover downloaded') : t('Bundle cover downloaded'))
           }}
           onClose={() => setBundleSgdbFor(null)}
         />

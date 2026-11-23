@@ -256,6 +256,8 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       addonsList: f.hasAddons && f.addonsList.length > 0 ? f.addonsList : undefined,
       isBundle: f.isBundle,
       bundleContents: f.isBundle && f.bundleContents.length > 0 ? f.bundleContents : undefined,
+      // Game editions (Standard, Deluxe, GOTY…), each with its own cover.
+      editions: f.editions.length > 0 ? f.editions.map(({ id, name, cover }) => ({ id, name, cover })) : undefined,
       saveFiles: f.saveFiles.length > 0 ? f.saveFiles : undefined,
       achievements: f.achievementsList.length > 0 ? f.achievementsList : undefined,
       screenshots: f.screenshots.length > 0 ? f.screenshots : undefined,
