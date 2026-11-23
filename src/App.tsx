@@ -128,7 +128,7 @@ import { useIsMobile } from './hooks/useIsMobile'
 import MobileNav from './mobile/MobileNav'
 import MobileLibrariesView from './mobile/MobileLibrariesView'
 import { findOrphanedItemAssets, isLocalAssetPath, persistItemImages } from './data/itemAssets'
-import type { SaveImage } from './data/loadLibrary'
+import { renameArtistAssets, renameItemAssets, type SaveImage } from './data/loadLibrary'
 import ItemEditorPanel, { type EditorTab } from './editor/ItemEditorPanel'
 import LibraryView from './views/LibraryView'
 import ArtistEditorPanel, { type ArtistEditorTab } from './editor/ArtistEditorPanel'
@@ -225,6 +225,12 @@ function App() {
       setSingleCovers((list) => list.map((c) => ({ ...c, cover: swap(c.cover) })))
       setEditions((list) => list.map((e) => ({ ...e, cover: swap(e.cover) })))
       setBundleContents((list) => list.map((b) => ({ ...b, cover: swap(b.cover) })))
+      setDlcList((list) => list.map((d) => ({ ...d, cover: swap(d.cover) })))
+      setScreenshots((list) => list.map((s) => ({ ...s, path: swap(s.path) })))
+      setSaveFiles((list) => list.map((f) => ({ ...f, path: swap(f.path) })))
+      setAchievementsList((list) => list.map((a) => (a.icon ? { ...a, icon: swap(a.icon) } : a)))
+      setViewing((v) => (v ? renameItemAssets(v, swap) : v))
+      setViewingArtist((a) => (a ? renameArtistAssets(a, swap) : a))
     },
   })
   const [layout, setLayout] = useState<Layout>('grid')

@@ -6,7 +6,7 @@
 //
 // The `dead_code` allow is deliberate: several helpers here
 // (`sha1_hex`, `safe_relative`, `write_if_changed`, `build_asset_filename`,
-// `next_available_asset_name`, `rename_asset_file`, the ext-maps)
+// `next_available_asset_name`, the ext-maps)
 // have no callers YET — they land alongside data.ts (Fase B step 4)
 // and images.ts (step 5). Porting them now avoids doubling back into
 // this file per step and lets each future handler port stay under
@@ -273,58 +273,6 @@ pub async fn next_available_asset_name(dir: &Path, original: &str) -> String {
     }
     let uuid = Uuid::new_v4().simple().to_string();
     format!("{stem}-{}{ext}", &uuid[..8])
-}
-
-// Rename `file_abs` to a title-based name in the same directory.
-// Returns the new absolute path — or the original when the rename
-// wasn't needed or failed. Collision policy: append " 2", " 3"… before
-// the extension when a *different* file already occupies the desired
-// name; a hit on the current file is a no-op. Mirrors renameAssetFile
-// in electron/util.ts.
-pub async fn rename_asset_file(file_abs: &Path, desired_base: &str) -> PathBuf {
-    let dir = match file_abs.parent() {
-        Some(d) => d,
-        None => return file_abs.to_path_buf(),
-    };
-    let ext = file_abs.extension().and_then(|s| s.to_str()).unwrap_or("");
-    let ext_with_dot = if ext.is_empty() { String::new() } else { format!(".{ext}") };
-    let current_name = file_abs.file_name().and_then(|s| s.to_str()).unwrap_or("");
-
-    // Strip filesystem-reserved chars + trailing dots/spaces the same
-    // way the TS side does (a lightweight version of
-    // `sanitizeAssetName` without the CJK fold, matching the original).
-    let step1 = BAD_CHARS.replace_all(desired_base, " ");
-    let step2 = TRAILING.replace_all(&step1, "").to_string();
-    let clean_base = step2.trim().to_string();
-    if clean_base.is_empty() {
-        return file_abs.to_path_buf();
-    }
-
-    let primary = format!("{clean_base}{ext_with_dot}");
-    if current_name == primary {
-        return file_abs.to_path_buf();
-    }
-
-    let mut candidate = dir.join(&primary);
-    let mut n = 2u32;
-    while file_exists(&candidate).await {
-        // Same-file hit → no-op. `canonicalize` is not always
-        // possible (Windows short-path quirks); compare normalized
-        // logical paths as a best-effort match.
-        if normalize_no_follow(&candidate) == normalize_no_follow(file_abs) {
-            return file_abs.to_path_buf();
-        }
-        candidate = dir.join(format!("{clean_base} {n}{ext_with_dot}"));
-        n += 1;
-        if n > 999 {
-            return file_abs.to_path_buf();
-        }
-    }
-
-    match fs::rename(file_abs, &candidate).await {
-        Ok(()) => candidate,
-        Err(_) => file_abs.to_path_buf(),
-    }
 }
 
 // -- Recursive directory copy ---------------------------------------

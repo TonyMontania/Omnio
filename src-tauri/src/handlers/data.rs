@@ -17,6 +17,7 @@
 // original plan) and let serde do the shape check — deferred until the
 // bag→variant swap in Fase 3 gates it.
 
+use crate::asset_layout::{self, Lang};
 use crate::paths;
 use crate::schemas::{
     parse_or, pick_valid, validate_arcade_game, validate_collection, validate_custom_orders,
@@ -24,7 +25,7 @@ use crate::schemas::{
 };
 use crate::state::AppState;
 use crate::util::{
-    file_exists, rename_asset_file, safe_relative, sanitize_asset_name, sha1_hex,
+    file_exists, safe_relative, sanitize_asset_name, sha1_hex,
     write_if_changed,
 };
 
@@ -391,112 +392,113 @@ async fn rotate_snapshots() {
     }
 }
 
-// -- Title-based asset rename ---------------------------------------
+// -- Title-based asset names, one folder per owner ------------------
 //
-// Runs before every write: rename every UUID-named (or stale-title-
-// named) asset file to match the current item / artist / group title.
-// Returns the rewrites so the renderer can update its in-memory state
-// without a reload. Mirrors renameAllAssets in electron/handlers/data.ts.
+// Runs before every write: moves every stored image and file to
+// assets/<Library>/<Kind>/<Owner>/ (asset_layout.rs, named in the
+// interface language) and renames images to match the current item /
+// artist / group title. Returns the moves so the renderer can update its
+// in-memory state without a reload.
 pub async fn rename_all_assets(payload: &mut Map<String, Value>) -> Vec<Rewrite> {
     let mut rewrites: Vec<Rewrite> = Vec::new();
+    let lang = Lang::from_code(
+        payload.get("settings").and_then(|s| s.get("language")).and_then(|v| v.as_str()),
+    );
 
     if let Some(items) = payload.get_mut("items").and_then(|v| v.as_array_mut()) {
         for it in items {
             if let Some(obj) = it.as_object_mut() {
-                rename_item_assets(obj, &mut rewrites).await;
+                rename_item_assets(obj, lang, &mut rewrites).await;
             }
         }
     }
     if let Some(artists) = payload.get_mut("artists").and_then(|v| v.as_array_mut()) {
         for a in artists {
             if let Some(obj) = a.as_object_mut() {
-                rename_artist_assets(obj, &mut rewrites).await;
+                rename_artist_assets(obj, lang, &mut rewrites).await;
             }
         }
     }
     if let Some(collections) = payload.get_mut("collections").and_then(|v| v.as_array_mut()) {
         for g in collections {
             if let Some(obj) = g.as_object_mut() {
-                rename_group_assets(obj, &mut rewrites).await;
+                rename_group_assets(obj, lang, &mut rewrites).await;
             }
         }
     }
+    let moves: Vec<(String, String)> = rewrites.iter().map(|r| (r.from.clone(), r.to.clone())).collect();
+    asset_layout::record_moves(&moves).await;
     rewrites
 }
 
 // -- Per-entity asset walkers ---------------------------------------
 
-async fn rename_item_assets(it: &mut Map<String, Value>, rewrites: &mut Vec<Rewrite>) {
+/// Where one owner's files of one kind go.
+struct Owner<'a> {
+    cat: &'a str,
+    name: &'a str,
+    lang: Lang,
+}
+
+impl Owner<'_> {
+    fn dir(&self, kind: &str) -> Option<String> {
+        asset_layout::target_dir(self.cat, kind, self.name, self.lang)
+    }
+}
+
+async fn rename_item_assets(it: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
     let title_raw = it.get("title").and_then(|v| v.as_str()).unwrap_or("").to_string();
     let title = sanitize_asset_name(&title_raw);
     if title.is_empty() {
         return;
     }
+    let cat = it.get("categoryId").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let owner = Owner { cat: &cat, name: &title, lang };
 
     // Scalar asset fields — one path per Item field.
-    rename_scalar_field(it, "cover", &format!("{title} cover"), rewrites).await;
-    rename_scalar_field(it, "bannerImage", &format!("{title} banner"), rewrites).await;
-    rename_scalar_field(it, "bannerImage2", &format!("{title} banner 2"), rewrites).await;
-    rename_scalar_field(it, "logoImage", &format!("{title} logo"), rewrites).await;
+    place_scalar(it, "cover", owner.dir("cover"), &format!("{title} cover"), rewrites).await;
+    place_scalar(it, "bannerImage", owner.dir("banner"), &format!("{title} banner"), rewrites).await;
+    place_scalar(it, "bannerImage2", owner.dir("banner"), &format!("{title} banner 2"), rewrites).await;
+    place_scalar(it, "logoImage", owner.dir("logo"), &format!("{title} logo"), rewrites).await;
 
     // Array asset fields — each element carries one path under a sub-key
-    // and (usually) a label field that shapes the on-disk name.
-    rename_array_field(it, "volumeCovers", "cover", |entry| {
-        let num = entry.get("number").and_then(|v| stringify_scalar(v));
+    // and (usually) a label field that shapes the file name.
+    place_array(it, "volumeCovers", "cover", owner.dir("volumes"), |entry| {
+        let num = entry.get("number").and_then(stringify_scalar);
         num.filter(|n| !n.is_empty())
             .map(|n| format!("{title} volume {}", sanitize_asset_name(&n)))
     }, rewrites)
     .await;
-
-    rename_array_field(it, "singleCovers", "cover", |entry| {
-        let name = entry.get("name").and_then(|v| v.as_str()).unwrap_or("");
-        let label = sanitize_asset_name(name);
-        if label.is_empty() {
-            None
-        } else {
-            Some(format!("{title} single {label}"))
-        }
-    }, rewrites)
-    .await;
-
-    rename_array_field(it, "editions", "cover", |entry| {
-        let name = entry.get("name").and_then(|v| v.as_str()).unwrap_or("");
-        let label = sanitize_asset_name(name);
-        if label.is_empty() {
-            None
-        } else {
-            Some(format!("{title} edition {label}"))
-        }
-    }, rewrites)
-    .await;
-
-    // Bundle and DLC sub-covers use the entry's own name (not the parent
-    // game's title) so games/bundle/ and games/dlc/ read as one file each.
-    for list in ["bundleContents", "dlcList"] {
-        rename_array_field(it, list, "cover", |entry| {
-            let name = entry.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            let label = sanitize_asset_name(name);
-            if label.is_empty() {
-                None
-            } else {
-                Some(format!("{label} cover"))
-            }
-        }, rewrites)
-        .await;
-    }
+    place_array(it, "singleCovers", "cover", owner.dir("singles"), |entry| labelled(entry, |l| format!("{title} single {l}")), rewrites).await;
+    place_array(it, "editions", "cover", owner.dir("editions"), |entry| labelled(entry, |l| format!("{title} edition {l}")), rewrites).await;
+    // Bundle and DLC covers are named after the entry itself, inside the
+    // parent game's folder.
+    place_array(it, "bundleContents", "cover", owner.dir("bundle"), |entry| labelled(entry, |l| format!("{l} cover")), rewrites).await;
+    place_array(it, "dlcList", "cover", owner.dir("dlc"), |entry| labelled(entry, |l| format!("{l} cover")), rewrites).await;
+    // Uploaded files keep the name they came with.
+    place_array(it, "screenshots", "path", owner.dir("screenshots"), |_| None, rewrites).await;
+    place_array(it, "saveFiles", "path", owner.dir("saves"), |_| None, rewrites).await;
+    place_array(it, "achievements", "icon", owner.dir("achievements"), |_| None, rewrites).await;
 }
 
-async fn rename_artist_assets(a: &mut Map<String, Value>, rewrites: &mut Vec<Rewrite>) {
+fn labelled(entry: &Map<String, Value>, make: impl Fn(&str) -> String) -> Option<String> {
+    let name = entry.get("name").and_then(|v| v.as_str()).unwrap_or("");
+    let label = sanitize_asset_name(name);
+    if label.is_empty() { None } else { Some(make(&label)) }
+}
+
+async fn rename_artist_assets(a: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
     let name_raw = a.get("name").and_then(|v| v.as_str()).unwrap_or("").to_string();
     let name = sanitize_asset_name(&name_raw);
     if name.is_empty() {
         return;
     }
-    rename_scalar_field(a, "photo", &format!("{name} photo"), rewrites).await;
-    rename_scalar_field(a, "bannerImage", &format!("{name} banner"), rewrites).await;
+    let owner = Owner { cat: "artists", name: &name, lang };
+    place_scalar(a, "photo", owner.dir("photo"), &format!("{name} photo"), rewrites).await;
+    place_scalar(a, "bannerImage", owner.dir("banner"), &format!("{name} banner"), rewrites).await;
 }
 
-async fn rename_group_assets(g: &mut Map<String, Value>, rewrites: &mut Vec<Rewrite>) {
+async fn rename_group_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
     // Groups store their label under `name`; historical data may use
     // `title` — try both to match the TS.
     let raw = g
@@ -509,14 +511,14 @@ async fn rename_group_assets(g: &mut Map<String, Value>, rewrites: &mut Vec<Rewr
     if name.is_empty() {
         return;
     }
-    rename_scalar_field(g, "cover", &format!("{name} cover"), rewrites).await;
+    let owner = Owner { cat: "groups", name: &name, lang };
+    place_scalar(g, "cover", owner.dir("cover"), &format!("{name} cover"), rewrites).await;
 }
 
-// Rename one scalar field in-place. No-op if the field is missing or
-// not a string.
-async fn rename_scalar_field(
+async fn place_scalar(
     obj: &mut Map<String, Value>,
     key: &str,
+    dir: Option<String>,
     desired_base: &str,
     rewrites: &mut Vec<Rewrite>,
 ) {
@@ -524,20 +526,18 @@ async fn rename_scalar_field(
         Some(s) if !s.is_empty() => s.to_string(),
         _ => return,
     };
-    if let Some(new) = rename_rel_if_needed(&old, desired_base, rewrites).await {
-        if new != old {
-            obj.insert(key.to_string(), Value::String(new));
-        }
+    if let Some(new) = relocate(&old, dir.as_deref(), Some(desired_base), rewrites).await {
+        obj.insert(key.to_string(), Value::String(new));
     }
 }
 
-// Rename each element's `sub` field via `basename_fn(entry) -> Option<base>`.
-// The Option lets an entry opt out (empty label, missing number, etc)
-// without special-casing at the call site.
-async fn rename_array_field<F>(
+// Each element's `sub` path; `basename_fn` names it, or None to keep the
+// name it has.
+async fn place_array<F>(
     obj: &mut Map<String, Value>,
     key: &str,
     sub: &str,
+    dir: Option<String>,
     basename_fn: F,
     rewrites: &mut Vec<Rewrite>,
 ) where
@@ -553,11 +553,9 @@ async fn rename_array_field<F>(
             Some(s) if !s.is_empty() => s.to_string(),
             _ => continue,
         };
-        let Some(desired) = basename_fn(entry_obj) else { continue };
-        if let Some(new) = rename_rel_if_needed(&old, &desired, rewrites).await {
-            if new != old {
-                entry_obj.insert(sub.to_string(), Value::String(new));
-            }
+        let desired = basename_fn(entry_obj);
+        if let Some(new) = relocate(&old, dir.as_deref(), desired.as_deref(), rewrites).await {
+            entry_obj.insert(sub.to_string(), Value::String(new));
         }
     }
 }
@@ -572,60 +570,36 @@ fn stringify_scalar(v: &Value) -> Option<String> {
     }
 }
 
-// Rename one relative asset path to a title-based name. Returns the
-// new relative path — or the original when nothing needs to change.
-// Mirrors renameRelIfNeeded in electron/handlers/data.ts one-to-one:
-//   - external URLs skip
-//   - name already matches (or " N" collision variant) → short-circuit
-//   - missing on disk → keep the path (rendered as broken image, but
-//     no crash)
-//   - actual rename records a Rewrite
-async fn rename_rel_if_needed(
+/// Moves one stored path to `dir` (its own folder when None) under a
+/// clean `desired_base` name. External URLs and missing files are left
+/// alone. Records the move and returns the new path.
+async fn relocate(
     rel: &str,
-    desired_base: &str,
+    dir: Option<&str>,
+    desired_base: Option<&str>,
     rewrites: &mut Vec<Rewrite>,
 ) -> Option<String> {
-    if rel.is_empty() {
-        return Some(rel.to_string());
-    }
-    // External URL scheme → skip.
     let lower = rel.to_ascii_lowercase();
-    if EXTERNAL_URL_PREFIXES.iter().any(|p| lower.starts_with(p)) {
-        return Some(rel.to_string());
+    if rel.is_empty() || EXTERNAL_URL_PREFIXES.iter().any(|p| lower.starts_with(p)) {
+        return None;
     }
-
-    // Cheap short-circuit: is the name already correct (or a
-    // "Base N" collision variant)?
-    let step1 = BAD_CHARS.replace_all(desired_base, " ");
-    let step2 = TRAILING.replace_all(&step1, "").to_string();
-    let clean_base = step2.trim().to_string();
-    if clean_base.is_empty() {
-        return Some(rel.to_string());
+    let stem = desired_base.map(|b| {
+        let step1 = BAD_CHARS.replace_all(b, " ");
+        TRAILING.replace_all(&step1, "").trim().to_string()
+    }).filter(|s| !s.is_empty());
+    // A path from before an earlier move (restored backup, synced copy)
+    // follows the file to where it went.
+    let present = match safe_relative(rel) {
+        Some(abs) => file_exists(&abs).await,
+        None => return None,
+    };
+    let current = if present { rel.to_string() } else { asset_layout::moved_to(rel).await? };
+    let own_dir = current.rsplit_once('/').map(|(d, _)| d).unwrap_or("").to_string();
+    let target = dir.unwrap_or(&own_dir);
+    let new_rel = asset_layout::place(&current, target, stem.as_deref()).await.unwrap_or(current);
+    if new_rel == rel {
+        return None;
     }
-    let current_name = rel.rsplit('/').next().unwrap_or("");
-    let current_base = current_name.rsplit_once('.').map(|(s, _)| s).unwrap_or(current_name);
-    let collision_pattern = format!(r"^{}( \d+)?$", regex::escape(&clean_base));
-    let collision_re = Regex::new(&collision_pattern).ok()?;
-    if current_base == clean_base || collision_re.is_match(current_base) {
-        return Some(rel.to_string());
-    }
-
-    // Resolve the absolute path (safe_relative rejects escapes).
-    let abs = safe_relative(rel)?;
-    if !file_exists(&abs).await {
-        return Some(rel.to_string());
-    }
-    let new_abs = rename_asset_file(&abs, desired_base).await;
-    if new_abs == abs {
-        return Some(rel.to_string());
-    }
-    // Convert back to the "cat/kind/file.ext" form the JSONs store.
-    let assets_root = &paths::get().assets_root;
-    let new_rel = new_abs
-        .strip_prefix(assets_root)
-        .ok()?
-        .to_string_lossy()
-        .replace('\\', "/");
     rewrites.push(Rewrite { from: rel.to_string(), to: new_rel.clone() });
     Some(new_rel)
 }

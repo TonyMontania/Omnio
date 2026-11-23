@@ -249,6 +249,12 @@ pub fn get() -> &'static Paths {
     PATHS.get().expect("paths::get called before paths::init")
 }
 
+/// Tests that touch the disk point the storage root at a temp folder.
+#[cfg(test)]
+pub fn init_for_tests(root: PathBuf) -> &'static Paths {
+    PATHS.get_or_init(|| Paths::from_root(root))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

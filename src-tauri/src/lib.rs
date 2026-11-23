@@ -16,6 +16,7 @@ mod asset_protocol;
 mod handlers;
 mod migrate_from_electron;
 mod net;
+mod asset_layout;
 mod paths;
 mod reveal;
 mod schemas;

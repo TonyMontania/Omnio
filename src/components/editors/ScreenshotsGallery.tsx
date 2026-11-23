@@ -1,5 +1,5 @@
 // Screenshots gallery for a Game. Same on-disk pattern as save files —
-// files land under assets/games/screenshots/<title>/<filename>. Editor
+// files land in the game's own screenshots folder (asset_layout.rs). Editor
 // shows thumbnails with per-image caption + delete; detail modal renders
 // them read-only as a grid.
 

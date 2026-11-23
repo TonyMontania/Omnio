@@ -1,0 +1,338 @@
+// Where each image and file of the library lives on disk:
+//
+//   assets/<Library>/<Kind>/<Owner>/<file>
+//   assets/Juegos/Portadas/A Hat in Time/A Hat in Time cover.png
+//   assets/Games/DLC/A Hat in Time/Seal the Deal cover.png
+//
+// Library and kind folders are named in the interface language, so
+// switching the language moves everything to the matching names on the
+// next save. The owner folder is the item's title (or the artist's /
+// group's name). New files are first written to a staging folder
+// (images.rs) and moved here by the save pass in data.rs, which reports
+// every move to the renderer.
+//
+// Windows doesn't tell "games" from "Games": a folder that differs only
+// in case is renamed to the expected case instead of being treated as
+// another folder, so paths written here match what's on disk on every
+// platform the library syncs to.
+
+use crate::paths;
+use crate::util::{file_exists, safe_relative};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use tokio::fs;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Lang {
+    En,
+    Es,
+}
+
+impl Lang {
+    pub fn from_code(code: Option<&str>) -> Lang {
+        if code == Some("es") { Lang::Es } else { Lang::En }
+    }
+}
+
+/// Library folder for a category id (plus "artists" / "groups").
+pub fn library_folder(cat: &str, lang: Lang) -> Option<&'static str> {
+    let (en, es) = match cat {
+        "videojuegos" => ("Games", "Juegos"),
+        "musica" => ("Music", "Música"),
+        "peliculas" => ("Movies", "Películas"),
+        "series" => ("Series", "Series"),
+        "anime" => ("Anime", "Anime"),
+        "donghua" => ("Donghua", "Donghua"),
+        "manga" => ("Manga", "Manga"),
+        "manhwa" => ("Manhwa", "Manhwa"),
+        "manhua" => ("Manhua", "Manhua"),
+        "comics_west" => ("Western Comics", "Cómics occidentales"),
+        "libros" => ("Books", "Libros"),
+        "visual_novels" => ("Visual Novels", "Novelas visuales"),
+        "artists" => ("Artists", "Artistas"),
+        "groups" => ("Groups", "Grupos"),
+        _ => return None,
+    };
+    Some(if lang == Lang::Es { es } else { en })
+}
+
+/// Folder for one kind of file inside a library.
+pub fn kind_folder(kind: &str, lang: Lang) -> &'static str {
+    let (en, es) = match kind {
+        "cover" => ("Covers", "Portadas"),
+        "banner" => ("Banners", "Banners"),
+        "logo" => ("Logos", "Logos"),
+        "photo" => ("Photos", "Fotos"),
+        "volumes" => ("Volumes", "Tomos"),
+        "singles" => ("Singles", "Sencillos"),
+        "editions" => ("Editions", "Ediciones"),
+        "bundle" => ("Bundle", "Paquete"),
+        "dlc" => ("DLC", "DLC"),
+        "screenshots" => ("Screenshots", "Capturas"),
+        "saves" => ("Saves", "Partidas guardadas"),
+        "achievements" => ("Achievements", "Logros"),
+        _ => ("Other", "Otros"),
+    };
+    if lang == Lang::Es { es } else { en }
+}
+
+/// "<Library>/<Kind>/<Owner>" for one file, or None when the library is
+/// unknown or the owner has no usable name.
+pub fn target_dir(cat: &str, kind: &str, owner: &str, lang: Lang) -> Option<String> {
+    let lib = library_folder(cat, lang)?;
+    let owner = owner.trim().trim_end_matches(['.', ' ']);
+    if owner.is_empty() {
+        return None;
+    }
+    Some(format!("{lib}/{}/{owner}", kind_folder(kind, lang)))
+}
+
+fn split_rel(rel: &str) -> (&str, &str) {
+    match rel.rsplit_once('/') {
+        Some((dir, name)) => (dir, name),
+        None => ("", rel),
+    }
+}
+
+fn same_dir(a: &str, b: &str) -> bool {
+    if cfg!(windows) { a.to_lowercase() == b.to_lowercase() } else { a == b }
+}
+
+/// On Windows, renames any existing folder along `rel_dir` whose name
+/// differs from the wanted one only in case. Elsewhere such folders are
+/// different folders and nothing needs fixing.
+async fn ensure_dir_case(rel_dir: &str) {
+    if !cfg!(windows) {
+        return;
+    }
+    let mut current = paths::get().assets_root.clone();
+    for part in rel_dir.split('/') {
+        let mut found: Option<String> = None;
+        if let Ok(mut entries) = fs::read_dir(&current).await {
+            while let Ok(Some(e)) = entries.next_entry().await {
+                let name = e.file_name().to_string_lossy().to_string();
+                if name.to_lowercase() == part.to_lowercase() {
+                    found = Some(name);
+                    break;
+                }
+            }
+        }
+        if let Some(name) = found {
+            if name != part {
+                // Case-only rename needs a stop in between on Windows.
+                let from = current.join(&name);
+                let tmp = current.join(format!("{part}.omnio-case"));
+                if fs::rename(&from, &tmp).await.is_ok() && fs::rename(&tmp, current.join(part)).await.is_err() {
+                    let _ = fs::rename(&tmp, &from).await;
+                }
+            }
+        }
+        current = current.join(part);
+    }
+}
+
+/// Removes now-empty folders from `dir` up towards the assets root.
+async fn prune_empty_dirs(dir: &Path) {
+    let root = paths::get().assets_root.clone();
+    let mut cur: Option<PathBuf> = Some(dir.to_path_buf());
+    while let Some(d) = cur {
+        if d == root || !d.starts_with(&root) || d.parent() == Some(root.as_path()) && d.ends_with("plugins") {
+            break;
+        }
+        // remove_dir only succeeds on an empty folder.
+        if fs::remove_dir(&d).await.is_err() {
+            break;
+        }
+        cur = d.parent().map(Path::to_path_buf);
+    }
+}
+
+async fn free_name(dir: &Path, stem: &str, ext: &str, current: Option<&Path>) -> PathBuf {
+    let dot = if ext.is_empty() { String::new() } else { format!(".{ext}") };
+    let mut candidate = dir.join(format!("{stem}{dot}"));
+    let mut n = 2u32;
+    while file_exists(&candidate).await {
+        if let Some(cur) = current {
+            if candidate.to_string_lossy().to_lowercase() == cur.to_string_lossy().to_lowercase() {
+                return candidate;
+            }
+        }
+        candidate = dir.join(format!("{stem} {n}{dot}"));
+        n += 1;
+        if n > 999 {
+            break;
+        }
+    }
+    candidate
+}
+
+/// Moves (and renames, when `desired_stem` is given) one stored file to
+/// `desired_dir`. Returns the new relative path, or None when nothing
+/// changed or the file isn't there.
+pub async fn place(rel: &str, desired_dir: &str, desired_stem: Option<&str>) -> Option<String> {
+    let (dir, name) = split_rel(rel);
+    let (stem, ext) = match name.rsplit_once('.') {
+        Some((s, e)) => (s, e),
+        None => (name, ""),
+    };
+    let stem_ok = match desired_stem {
+        None => true,
+        Some(want) => stem == want || stem.strip_prefix(want).is_some_and(|rest| {
+            rest.strip_prefix(' ').is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+        }),
+    };
+    if dir == desired_dir && stem_ok {
+        return None;
+    }
+    let abs = safe_relative(rel)?;
+    if !file_exists(&abs).await {
+        return None;
+    }
+    ensure_dir_case(desired_dir).await;
+    let root = paths::get().assets_root.clone();
+    let target_dir = root.join(desired_dir);
+    if fs::create_dir_all(&target_dir).await.is_err() {
+        return None;
+    }
+    let new_stem = if stem_ok { stem } else { desired_stem.unwrap_or(stem) };
+    let target = if same_dir(dir, desired_dir) && stem_ok {
+        // Only the case of the folder changed: same file, new spelling.
+        target_dir.join(name)
+    } else {
+        free_name(&target_dir, new_stem, ext, Some(&abs)).await
+    };
+    let moved = target.to_string_lossy().to_lowercase() == abs.to_string_lossy().to_lowercase()
+        || fs::rename(&abs, &target).await.is_ok();
+    if !moved {
+        return None;
+    }
+    if let Some(old_dir) = abs.parent() {
+        if !same_dir(dir, desired_dir) {
+            prune_empty_dirs(old_dir).await;
+        }
+    }
+    let new_rel = target.strip_prefix(&root).ok()?.to_string_lossy().replace('\\', "/");
+    if new_rel == rel { None } else { Some(new_rel) }
+}
+
+// -- Moves journal -----------------------------------------------------
+//
+// Every move is remembered in data/asset-moves.json, so a path written
+// before the move (a restored backup, a copy synced from another device,
+// an editor that was open) still finds its file.
+
+static JOURNAL: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
+const JOURNAL_FILE: &str = "asset-moves.json";
+const MAX_JOURNAL: usize = 100_000;
+
+async fn journal_loaded() {
+    if JOURNAL.lock().map(|j| j.is_some()).unwrap_or(true) {
+        return;
+    }
+    let path = paths::get().data_dir.join(JOURNAL_FILE);
+    let map: HashMap<String, String> = match fs::read(&path).await {
+        Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_default(),
+        Err(_) => HashMap::new(),
+    };
+    if let Ok(mut j) = JOURNAL.lock() {
+        if j.is_none() {
+            *j = Some(map);
+        }
+    }
+}
+
+/// Where a path that no longer exists was moved to, if that file is there.
+pub async fn moved_to(rel: &str) -> Option<String> {
+    journal_loaded().await;
+    let mut cur = rel.to_string();
+    {
+        let j = JOURNAL.lock().ok()?;
+        let map = j.as_ref()?;
+        for _ in 0..32 {
+            match map.get(&cur) {
+                Some(next) if next != &cur => cur = next.clone(),
+                _ => break,
+            }
+        }
+    }
+    if cur == rel {
+        return None;
+    }
+    let abs = safe_relative(&cur)?;
+    if file_exists(&abs).await { Some(cur) } else { None }
+}
+
+/// Remembers a batch of moves (old path → new path).
+pub async fn record_moves(moves: &[(String, String)]) {
+    if moves.is_empty() {
+        return;
+    }
+    journal_loaded().await;
+    let json = {
+        let Ok(mut j) = JOURNAL.lock() else { return };
+        let map = j.get_or_insert_with(HashMap::new);
+        for (from, to) in moves {
+            if from != to {
+                map.insert(from.clone(), to.clone());
+            }
+        }
+        if map.len() > MAX_JOURNAL {
+            map.clear();
+        }
+        serde_json::to_vec(map).unwrap_or_default()
+    };
+    let dir = &paths::get().data_dir;
+    let _ = fs::create_dir_all(dir).await;
+    let _ = fs::write(dir.join(JOURNAL_FILE), json).await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folders_follow_the_language() {
+        assert_eq!(target_dir("videojuegos", "cover", "A Hat in Time", Lang::Es).as_deref(), Some("Juegos/Portadas/A Hat in Time"));
+        assert_eq!(target_dir("videojuegos", "dlc", "A Hat in Time", Lang::En).as_deref(), Some("Games/DLC/A Hat in Time"));
+        assert_eq!(target_dir("artists", "photo", "Metallica", Lang::Es).as_deref(), Some("Artistas/Fotos/Metallica"));
+        assert_eq!(target_dir("plugin-thing", "cover", "X", Lang::En), None);
+        assert_eq!(target_dir("musica", "cover", "  ", Lang::En), None);
+    }
+
+    #[tokio::test]
+    async fn files_move_into_their_owner_folder_and_back_when_the_language_changes() {
+        let root = std::env::temp_dir().join(format!("omnio-layout-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let assets = paths::init_for_tests(root.clone()).assets_root.clone();
+        std::fs::create_dir_all(assets.join("games/cover")).unwrap();
+        std::fs::write(assets.join("games/cover/A Hat in Time cover.png"), b"img").unwrap();
+        std::fs::write(assets.join("games/cover/other.png"), b"img2").unwrap();
+
+        // Staging file → Spanish layout, renamed to the wanted name.
+        let es = target_dir("videojuegos", "cover", "A Hat in Time", Lang::Es).unwrap();
+        let moved = place("games/cover/other.png", &es, Some("A Hat in Time cover")).await.unwrap();
+        assert_eq!(moved, "Juegos/Portadas/A Hat in Time/A Hat in Time cover.png");
+        // A second file with the same wanted name gets " 2".
+        let second = place("games/cover/A Hat in Time cover.png", &es, Some("A Hat in Time cover")).await.unwrap();
+        assert_eq!(second, "Juegos/Portadas/A Hat in Time/A Hat in Time cover 2.png");
+        // The emptied staging folder is gone.
+        assert!(!assets.join("games/cover").exists());
+        // Already in place: nothing to do.
+        assert_eq!(place(&moved, &es, Some("A Hat in Time cover")).await, None);
+
+        // Switching to English moves it again.
+        let en = target_dir("videojuegos", "cover", "A Hat in Time", Lang::En).unwrap();
+        let back = place(&moved, &en, Some("A Hat in Time cover")).await.unwrap();
+        assert_eq!(back, "Games/Covers/A Hat in Time/A Hat in Time cover.png");
+        assert!(assets.join(&back).exists());
+        // Missing files are left alone.
+        assert_eq!(place("Games/Covers/Nope/x.png", &en, None).await, None);
+
+        // A path from before the moves still finds the file.
+        record_moves(&[("games/cover/other.png".into(), moved.clone()), (moved.clone(), back.clone())]).await;
+        assert_eq!(moved_to("games/cover/other.png").await.as_deref(), Some(back.as_str()));
+        assert_eq!(moved_to("games/cover/never.png").await, None);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}

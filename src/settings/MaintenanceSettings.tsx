@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS, type Settings } from '../app/settings'
 import { type ToolId } from '../app/tools'
 import { APP_VERSION } from '../app/updates'
 import ReleaseNotes from '../components/ReleaseNotes'
+import { assetSwap, renameArtistAssets, renameCollectionAssets, renameItemAssets } from '../data/loadLibrary'
 import { plural, t } from '../i18n'
 import { type AnyItem, type Collection, type MusicArtist } from '../types'
 import { invoke } from '../utils/ipc'
@@ -92,33 +93,21 @@ export default function MaintenanceSettings({ setSettings, setItems, setCollecti
         <div className="maintenance-group-title">{t('Asset maintenance')}</div>
         <div className="maintenance-row">
           <div className="maintenance-row-info">
-            <h4>{t('Rename all assets to titles')}</h4>
-            <p>{t('Sweeps')}{' '}<code>assets/</code>{' '}{t('and renames every file to')}{' '}<code>{t('[title] [kind].ext')}</code>{t('. Handy after upgrading from an old UUID-named build.')}</p>
+            <h4>{t('Organize files')}</h4>
+            <p>{t('Puts every image and file in')}{' '}<code>{t('assets/[library]/[type]/[title]/')}</code>{' '}{t('with folder names in the interface language, and names each file after its title. Saving already does this; use it to tidy everything at once.')}</p>
           </div>
           <button type="button" className="secondary-btn" onClick={async () => {
             const r = await window.ipcRenderer.invoke('storage:rename-all-assets') as { ok: boolean; renamed?: number; rewrites?: { from: string; to: string }[]; error?: string }
             if (!r?.ok) { setToast(t('Rename failed: {error}', { error: r?.error ?? 'unknown' })); return }
             const rewrites = r.rewrites ?? []
-            if (rewrites.length === 0) { setToast(t('All assets already use title-based names')); return }
-            const map = new Map(rewrites.map((x) => [x.from, x.to]))
-            const swap = (v: string | undefined) => (v && map.has(v) ? map.get(v)! : v)
+            if (rewrites.length === 0) { setToast(t('Every file is already in its folder')); return }
+            const swap = assetSwap(rewrites)
             skipHistoryRef.current = true
-            setItems((list) => list.map((it) => ({
-              ...it,
-              cover: swap(it.cover),
-              bannerImage: swap(it.bannerImage),
-              bannerImage2: swap(it.bannerImage2),
-              logoImage: swap(it.logoImage),
-              volumeCovers: it.volumeCovers?.map((v) => ({ ...v, cover: swap(v.cover) ?? v.cover })),
-              singleCovers: it.singleCovers?.map((s) => ({ ...s, cover: swap(s.cover) ?? s.cover })),
-              editions: it.editions?.map((e) => ({ ...e, cover: swap(e.cover) ?? e.cover })),
-              bundleContents: it.bundleContents?.map((b) => ({ ...b, cover: swap(b.cover) ?? b.cover })),
-              dlcList: it.dlcList?.map((d) => ({ ...d, cover: swap(d.cover) ?? d.cover })),
-            })))
-            setMusicArtists((list) => list.map((a) => ({ ...a, photo: swap(a.photo), bannerImage: swap(a.bannerImage) })))
-            setCollections((list) => list.map((g) => ({ ...g, cover: swap(g.cover) ?? g.cover })))
-            setToast(plural(rewrites.length, 'Renamed {n} asset', 'Renamed {n} assets'))
-          }}>{t('Rename now')}</button>
+            setItems((list) => list.map((it) => renameItemAssets(it, swap)))
+            setMusicArtists((list) => list.map((a) => renameArtistAssets(a, swap)))
+            setCollections((list) => list.map((g) => renameCollectionAssets(g, swap)))
+            setToast(plural(rewrites.length, 'Moved {n} file', 'Moved {n} files'))
+          }}>{t('Organize now')}</button>
         </div>
         <div className="maintenance-row">
           <div className="maintenance-row-info">
