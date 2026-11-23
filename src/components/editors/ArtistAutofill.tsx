@@ -27,13 +27,15 @@ const comparable = (key: keyof ArtistProfile, v: unknown) =>
 const shown = (key: keyof ArtistProfile, v: unknown) =>
   key === 'bandStatus' ? BAND_STATUS_OPTIONS.find((o) => o.value === v)?.label ?? v : v
 
-function profileConflicts(profile: ArtistProfile, current: Fields): PatchConflict[] {
+// Every field the profile brings: new, replacing what's there, or the same.
+function profileFields(profile: ArtistProfile, current: Fields): PatchConflict[] {
   const out: PatchConflict[] = []
   for (const key of Object.keys(LABELS) as (keyof ArtistProfile)[]) {
     const incoming = profile[key]
     const now = current[key]
-    if (isEmptyValue(incoming) || isEmptyValue(now) || same(comparable(key, now), comparable(key, incoming))) continue
-    out.push({ key: key as PatchConflict['key'], label: t(LABELS[key]), current: shown(key, now), incoming: shown(key, incoming) })
+    if (isEmptyValue(incoming)) continue
+    const kind = isEmptyValue(now) ? 'new' : same(comparable(key, now), comparable(key, incoming)) ? 'same' : 'replace'
+    out.push({ key: key as PatchConflict['key'], label: t(LABELS[key]), current: shown(key, now), incoming: shown(key, incoming), kind })
   }
   return out
 }
@@ -43,6 +45,8 @@ interface Props {
   current: Fields
   onApply: (profile: ArtistProfile) => void
 }
+
+const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 function hitDetail(h: MbArtistHit): string {
   const from = h['life-span']?.begin?.slice(0, 4)
@@ -73,11 +77,11 @@ export default function ArtistAutofill({ name, current, onApply }: Props) {
     setError('')
     try {
       const profile = await fetchArtistProfile(hit.id, getLanguage())
-      const conflicts = profileConflicts(profile, current)
+      const conflicts = profileFields(profile, current)
       if (conflicts.length > 0) setPending({ profile, conflicts })
       else finish(profile, new Set())
-    } catch {
-      setError(t('Couldn\'t load the artist profile. Check your connection and try again.'))
+    } catch (e) {
+      setError(t('Couldn\'t load the artist profile: {error}', { error: errorText(e) }))
     } finally {
       setBusy(false)
     }
@@ -95,8 +99,8 @@ export default function ArtistAutofill({ name, current, onApply }: Props) {
       const exact = found.filter((h) => h.name.toLowerCase() === term.toLowerCase())
       if (exact.length === 1 && (exact[0].score ?? 0) >= 95) { setBusy(false); await load(exact[0]); return }
       setHits(found)
-    } catch {
-      setError(t('Couldn\'t reach MusicBrainz. Check your connection and try again.'))
+    } catch (e) {
+      setError(t('Couldn\'t search MusicBrainz: {error}', { error: errorText(e) }))
     } finally {
       setBusy(false)
     }

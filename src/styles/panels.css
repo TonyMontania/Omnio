@@ -870,3 +870,26 @@
 .merge-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; line-height: 1.4; }
 .merge-thumb { max-width: 100%; max-height: 140px; border-radius: var(--radius-sm); object-fit: cover; }
 @media (max-width: 520px) { .merge-options { grid-template-columns: 1fr; } }
+.merge-section + .merge-section { margin-top: 20px; }
+.merge-section-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft);
+  font-size: 13px; font-weight: 600; color: var(--text);
+}
+.merge-section-actions { display: flex; gap: 12px; font-weight: 400; font-size: 12px; }
+.merge-new { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 10px; align-items: start; }
+.merge-new .merge-label { margin-bottom: 0; }
+.merge-new-label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.merge-new-label input { width: auto; flex: none; margin: 0; }
+.merge-new-value { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.merge-new.off .merge-new-value { opacity: 0.45; }
+.merge-new.off .merge-new-label .merge-label { text-decoration: line-through; }
+.merge-same .merge-new { grid-template-columns: 18px minmax(122px, 182px) 1fr; }
+.merge-same .merge-label { text-decoration: none; }
+.merge-same-check { color: var(--text-faint); display: inline-flex; padding-top: 1px; }
+.merge-list.merge-same { gap: 8px; }
+@media (max-width: 520px) {
+  .merge-new { grid-template-columns: 1fr; gap: 4px; }
+  .merge-same .merge-new { grid-template-columns: 18px 1fr; }
+  .merge-same .merge-new-value { grid-column: 2; }
+}

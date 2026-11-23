@@ -14,6 +14,9 @@ export interface PatchConflict {
   label: string
   current: unknown
   incoming: unknown
+  /** new: the field is empty now · replace: it holds something else ·
+   *  same: it already holds this value. */
+  kind?: 'new' | 'replace' | 'same'
 }
 
 /** The form field a fetched generic `description` lands in. */
@@ -66,11 +69,11 @@ export function same(a: unknown, b: unknown): boolean {
 }
 
 /**
- * Fields the patch would change that already hold a different value on
- * the form. Empty fields, yes/no switches and source markers aren't
- * conflicts: they're filled in directly.
+ * Every field the fetched data brings, compared with the form: new (the
+ * field is empty), replace (it holds something else) or same. Yes/no
+ * switches and source markers aren't listed; they follow the fetch.
  */
-export function findPatchConflicts(patch: Partial<AnyItem>, current: AnyItem, cat: CategoryId): PatchConflict[] {
+export function describePatch(patch: Partial<AnyItem>, current: AnyItem, cat: CategoryId): PatchConflict[] {
   const out: PatchConflict[] = []
   for (const [k, incoming] of Object.entries(patch)) {
     const key = k as keyof AnyItem
@@ -80,10 +83,20 @@ export function findPatchConflicts(patch: Partial<AnyItem>, current: AnyItem, ca
     // A specific description key in the same patch wins over the generic one.
     if (key === 'description' && target !== 'description' && patch[target] !== undefined) continue
     const now = (current as unknown as Record<string, unknown>)[target]
-    if (isEmptyValue(now) || same(now, incoming)) continue
-    out.push({ key, label: t(LABELS[target] ?? LABELS[key] ?? String(key)), current: now, incoming })
+    const kind = isEmptyValue(now) ? 'new' : same(now, incoming) ? 'same' : 'replace'
+    out.push({ key, label: t(LABELS[target] ?? LABELS[key] ?? String(key)), current: now, incoming, kind })
   }
   return out
+}
+
+/** Only the fields that would replace something already filled in. */
+export function findPatchConflicts(patch: Partial<AnyItem>, current: AnyItem, cat: CategoryId): PatchConflict[] {
+  return describePatch(patch, current, cat).filter((c) => c.kind === 'replace')
+}
+
+/** new / replace / same for one value (images and other one-off fields). */
+export function fieldKind(current: unknown, incoming: unknown): NonNullable<PatchConflict['kind']> {
+  return isEmptyValue(current) ? 'new' : same(current, incoming) ? 'same' : 'replace'
 }
 
 /** The patch without the fields the user chose to keep. */

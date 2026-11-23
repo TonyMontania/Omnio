@@ -139,7 +139,7 @@ import BrokenAssetsModal from './components/BrokenAssetsModal'
 import WelcomeModal from './components/WelcomeModal'
 import { resetForm as resetFormImpl, loadItemIntoForm as loadItemIntoFormImpl, type FormSetters } from './editor/formActions'
 import { applyPatchFieldsToForm } from './editor/applyPatch'
-import { findPatchConflicts, withoutKept, type PatchConflict } from './editor/patchConflicts'
+import { describePatch, fieldKind, withoutKept, type PatchConflict } from './editor/patchConflicts'
 import MetadataMergeModal from './components/MetadataMergeModal'
 
 import './App.css'
@@ -1026,8 +1026,8 @@ function App() {
     if (path && isLocalAssetPath(path) && path !== current && path !== saved) window.ipcRenderer.invoke('image:delete', path)
   }
 
-  // Fields that already hold something different go through the merge
-  // dialog; everything else is filled in straight away.
+  // Everything the source brings is shown first: new fields, fields it
+  // would replace and fields that already match (MetadataMergeModal).
   const applyFetchedPatch = (
     patch: Partial<AnyItem>,
     coverPath?: string,
@@ -1036,11 +1036,11 @@ function App() {
     hints?: FetchHints,
   ) => {
     const current = buildItemFromForm(editingId ?? 'draft', 0)
-    const conflicts = findPatchConflicts(patch, current, activeCategory)
-    if (coverPath && cover && coverPath !== cover) conflicts.unshift({ key: 'cover', label: t('Cover'), current: cover, incoming: coverPath })
-    if (bannerPath && bannerImage && bannerPath !== bannerImage) conflicts.unshift({ key: 'bannerImage', label: t('Banner'), current: bannerImage, incoming: bannerPath })
-    if (conflicts.length === 0) { commitFetchedPatch(patch, coverPath, bannerPath, sourceLabel, hints); return }
-    setPendingMerge({ patch, coverPath, bannerPath, sourceLabel, hints, conflicts })
+    const fields = describePatch(patch, current, activeCategory)
+    if (bannerPath) fields.unshift({ key: 'bannerImage', label: t('Banner'), current: bannerImage, incoming: bannerPath, kind: fieldKind(bannerImage, bannerPath) })
+    if (coverPath) fields.unshift({ key: 'cover', label: t('Cover'), current: cover, incoming: coverPath, kind: fieldKind(cover, coverPath) })
+    if (fields.length === 0) { commitFetchedPatch(patch, coverPath, bannerPath, sourceLabel, hints); return }
+    setPendingMerge({ patch, coverPath, bannerPath, sourceLabel, hints, conflicts: fields })
   }
 
   const resolveMerge = (kept: Set<string> | null) => {

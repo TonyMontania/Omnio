@@ -23,3 +23,12 @@ describe('findPatchConflicts', () => {
     expect(withoutKept(patch, new Set(['devs']))).toEqual({ title: 'B' })
   })
 })
+
+describe('describePatch', () => {
+  it('lists every field the source brings, marked new, replace or same', async () => {
+    const { describePatch } = await import('./patchConflicts')
+    const current = game({ devs: ['Supergiant'], franchise: 'Hades', publishers: [] })
+    const fields = describePatch({ devs: ['Other'], franchise: 'Hades', publishers: ['Supergiant'], hasDlc: true } as Partial<AnyItem>, current, 'videojuegos')
+    expect(fields.map((f) => [f.key, f.kind])).toEqual([['devs', 'replace'], ['franchise', 'same'], ['publishers', 'new']])
+  })
+})
