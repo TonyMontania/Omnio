@@ -48,7 +48,7 @@ export default function SubItemsView({ title, entries, zoomGroup }: { title: str
         </div>
       </div>
       {view === 'grid' ? (
-        <div className="bundle-view-grid">
+        <div className="bundle-view-grid subitems-grid">
           {entries.map((e) => (
             <div key={e.id} className="bundle-view-card">
               <div className="bundle-view-cover">{cover(e)}</div>
