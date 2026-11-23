@@ -2849,6 +2849,7 @@ const es: Record<string, string> = {
   'No artist found with that name.': 'No se encontró ningún artista con ese nombre.',
   'Profile filled in. Review it and save.': 'Perfil completado. Revisalo y guardá.',
   'Nothing new to add.': 'No hay nada nuevo para agregar.',
+  'Request failed': 'La solicitud falló',
 }
 
 export default es

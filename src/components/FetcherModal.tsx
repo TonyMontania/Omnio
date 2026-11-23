@@ -66,7 +66,10 @@ export function FetcherModal<T>({
   const handleApply = async (hit: T) => {
     const meta = renderHit(hit)
     setApplyingKey(meta.key)
-    try { await onApply(hit) } finally { setApplyingKey(null) }
+    setError(null)
+    try { await onApply(hit) }
+    catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    finally { setApplyingKey(null) }
   }
 
   // No overlay-click dismiss on purpose — a stray outside click while

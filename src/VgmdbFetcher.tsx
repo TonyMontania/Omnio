@@ -106,7 +106,7 @@ export default function VgmdbFetcher({ initialQuery, onApply, onClose }: Props) 
 
   const apply = async (hit: SearchHit) => {
     const r = await window.ipcRenderer.invoke('vgmdb:album', hit.link)
-    if (!r?.ok) return
+    if (!r?.ok) throw new Error(r?.error ?? t('Request failed'))
     const d = r.data as AlbumDetails
 
     const albumTitle = d.name || d.names?.en || d.names?.ja || hit.titles?.en || hit.titles?.ja || ''

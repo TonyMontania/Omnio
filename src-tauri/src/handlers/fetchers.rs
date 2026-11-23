@@ -17,7 +17,7 @@
 
 #![allow(non_snake_case)]  // command args match renderer-side names (categoryId, dataUrl, etc.)
 
-use crate::net::{cached_search, get_http_client, proxy_json, ProxyJsonOptions, anidb_throttle, mb_throttle};
+use crate::net::{cached_search, describe_http_failure, describe_send_error, get_http_client, proxy_json, ProxyJsonOptions, anidb_throttle, mb_throttle};
 use crate::state::AppState;
 
 use reqwest::Method;
@@ -878,7 +878,7 @@ pub async fn steam_library(profileInput: String, state: State<'_, AppState>) -> 
     match client.get(&url).send().await {
         Ok(resp) => {
             if !resp.status().is_success() {
-                return Ok(err(format!("HTTP {}", resp.status().as_u16())));
+                return Ok(err(describe_http_failure("HTTP", resp).await));
             }
             match resp.text().await {
                 Ok(xml) => Ok(json!({ "ok": true, "xml": xml })),
@@ -1129,7 +1129,7 @@ pub async fn discogs_collection(
         }
         let resp = match req.send().await {
             Ok(r) => r,
-            Err(e) => return Ok(err(e.to_string())),
+            Err(e) => return Ok(err(describe_send_error(&url, &e))),
         };
         let status = resp.status().as_u16();
         if status == 401 {
@@ -1147,7 +1147,7 @@ pub async fn discogs_collection(
             continue;
         }
         if !resp.status().is_success() {
-            return Ok(err(format!("HTTP {status}")));
+            return Ok(err(describe_http_failure("HTTP", resp).await));
         }
         let j: Value = match resp.json().await {
             Ok(v) => v,
@@ -1204,11 +1204,11 @@ pub async fn lrclib_track(
         .send().await
     {
         Ok(r) => r,
-        Err(e) => return Ok(err(e.to_string())),
+        Err(e) => return Ok(err(describe_send_error(&url, &e))),
     };
     let status = resp.status().as_u16();
     if status == 404 { return Ok(err("No lyrics found on lrclib for this track.")); }
-    if !resp.status().is_success() { return Ok(err(format!("HTTP {status}"))); }
+    if !resp.status().is_success() { return Ok(err(describe_http_failure("HTTP", resp).await)); }
     let j: Value = match resp.json().await {
         Ok(v) => v,
         Err(e) => return Ok(err(e.to_string())),
@@ -1262,10 +1262,10 @@ pub async fn anidb_anime(client: String, aid: Value, state: State<'_, AppState>)
         .send().await
     {
         Ok(r) => r,
-        Err(e) => return Ok(err(e.to_string())),
+        Err(e) => return Ok(err(describe_send_error(&url, &e))),
     };
     if !resp.status().is_success() {
-        return Ok(err(format!("HTTP {}", resp.status().as_u16())));
+        return Ok(err(describe_http_failure("HTTP", resp).await));
     }
     // AniDB's HTTP API serves the anime XML gzip-compressed but
     // OMITS the Content-Encoding header, so reqwest's automatic
@@ -1352,10 +1352,10 @@ pub async fn anidb_download_titles(state: State<'_, AppState>) -> Result<Value, 
         .send().await
     {
         Ok(r) => r,
-        Err(e) => return Ok(err(e.to_string())),
+        Err(e) => return Ok(err(describe_send_error(ANIDB_TITLES_URL, &e))),
     };
     if !resp.status().is_success() {
-        return Ok(err(format!("HTTP {}", resp.status().as_u16())));
+        return Ok(err(describe_http_failure("HTTP", resp).await));
     }
     let bytes = match resp.bytes().await {
         Ok(b) => b,
@@ -1587,10 +1587,10 @@ pub async fn pcgw_save_paths(pageName: String, state: State<'_, AppState>) -> Re
     let client = get_http_client(&state);
     let resp = match client.get(&url).send().await {
         Ok(r) => r,
-        Err(e) => return Ok(err(e.to_string())),
+        Err(e) => return Ok(err(describe_send_error(&url, &e))),
     };
     if !resp.status().is_success() {
-        return Ok(err(format!("HTTP {}", resp.status().as_u16())));
+        return Ok(err(describe_http_failure("HTTP", resp).await));
     }
     let j: Value = match resp.json().await {
         Ok(v) => v,
@@ -1925,8 +1925,8 @@ pub async fn steam_achievements(appid: u32, language: String, state: State<'_, A
     let page = format!("https://steamcommunity.com/achievements/{appid}?l={lang}");
     let html = match client.get(&page).header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)").send().await {
         Ok(r) if r.status().is_success() => r.text().await.unwrap_or_default(),
-        Ok(r) => return Ok(err(format!("HTTP {}", r.status().as_u16()))),
-        Err(e) => return Ok(err(e.to_string())),
+        Ok(r) => return Ok(err(describe_http_failure("HTTP", r).await)),
+        Err(e) => return Ok(err(describe_send_error(&page, &e))),
     };
     let Some((mut list, served)) = parse_steam_achievements(&html, appid) else {
         return Ok(err("This game has no achievements on Steam."));
@@ -2005,7 +2005,7 @@ pub async fn steam_player_achievements(key: String, profile: String, appid: u32,
     );
     let resp = match client.get(&url).send().await {
         Ok(r) => r,
-        Err(e) => return Ok(err(e.to_string())),
+        Err(e) => return Ok(err(describe_send_error(&url, &e))),
     };
     let status = resp.status();
     let body: Value = resp.json().await.unwrap_or(Value::Null);
@@ -2042,7 +2042,7 @@ pub async fn ra_game_progress(user: String, key: String, game: u32, state: State
     );
     let resp = match client.get(&url).header("User-Agent", OMNIO_UA).send().await {
         Ok(r) => r,
-        Err(e) => return Ok(err(e.to_string())),
+        Err(e) => return Ok(err(describe_send_error(&url, &e))),
     };
     if resp.status() == reqwest::StatusCode::UNAUTHORIZED || resp.status() == reqwest::StatusCode::FORBIDDEN {
         return Ok(err("invalid-key"));

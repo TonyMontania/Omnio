@@ -212,7 +212,7 @@ export default function TmdbFetcher({ apiKey, initialQuery, kind, categoryId, on
 
   const apply = async (h: Hit) => {
     const r = await window.ipcRenderer.invoke('tmdb:details', apiKey, kind, h.id)
-    if (!r?.ok) return
+    if (!r?.ok) throw new Error(r?.error ?? t('Request failed'))
     const d = r.data as Details
 
     const title = (d as { title?: string; name?: string }).title || (d as { name?: string }).name || h.title || h.name || ''

@@ -103,7 +103,7 @@ export default function ComicVineFetcher({ apiKey, initialQuery, onApply, onClos
 
   const apply = async (hit: CvSearchHit) => {
     const r = await window.ipcRenderer.invoke('comicvine:volume', apiKey, hit.id)
-    if (!r?.ok) return
+    if (!r?.ok) throw new Error(r?.error ?? t('Request failed'))
     const v = r.data as CvVolume
 
     const coverUrl = v.image?.super_url || v.image?.screen_url || v.image?.medium_url

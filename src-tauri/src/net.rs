@@ -131,6 +131,97 @@ fn redact_url_for_log(url: &str) -> String {
     format!("{base}?{}", redacted.join("&"))
 }
 
+// -- Error text --------------------------------------------------------
+//
+// Metadata errors are shown to the user as they are: the status code with
+// its reason, which site answered and what the site said ("HTTP 503
+// Service Unavailable (musicbrainz.org): The server is overloaded"), or
+// why the request never got an answer (timeout, no connection, DNS).
+// URLs never appear in full: their query strings can hold API keys.
+
+fn host_of(url: &str) -> String {
+    reqwest::Url::parse(url).ok().and_then(|u| u.host_str().map(str::to_string)).unwrap_or_default()
+}
+
+fn collapse(s: &str, max: usize) -> String {
+    let flat = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    if flat.chars().count() > max { format!("{}…", flat.chars().take(max).collect::<String>()) } else { flat }
+}
+
+/// What the server said about the error, from a JSON body, an HTML
+/// page's title or plain text.
+pub fn error_detail(body: &[u8]) -> String {
+    let text = String::from_utf8_lossy(body);
+    let text = text.trim();
+    if text.is_empty() { return String::new(); }
+    if let Ok(v) = serde_json::from_str::<serde_json::Value>(text) {
+        let pick = |v: &serde_json::Value| -> Option<String> {
+            for k in ["message", "status_message", "error_description", "detail", "error", "title", "msg"] {
+                match v.get(k) {
+                    Some(serde_json::Value::String(s)) if !s.trim().is_empty() => return Some(s.clone()),
+                    Some(o @ serde_json::Value::Object(_)) => {
+                        if let Some(serde_json::Value::String(s)) = o.get("message") { return Some(s.clone()); }
+                    }
+                    _ => {}
+                }
+            }
+            None
+        };
+        if let Some(s) = pick(&v) { return collapse(&s, 300); }
+        if let Some(first) = v.get("errors").and_then(|e| e.get(0)) {
+            if let Some(s) = first.as_str().map(str::to_string).or_else(|| pick(first)) { return collapse(&s, 300); }
+        }
+        return String::new();
+    }
+    let lower = text.to_lowercase();
+    if lower.contains("<html") || lower.contains("<!doctype") {
+        if let (Some(a), Some(b)) = (lower.find("<title>"), lower.find("</title>")) {
+            if b > a + 7 { return collapse(&text[a + 7..b], 200); }
+        }
+        return String::new();
+    }
+    collapse(text, 300)
+}
+
+/// "HTTP 503 Service Unavailable (musicbrainz.org): what the site said".
+/// Starts with the prefix and the code so callers can still match on it.
+pub fn http_error_text(prefix: &str, url: &str, status: reqwest::StatusCode, body: &[u8]) -> String {
+    let mut out = format!("{prefix} {}", status.as_u16());
+    if let Some(reason) = status.canonical_reason() { out.push(' '); out.push_str(reason); }
+    let host = host_of(url);
+    if !host.is_empty() { out.push_str(&format!(" ({host})")); }
+    let detail = error_detail(body);
+    if !detail.is_empty() { out.push_str(": "); out.push_str(&detail); }
+    out
+}
+
+pub async fn describe_http_failure(prefix: &str, resp: reqwest::Response) -> String {
+    let status = resp.status();
+    let url = resp.url().to_string();
+    let body = resp.bytes().await.map(|b| b.to_vec()).unwrap_or_default();
+    http_error_text(prefix, &url, status, &body)
+}
+
+/// Why a request got no answer at all, without the URL.
+pub fn describe_send_error(url: &str, e: &reqwest::Error) -> String {
+    let host = host_of(url);
+    let what = if e.is_timeout() {
+        format!("Timed out waiting for {host}")
+    } else if e.is_connect() {
+        format!("Couldn't connect to {host}")
+    } else {
+        format!("Request to {host} failed")
+    };
+    let mut causes = Vec::new();
+    let mut src = std::error::Error::source(e);
+    while let Some(inner) = src {
+        let s = inner.to_string();
+        if !s.is_empty() && !causes.contains(&s) { causes.push(s); }
+        src = inner.source();
+    }
+    if causes.is_empty() { what } else { format!("{what}: {}", causes.join(": ")) }
+}
+
 pub async fn proxy_json(
     client: &Client,
     url: &str,
@@ -153,17 +244,13 @@ pub async fn proxy_json(
     }
 
     let resp = req.send().await.map_err(|e| {
-        let mut msg = e.to_string();
-        let mut src: Option<&(dyn std::error::Error + 'static)> = std::error::Error::source(&e);
-        if let Some(inner) = src.take() {
-            msg = format!("{msg} ({inner})");
-        }
+        let msg = describe_send_error(url, &e);
         eprintln!("[proxy_json] {} — {msg}", redact_url_for_log(url));
         msg
     })?;
 
     if !resp.status().is_success() {
-        return Err(format!("{} {}", opts.http_error_prefix, resp.status().as_u16()));
+        return Err(describe_http_failure(opts.http_error_prefix, resp).await);
     }
     let bytes = resp.bytes().await.map_err(|e| e.to_string())?;
     serde_json::from_slice::<Value>(&bytes).map_err(|e| format!("bad JSON: {e}"))
@@ -388,5 +475,25 @@ mod tests {
         // one gap. Allow slack for scheduler jitter.
         let elapsed = start.elapsed();
         assert!(elapsed >= 2 * gap, "elapsed={elapsed:?}");
+    }
+}
+
+#[cfg(test)]
+mod error_text_tests {
+    use super::{error_detail, http_error_text};
+    use reqwest::StatusCode;
+
+    #[test]
+    fn http_errors_say_code_reason_site_and_message() {
+        let t = http_error_text("HTTP", "https://api.themoviedb.org/3/search?api_key=SECRET", StatusCode::UNAUTHORIZED, br#"{"status_message":"Invalid API key: You must be granted a valid key."}"#);
+        assert_eq!(t, "HTTP 401 Unauthorized (api.themoviedb.org): Invalid API key: You must be granted a valid key.");
+        assert!(!t.contains("SECRET"));
+    }
+
+    #[test]
+    fn html_error_pages_give_their_title() {
+        assert_eq!(error_detail(b"<html><head><title>503 Service Temporarily Unavailable</title></head></html>"), "503 Service Temporarily Unavailable");
+        assert_eq!(error_detail(br#"{"errors":[{"message":"Rate limited"}]}"#), "Rate limited");
+        assert_eq!(error_detail(b""), "");
     }
 }

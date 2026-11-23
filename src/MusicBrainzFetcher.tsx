@@ -180,6 +180,7 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
   const [pendingRg, setPendingRg] = useState<ReleaseGroupHit | null>(null)
   const [editions, setEditions] = useState<EditionOption[] | null>(null)
   const [applyingEdition, setApplyingEdition] = useState<string | null>(null)
+  const [editionError, setEditionError] = useState('')
 
   const search = async (q: string): Promise<FetcherResult<ReleaseGroupHit>> => {
     const r = await window.ipcRenderer.invoke('mb:search', q)
@@ -210,7 +211,7 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
 
   const applyRelease = async (rg: ReleaseGroupHit, wantedReleaseId: string | undefined) => {
     const r = await window.ipcRenderer.invoke('mb:release-group-details', rg.id, wantedReleaseId)
-    if (!r?.ok) return
+    if (!r?.ok) throw new Error(r?.error ?? t('Request failed'))
     const rel = r.data as Release
     const releaseId = r.chosenReleaseId as string
 
@@ -264,7 +265,9 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
 
   const pickEdition = async (rg: ReleaseGroupHit, ed: EditionOption) => {
     setApplyingEdition(ed.id)
+    setEditionError('')
     try { await applyRelease(rg, ed.id) }
+    catch (e) { setEditionError(e instanceof Error ? e.message : String(e)) }
     finally { setApplyingEdition(null) }
   }
 
@@ -306,6 +309,7 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
               <p className="hint" style={{ marginTop: 0 }}>
                 {t('MusicBrainz has {editions} different releases of this album — different countries, formats (CD / vinyl / digital) and named editions (Deluxe, Limited, Reissue, Anniversary…), each with its own tracklist and cover. Pick the one that matches what you\'re tracking.', { editions: editions.length })}
               </p>
+              {editionError && <p className="hint" style={{ color: 'var(--danger)' }}>{editionError}</p>}
               <div className="mb-editions-grid">
                 {editions.map((ed) => {
                   const formats = Array.from(new Set((ed.media ?? []).map((m) => m.format).filter(Boolean))).join(' + ')
