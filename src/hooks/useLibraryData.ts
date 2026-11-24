@@ -110,6 +110,7 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
       setItems((list) => list.map((it) => renameItemAssets(it, swap)))
       setMusicArtists((list) => list.map((a) => renameArtistAssets(a, swap)))
       setCollections((list) => list.map((g) => renameCollectionAssets(g, swap)))
+      setArcadeGames((list) => list.map((g) => ({ ...g, cover: swap(g.cover), bannerImage: swap(g.bannerImage), logo: swap(g.logo) })))
       callbacks.current.onAssetsRenamed(swap)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps

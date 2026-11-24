@@ -48,7 +48,9 @@ export interface ArcadeGame {
   id: string
   title: string
   type: ArcadeGameType
-  logo?: string                         // data URL (inline) — small logo image
+  logo?: string                         // saved image path, or an inline data URL from older versions
+  cover?: string                        // box art, shown on the Arcade cards
+  bannerImage?: string                  // wide artwork across the top of the game page
   createdAt: number
   runs: Run[]
   // Grid tracker specifics. Only meaningful when type === 'grid'.

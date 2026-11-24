@@ -1,18 +1,37 @@
-// Top-level Arcade view. Grid-tracker games render as doopu-style mini
-// charts; score-log games as cards. The top bar (title, filters, search,
-// + Add game) is published through setPageMeta like the library pages.
-// A selected game routes to the detail view.
+// Top-level Arcade view, in two looks the user switches between: cards
+// with each game's cover, like the Games library (grid games show how
+// much of their board is cleared), or the doopu-style tables, with grid
+// games as mini charts and score logs as small cards. The top bar
+// (title, filters, search, + Add game) is published through setPageMeta
+// like the library pages. A selected game routes to the detail view.
 
 import { useEffect, useMemo, useState } from 'react'
 import type { ArcadeGame, Run } from '../types/arcade'
 import type { PluginPageMeta } from '../plugins/registry'
-import { ArcadeIcon } from '../icons'
+import { ArcadeIcon, GridIcon, ListIcon } from '../icons'
+import { assetSrc } from '../types'
 import ArcadeGameDetail from './ArcadeGameDetail'
 import ArcadeMiniGrid from './ArcadeMiniGrid'
 import NewGameModal from './NewGameModal'
 import { locale, plural, t } from '../i18n'
 
 type Filter = 'all' | 'grid' | 'score'
+type Look = 'cards' | 'tables'
+const LOOK_KEY = 'omnio.arcadeView'
+
+function readLook(): Look {
+  try { return localStorage.getItem(LOOK_KEY) === 'tables' ? 'tables' : 'cards' } catch { return 'cards' }
+}
+
+/** Cleared cells of a grid game's board, and how many it has. */
+function boardProgress(game: ArcadeGame): { cleared: number; total: number } {
+  const g = game.grid
+  if (!g) return { cleared: 0, total: 0 }
+  const done = new Set(game.runs.map((r) => `${r.character}||${r.difficulty}`))
+  let cleared = 0
+  for (const c of g.characters) for (const d of g.difficulties) if (done.has(`${c}||${d}`)) cleared++
+  return { cleared, total: g.characters.length * g.difficulties.length }
+}
 
 interface Props {
   games: ArcadeGame[]
@@ -23,6 +42,7 @@ interface Props {
   onAddRun: (gameId: string, run: Omit<Run, 'id'>) => void
   onRemoveRun: (gameId: string, runId: string) => void
   onUpdateRun: (gameId: string, runId: string, patch: Partial<Run>) => void
+  sgdbApiKey?: string
 }
 
 function bestScore(runs: Run[]): number | undefined {
@@ -32,7 +52,12 @@ function bestScore(runs: Run[]): number | undefined {
 }
 
 export default function ArcadeView(props: Props) {
-  const { games, setPageMeta, onCreate, onUpdate, onDelete, onAddRun, onRemoveRun, onUpdateRun } = props
+  const { games, setPageMeta, onCreate, onUpdate, onDelete, onAddRun, onRemoveRun, onUpdateRun, sgdbApiKey } = props
+  const [look, setLook] = useState<Look>(readLook)
+  const chooseLook = (v: Look) => {
+    setLook(v)
+    try { localStorage.setItem(LOOK_KEY, v) } catch { /* not remembered */ }
+  }
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [newOpen, setNewOpen] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
@@ -82,11 +107,17 @@ export default function ArcadeView(props: Props) {
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Search games')} aria-label={t('Search games')} />
             {search && <button type="button" aria-label={t('Clear search')} onClick={() => setSearch('')}>×</button>}
           </label>
+          <div className="seg" role="tablist" aria-label={t('View')}>
+            <button type="button" role="tab" aria-selected={look === 'cards'} className={look === 'cards' ? 'on' : ''} onClick={() => chooseLook('cards')} title={t('Cards')}><GridIcon size={14} /></button>
+            <button type="button" role="tab" aria-selected={look === 'tables'} className={look === 'tables' ? 'on' : ''} onClick={() => chooseLook('tables')} title={t('Tables')}><ListIcon size={14} /></button>
+          </div>
           <button type="button" className="add-btn" onClick={() => setNewOpen(true)}>{t('+ Add game')}</button>
         </div>
       ),
     })
-  }, [selected, games.length, gridCount, scoreCount, filter, search, setPageMeta])
+    // chooseLook only writes state and storage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, games.length, gridCount, scoreCount, filter, search, look, setPageMeta])
 
   if (selected) {
     return (
@@ -96,6 +127,7 @@ export default function ArcadeView(props: Props) {
         onAddRun={(run) => onAddRun(selected.id, run)}
         onRemoveRun={(rid) => onRemoveRun(selected.id, rid)}
         onUpdateRun={(rid, patch) => onUpdateRun(selected.id, rid, patch)}
+        sgdbApiKey={sgdbApiKey}
         onDelete={() => {
           if (!window.confirm(t('Delete "{title}" and its {runs} runs?', { title: selected.title, runs: selected.runs.length }))) return
           onDelete(selected.id)
@@ -118,7 +150,39 @@ export default function ArcadeView(props: Props) {
         <div className="arcade-empty"><p>{t('No games match this view.')}</p></div>
       )}
 
-      {chartGames.length > 0 && (
+      {look === 'cards' && !nothingShown && (
+        <div className="arcade-cards">
+          {[...chartGames, ...extraGames, ...scoreGames].sort((a, b) => a.createdAt - b.createdAt).map((g) => {
+            const pb = bestScore(g.runs)
+            const has1cc = g.runs.some((r) => r.flags.includes('1cc'))
+            const board = g.type === 'grid' ? boardProgress(g) : null
+            const art = g.cover || g.logo
+            const sub = board && board.total > 0
+              ? t('{cleared} / {total} cleared', { cleared: board.cleared, total: board.total })
+              : plural(g.runs.length, '{n} run', '{n} runs')
+            return (
+              <button key={g.id} type="button" className="arcade-card" onClick={() => setSelectedId(g.id)}>
+                <div className={g.cover ? 'arcade-card-art' : 'arcade-card-art no-cover'}>
+                  {art ? <img src={assetSrc(art)} alt="" loading="lazy" /> : <span>{(g.abbreviation || g.title).slice(0, 4)}</span>}
+                  <span className="arcade-card-badges">
+                    {has1cc && <span className="arcade-badge">1cc</span>}
+                    {g.section === 'extra' && <span className="arcade-badge muted">{t('Extra')}</span>}
+                  </span>
+                  {board && board.total > 0 && (
+                    <span className="arcade-card-progress" aria-hidden><span style={{ width: `${Math.round((board.cleared / board.total) * 100)}%` }} /></span>
+                  )}
+                </div>
+                <div className="arcade-card-title">{g.title || t('(untitled)')}</div>
+                <div className="arcade-card-sub">
+                  {sub}{pb !== undefined && ` · ${t('PB {pb}', { pb: pb.toLocaleString(locale()) })}`}
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {look === 'tables' && chartGames.length > 0 && (
         <section className="arcade-block">
           <h2 className="arcade-block-title">{t('Chart')}</h2>
           <div className="arcade-chart-flow">
@@ -129,7 +193,7 @@ export default function ArcadeView(props: Props) {
         </section>
       )}
 
-      {extraGames.length > 0 && (
+      {look === 'tables' && extraGames.length > 0 && (
         <section className="arcade-block">
           <h2 className="arcade-block-title">{t('Extra')}</h2>
           <div className="arcade-chart-flow">
@@ -140,7 +204,7 @@ export default function ArcadeView(props: Props) {
         </section>
       )}
 
-      {scoreGames.length > 0 && (
+      {look === 'tables' && scoreGames.length > 0 && (
         <section className="arcade-block">
           <h2 className="arcade-block-title">{t('Score logs')}</h2>
           <div className="arcade-score-flow">
@@ -164,7 +228,7 @@ export default function ArcadeView(props: Props) {
         </section>
       )}
 
-      {gridCount > 0 && filter !== 'score' && (
+      {look === 'tables' && gridCount > 0 && filter !== 'score' && (
         <div className="arcade-legend">
           <span className="arcade-legend-row"><span className="arcade-mini-cell cleared" />{' '}{t('Cleared')}</span>
           <span className="arcade-legend-row"><span className="arcade-mini-cell cleared is-1cc" /> 1cc</span>

@@ -1,6 +1,6 @@
-// Detail view for one arcade game, laid out like the library detail
-// pages: hero header (logo, chips, editable title, actions, quick stats)
-// and tabs. Grid games get Grid / Runs / Progression; score logs skip
+// Detail view for one arcade game, laid out like the Games pages: banner
+// with the logo over it, cover, chips, editable title, actions, quick
+// stats and tabs. Grid games get Grid / Runs / Progression; score logs skip
 // the grid.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -10,7 +10,9 @@ import ArcadeMiniGrid from './ArcadeMiniGrid'
 import GridEditor from './GridEditor'
 import ScoreChart from './ScoreChart'
 import { locale, t } from '../i18n'
-import { MoreIcon, TrashIcon } from '../icons'
+import { MoreIcon, PencilIcon, TrashIcon } from '../icons'
+import { assetSrc } from '../types'
+import ArcadeImagesModal from './ArcadeImagesModal'
 
 type Tab = 'grid' | 'runs' | 'progression'
 
@@ -21,6 +23,7 @@ interface Props {
   onRemoveRun: (runId: string) => void
   onUpdateRun: (runId: string, patch: Partial<Run>) => void
   onDelete: () => void
+  sgdbApiKey?: string
 }
 
 function bestScore(runs: Run[]): { score?: number; run?: Run } {
@@ -34,7 +37,14 @@ function bestScore(runs: Run[]): { score?: number; run?: Run } {
 }
 
 export default function ArcadeGameDetail(props: Props) {
-  const { game, onUpdate, onAddRun, onRemoveRun, onUpdateRun, onDelete } = props
+  const { game, onUpdate, onAddRun, onRemoveRun, onUpdateRun, onDelete, sgdbApiKey } = props
+  const [imagesOpen, setImagesOpen] = useState(false)
+  // The title wraps onto more lines instead of being cut off.
+  const fitTitle = (el: HTMLTextAreaElement | null) => {
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }
   const isGrid = game.type === 'grid'
   const pb = useMemo(() => bestScore(game.runs), [game.runs])
   const clears = useMemo(() => game.runs.filter((r) => r.flags.includes('1cc')).sort((a, b) => a.date.localeCompare(b.date)), [game.runs])
@@ -64,30 +74,38 @@ export default function ArcadeGameDetail(props: Props) {
 
   return (
     <div className="content-scroll arcade-detail">
-      <header className="hero arcade-hero">
-        <div className="hero-stage no-banner">
-          {game.logo && <img className="hero-bg" src={game.logo} alt="" aria-hidden />}
-          {game.logo
-            ? <img className="arcade-hero-logo zoomable" src={game.logo} alt={game.title} data-zoom-label={t('Logo')} />
-            : <span className="arcade-hero-abbr">{(game.abbreviation || game.title).slice(0, 6)}</span>}
+      <header className="hero item-hero arcade-hero">
+        <div className={`hero-stage${game.bannerImage ? '' : ' no-banner'}`}>
+          {(game.bannerImage || game.cover || game.logo) && <img className="hero-bg" src={assetSrc(game.bannerImage || game.cover || game.logo)} alt="" aria-hidden />}
+          {game.bannerImage && <img className="hero-banner zoomable" src={assetSrc(game.bannerImage)} alt="" data-zoom-label={t('Banner')} />}
+          {game.logo && <img className="hero-logo zoomable" src={assetSrc(game.logo)} alt={game.title} data-zoom-label={t('Logo')} />}
         </div>
         <div className="hero-body">
+          <div className="hero-cover poster">
+            {game.cover
+              ? <img className="zoomable" src={assetSrc(game.cover)} alt={game.title} data-zoom-label={t('Cover')} />
+              : <span className="arcade-hero-abbr">{(game.abbreviation || game.title).slice(0, 4)}</span>}
+          </div>
           <div className="hero-text">
             <div className="hero-chips">
               <span>{isGrid ? t('Grid') : t('Score log')}</span>
               {clears.length > 0 && <span>1cc</span>}
               {game.abbreviation && <span>{game.abbreviation}</span>}
             </div>
-            <input
+            <textarea
+              ref={fitTitle}
+              rows={1}
               className="arcade-title-input"
               value={game.title}
-              onChange={(e) => onUpdate({ title: e.target.value })}
+              onChange={(e) => { onUpdate({ title: e.target.value.replace(/\n/g, ' ') }); fitTitle(e.target) }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
               placeholder={t('Game title')}
               aria-label={t('Game title')}
               title={t('Click to rename')}
             />
           </div>
           <div className="hero-actions">
+            <button type="button" className="secondary-btn compact" onClick={() => setImagesOpen(true)}><PencilIcon size={13} />{t('Images')}</button>
             {isGrid && (
               <button type="button" className="add-btn" onClick={() => { setTab('grid'); setEditingAxes((v) => !v) }}>
                 {editingAxes ? t('✓ Done') : t('✎ Edit axes')}
@@ -135,6 +153,7 @@ export default function ArcadeGameDetail(props: Props) {
         {tab === 'runs' && <ArcadeRunEditor game={game} onAdd={onAddRun} onRemove={onRemoveRun} onUpdate={onUpdateRun} />}
         {tab === 'progression' && hasScores && <ScoreChart runs={game.runs} />}
       </div>
+      {imagesOpen && <ArcadeImagesModal game={game} sgdbApiKey={sgdbApiKey} onUpdate={onUpdate} onClose={() => setImagesOpen(false)} />}
     </div>
   )
 }

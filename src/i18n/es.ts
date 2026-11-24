@@ -2870,6 +2870,14 @@ const es: Record<string, string> = {
   'Cover {n}': 'Portada {n}',
   '{title} — EP ({year})': '{title} — EP ({year})',
   'EP': 'EP',
+  'Cards': 'Tarjetas',
+  'Tables': 'Tablas',
+  '{cleared} / {total} cleared': '{cleared} / {total} superadas',
+  '{n} run': '{n} partida',
+  '{n} runs': '{n} partidas',
+  'PB {pb}': 'PB {pb}',
+  'Extra': 'Extra',
+  'Logo': 'Logo',
 }
 
 export default es

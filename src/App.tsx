@@ -2274,6 +2274,7 @@ function App() {
                 onAddRun={(gid, run) => setArcadeGames((prev) => prev.map((g) => g.id === gid ? { ...g, runs: [...g.runs, { ...run, id: crypto.randomUUID() }] } : g))}
                 onRemoveRun={(gid, rid) => setArcadeGames((prev) => prev.map((g) => g.id === gid ? { ...g, runs: g.runs.filter((r) => r.id !== rid) } : g))}
                 onUpdateRun={(gid, rid, patch) => setArcadeGames((prev) => prev.map((g) => g.id === gid ? { ...g, runs: g.runs.map((r) => r.id === rid ? { ...r, ...patch } : r) } : g))}
+                sgdbApiKey={settings.sgdbApiKey}
               />
             </Suspense>
           )}

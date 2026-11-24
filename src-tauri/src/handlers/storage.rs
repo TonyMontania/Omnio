@@ -72,6 +72,8 @@ pub enum RenameAllResult {
 // file), so both sides must edit together.
 const SCALAR_ASSET_FIELDS: &[&str] = &[
     "cover", "bannerImage", "bannerImage2", "logoImage", "photo",
+    // Arcade games keep their logo under `logo`.
+    "logo",
 ];
 
 // (top-level array key, sub-key holding the asset path).
@@ -337,13 +339,13 @@ async fn collect_referenced_assets() -> Result<HashSet<String>, String> {
     let mut refs: HashSet<String> = HashSet::new();
     let data_dir = &paths::get().data_dir;
 
-    // Same set of JSONs the TS scanner reads: every per-category
-    // shard, collections, artists. Settings / customOrders / arcadeGames
-    // don't carry asset paths.
+    // Every per-category shard, collections, artists and arcade games
+    // (cover, banner, logo). Settings / customOrders carry no asset paths.
     let mut names: Vec<String> =
         paths::CATEGORY_IDS.iter().map(|c| paths::file_for_category(c)).collect();
     names.push("collections.json".into());
     names.push("artists.json".into());
+    names.push("arcadeGames.json".into());
 
     for name in names {
         let p = data_dir.join(&name);

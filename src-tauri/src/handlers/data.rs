@@ -426,6 +426,13 @@ pub async fn rename_all_assets(payload: &mut Map<String, Value>) -> Vec<Rewrite>
             }
         }
     }
+    if let Some(games) = payload.get_mut("arcadeGames").and_then(|v| v.as_array_mut()) {
+        for g in games {
+            if let Some(obj) = g.as_object_mut() {
+                rename_arcade_assets(obj, lang, &mut rewrites).await;
+            }
+        }
+    }
     let moves: Vec<(String, String)> = rewrites.iter().map(|r| (r.from.clone(), r.to.clone())).collect();
     asset_layout::record_moves(&moves).await;
     rewrites
@@ -515,6 +522,18 @@ async fn rename_group_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &
     }
     let owner = Owner { cat: "groups", name: &name, lang };
     place_scalar(g, "cover", owner.dir("cover"), &format!("{name} cover"), rewrites).await;
+}
+
+async fn rename_arcade_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
+    let title = sanitize_asset_name(g.get("title").and_then(|v| v.as_str()).unwrap_or(""));
+    if title.is_empty() {
+        return;
+    }
+    let owner = Owner { cat: "arcade", name: &title, lang };
+    place_scalar(g, "cover", owner.dir("cover"), &format!("{title} cover"), rewrites).await;
+    place_scalar(g, "bannerImage", owner.dir("banner"), &format!("{title} banner"), rewrites).await;
+    // Older logos are inline data URLs and stay that way; saved files move.
+    place_scalar(g, "logo", owner.dir("logo"), &format!("{title} logo"), rewrites).await;
 }
 
 async fn place_scalar(

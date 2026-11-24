@@ -52,6 +52,7 @@ pub fn library_folder(cat: &str, lang: Lang) -> Option<&'static str> {
         "visual_novels" => ("Visual Novels", "Novelas visuales"),
         "artists" => ("Artists", "Artistas"),
         "groups" => ("Groups", "Grupos"),
+        "arcade" => ("Arcade", "Arcade"),
         _ => return None,
     };
     Some(if lang == Lang::Es { es } else { en })

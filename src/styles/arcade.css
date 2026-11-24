@@ -199,20 +199,15 @@
 .arcade-template-list .picker-title { font-weight: 600; font-size: 13.5px; font-family: var(--font-mono); }
 .arcade-template-list .picker-desc  { font-size: 12px; color: var(--text-dim); }
 
-/* ---- Detail view: hero header (styles/hero.css) with the logo on the
-   stage instead of a cover. ---- */
+/* ---- Detail view: the item hero from styles/hero.css (banner, logo,
+   cover); without a cover the abbreviation fills the cover slot. ---- */
 
-.arcade-hero .hero-stage { height: clamp(140px, 22vh, 220px); display: flex; align-items: center; justify-content: center; }
-.arcade-hero-logo {
-  position: relative; z-index: 1; max-width: min(60%, 520px); max-height: 75%; object-fit: contain;
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .55));
-}
 .arcade-hero-abbr {
-  position: relative; z-index: 1; font-family: var(--font-display); font-size: 44px; font-weight: 700;
-  letter-spacing: .06em; color: var(--text-faint);
+  font-family: var(--font-display); font-size: 26px; font-weight: 700;
+  letter-spacing: .06em; color: var(--text-faint); text-align: center; padding: 8px;
 }
-.arcade-hero .hero-body { margin-top: 16px; padding: 0 4px; align-items: center; }
 .arcade-title-input {
+  display: block; resize: none; overflow: hidden; line-height: 1.15;
   width: 100%; margin: 0; padding: 2px 6px; margin-left: -6px; box-sizing: border-box;
   background: transparent; border: 1px solid transparent; border-radius: 6px;
   font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); font-weight: 600; color: var(--text);
@@ -425,3 +420,50 @@
   white-space: nowrap; pointer-events: none;
 }
 .arcade-chart-tip b { color: var(--text); font-family: var(--font-mono); font-size: 13px; }
+
+/* ---- Cards look: each game's cover, like the Games library ---- */
+
+.arcade-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.arcade-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 0; text-align: left;
+  background: none; border: 0; color: var(--text); font: inherit; cursor: pointer;
+}
+.arcade-card-art {
+  position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border-soft);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .14s, border-color .14s;
+}
+.arcade-card:hover .arcade-card-art { transform: translateY(-2px); border-color: var(--border); }
+.arcade-card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Only a logo: shown whole, centered. */
+.arcade-card-art.no-cover img { object-fit: contain; padding: 16px; box-sizing: border-box; }
+.arcade-card-art > span:first-child:not(.arcade-card-badges) {
+  font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: .06em; color: var(--text-faint);
+}
+.arcade-card-badges { position: absolute; left: 8px; top: 8px; display: flex; gap: 4px; }
+.arcade-card-badges .arcade-badge { position: static; }
+.arcade-badge.muted { background: var(--surface); color: var(--text-dim); border: 1px solid var(--border-soft); }
+.arcade-card-progress {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; height: 4px; border-radius: 2px;
+  background: rgba(0, 0, 0, .45); overflow: hidden;
+}
+.arcade-card-progress > span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.arcade-card-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; margin-top: 4px; }
+.arcade-card-sub { font-size: 12px; color: var(--text-dim); }
+
+/* ---- Images dialog ---- */
+
+.arcade-images-modal { width: min(560px, calc(100vw - 32px)); }
+.arcade-image-row { display: flex; gap: 14px; align-items: center; padding: 10px 0; }
+.arcade-image-row + .arcade-image-row { border-top: 1px solid var(--border-soft); }
+.arcade-image-preview {
+  flex: none; width: 72px; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border-soft);
+  display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-faint);
+}
+.arcade-image-row.banner .arcade-image-preview { width: 128px; aspect-ratio: 96 / 31; }
+.arcade-image-row.logo .arcade-image-preview { width: 128px; aspect-ratio: 16 / 9; }
+.arcade-image-preview img { width: 100%; height: 100%; object-fit: cover; }
+.arcade-image-row.logo .arcade-image-preview img { object-fit: contain; }
+.arcade-image-label { font-weight: 600; font-size: 13px; margin-bottom: 6px; }

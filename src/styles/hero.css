@@ -86,7 +86,7 @@
 .hero-cover.square { width: 176px; aspect-ratio: 1; }
 .hero-cover img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: -webkit-optimize-contrast; }
 .item-hero .hero-body { margin-top: -96px; }
-.hero-text { flex: 1; }
+.hero-text { flex: 1; min-width: 0; }
 .hero-subtitle { margin: 0; font-size: 13px; color: var(--text-faint); }
 .hero-actions { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; flex-shrink: 0; }
 .hero-actions .add-btn { height: 32px; padding: 0 14px; }
