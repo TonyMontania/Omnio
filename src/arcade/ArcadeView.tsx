@@ -214,7 +214,7 @@ export default function ArcadeView(props: Props) {
               return (
                 <button key={g.id} type="button" className="arcade-score-card" onClick={() => setSelectedId(g.id)}>
                   <div className="arcade-score-art">
-                    {g.logo ? <img src={g.logo} alt="" /> : <span>{(g.abbreviation || g.title).slice(0, 3)}</span>}
+                    {g.logo ? <img src={assetSrc(g.logo)} alt="" /> : <span>{(g.abbreviation || g.title).slice(0, 3)}</span>}
                     {has1cc && <span className="arcade-badge">1cc</span>}
                   </div>
                   <div className="arcade-score-title">{g.title || t('(untitled)')}</div>

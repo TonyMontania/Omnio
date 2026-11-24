@@ -12,6 +12,7 @@ const es: Record<string, string> = {
   'Western Comics': 'Cómics Occidentales',
   'book': 'libro',
   'game': 'juego',
+  'games': 'juegos',
   'movie': 'película',
   'music': 'música',
   'visual novel': 'novela visual',

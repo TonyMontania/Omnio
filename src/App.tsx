@@ -2012,6 +2012,7 @@ function App() {
           collections={collections}
           enabledCategories={settings.enabledCategories}
           arcadeEnabled={settings.arcadeEnabled}
+          arcadeCount={arcadeGames.length}
           active={
             specialView === 'home' ? { kind: 'home' } :
             specialView === 'calendar' ? { kind: 'special', id: 'calendar' } :

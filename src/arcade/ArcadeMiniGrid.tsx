@@ -8,6 +8,7 @@
 import { useMemo } from 'react'
 import type { ArcadeGame, Run, RunFlag } from '../types/arcade'
 import { t } from '../i18n'
+import { assetSrc } from '../types'
 
 interface CellState {
   cleared: boolean
@@ -67,7 +68,7 @@ export default function ArcadeMiniGrid({ game, onOpen, onCellClick }: Props) {
         <button type="button" className="arcade-mini-header" onClick={onOpen}>
           <div className="arcade-mini-logo-box">
             {game.logo
-              ? <img className="arcade-mini-logo" src={game.logo} alt="" />
+              ? <img className="arcade-mini-logo" src={assetSrc(game.logo)} alt="" />
               : <span className="arcade-mini-logo-fallback">{abbr.slice(0, 2)}</span>}
           </div>
           <span className="arcade-mini-abbr">{abbr}</span>
@@ -81,7 +82,7 @@ export default function ArcadeMiniGrid({ game, onOpen, onCellClick }: Props) {
     <div className="arcade-mini-card">
       <button type="button" className="arcade-mini-header" onClick={onOpen} title={game.title}>
         {game.logo
-          ? <img className="arcade-mini-logo" src={game.logo} alt={abbr} />
+          ? <img className="arcade-mini-logo" src={assetSrc(game.logo)} alt={abbr} />
           : <span className="arcade-mini-abbr-only">◆ {abbr}</span>}
         {game.logo && <span className="arcade-mini-abbr">{abbr}</span>}
       </button>

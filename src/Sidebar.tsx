@@ -37,6 +37,7 @@ interface Props {
   collections: Collection[]
   enabledCategories?: string[]
   arcadeEnabled?: boolean
+  arcadeCount?: number
   active: SidebarView
   collapsed: boolean
   onToggleCollapsed: () => void
@@ -67,7 +68,7 @@ function isActiveSpecial(active: SidebarView, id: 'calendar' | 'stats' | 'settin
 
 export default function Sidebar(props: Props) {
   const {
-    items, enabledCategories, arcadeEnabled, active, collapsed, onToggleCollapsed,
+    items, enabledCategories, arcadeEnabled, arcadeCount, active, collapsed, onToggleCollapsed,
     onOpenHome, onOpenLibrary, onOpenCalendar, onOpenStats, onOpenSettings, onOpenSearch, onOpenQuickAdd, onOpenRandomizer, onOpenArcade,
     onOpenPlaylists,
     onDropItemOnLibrary,
@@ -190,6 +191,7 @@ export default function Sidebar(props: Props) {
                 </svg>
               </span>
               <span className="sidebar-label">{t('Arcade')}</span>
+              {!collapsed && arcadeCount != null && <span className="sidebar-count">{arcadeCount}</span>}
             </button>
           )}
           {extraCats.map((c) => {
