@@ -2849,7 +2849,7 @@ const es: Record<string, string> = {
   'None': 'Ninguno',
   'Organize files': 'Ordenar archivos',
   'Puts every image and file in': 'Pone cada imagen y archivo en',
-  'assets/[library]/[type]/[title]/': 'assets/[biblioteca]/[tipo]/[título]/',
+  'assets/[library]/[title]/[type]/': 'assets/[biblioteca]/[título]/[tipo]/',
   'with folder names in the interface language, and names each file after its title. Saving already does this; use it to tidy everything at once.': 'con los nombres de carpeta en el idioma de la interfaz, y nombra cada archivo según su título. Guardar ya lo hace; usalo para ordenar todo de una vez.',
   'Every file is already in its folder': 'Cada archivo ya está en su carpeta',
   'Moved {n} file': 'Se movió {n} archivo',

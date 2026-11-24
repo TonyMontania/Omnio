@@ -94,7 +94,7 @@ export default function MaintenanceSettings({ setSettings, setItems, setCollecti
         <div className="maintenance-row">
           <div className="maintenance-row-info">
             <h4>{t('Organize files')}</h4>
-            <p>{t('Puts every image and file in')}{' '}<code>{t('assets/[library]/[type]/[title]/')}</code>{' '}{t('with folder names in the interface language, and names each file after its title. Saving already does this; use it to tidy everything at once.')}</p>
+            <p>{t('Puts every image and file in')}{' '}<code>{t('assets/[library]/[title]/[type]/')}</code>{' '}{t('with folder names in the interface language, and names each file after its title. Saving already does this; use it to tidy everything at once.')}</p>
           </div>
           <button type="button" className="secondary-btn" onClick={async () => {
             const r = await window.ipcRenderer.invoke('storage:rename-all-assets') as { ok: boolean; renamed?: number; rewrites?: { from: string; to: string }[]; error?: string }

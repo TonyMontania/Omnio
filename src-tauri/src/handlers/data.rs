@@ -395,7 +395,7 @@ async fn rotate_snapshots() {
 // -- Title-based asset names, one folder per owner ------------------
 //
 // Runs before every write: moves every stored image and file to
-// assets/<Library>/<Kind>/<Owner>/ (asset_layout.rs, named in the
+// assets/<Library>/<Owner>/<Kind>/ (asset_layout.rs, named in the
 // interface language) and renames images to match the current item /
 // artist / group title. Returns the moves so the renderer can update its
 // in-memory state without a reload.

@@ -113,7 +113,7 @@ export default function ImageUploadGuide({ onClose }: Props) {
           ))}
 
           <p className="hint" style={{ marginTop: 16 }}>
-            {t('Assets live under')}{' '}<code>{t('assets/[library]/[type]/[title]/')}</code>{' '}{t('in folders named in the interface language, and are moved and renamed on every save so browsing the folder in Explorer / Finder reads meaningfully. The')}{' '}<b>{t('Clean orphan assets')}</b>{' '}{t('button (under Maintenance) reclaims disk from files no item points at anymore.')}
+            {t('Assets live under')}{' '}<code>{t('assets/[library]/[title]/[type]/')}</code>{' '}{t('in folders named in the interface language, and are moved and renamed on every save so browsing the folder in Explorer / Finder reads meaningfully. The')}{' '}<b>{t('Clean orphan assets')}</b>{' '}{t('button (under Maintenance) reclaims disk from files no item points at anymore.')}
           </p>
         </div>
         <div className="modal-footer">

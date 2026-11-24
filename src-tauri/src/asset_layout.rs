@@ -1,8 +1,8 @@
 // Where each image and file of the library lives on disk:
 //
-//   assets/<Library>/<Kind>/<Owner>/<file>
-//   assets/Juegos/Portadas/A Hat in Time/A Hat in Time cover.png
-//   assets/Games/DLC/A Hat in Time/Seal the Deal cover.png
+//   assets/<Library>/<Owner>/<Kind>/<file>
+//   assets/Juegos/A Hat in Time/Portadas/A Hat in Time cover.png
+//   assets/Games/A Hat in Time/DLC/Seal the Deal cover.png
 //
 // Library and kind folders are named in the interface language, so
 // switching the language moves everything to the matching names on the
@@ -77,7 +77,7 @@ pub fn kind_folder(kind: &str, lang: Lang) -> &'static str {
     if lang == Lang::Es { es } else { en }
 }
 
-/// "<Library>/<Kind>/<Owner>" for one file, or None when the library is
+/// "<Library>/<Owner>/<Kind>" for one file, or None when the library is
 /// unknown or the owner has no usable name.
 pub fn target_dir(cat: &str, kind: &str, owner: &str, lang: Lang) -> Option<String> {
     let lib = library_folder(cat, lang)?;
@@ -85,7 +85,7 @@ pub fn target_dir(cat: &str, kind: &str, owner: &str, lang: Lang) -> Option<Stri
     if owner.is_empty() {
         return None;
     }
-    Some(format!("{lib}/{}/{owner}", kind_folder(kind, lang)))
+    Some(format!("{lib}/{owner}/{}", kind_folder(kind, lang)))
 }
 
 fn split_rel(rel: &str) -> (&str, &str) {
@@ -293,9 +293,9 @@ mod tests {
 
     #[test]
     fn folders_follow_the_language() {
-        assert_eq!(target_dir("videojuegos", "cover", "A Hat in Time", Lang::Es).as_deref(), Some("Juegos/Portadas/A Hat in Time"));
-        assert_eq!(target_dir("videojuegos", "dlc", "A Hat in Time", Lang::En).as_deref(), Some("Games/DLC/A Hat in Time"));
-        assert_eq!(target_dir("artists", "photo", "Metallica", Lang::Es).as_deref(), Some("Artistas/Fotos/Metallica"));
+        assert_eq!(target_dir("videojuegos", "cover", "A Hat in Time", Lang::Es).as_deref(), Some("Juegos/A Hat in Time/Portadas"));
+        assert_eq!(target_dir("videojuegos", "dlc", "A Hat in Time", Lang::En).as_deref(), Some("Games/A Hat in Time/DLC"));
+        assert_eq!(target_dir("artists", "photo", "Metallica", Lang::Es).as_deref(), Some("Artistas/Metallica/Fotos"));
         assert_eq!(target_dir("plugin-thing", "cover", "X", Lang::En), None);
         assert_eq!(target_dir("musica", "cover", "  ", Lang::En), None);
     }
@@ -312,10 +312,10 @@ mod tests {
         // Staging file → Spanish layout, renamed to the wanted name.
         let es = target_dir("videojuegos", "cover", "A Hat in Time", Lang::Es).unwrap();
         let moved = place("games/cover/other.png", &es, Some("A Hat in Time cover")).await.unwrap();
-        assert_eq!(moved, "Juegos/Portadas/A Hat in Time/A Hat in Time cover.png");
+        assert_eq!(moved, "Juegos/A Hat in Time/Portadas/A Hat in Time cover.png");
         // A second file with the same wanted name gets " 2".
         let second = place("games/cover/A Hat in Time cover.png", &es, Some("A Hat in Time cover")).await.unwrap();
-        assert_eq!(second, "Juegos/Portadas/A Hat in Time/A Hat in Time cover 2.png");
+        assert_eq!(second, "Juegos/A Hat in Time/Portadas/A Hat in Time cover 2.png");
         // The emptied staging folder is gone.
         assert!(!assets.join("games/cover").exists());
         // Already in place: nothing to do.
@@ -324,10 +324,10 @@ mod tests {
         // Switching to English moves it again.
         let en = target_dir("videojuegos", "cover", "A Hat in Time", Lang::En).unwrap();
         let back = place(&moved, &en, Some("A Hat in Time cover")).await.unwrap();
-        assert_eq!(back, "Games/Covers/A Hat in Time/A Hat in Time cover.png");
+        assert_eq!(back, "Games/A Hat in Time/Covers/A Hat in Time cover.png");
         assert!(assets.join(&back).exists());
         // Missing files are left alone.
-        assert_eq!(place("Games/Covers/Nope/x.png", &en, None).await, None);
+        assert_eq!(place("Games/Nope/Covers/x.png", &en, None).await, None);
 
         // A path from before the moves still finds the file.
         record_moves(&[("games/cover/other.png".into(), moved.clone()), (moved.clone(), back.clone())]).await;

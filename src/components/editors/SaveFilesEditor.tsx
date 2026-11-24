@@ -1,6 +1,6 @@
 // Save file backup for a Game. Users upload arbitrary files (.sav, .dat,
 // .zip, whatever) that end up in the game's own saves folder
-// (asset_layout.rs: assets/<Library>/<Saves>/<title>/).
+// (asset_layout.rs: assets/<Library>/<title>/<Saves>/).
 // Uploads accumulate over time — the note per entry ("post-final boss",
 // "NG+") is what makes many saves for the same game readable.
 
