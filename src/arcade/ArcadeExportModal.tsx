@@ -17,6 +17,7 @@ interface Options {
   extra: boolean
   easy: boolean
   legend: boolean
+  short: boolean
 }
 
 const OPT_KEY = 'omnio.arcadeExport'
@@ -30,13 +31,13 @@ const INK = '#222222'
 const LINE = '#8a8a8a'
 
 function readOptions(): Options {
-  const base: Options = { transparent: true, extra: true, easy: false, legend: true }
+  const base: Options = { transparent: true, extra: true, easy: false, legend: true, short: false }
   try { return { ...base, ...JSON.parse(localStorage.getItem(OPT_KEY) ?? '{}') } } catch { return base }
 }
 
 const isEasy = (row: string) => /^easy\b/i.test(row)
 
-interface Block { game: ArcadeGame; rows: string[]; labelW: number; w: number; h: number }
+interface Block { game: ArcadeGame; rows: string[]; rowLabels: string[]; labelW: number; w: number; h: number }
 
 function blockFor(ctx: CanvasRenderingContext2D, game: ArcadeGame, opts: Options): Block | null {
   const g = game.grid
@@ -44,10 +45,11 @@ function blockFor(ctx: CanvasRenderingContext2D, game: ArcadeGame, opts: Options
   const rows = g.difficulties.filter((d) => (opts.easy || !isEasy(d)) && g.characters.some((c) => !cellView(game, c, d).off))
   if (rows.length === 0) return null
   ctx.font = `10px ${FONT}`
-  const labelW = Math.ceil(Math.max(...rows.map((r) => ctx.measureText(shortDifficulty(r)).width))) + 6
+  const rowLabels = rows.map((r) => (opts.short ? shortDifficulty(r) : r))
+  const labelW = Math.ceil(Math.max(...rowLabels.map((r) => ctx.measureText(r).width))) + 6
   const titleW = Math.ceil(ctx.measureText(game.abbreviation || game.title).width) + 12
   const w = Math.max(labelW + g.characters.length * CELL, titleW)
-  return { game, rows, labelW, w, h: HEAD + rows.length * CELL + CODES }
+  return { game, rows, rowLabels, labelW, w, h: HEAD + rows.length * CELL + CODES }
 }
 
 /** Places blocks left to right, wrapping at `maxW`. Returns positions and the total height. */
@@ -99,7 +101,7 @@ function drawBlock(ctx: CanvasRenderingContext2D, { b, x, y }: { b: Block; x: nu
     ctx.fillStyle = INK
     ctx.textAlign = 'right'
     ctx.font = `10px ${FONT}`
-    ctx.fillText(shortDifficulty(d), x + labelW - 4, cy + CELL / 2)
+    ctx.fillText(b.rowLabels[ri], x + labelW - 4, cy + CELL / 2)
     g.characters.forEach((c, ci) => drawCell(ctx, game, c, d, x + labelW + ci * CELL, cy))
   })
   const labels = columnLabels(game)
@@ -224,6 +226,7 @@ export default function ArcadeExportModal({ games, onClose }: Props) {
             {box('extra', t('Show Extra games'))}
             {box('easy', t('Show Easy rows'))}
             {box('legend', t('Show the legend'))}
+            {box('short', t('Short row names (X, L, H, N)'))}
           </div>
           <div className={`arcade-export-preview${opts.transparent ? ' checker' : ''}`}>
             {url ? <img src={url} alt={t('Chart preview')} /> : <p className="hint">{t('Drawing…')}</p>}

@@ -5,6 +5,7 @@
 
 import type { ArcadeGame, Run, RunFlag } from '../types/arcade'
 import { cellKey } from '../types/arcade'
+import { touhouRelease } from './touhouTemplates'
 
 export interface CellView {
   off: boolean
@@ -145,4 +146,30 @@ export function columnLabels(game: ArcadeGame): ColumnLabels {
     i = j
   }
   return { top, groups }
+}
+
+export const isEasyRow = (row: string) => row.trim().toLowerCase().split(' ')[0] === 'easy'
+
+/** Number in the series as a sortable value ("12.5" → 12.5). */
+function numberOf(g: ArcadeGame): number | undefined {
+  const n = parseFloat((g.number ?? touhouRelease(g).number ?? '').replace(',', '.'))
+  return Number.isFinite(n) ? n : undefined
+}
+
+export type ArcadeSort = 'number' | 'release' | 'title' | 'added'
+
+/** Games in the chosen order; games missing the value go last, by when they were added. */
+export function sortGames(games: ArcadeGame[], sort: ArcadeSort): ArcadeGame[] {
+  const added = (a: ArcadeGame, b: ArcadeGame) => a.createdAt - b.createdAt
+  const date = (g: ArcadeGame) => g.releaseDate || touhouRelease(g).releaseDate || undefined
+  const missingLast = <T,>(x: T | undefined, y: T | undefined, cmp: (a: T, b: T) => number) =>
+    x === undefined ? (y === undefined ? 0 : 1) : y === undefined ? -1 : cmp(x, y)
+  return [...games].sort((a, b) => {
+    switch (sort) {
+      case 'number': return missingLast(numberOf(a), numberOf(b), (x, y) => x - y) || missingLast(date(a), date(b), (x, y) => x.localeCompare(y)) || added(a, b)
+      case 'release': return missingLast(date(a), date(b), (x, y) => x.localeCompare(y)) || missingLast(numberOf(a), numberOf(b), (x, y) => x - y) || added(a, b)
+      case 'title': return a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })
+      default: return added(a, b)
+    }
+  })
 }

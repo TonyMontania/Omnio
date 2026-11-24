@@ -2922,6 +2922,19 @@ const es: Record<string, string> = {
   '{n} bombs': '{n} bombas',
   '{n} miss': '{n} fallo',
   '{n} misses': '{n} fallos',
+  'Blank: not in that game': 'En blanco: no existe en ese juego',
+  'Cells': 'Casilleros',
+  'Click a cell to mark it.': 'Tocá un casillero para marcarlo.',
+  'Final A / Final B route': 'Ruta Final A / Final B',
+  'Number in the series': 'Número en la saga',
+  'Open game': 'Abrir juego',
+  'Order': 'Orden',
+  'Remove the {n} run in this cell?': '¿Borrar la partida de este casillero?',
+  'Remove the {n} runs in this cell?': '¿Borrar las {n} partidas de este casillero?',
+  'Rows': 'Filas',
+  'Short row names (X, L, H, N)': 'Filas abreviadas (X, L, H, N)',
+  'YYYY or YYYY-MM-DD': 'AAAA o AAAA-MM-DD',
+  'e.g. 6 or 12.5': 'ej. 6 o 12.5',
 }
 
 export default es

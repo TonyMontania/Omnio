@@ -8,7 +8,7 @@
 import { useMemo, type CSSProperties } from 'react'
 import type { ArcadeGame } from '../types/arcade'
 import { cellKey } from '../types/arcade'
-import { cellView, columnLabels, shortDifficulty, type CellView } from './cells'
+import { cellView, columnLabels, isEasyRow, shortDifficulty, type CellView } from './cells'
 import { t } from '../i18n'
 
 interface Props {
@@ -17,9 +17,15 @@ interface Props {
   onCellClick?: (character: string, difficulty: string) => void
   /** Cells that don't exist stay clickable, so they can be turned back on. */
   showOff?: boolean
+  /** Leave out the Easy rows. */
+  hideEasy?: boolean
+  /** One-letter row labels (X, L, H, N) instead of the full names. */
+  shortRows?: boolean
+  /** Key of the highlighted cell. */
+  selected?: string
 }
 
-export default function ArcadeMiniGrid({ game, onOpen, onCellClick, showOff }: Props) {
+export default function ArcadeMiniGrid({ game, onOpen, onCellClick, showOff, hideEasy, shortRows, selected }: Props) {
   const grid = game.grid
   const matrix = useMemo(() => {
     if (!grid) return null
@@ -52,15 +58,16 @@ export default function ArcadeMiniGrid({ game, onOpen, onCellClick, showOff }: P
       {header}
       <table className="arcade-mini-table">
         <tbody>
-          {grid.difficulties.map((d) => (
+          {grid.difficulties.filter((d) => !hideEasy || !isEasyRow(d)).map((d) => (
             <tr key={d}>
-              <th className="arcade-mini-diff" title={d}>{shortDifficulty(d)}</th>
+              <th className="arcade-mini-diff" title={d}>{shortRows ? shortDifficulty(d) : d}</th>
               {grid.characters.map((c) => {
                 const cell = matrix!.get(cellKey(c, d))!
                 if (cell.off && !showOff) return <td key={c} className="arcade-mini-td off" />
                 const tdClass = cell.off ? 'arcade-mini-td is-off' : 'arcade-mini-td'
                 const classes = ['arcade-mini-cell']
                 if (cell.off) classes.push('off')
+                if (selected === cellKey(c, d)) classes.push('selected')
                 if (cell.cleared) classes.push('cleared')
                 if (cell.flags.has('1cc')) classes.push('is-1cc')
                 if (!cell.fill) {

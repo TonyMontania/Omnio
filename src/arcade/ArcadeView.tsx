@@ -12,7 +12,9 @@ import { ArcadeIcon, DownloadIcon, GridIcon, ListIcon } from '../icons'
 import { assetSrc } from '../types'
 import ArcadeGameDetail from './ArcadeGameDetail'
 import ArcadeMiniGrid from './ArcadeMiniGrid'
-import { boardProgress } from './cells'
+import { boardProgress, sortGames, type ArcadeSort } from './cells'
+import ArcadeCellPanel from './ArcadeCellPanel'
+import { cellKey } from '../types/arcade'
 import NewGameModal from './NewGameModal'
 import ArcadeExportModal from './ArcadeExportModal'
 import { locale, plural, t } from '../i18n'
@@ -23,6 +25,25 @@ const LOOK_KEY = 'omnio.arcadeView'
 
 function readLook(): Look {
   try { return localStorage.getItem(LOOK_KEY) === 'tables' ? 'tables' : 'cards' } catch { return 'cards' }
+}
+
+const SORT_KEY = 'omnio.arcadeSort'
+const SORTS: { value: ArcadeSort; label: string }[] = [
+  { value: 'number', label: 'Number in the series' },
+  { value: 'release', label: 'Release date' },
+  { value: 'title', label: 'Title' },
+  { value: 'added', label: 'Date added' },
+]
+function readSort(): ArcadeSort {
+  try { const v = localStorage.getItem(SORT_KEY); return SORTS.some((x) => x.value === v) ? v as ArcadeSort : 'number' } catch { return 'number' }
+}
+
+// The chart page's switches, like the 1cc chart sheets have.
+interface ChartOptions { extra: boolean; easy: boolean; legend: boolean; short: boolean }
+const CHART_KEY = 'omnio.arcadeChart'
+function readChart(): ChartOptions {
+  const base: ChartOptions = { extra: true, easy: true, legend: true, short: false }
+  try { return { ...base, ...JSON.parse(localStorage.getItem(CHART_KEY) ?? '{}') } } catch { return base }
 }
 
 interface Props {
@@ -55,6 +76,18 @@ export default function ArcadeView(props: Props) {
   const [exportOpen, setExportOpen] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState('')
+  const [sort, setSort] = useState<ArcadeSort>(readSort)
+  const chooseSort = (v: ArcadeSort) => {
+    setSort(v)
+    try { localStorage.setItem(SORT_KEY, v) } catch { /* not remembered */ }
+  }
+  const [chart, setChart] = useState<ChartOptions>(readChart)
+  const setChartOption = (key: keyof ChartOptions, on: boolean) => setChart((c) => {
+    const next = { ...c, [key]: on }
+    try { localStorage.setItem(CHART_KEY, JSON.stringify(next)) } catch { /* not remembered */ }
+    return next
+  })
+  const [cellSel, setCellSel] = useState<{ gameId: string; character: string; difficulty: string } | null>(null)
 
   const selected = games.find((g) => g.id === selectedId) ?? null
   const query = search.trim().toLowerCase()
@@ -65,7 +98,7 @@ export default function ArcadeView(props: Props) {
     const score: ArcadeGame[] = []
     let grids = 0
     let scores = 0
-    for (const g of games) {
+    for (const g of sortGames(games, sort)) {
       if (g.type === 'score') scores++
       else grids++
       if (query && !g.title.toLowerCase().includes(query) && !(g.abbreviation ?? '').toLowerCase().includes(query)) continue
@@ -74,10 +107,8 @@ export default function ArcadeView(props: Props) {
       if (g.section === 'extra') extra.push(g)
       else chart.push(g)
     }
-    const byCreated = (a: ArcadeGame, b: ArcadeGame) => a.createdAt - b.createdAt
-    chart.sort(byCreated); extra.sort(byCreated); score.sort(byCreated)
     return { chartGames: chart, extraGames: extra, scoreGames: score, gridCount: grids, scoreCount: scores }
-  }, [games, filter, query])
+  }, [games, filter, query, sort])
 
   useEffect(() => {
     if (selected) {
@@ -100,6 +131,9 @@ export default function ArcadeView(props: Props) {
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Search games')} aria-label={t('Search games')} />
             {search && <button type="button" aria-label={t('Clear search')} onClick={() => setSearch('')}>×</button>}
           </label>
+          <select className="arcade-sort" value={sort} onChange={(e) => chooseSort(e.target.value as ArcadeSort)} aria-label={t('Order')} title={t('Order')}>
+            {SORTS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
+          </select>
           <div className="seg" role="tablist" aria-label={t('View')}>
             <button type="button" role="tab" aria-selected={look === 'cards'} className={look === 'cards' ? 'on' : ''} onClick={() => chooseLook('cards')} title={t('Cards')}><GridIcon size={14} /></button>
             <button type="button" role="tab" aria-selected={look === 'tables'} className={look === 'tables' ? 'on' : ''} onClick={() => chooseLook('tables')} title={t('Tables')}><ListIcon size={14} /></button>
@@ -111,7 +145,7 @@ export default function ArcadeView(props: Props) {
     })
     // chooseLook only writes state and storage.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, games.length, gridCount, scoreCount, filter, search, look, setPageMeta])
+  }, [selected, games.length, gridCount, scoreCount, filter, search, look, sort, setPageMeta])
 
   if (selected) {
     return (
@@ -146,7 +180,7 @@ export default function ArcadeView(props: Props) {
 
       {look === 'cards' && !nothingShown && (
         <div className="arcade-cards">
-          {[...chartGames, ...extraGames, ...scoreGames].sort((a, b) => a.createdAt - b.createdAt).map((g) => {
+          {sortGames([...chartGames, ...extraGames, ...scoreGames], sort).map((g) => {
             const pb = bestScore(g.runs)
             const has1cc = g.runs.some((r) => r.flags.includes('1cc'))
             const board = g.type === 'grid' ? boardProgress(g) : null
@@ -176,23 +210,83 @@ export default function ArcadeView(props: Props) {
         </div>
       )}
 
+      {look === 'tables' && gridCount > 0 && filter !== 'score' && (
+        <div className="arcade-chart-options">
+          {([
+            ['extra', t('Show Extra games')],
+            ['easy', t('Show Easy rows')],
+            ['legend', t('Show the legend')],
+            ['short', t('Short row names (X, L, H, N)')],
+          ] as [keyof ChartOptions, string][]).map(([key, label]) => (
+            <label key={key} className="arcade-cell-check">
+              <input type="checkbox" checked={chart[key]} onChange={(e) => setChartOption(key, e.target.checked)} />
+              {label}
+            </label>
+          ))}
+          <span className="hint">{t('Click a cell to mark it.')}</span>
+        </div>
+      )}
+
+      {look === 'tables' && chart.legend && gridCount > 0 && filter !== 'score' && (
+        <div className="arcade-legend">
+          <span className="arcade-legend-title">{t('Rows')}</span>
+          <span className="arcade-legend-row"><b>X</b> {t('Extra')}</span>
+          <span className="arcade-legend-row"><b>P</b> {t('Phantasm')}</span>
+          <span className="arcade-legend-row"><b>L</b> {t('Lunatic')}</span>
+          <span className="arcade-legend-row"><b>H</b> {t('Hard')}</span>
+          <span className="arcade-legend-row"><b>N</b> {t('Normal')}</span>
+          <span className="arcade-legend-row"><b>E</b> {t('Easy')}</span>
+          <span className="arcade-legend-row"><b>A / B</b> {t('Final A / Final B route')}</span>
+          <span className="arcade-legend-break" />
+          <span className="arcade-legend-title">{t('Cells')}</span>
+          <span className="arcade-legend-row"><span className="arcade-mini-cell cleared" />{' '}{t('Cleared')}</span>
+          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-top"><span>1</span><span>2</span><span>3</span></span></span>{' '}{t('Misses · bombs · starting lives')}</span>
+          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-nv" /></span>{' '}{t('No vertical movement')}</span>
+          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-bottom"><span>F</span><span>P</span><span>U</span></span></span>{' '}{t('F no focus · P pacifist · U game-specific limit')}</span>
+          <span className="arcade-legend-row"><span className="arcade-legend-gap" />{' '}{t('Blank: not in that game')}</span>
+          <span className="arcade-credit">
+            {t('Grid layout adapted from')}{' '}
+            <a
+              href="https://github.com/doopu/1ccTracker"
+              onClick={(e) => { e.preventDefault(); window.ipcRenderer.invoke('updates:open-url', 'https://github.com/doopu/1ccTracker') }}
+            >{t('doopu/1ccTracker')}</a>
+          </span>
+        </div>
+      )}
+
       {look === 'tables' && chartGames.length > 0 && (
         <section className="arcade-block">
           <h2 className="arcade-block-title">{t('Chart')}</h2>
           <div className="arcade-chart-flow">
             {chartGames.map((g) => (
-              <ArcadeMiniGrid key={g.id} game={g} onOpen={() => setSelectedId(g.id)} onCellClick={() => setSelectedId(g.id)} />
+              <ArcadeMiniGrid
+                key={g.id}
+                game={g}
+                hideEasy={!chart.easy}
+                shortRows={chart.short}
+                selected={cellSel?.gameId === g.id ? cellKey(cellSel.character, cellSel.difficulty) : undefined}
+                onOpen={() => setSelectedId(g.id)}
+                onCellClick={(character, difficulty) => setCellSel({ gameId: g.id, character, difficulty })}
+              />
             ))}
           </div>
         </section>
       )}
 
-      {look === 'tables' && extraGames.length > 0 && (
+      {look === 'tables' && chart.extra && extraGames.length > 0 && (
         <section className="arcade-block">
           <h2 className="arcade-block-title">{t('Extra')}</h2>
           <div className="arcade-chart-flow">
             {extraGames.map((g) => (
-              <ArcadeMiniGrid key={g.id} game={g} onOpen={() => setSelectedId(g.id)} onCellClick={() => setSelectedId(g.id)} />
+              <ArcadeMiniGrid
+                key={g.id}
+                game={g}
+                hideEasy={!chart.easy}
+                shortRows={chart.short}
+                selected={cellSel?.gameId === g.id ? cellKey(cellSel.character, cellSel.difficulty) : undefined}
+                onOpen={() => setSelectedId(g.id)}
+                onCellClick={(character, difficulty) => setCellSel({ gameId: g.id, character, difficulty })}
+              />
             ))}
           </div>
         </section>
@@ -222,22 +316,26 @@ export default function ArcadeView(props: Props) {
         </section>
       )}
 
-      {look === 'tables' && gridCount > 0 && filter !== 'score' && (
-        <div className="arcade-legend">
-          <span className="arcade-legend-row"><span className="arcade-mini-cell cleared" />{' '}{t('Cleared')}</span>
-          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-top"><span>1</span><span>2</span><span>3</span></span></span>{' '}{t('Misses · bombs · starting lives')}</span>
-          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-nv" /></span>{' '}{t('No vertical movement')}</span>
-          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-bottom"><span>F</span><span>P</span><span>U</span></span></span>{' '}{t('F no focus · P pacifist · U game-specific limit')}</span>
-          <span className="arcade-credit">
-            {t('Grid layout adapted from')}{' '}
-            <a
-              href="https://github.com/doopu/1ccTracker"
-              onClick={(e) => { e.preventDefault(); window.ipcRenderer.invoke('updates:open-url', 'https://github.com/doopu/1ccTracker') }}
-            >{t('doopu/1ccTracker')}</a>
-          </span>
-        </div>
-      )}
 
+      {look === 'tables' && cellSel && (() => {
+        const g = games.find((x) => x.id === cellSel.gameId)
+        if (!g) return null
+        return (
+          <div className="arcade-cell-float">
+            <ArcadeCellPanel
+              game={g}
+              character={cellSel.character}
+              difficulty={cellSel.difficulty}
+              onUpdate={(patch) => onUpdate(g.id, patch)}
+              onAddRun={(run) => onAddRun(g.id, run)}
+              onUpdateRun={(rid, patch) => onUpdateRun(g.id, rid, patch)}
+              onRemoveRun={(rid) => onRemoveRun(g.id, rid)}
+              onOpenGame={() => { setCellSel(null); setSelectedId(g.id) }}
+              onClose={() => setCellSel(null)}
+            />
+          </div>
+        )
+      })()}
       {exportOpen && <ArcadeExportModal games={games} onClose={() => setExportOpen(false)} />}
       {newOpen && <NewGameModal existing={games} onCreate={onCreate} onClose={() => setNewOpen(false)} />}
     </div>

@@ -67,6 +67,8 @@ export interface ArcadeGame {
   cover?: string                        // box art, shown on the Arcade cards
   bannerImage?: string                  // wide artwork across the top of the game page
   color?: string                        // fill of cleared cells; the theme accent when unset
+  number?: string                       // number in its series ("6", "12.5"), for sorting
+  releaseDate?: string                  // YYYY, YYYY-MM or YYYY-MM-DD, for sorting
   createdAt: number
   runs: Run[]
   // Grid tracker specifics. Only meaningful when type === 'grid'.

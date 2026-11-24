@@ -102,6 +102,17 @@ const TEMPLATES: Template[] = [
     cols: [['Reimu', 'R'], ['Marisa', 'M'], ['KA', 'KA'], ['MU', 'MU'], ['J', 'J'], ['Flandre A', 'FLA'], ['Flandre B', 'FLB'], ['Flandre C', 'FLC'], ['YT', 'YT']] },
 ]
 
+// Number in the series and first release (year-month), for sorting.
+const RELEASES: Record<string, [string, string]> = {
+  HRtP: ['1', '1997-08'], SoEW: ['2', '1997-08'], PoDD: ['3', '1997-08'], LLS: ['4', '1998-08'], MS: ['5', '1998-12'],
+  EoSD: ['6', '2002-08'], PCB: ['7', '2003-08'], IaMP: ['7.5', '2004-12'], IN: ['8', '2004-08'], PoFV: ['9', '2005-08'],
+  StB: ['9.5', '2005-12'], MoF: ['10', '2007-08'], SWR: ['10.5', '2008-05'], SA: ['11', '2008-08'], UFO: ['12', '2009-08'],
+  Soku: ['12.3', '2009-08'], DS: ['12.5', '2010-03'], GFW: ['12.8', '2010-08'], TD: ['13', '2011-08'], HM: ['13.5', '2013-05'],
+  DDC: ['14', '2013-08'], ISC: ['14.3', '2014-05'], ULiL: ['14.5', '2015-05'], LoLK: ['15', '2015-08'], AoCF: ['15.5', '2017-12'],
+  HSiFS: ['16', '2017-08'], VD: ['16.5', '2018-05'], WBaWC: ['17', '2019-08'], GI: ['17.5', '2019-12'], UM: ['18', '2021-05'],
+  '100BM': ['18.5', '2021-10'], UDoALG: ['19', '2023-08'],
+}
+
 export interface TouhouTemplate {
   abbr: string
   title: string
@@ -131,10 +142,19 @@ export function gameFromTemplate(abbr: string, createdAt: number): ArcadeGame | 
     franchise: 'Touhou Project',
     type: 'grid',
     color: tpl.color,
+    number: RELEASES[tpl.abbr]?.[0],
+    releaseDate: RELEASES[tpl.abbr]?.[1],
     createdAt,
     runs: [],
     grid,
     characterCodes: tpl.cols.map(([, code]) => code),
     section: tpl.section,
   }
+}
+
+/** Number and release month of a Touhou game added before templates carried them. */
+export function touhouRelease(game: ArcadeGame): { number?: string; releaseDate?: string } {
+  if (game.franchise !== 'Touhou Project' || !game.abbreviation) return {}
+  const r = RELEASES[game.abbreviation]
+  return r ? { number: r[0], releaseDate: r[1] } : {}
 }

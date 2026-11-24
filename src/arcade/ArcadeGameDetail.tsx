@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ArcadeGame, Run } from '../types/arcade'
+import { cellKey } from '../types/arcade'
 import ArcadeRunEditor from './ArcadeRunEditor'
 import ArcadeMiniGrid from './ArcadeMiniGrid'
 import GridEditor from './GridEditor'
@@ -154,7 +155,7 @@ export default function ArcadeGameDetail(props: Props) {
               : (
                 <div className="arcade-detail-grid-row">
                   <div className="arcade-detail-grid-wrap">
-                    <ArcadeMiniGrid game={game} showOff onOpen={() => { /* already in detail */ }} onCellClick={(character, difficulty) => setCell({ character, difficulty })} />
+                    <ArcadeMiniGrid game={game} showOff selected={cell ? cellKey(cell.character, cell.difficulty) : undefined} onOpen={() => { /* already in detail */ }} onCellClick={(character, difficulty) => setCell({ character, difficulty })} />
                   </div>
                   {cell && (
                     <ArcadeCellPanel
@@ -162,6 +163,9 @@ export default function ArcadeGameDetail(props: Props) {
                       character={cell.character}
                       difficulty={cell.difficulty}
                       onUpdate={onUpdate}
+                      onAddRun={onAddRun}
+                      onUpdateRun={onUpdateRun}
+                      onRemoveRun={onRemoveRun}
                       onClose={() => setCell(null)}
                       onLogRun={() => { setPreset({ ...cell, n: (preset?.n ?? 0) + 1 }); setTab('runs') }}
                     />
