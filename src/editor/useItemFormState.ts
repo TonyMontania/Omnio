@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type {
-  Achievement, AgeRating, AiringStatus, AlbumEdition, AnimeFormat, AnimeSeason, AnimeSource,
+  Achievement, AgeRating, AiringStatus, AlbumEdition, AltCover, AnimeFormat, AnimeSeason, AnimeSource,
   AnimeStatus, BookFormat, BookHighlight, BookSource, BookStatus, BundleGame, Chapter,
   ChapterNote, CustomField, DeckCompat, Demographic, DlcEntry, Episode, GameSource,
   GameStatus, MangaSource, MangaStatus, MangaVolume, MediaOwnership, MovieSource,
@@ -73,6 +73,7 @@ export function useItemFormState() {
   const [tracks, setTracks] = useState<Track[]>([])
   const [singleCovers, setSingleCovers] = useState<SingleCover[]>([])
   const [editions, setEditions] = useState<AlbumEdition[]>([])
+  const [altCovers, setAltCovers] = useState<AltCover[]>([])
   const [unitCount, setUnitCount] = useState('')
   const [mangaAuthors, setMangaAuthors] = useState<string[]>([])
   const [mangaArtists, setMangaArtists] = useState<string[]>([])
@@ -244,6 +245,7 @@ export function useItemFormState() {
     tracks, setTracks,
     singleCovers, setSingleCovers,
     editions, setEditions,
+    altCovers, setAltCovers,
     unitCount, setUnitCount,
     mangaAuthors, setMangaAuthors,
     mangaArtists, setMangaArtists,

@@ -475,6 +475,8 @@ async fn rename_item_assets(it: &mut Map<String, Value>, lang: Lang, rewrites: &
     // parent game's folder.
     place_array(it, "bundleContents", "cover", owner.dir("bundle"), |entry| labelled(entry, |l| format!("{l} cover")), rewrites).await;
     place_array(it, "dlcList", "cover", owner.dir("dlc"), |entry| labelled(entry, |l| format!("{l} cover")), rewrites).await;
+    // Extra covers share the covers folder: "Title cover 2", "Title cover 3"…
+    place_array(it, "altCovers", "path", owner.dir("cover"), |_| Some(format!("{title} cover")), rewrites).await;
     // Uploaded files keep the name they came with.
     place_array(it, "screenshots", "path", owner.dir("screenshots"), |_| None, rewrites).await;
     place_array(it, "saveFiles", "path", owner.dir("saves"), |_| None, rewrites).await;

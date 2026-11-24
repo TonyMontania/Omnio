@@ -3,7 +3,7 @@
 // takes value + setter for every field it renders. See that file's
 // header comment for the design rationale.
 
-import type { AgeRating, AlbumEdition, DeckCompat, DlcEntry, BundleGame, GameSource, GameStatus, Item, Ownership, Platform, Playthrough, ProtonRating, Purchase, RelatedItem, RewatchEntry, SaveFile, StoreLink, Achievement, Screenshot } from '../../types'
+import type { AgeRating, AlbumEdition, AltCover, DeckCompat, DlcEntry, BundleGame, GameSource, GameStatus, Item, Ownership, Platform, Playthrough, ProtonRating, Purchase, RelatedItem, RewatchEntry, SaveFile, StoreLink, Achievement, Screenshot } from '../../types'
 import { OWNERSHIP_OPTIONS, GAME_STATUS_OPTIONS, GAME_SOURCE_OPTIONS, AGE_RATING_OPTIONS } from '../../types'
 import TagEditor from './TagEditor'
 import PlatformEditor from './PlatformEditor'
@@ -13,6 +13,7 @@ import RelatedListEditor from './RelatedListEditor'
 import RecommendationsEditor from './RecommendationsEditor'
 import GameSubItems from './GameSubItems'
 import BundleGamesEditor from './BundleGamesEditor'
+import GameCoversEditor from './GameCoversEditor'
 import PcgwSavePaths from './PcgwSavePaths'
 import SaveFilesEditor from './SaveFilesEditor'
 import AchievementListEditor from './AchievementListEditor'
@@ -56,7 +57,9 @@ export interface GameEditorSectionProps {
   isBundle: boolean;                    setIsBundle: (v: boolean) => void
   bundleContents: BundleGame[];         setBundleContents: Setter<BundleGame[]>
   editions: AlbumEdition[];             setEditions: Setter<AlbumEdition[]>
-  setBundleSgdbFor: (v: { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' } | null) => void
+  cover: string;                        setCover: (v: string) => void
+  altCovers: AltCover[];                setAltCovers: Setter<AltCover[]>
+  setBundleSgdbFor: (v: { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' | 'altCovers' } | null) => void
   pcgwPage: string | undefined;         setPcgwPage: (v: string | undefined) => void
   exePath: string;                      setExePath: (v: string) => void
   saveFiles: SaveFile[];                setSaveFiles: Setter<SaveFile[]>
@@ -99,6 +102,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
     hasAddons, setHasAddons, addonsList, setAddonsList,
     isBundle, setIsBundle, bundleContents, setBundleContents, setBundleSgdbFor,
     editions, setEditions,
+    cover, setCover, altCovers, setAltCovers,
     pcgwPage, setPcgwPage,
     exePath, setExePath,
     saveFiles, setSaveFiles,
@@ -297,6 +301,19 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
       <PlaythroughsEditor
         playthroughs={playthroughs}
         onChange={setPlaythroughs}
+      />
+
+      <div className="form-section-header" data-belongs-to="media">
+        <span className="form-section-title">{t('Covers')}</span>
+        <span className="form-section-hint">{t('The starred one is shown in the library; keep as many others as you like')}</span>
+      </div>
+      <GameCoversEditor
+        title={title}
+        cover={cover}
+        setCover={setCover}
+        altCovers={altCovers}
+        setAltCovers={setAltCovers}
+        onRequestSgdb={() => setBundleSgdbFor({ entryId: '', title, list: 'altCovers' })}
       />
 
       <div className="form-section-header" data-belongs-to="media">

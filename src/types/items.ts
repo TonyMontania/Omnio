@@ -42,7 +42,7 @@ import type {
   BookStatus, BookFormat, BookSource,
   VisualNovelStatus, VnLength, VnCharacter, VnStaffMember, VnScreenshot,
   VnCover, VnEdition, VnPublisher, VnDevStatus,
-  AgeRating, RelatedItem, RewatchEntry,
+  AgeRating, RelatedItem, RewatchEntry, AltCover,
   SingleCover, AlbumEdition, ConcertEntry, Unit,
   CustomField, SaveFile, Achievement, Screenshot, ChapterNote, Highlight,
   DlcEntry, BundleGame,
@@ -147,6 +147,8 @@ export interface GameFields {
   addonsList?: DlcEntry[]
   isBundle?: boolean
   bundleContents?: BundleGame[]
+  // Covers besides the main one (games only).
+  altCovers?: AltCover[]
   // Editions of the game (Standard, Deluxe, GOTY…), each with its own cover.
   editions?: AlbumEdition[]
   pcgwPage?: string

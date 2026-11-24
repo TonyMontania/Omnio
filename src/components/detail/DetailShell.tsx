@@ -32,9 +32,14 @@ interface Props {
   onEdit: () => void
   onDuplicate: () => void
   onExport: () => void
+  /** Other covers of the item, shown as thumbnails under the main one. */
+  altCovers?: string[]
 }
 
-export default function DetailShell({ item, coverShape = 'poster', banner = item.bannerImage, chips, subtitle, meta, stats, tabs, onEdit, onDuplicate, onExport }: Props) {
+export default function DetailShell({ item, coverShape = 'poster', banner = item.bannerImage, chips, subtitle, meta, stats, tabs, onEdit, onDuplicate, onExport, altCovers }: Props) {
+  // Hovering a cover thumbnail previews it in the main slot.
+  const [previewCover, setPreviewCover] = useState<string | null>(null)
+  const covers = item.cover && altCovers && altCovers.length > 0 ? [item.cover, ...altCovers] : []
   const shown = tabs.filter((t) => !t.hidden)
   const [tab, setTab] = useState(shown[0]?.id ?? '')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -66,10 +71,28 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
           {item.logoImage && <img className="hero-logo zoomable" src={assetSrc(item.logoImage)} alt={item.title} data-zoom-label={t('Logo')} />}
         </div>
         <div className="hero-body">
-          <div className={`hero-cover ${coverShape}`}>
-            {item.cover
-              ? <img className="zoomable" src={assetSrc(item.cover)} alt={item.title} data-zoom-label={t('Cover')} />
-              : <CoverPlaceholder categoryId={item.categoryId} />}
+          <div className="hero-cover-col">
+            <div className={`hero-cover ${coverShape}`}>
+              {item.cover
+                ? <img className="zoomable" src={assetSrc(previewCover ?? item.cover)} alt={item.title} data-zoom-label={t('Cover')} />
+                : <CoverPlaceholder categoryId={item.categoryId} />}
+            </div>
+            {covers.length > 1 && (
+              <div className="hero-cover-strip" onMouseLeave={() => setPreviewCover(null)}>
+                {covers.map((c, i) => (
+                  <img
+                    key={c}
+                    className={i === 0 ? 'zoomable on' : 'zoomable'}
+                    src={assetSrc(c)}
+                    alt=""
+                    loading="lazy"
+                    data-zoom-group={`covers-${item.id}`}
+                    data-zoom-label={i === 0 ? t('Cover') : t('Cover {n}', { n: i + 1 })}
+                    onMouseEnter={() => setPreviewCover(c)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
           <div className="hero-text">
             {chipList.length > 0 && <div className="hero-chips">{chipList.map((c) => <span key={c}>{c}</span>)}</div>}

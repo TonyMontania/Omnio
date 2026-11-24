@@ -81,7 +81,7 @@ interface Props {
   handleToggleItemInCollection: (collectionId: string, itemId: string) => void
   setActiveFetcher: (id: string | null) => void
   setSgdbOpen: (kind: null | 'grids' | 'heroes' | 'logos') => void
-  setBundleSgdbFor: (target: null | { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' }) => void
+  setBundleSgdbFor: (target: null | { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' | 'altCovers' }) => void
   setToast: (message: string) => void
   askConfirm: (message: string, onConfirm: () => void, suppressible?: boolean, onCancel?: () => void) => void
 }
@@ -107,7 +107,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     bookReview, bookSource, bookStatus, bookmarkChapter, bookmarkNote, bundleContents, cast,
     chapterNotes, chapters, chaptersRead, consumed, contentRating, country, cover, customFields,
     deckCompat, demographic, description, devs, directors, discCount, distributors, dlcList,
-    droppedAtEpisode, droppedReason, duration, editions, endYear, episodeDuration, episodes,
+    droppedAtEpisode, droppedReason, duration, editions, altCovers, endYear, episodeDuration, episodes,
     episodesWatched, favoriteEpisode, favoriteEpisodeNote, finishedAt, franchise, gameReview,
     gameSource, gameStatus, genres, hasAddons, hasChapters, hasDlc, hasEpisodes, hasSeasons,
     hasSpoilers, hasTracks, isBundle, isbn, label, language, libraryCustomValues, listeningNote,
@@ -126,7 +126,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     setBundleContents, setCast, setChapterNotes, setChapters, setChaptersRead, setConsumed,
     setContentRating, setCountry, setCover, setCustomFields, setDeckCompat, setDemographic,
     setDescription, setDevs, setDirectors, setDiscCount, setDistributors, setDlcList,
-    setDroppedAtEpisode, setDroppedReason, setDuration, setEditions, setEndYear,
+    setDroppedAtEpisode, setDroppedReason, setDuration, setEditions, setAltCovers, setEndYear,
     setEpisodeDuration, setEpisodes, setEpisodesWatched, setFavoriteEpisode,
     setFavoriteEpisodeNote, setFinishedAt, setFranchise, setGameReview, setGameSource,
     setGameStatus, setGenres, setHasAddons, setHasChapters, setHasDlc, setHasEpisodes,
@@ -659,6 +659,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   hasAddons={hasAddons} setHasAddons={setHasAddons} addonsList={addonsList} setAddonsList={setAddonsList}
                   isBundle={isBundle} setIsBundle={setIsBundle} bundleContents={bundleContents} setBundleContents={setBundleContents} setBundleSgdbFor={setBundleSgdbFor}
                   editions={editions} setEditions={setEditions}
+                  cover={cover} setCover={setCover} altCovers={altCovers} setAltCovers={setAltCovers}
                   pcgwPage={pcgwPage} setPcgwPage={setPcgwPage}
                   exePath={exePath} setExePath={setExePath}
                   saveFiles={saveFiles} setSaveFiles={setSaveFiles}

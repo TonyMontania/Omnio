@@ -153,6 +153,7 @@ export function renameItemAssets(it: AnyItem, swap: AssetSwap): AnyItem {
     editions: it.editions?.map((e) => ({ ...e, cover: swap(e.cover) })),
     bundleContents: it.bundleContents?.map((b) => ({ ...b, cover: swap(b.cover) })),
     dlcList: it.dlcList?.map((d) => ({ ...d, cover: swap(d.cover) })),
+    altCovers: it.altCovers?.map((c) => ({ ...c, path: swap(c.path) })),
     screenshots: it.screenshots?.map((s) => ({ ...s, path: swap(s.path) })),
     saveFiles: it.saveFiles?.map((f) => ({ ...f, path: swap(f.path) })),
     achievements: it.achievements?.map((a) => (a.icon ? { ...a, icon: swap(a.icon) } : a)),

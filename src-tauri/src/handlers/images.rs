@@ -466,6 +466,7 @@ pub async fn storage_audit_broken_assets() -> AuditResult {
             audit_array(obj, "editions", "cover", "edition", "name", &id, &title, &source, &mut broken).await;
             audit_array(obj, "bundleContents", "cover", "bundle", "name", &id, &title, &source, &mut broken).await;
             audit_array(obj, "dlcList", "cover", "dlc", "name", &id, &title, &source, &mut broken).await;
+            audit_array(obj, "altCovers", "path", "altcover", "id", &id, &title, &source, &mut broken).await;
         }
     }
     AuditResult { ok: true, broken }
@@ -682,6 +683,13 @@ fn clear_ref_on_item(obj: &mut serde_json::Map<String, Value>, field: &str) {
         "logo" => { obj.remove("logoImage"); return }
         "photo" => { obj.remove("photo"); return }
         _ => {}
+    }
+    // A broken extra cover is just dropped from the list.
+    if let Some(id) = field.strip_prefix("altcover ") {
+        if let Some(arr) = obj.get_mut("altCovers").and_then(|v| v.as_array_mut()) {
+            arr.retain(|e| e.get("id").and_then(|v| v.as_str()) != Some(id));
+        }
+        return;
     }
     if let Some((prefix, label)) = field.split_once(' ') {
         let (array_key, match_field): (&str, &str) = match prefix {

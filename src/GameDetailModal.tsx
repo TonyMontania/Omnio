@@ -84,6 +84,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
   return (
     <DetailShell
       item={item}
+      altCovers={item.altCovers?.map((c) => c.path)}
       chips={[gs.label, year ? String(year) : null, item.platforms?.[0]]}
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={[item.devs?.join(', '), item.publishers?.join(', ')].filter(Boolean).join(' · ') || undefined}

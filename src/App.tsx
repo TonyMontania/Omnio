@@ -226,6 +226,7 @@ function App() {
       setEditions((list) => list.map((e) => ({ ...e, cover: swap(e.cover) })))
       setBundleContents((list) => list.map((b) => ({ ...b, cover: swap(b.cover) })))
       setDlcList((list) => list.map((d) => ({ ...d, cover: swap(d.cover) })))
+      setAltCovers((list) => list.map((c) => ({ ...c, path: swap(c.path) })))
       setScreenshots((list) => list.map((s) => ({ ...s, path: swap(s.path) })))
       setSaveFiles((list) => list.map((f) => ({ ...f, path: swap(f.path) })))
       setAchievementsList((list) => list.map((a) => (a.icon ? { ...a, icon: swap(a.icon) } : a)))
@@ -495,7 +496,7 @@ function App() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [sgdbOpen, setSgdbOpen] = useState<null | 'grids' | 'heroes' | 'logos'>(null)
   // SteamGridDB cover for one bundled game or DLC entry of the game being edited.
-  const [bundleSgdbFor, setBundleSgdbFor] = useState<null | { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' }>(null)
+  const [bundleSgdbFor, setBundleSgdbFor] = useState<null | { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' | 'altCovers' }>(null)
   // In-app updates (see hooks/useUpdater.ts).
   const {
     updateInfo, updateCheckState, updateCheckError, updateBannerDismissed, setUpdateBannerDismissed,
@@ -556,7 +557,7 @@ function App() {
     chapterNotes, setChapterNotes, pcgwPage, setPcgwPage, exePath, setExePath, releaseYear, setReleaseYear, duration, setDuration,
     consumed, setConsumed, artist, setArtist, musicType, setMusicType, genres, setGenres,
     label, setLabel, partOfAlbum, setPartOfAlbum, partOfAlbumId, setPartOfAlbumId, hasTracks, setHasTracks,
-    tracks, setTracks, singleCovers, setSingleCovers, editions, setEditions, unitCount, setUnitCount,
+    tracks, setTracks, singleCovers, setSingleCovers, editions, setEditions, altCovers, setAltCovers, unitCount, setUnitCount,
     mangaAuthors, setMangaAuthors, mangaArtists, setMangaArtists, volumeCovers, setVolumeCovers, mangaDescription, setMangaDescription,
     directors, setDirectors, cast, setCast, productionCompanies, setProductionCompanies, distributors, setDistributors,
     movieDescription, setMovieDescription, studios, setStudios, animeFormat, setAnimeFormat, airingStatus, setAiringStatus,
@@ -723,7 +724,7 @@ function App() {
     setPlatforms, setOwnership, setGameStatus, setPlayTime,
     setHasDlc, setDlcList, setHasAddons, setAddonsList, setIsBundle, setBundleContents, setSaveFiles, setAchievementsList, setScreenshots, setChapterNotes, setPcgwPage, setExePath,
     setGameSource, setOriginalWorkId, setGameReview, setHasSpoilers, setFranchise,
-    setReleaseYear, setDuration, setConsumed, setArtist, setMusicType, setGenres, setLabel, setPartOfAlbum, setPartOfAlbumId, setHasTracks, setTracks, setSingleCovers, setEditions,
+    setReleaseYear, setDuration, setConsumed, setArtist, setMusicType, setGenres, setLabel, setPartOfAlbum, setPartOfAlbumId, setHasTracks, setTracks, setSingleCovers, setEditions, setAltCovers,
     setMusicSource, setVinylCondition, setProducers, setMusicReview,
     setMangaAuthors, setMangaArtists, setVolumeCovers, setMangaDescription, setPubStatus, setReadingStatus, setChaptersRead, setTotalChapters, setVolumesRead, setTotalVolumesM, setStartDate,
     setMangaSource, setMagazine, setMangaReview, setHasChapters, setChapters, setMediaOwnership, setDiscCount, setMangadexId,
@@ -1279,7 +1280,7 @@ function App() {
     devs, publishers, achievementsUnlocked, achievementsTotal, releaseDate,
     bannerImage, logoImage, description, platforms, ownership, gameStatus,
     playTime, hasDlc, dlcList, hasAddons, addonsList, isBundle, bundleContents,
-    saveFiles, achievementsList, screenshots, pcgwPage, exePath, gameSource,
+    saveFiles, achievementsList, screenshots, pcgwPage, exePath, gameSource, altCovers,
     originalWorkId, gameReview, hasSpoilers, franchise,
     releaseYear, duration, consumed, artist, musicType, genres, label,
     partOfAlbum, partOfAlbumId, hasTracks, tracks, singleCovers, editions,
@@ -2754,8 +2755,15 @@ function App() {
           apiKey={settings.sgdbApiKey}
           initialQuery={bundleSgdbFor.title}
           kind="grids"
-          saveAsKind={bundleSgdbFor.list ?? 'bundle'}
+          saveAsKind={bundleSgdbFor.list === 'altCovers' ? 'cover' : bundleSgdbFor.list ?? 'bundle'}
           onPick={(rel) => {
+            if (bundleSgdbFor.list === 'altCovers') {
+              // An extra cover; with no main cover yet it becomes the main one.
+              if (!cover) setCover(rel)
+              else setAltCovers((prev) => [...prev, { id: crypto.randomUUID(), path: rel }])
+              setToast(t('Cover added'))
+              return
+            }
             const list = bundleSgdbFor.list ?? 'bundle'
             const id = bundleSgdbFor.entryId
             const savedList = list === 'dlc' ? editingItem?.dlcList : list === 'editions' ? editingItem?.editions : editingItem?.bundleContents

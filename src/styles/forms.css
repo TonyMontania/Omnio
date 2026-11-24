@@ -990,3 +990,36 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .artist-autofill-name { font-weight: 600; font-size: 13px; }
 .artist-autofill-detail { font-size: 12px; color: var(--text-dim); }
 .artist-autofill-hits .artist-autofill-cancel { color: var(--text-dim); font-size: 12px; }
+
+/* Game editor: main cover plus extra ones (GameCoversEditor). */
+.game-covers { border-radius: var(--radius-sm); }
+.game-covers[data-dropzone-active="1"] { outline: 2px dashed var(--accent); outline-offset: 4px; }
+.game-covers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; }
+.game-cover-tile { position: relative; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.game-cover-tile img {
+  width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block;
+  border-radius: var(--radius-sm); border: 1px solid var(--border-soft); background: var(--surface-2);
+}
+.game-cover-tile.main img { border: 2px solid var(--accent); }
+.game-cover-badge {
+  position: absolute; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 999px; background: var(--accent); color: #1a1408; font-size: 11px; font-weight: 600;
+}
+.game-cover-actions { position: absolute; right: 6px; top: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
+.game-cover-tile:hover .game-cover-actions, .game-cover-tile:focus-within .game-cover-actions { opacity: 1; }
+.game-cover-actions button {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0;
+  border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+}
+.game-cover-actions button:hover { color: var(--accent); border-color: var(--accent); }
+.game-cover-label { font-size: 12px; padding: 4px 6px; }
+.game-cover-tile.add {
+  aspect-ratio: 2 / 3; align-items: center; justify-content: center; gap: 8px; padding: 8px; text-align: center;
+  border: 1px dashed var(--border); border-radius: var(--radius-sm);
+}
+.game-cover-add { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: var(--text-dim); font: inherit; font-size: 12px; cursor: pointer; }
+.game-cover-add:hover { color: var(--text); }
+.game-cover-plus { font-size: 22px; line-height: 1; }
+.game-cover-hint { font-size: 11px; color: var(--text-faint); }
+/* Touch screens have no hover: keep the actions visible. */
+@media (hover: none) { .game-cover-actions { opacity: 1; } }

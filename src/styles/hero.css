@@ -132,3 +132,19 @@
   margin: 0; font-family: var(--font-display); font-size: 12px; font-weight: 600;
   letter-spacing: .07em; text-transform: uppercase; color: var(--accent);
 }
+
+/* Games with more than one cover: thumbnails under the main one; hover
+   previews, click opens the viewer with all of them. */
+.hero-cover-col { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+.hero-cover-strip {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 16px) / 5); gap: 4px;
+  width: 156px; overflow-x: auto; scrollbar-width: none;
+}
+.hero-cover-strip::-webkit-scrollbar { display: none; }
+.hero-cover-strip img {
+  width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; cursor: zoom-in;
+  border: 1px solid var(--border-soft); opacity: .75; transition: opacity .12s, border-color .12s;
+}
+.hero-cover-strip img:hover, .hero-cover-strip img.on { opacity: 1; border-color: var(--accent); }
+@media (max-width: 760px) { .hero-cover-strip { width: 110px; } }
+.app[data-layout="mobile"] .hero-cover-strip { width: 112px; }

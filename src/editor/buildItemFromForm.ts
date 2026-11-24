@@ -30,7 +30,7 @@ import type {
   MovieSource, WatchLocation,
   BookStatus, BookFormat, BookSource,
   VisualNovelStatus, VnLength, VnDevStatus,
-  AgeRating, RelatedItem, RewatchEntry, Platform,
+  AgeRating, RelatedItem, RewatchEntry, Platform, AltCover,
 } from '../types'
 
 // Every editable field on the form. This mirrors the block of ~155
@@ -91,6 +91,7 @@ export interface FormSnapshot {
   tracks: Track[]
   singleCovers: SingleCover[]
   editions: AlbumEdition[]
+  altCovers: AltCover[]
   musicSource: MusicSource | ''
   vinylCondition: VinylCondition | ''
   producers: string[]
@@ -256,6 +257,7 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       addonsList: f.hasAddons && f.addonsList.length > 0 ? f.addonsList : undefined,
       isBundle: f.isBundle,
       bundleContents: f.isBundle && f.bundleContents.length > 0 ? f.bundleContents : undefined,
+      altCovers: f.altCovers.length > 0 ? f.altCovers : undefined,
       // Game editions (Standard, Deluxe, GOTY…), each with its own cover.
       editions: f.editions.length > 0 ? f.editions.map(({ id, name, cover }) => ({ id, name, cover })) : undefined,
       saveFiles: f.saveFiles.length > 0 ? f.saveFiles : undefined,

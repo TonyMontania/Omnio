@@ -235,6 +235,14 @@ export interface Achievement {
   group?: string
 }
 
+// Another cover for the same game (another region, the physical box, fan
+// art). The main one stays in Item.cover.
+export interface AltCover {
+  id: string
+  path: string
+  label?: string
+}
+
 export interface Screenshot {
   id: string
   filename: string
@@ -487,6 +495,7 @@ export interface AnyItem {
   listeningNote?: string
   hasDlc?: boolean
   dlcList?: DlcEntry[]
+  altCovers?: AltCover[]
   hasAddons?: boolean
   addonsList?: DlcEntry[]
   isBundle?: boolean

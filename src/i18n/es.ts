@@ -2860,6 +2860,14 @@ const es: Record<string, string> = {
   'Edition name (e.g. Deluxe Edition)': 'Nombre de la edición (por ej. Deluxe Edition)',
   'Edition cover downloaded': 'Portada de la edición descargada',
   'Images': 'Imágenes',
+  'Main': 'Principal',
+  'Make it the main cover': 'Usar como portada principal',
+  'Label (optional)': 'Etiqueta (opcional)',
+  'Add covers': 'Agregar portadas',
+  'or drop images here': 'o soltá imágenes acá',
+  'The starred one is shown in the library; keep as many others as you like': 'La de la estrella es la que se ve en la biblioteca; guardá todas las otras que quieras',
+  'Cover added': 'Portada agregada',
+  'Cover {n}': 'Portada {n}',
 }
 
 export default es
