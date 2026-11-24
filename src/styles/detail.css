@@ -595,6 +595,13 @@
   height: 14px;
   margin: 0 8px 0 4px;
 }
+.band-timeline-swatch.dotted {
+  background: transparent;
+  border-left: 2px dotted var(--text-dim);
+  width: 0;
+  height: 14px;
+  margin: 0 8px 0 4px;
+}
 
 /* Per-item vertical timeline used by DetailHistoryTable. Rewatches /
    rereads / replays / listens stack on a single guide line, one row

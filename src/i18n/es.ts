@@ -2868,6 +2868,8 @@ const es: Record<string, string> = {
   'The starred one is shown in the library; keep as many others as you like': 'La de la estrella es la que se ve en la biblioteca; guardá todas las otras que quieras',
   'Cover added': 'Portada agregada',
   'Cover {n}': 'Portada {n}',
+  '{title} — EP ({year})': '{title} — EP ({year})',
+  'EP': 'EP',
 }
 
 export default es

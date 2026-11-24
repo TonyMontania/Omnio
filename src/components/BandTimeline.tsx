@@ -5,7 +5,7 @@
 //   * artist.members[].joinedIn / leftIn     → per-member primary span
 //   * artist.members[].roles                 → primary role color
 //   * artist.members[].stints[].from / to    → overlay bars in a different role color
-//   * releases                                → studio albums by this artist,
+//   * releases                                → studio albums and EPs by this artist,
 //                                               placed as dashed vertical lines
 //
 // Everything's SVG so it renders crisply at any zoom, prints, and copies
@@ -133,11 +133,11 @@ function segmentsFor(m: BandMember, bandStart: number, bandEnd: number, colorCac
 export default function BandTimeline({ artist, releases }: Props) {
   const nowYear = new Date().getFullYear()
 
-  const { rows, minYear, maxYear, roleLegend, albumYears, hasData } = useMemo(() => {
+  const { rows, minYear, maxYear, roleLegend, albumYears, epYears, hasData } = useMemo(() => {
     const colorCache = new Map<string, string>()
     const members = artist.members ?? []
     if (members.length === 0) {
-      return { rows: [], minYear: 0, maxYear: 0, roleLegend: [] as { role: string; color: string }[], albumYears: [] as { year: number; title: string }[], hasData: false }
+      return { rows: [], minYear: 0, maxYear: 0, roleLegend: [] as { role: string; color: string }[], albumYears: [] as { year: number; title: string }[], epYears: [] as { year: number; title: string }[], hasData: false }
     }
     const bandStart = pickYear(artist.activeFrom) ?? Math.min(
       ...members.map((m) => pickYear(m.joinedIn) ?? nowYear).filter((y) => Number.isFinite(y)),
@@ -154,14 +154,16 @@ export default function BandTimeline({ artist, releases }: Props) {
     // of it (see utils/format.formatIsoDate for the same trick).
     const artistLc = artist.name.trim().toLowerCase()
     const albumYears: { year: number; title: string }[] = []
+    const epYears: { year: number; title: string }[] = []
     for (const it of releases) {
       if ((it.artist ?? '').trim().toLowerCase() !== artistLc) continue
-      if (it.musicType !== 'album') continue
+      if (it.musicType !== 'album' && it.musicType !== 'ep') continue
       const year = pickYear(it.releaseDate) ?? pickYear(it.releaseYear)
       if (year === undefined) continue
-      albumYears.push({ year, title: it.title })
+      ;(it.musicType === 'ep' ? epYears : albumYears).push({ year, title: it.title })
     }
     albumYears.sort((a, b) => a.year - b.year)
+    epYears.sort((a, b) => a.year - b.year)
 
     // Legend: every role that got a color, in first-seen order. Walks
     // primary + overlays + sideBars so a role that only appears as a
@@ -185,16 +187,17 @@ export default function BandTimeline({ artist, releases }: Props) {
     const allSegments = (r: typeof rows[number]) => [r.segments.primary, ...r.segments.overlays, ...r.segments.sideBars]
     const allStarts: number[] = rows.flatMap((r) => allSegments(r).map((s) => s.fromYear))
     const allEnds: number[] = rows.flatMap((r) => allSegments(r).map((s) => s.toYear))
-    if (albumYears.length > 0) {
-      allStarts.push(albumYears[0].year)
-      allEnds.push(albumYears[albumYears.length - 1].year)
+    for (const list of [albumYears, epYears]) {
+      if (list.length === 0) continue
+      allStarts.push(list[0].year)
+      allEnds.push(list[list.length - 1].year)
     }
     // Pad by a year on each side so segments touching the edge don't get
     // clipped visually against the axis.
     const minYear = Math.min(bandStart, ...allStarts) - 1
     const maxYear = Math.max(bandEnd, ...allEnds) + 1
 
-    return { rows, minYear, maxYear, roleLegend, albumYears, hasData: true }
+    return { rows, minYear, maxYear, roleLegend, albumYears, epYears, hasData: true }
   }, [artist, releases, nowYear])
 
   if (!hasData) return null
@@ -296,6 +299,26 @@ export default function BandTimeline({ artist, releases }: Props) {
           )
         })}
 
+        {/* EP marker lines — lighter and dotted, so albums stand out */}
+        {epYears.map((a, i) => {
+          const x = yearToX(a.year)
+          return (
+            <line
+              key={`ep-${i}`}
+              x1={x}
+              x2={x}
+              y1={topPadding}
+              y2={topPadding + rows.length * (rowHeight + rowGap) - rowGap}
+              stroke="var(--text-dim)"
+              strokeWidth={1.25}
+              strokeDasharray="1 3"
+              strokeLinecap="round"
+            >
+              <title>{t('{title} — EP ({year})', { title: a.title, year: a.year })}</title>
+            </line>
+          )
+        })}
+
         {/* X axis */}
         {(() => {
           const y = topPadding + rows.length * (rowHeight + rowGap) + 4
@@ -324,6 +347,12 @@ export default function BandTimeline({ artist, releases }: Props) {
           <span className="band-timeline-legend-item">
             <span className="band-timeline-swatch dashed" />
             {t('Studio album')}
+          </span>
+        )}
+        {epYears.length > 0 && (
+          <span className="band-timeline-legend-item">
+            <span className="band-timeline-swatch dotted" />
+            {t('EP')}
           </span>
         )}
       </div>
