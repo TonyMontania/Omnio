@@ -5,29 +5,12 @@
 // above it as the header. Click a cell to open the run editor pre-
 // filtered to that character × difficulty.
 
-import { useMemo } from 'react'
-import type { ArcadeGame, Run, RunFlag } from '../types/arcade'
+import { useMemo, type CSSProperties } from 'react'
+import type { ArcadeGame } from '../types/arcade'
+import { cellKey } from '../types/arcade'
+import { cellView, type CellView } from './cells'
 import { t } from '../i18n'
 import { assetSrc } from '../types'
-
-interface CellState {
-  cleared: boolean
-  flags: Set<RunFlag>
-  bestRun?: Run
-}
-
-function reduceCell(runs: Run[]): CellState {
-  if (runs.length === 0) return { cleared: false, flags: new Set() }
-  const flags = new Set<RunFlag>()
-  let best: Run | undefined
-  let bestScore = -Infinity
-  for (const r of runs) {
-    for (const f of r.flags) flags.add(f)
-    const s = r.score ?? 0
-    if (s > bestScore) { bestScore = s; best = r }
-  }
-  return { cleared: true, flags, bestRun: best }
-}
 
 // Derive a two-letter code from a character name when the game's
 // `characterCodes` array wasn't populated by a template.
@@ -41,21 +24,18 @@ interface Props {
   game: ArcadeGame
   onOpen: () => void                    // click on the header → open detail view
   onCellClick?: (character: string, difficulty: string) => void
+  /** Cells that don't exist stay clickable, so they can be turned back on. */
+  showOff?: boolean
 }
 
-export default function ArcadeMiniGrid({ game, onOpen, onCellClick }: Props) {
+export default function ArcadeMiniGrid({ game, onOpen, onCellClick, showOff }: Props) {
   const grid = game.grid
   const matrix = useMemo(() => {
     if (!grid) return null
-    const out = new Map<string, CellState>()
-    for (const c of grid.characters) {
-      for (const d of grid.difficulties) {
-        const cellRuns = game.runs.filter((r) => r.character === c && r.difficulty === d)
-        out.set(`${c}||${d}`, reduceCell(cellRuns))
-      }
-    }
+    const out = new Map<string, CellView>()
+    for (const c of grid.characters) for (const d of grid.difficulties) out.set(cellKey(c, d), cellView(game, c, d))
     return out
-  }, [grid, game.runs])
+  }, [grid, game])
 
   const codes = game.characterCodes && game.characterCodes.length === grid?.characters.length
     ? game.characterCodes
@@ -92,23 +72,36 @@ export default function ArcadeMiniGrid({ game, onOpen, onCellClick }: Props) {
             <tr key={d}>
               <th className="arcade-mini-diff">{d}</th>
               {grid.characters.map((c) => {
-                const cell = matrix!.get(`${c}||${d}`)!
+                const cell = matrix!.get(cellKey(c, d))!
+                if (cell.off && !showOff) return <td key={c} className="arcade-mini-td off" />
                 const classes = ['arcade-mini-cell']
+                if (cell.off) classes.push('off')
                 if (cell.cleared) classes.push('cleared')
                 if (cell.flags.has('1cc')) classes.push('is-1cc')
-                if (cell.flags.has('no-miss')) classes.push('is-nm')
-                if (cell.flags.has('no-bomb')) classes.push('is-nb')
-                if (cell.flags.has('pacifist')) classes.push('is-paci')
+                if (!cell.fill) {
+                  if (cell.flags.has('no-miss')) classes.push('is-nm')
+                  if (cell.flags.has('no-bomb')) classes.push('is-nb')
+                  if (cell.flags.has('pacifist')) classes.push('is-paci')
+                }
                 if (cell.flags.has('extra-clear')) classes.push('is-ex')
+                const style: CSSProperties = {}
+                if (cell.fill) style.background = cell.fill
+                if (cell.text) style.color = cell.text
+                const marks = cell.run ? [cell.run.misses != null && `${cell.run.misses}m`, cell.run.bombs != null && `${cell.run.bombs}b`, ...Array.from(cell.flags)].filter(Boolean).join(', ') : ''
                 return (
                   <td key={c} className="arcade-mini-td">
                     <button
                       type="button"
                       className={classes.join(' ')}
+                      style={style}
                       onClick={() => onCellClick?.(c, d)}
-                      title={t('{c} · {d}{from}', { c: c, d: d, from: cell.cleared ? ' — ' + Array.from(cell.flags).join(', ') : '' })}
+                      title={cell.off ? t('{c} · {d} — not in this game', { c, d }) : t('{c} · {d}{from}', { c: c, d: d, from: marks ? ' — ' + marks : '' })}
                       aria-label={t('{c} on {d}', { c: c, d: d })}
-                    />
+                    >
+                      {cell.top.some(Boolean) && <span className="cell-top">{cell.top.map((v, i) => <span key={i}>{v}</span>)}</span>}
+                      {cell.noVertical && <span className="cell-nv" />}
+                      {cell.bottom.some(Boolean) && <span className="cell-bottom">{cell.bottom.map((v, i) => <span key={i}>{v}</span>)}</span>}
+                    </button>
                   </td>
                 )
               })}
@@ -116,7 +109,7 @@ export default function ArcadeMiniGrid({ game, onOpen, onCellClick }: Props) {
           ))}
           <tr className="arcade-mini-codes">
             <th />
-            {codes.map((code, i) => <td key={i}>{code}</td>)}
+            {codes.map((code, i) => <td key={i} className={code.length > 3 ? 'long' : undefined}>{code}</td>)}
           </tr>
         </tbody>
       </table>

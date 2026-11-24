@@ -62,6 +62,13 @@ export default function GridEditor({ game, onUpdate }: Props) {
   return (
     <div className="grid-editor">
       <div className="field-group">
+        <label>{t('Colour of cleared cells')}</label>
+        <div className="arcade-cell-colors">
+          <input type="color" value={game.color ?? '#7f7f7f'} onChange={(e) => onUpdate({ color: e.target.value })} aria-label={t('Colour of cleared cells')} />
+          {game.color && <button type="button" className="ghost-btn compact" onClick={() => onUpdate({ color: undefined })}>{t('Use the theme colour')}</button>}
+        </div>
+      </div>
+      <div className="field-group">
         <label>{t('Rows — Difficulties (top-to-bottom)')}</label>
         <div className="tag-list">
           {grid.difficulties.map((d, i) => (

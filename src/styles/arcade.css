@@ -144,6 +144,17 @@
 }
 .arcade-mini-cell.is-ex { border-style: dashed; border-color: var(--accent); }
 .arcade-mini-cell.is-paci { background: var(--accent); }
+/* Marks inside a cell: misses, bombs and starting lives on top; F
+   (no focus), P (pacifist) and U (game-specific limit) below; a line
+   through the middle for no vertical movement. */
+.arcade-mini-cell { position: relative; padding: 0; color: var(--text); font-family: var(--font-mono); font-size: 7.5px; line-height: 1; }
+.arcade-mini-cell .cell-top,
+.arcade-mini-cell .cell-bottom { position: absolute; left: 1px; right: 1px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; pointer-events: none; }
+.arcade-mini-cell .cell-top { top: 2px; }
+.arcade-mini-cell .cell-bottom { bottom: 2px; }
+.arcade-mini-cell .cell-nv { position: absolute; left: 2px; right: 2px; top: 50%; border-top: 1px solid currentColor; pointer-events: none; }
+.arcade-mini-td.off { border: 0; }
+.arcade-mini-cell.off { border-style: dashed; border-color: var(--border-soft); opacity: .45; }
 
 .arcade-mini-codes td {
   font-size: 10px;
@@ -467,3 +478,42 @@
 .arcade-image-preview img { width: 100%; height: 100%; object-fit: cover; }
 .arcade-image-row.logo .arcade-image-preview img { object-fit: contain; }
 .arcade-image-label { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+
+/* ---- Cell panel (game page, Grid tab) ---- */
+.arcade-detail-grid-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+.arcade-cell-panel {
+  flex: 0 1 340px; min-width: 260px; display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+  font-size: 12.5px;
+}
+.arcade-cell-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.arcade-cell-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.arcade-cell-check input { width: auto; margin: 0; }
+.arcade-cell-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.arcade-cell-colors label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); }
+.arcade-cell-colors input[type=color] { width: 32px; height: 22px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: none; cursor: pointer; }
+.arcade-cell-runs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.arcade-cell-runs li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--text-dim); }
+.arcade-cell-panel .add-btn { align-self: flex-start; }
+
+/* ---- New game: Touhou templates ---- */
+.arcade-new-mode { align-self: flex-start; margin-bottom: 4px; }
+.arcade-template-bar { display: flex; gap: 6px; }
+.arcade-template-group { margin-top: 10px; }
+.arcade-template-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); margin-bottom: 6px; }
+.arcade-template-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px 10px; }
+.arcade-template-checks label { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12px; cursor: pointer; }
+.arcade-template-checks input { width: auto; margin: 0; }
+.arcade-template-checks label.added { color: var(--text-faint); cursor: default; }
+.arcade-template-checks small { font-family: var(--font-body, inherit); font-size: 10px; }
+
+/* ---- Export as image ---- */
+.arcade-export-modal { width: min(1100px, 94vw); max-width: none; }
+.arcade-export-options { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; font-size: 12.5px; }
+.arcade-export-preview { max-height: 60vh; overflow: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: #fff; }
+.arcade-export-preview.checker { background: repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.arcade-export-preview img { display: block; max-width: 100%; height: auto; }
+.arcade-legend-row .arcade-mini-cell .cell-top,
+.arcade-legend-row .arcade-mini-cell .cell-bottom { font-size: 5px; }
+.arcade-legend-row .arcade-mini-cell:has(span) { width: 22px; height: 22px; }
+.arcade-mini-codes td.long { font-size: 7px; letter-spacing: 0; }

@@ -12,6 +12,8 @@ interface Props {
   onAdd: (run: Omit<Run, 'id'>) => void
   onRemove: (runId: string) => void
   onUpdate: (runId: string, patch: Partial<Run>) => void
+  /** Character and difficulty to start the form with (a clicked cell). */
+  preset?: { character: string; difficulty: string }
 }
 
 function toNumber(s: string): number | undefined {
@@ -20,14 +22,15 @@ function toNumber(s: string): number | undefined {
   return Number.isFinite(n) ? n : undefined
 }
 
-export default function ArcadeRunEditor({ game, onAdd, onRemove }: Props) {
+export default function ArcadeRunEditor({ game, onAdd, onRemove, preset }: Props) {
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
-  const [character, setCharacter] = useState('')
-  const [difficulty, setDifficulty] = useState('')
+  const [character, setCharacter] = useState(preset?.character ?? '')
+  const [difficulty, setDifficulty] = useState(preset?.difficulty ?? '')
   const [score, setScore] = useState('')
   const [credits, setCredits] = useState('')
   const [misses, setMisses] = useState('')
   const [bombs, setBombs] = useState('')
+  const [lives, setLives] = useState('')
   const [flags, setFlags] = useState<RunFlag[]>([])
   const [notes, setNotes] = useState('')
 
@@ -48,12 +51,13 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove }: Props) {
       credits: toNumber(credits),
       misses: toNumber(misses),
       bombs: toNumber(bombs),
+      startLives: toNumber(lives),
       flags,
       notes: notes.trim() || undefined,
     })
     // Reset all but date so quick successive runs stay ergonomic.
     setCharacter(''); setDifficulty(''); setScore('')
-    setCredits(''); setMisses(''); setBombs('')
+    setCredits(''); setMisses(''); setBombs(''); setLives('')
     setFlags([]); setNotes('')
   }
 
@@ -100,6 +104,10 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove }: Props) {
           <div className="field-group">
             <label>{t('Bombs')}</label>
             <input value={bombs} onChange={(e) => setBombs(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="0-9" />
+          </div>
+          <div className="field-group">
+            <label>{t('Starting lives')}</label>
+            <input value={lives} onChange={(e) => setLives(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder="0-9" />
           </div>
         </div>
         <div className="field-group">

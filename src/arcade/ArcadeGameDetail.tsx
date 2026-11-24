@@ -13,6 +13,7 @@ import { locale, t } from '../i18n'
 import { MoreIcon, PencilIcon, TrashIcon } from '../icons'
 import { assetSrc } from '../types'
 import ArcadeImagesModal from './ArcadeImagesModal'
+import ArcadeCellPanel from './ArcadeCellPanel'
 
 type Tab = 'grid' | 'runs' | 'progression'
 
@@ -52,6 +53,9 @@ export default function ArcadeGameDetail(props: Props) {
 
   const [tab, setTab] = useState<Tab>(isGrid ? 'grid' : 'runs')
   const [editingAxes, setEditingAxes] = useState(false)
+  const [cell, setCell] = useState<{ character: string; difficulty: string } | null>(null)
+  // Bumped to restart the run form with a clicked cell filled in.
+  const [preset, setPreset] = useState<{ character: string; difficulty: string; n: number } | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -147,10 +151,27 @@ export default function ArcadeGameDetail(props: Props) {
             {editingAxes && <GridEditor game={game} onUpdate={onUpdate} />}
             {gridEmpty
               ? !editingAxes && <p className="hint">{t('This grid has no axes yet. Click')}{' '}<b>{t('✎ Edit axes')}</b>{' '}{t('to add characters and difficulties.')}</p>
-              : <div className="arcade-detail-grid-wrap"><ArcadeMiniGrid game={game} onOpen={() => { /* already in detail */ }} /></div>}
+              : (
+                <div className="arcade-detail-grid-row">
+                  <div className="arcade-detail-grid-wrap">
+                    <ArcadeMiniGrid game={game} showOff onOpen={() => { /* already in detail */ }} onCellClick={(character, difficulty) => setCell({ character, difficulty })} />
+                  </div>
+                  {cell && (
+                    <ArcadeCellPanel
+                      game={game}
+                      character={cell.character}
+                      difficulty={cell.difficulty}
+                      onUpdate={onUpdate}
+                      onClose={() => setCell(null)}
+                      onLogRun={() => { setPreset({ ...cell, n: (preset?.n ?? 0) + 1 }); setTab('runs') }}
+                    />
+                  )}
+                </div>
+              )}
+            {!gridEmpty && !cell && <p className="hint">{t('Click a cell to change its colours, mark it as not in the game, or log a run there.')}</p>}
           </>
         )}
-        {tab === 'runs' && <ArcadeRunEditor game={game} onAdd={onAddRun} onRemove={onRemoveRun} onUpdate={onUpdateRun} />}
+        {tab === 'runs' && <ArcadeRunEditor key={preset?.n ?? 0} preset={preset ?? undefined} game={game} onAdd={onAddRun} onRemove={onRemoveRun} onUpdate={onUpdateRun} />}
         {tab === 'progression' && hasScores && <ScoreChart runs={game.runs} />}
       </div>
       {imagesOpen && <ArcadeImagesModal game={game} sgdbApiKey={sgdbApiKey} onUpdate={onUpdate} onClose={() => setImagesOpen(false)} />}

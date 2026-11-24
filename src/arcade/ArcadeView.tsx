@@ -8,11 +8,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ArcadeGame, Run } from '../types/arcade'
 import type { PluginPageMeta } from '../plugins/registry'
-import { ArcadeIcon, GridIcon, ListIcon } from '../icons'
+import { ArcadeIcon, DownloadIcon, GridIcon, ListIcon } from '../icons'
 import { assetSrc } from '../types'
 import ArcadeGameDetail from './ArcadeGameDetail'
 import ArcadeMiniGrid from './ArcadeMiniGrid'
+import { boardProgress } from './cells'
 import NewGameModal from './NewGameModal'
+import ArcadeExportModal from './ArcadeExportModal'
 import { locale, plural, t } from '../i18n'
 
 type Filter = 'all' | 'grid' | 'score'
@@ -21,16 +23,6 @@ const LOOK_KEY = 'omnio.arcadeView'
 
 function readLook(): Look {
   try { return localStorage.getItem(LOOK_KEY) === 'tables' ? 'tables' : 'cards' } catch { return 'cards' }
-}
-
-/** Cleared cells of a grid game's board, and how many it has. */
-function boardProgress(game: ArcadeGame): { cleared: number; total: number } {
-  const g = game.grid
-  if (!g) return { cleared: 0, total: 0 }
-  const done = new Set(game.runs.map((r) => `${r.character}||${r.difficulty}`))
-  let cleared = 0
-  for (const c of g.characters) for (const d of g.difficulties) if (done.has(`${c}||${d}`)) cleared++
-  return { cleared, total: g.characters.length * g.difficulties.length }
 }
 
 interface Props {
@@ -60,6 +52,7 @@ export default function ArcadeView(props: Props) {
   }
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [newOpen, setNewOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState('')
 
@@ -111,6 +104,7 @@ export default function ArcadeView(props: Props) {
             <button type="button" role="tab" aria-selected={look === 'cards'} className={look === 'cards' ? 'on' : ''} onClick={() => chooseLook('cards')} title={t('Cards')}><GridIcon size={14} /></button>
             <button type="button" role="tab" aria-selected={look === 'tables'} className={look === 'tables' ? 'on' : ''} onClick={() => chooseLook('tables')} title={t('Tables')}><ListIcon size={14} /></button>
           </div>
+          {gridCount > 0 && <button type="button" className="secondary-btn compact" onClick={() => setExportOpen(true)} title={t('Save the chart as an image')}><DownloadIcon size={13} />{t('Image')}</button>}
           <button type="button" className="add-btn" onClick={() => setNewOpen(true)}>{t('+ Add game')}</button>
         </div>
       ),
@@ -235,6 +229,9 @@ export default function ArcadeView(props: Props) {
           <span className="arcade-legend-row"><span className="arcade-mini-cell cleared is-nm" />{' '}{t('No-miss')}</span>
           <span className="arcade-legend-row"><span className="arcade-mini-cell cleared is-nb" />{' '}{t('No-bomb')}</span>
           <span className="arcade-legend-row"><span className="arcade-mini-cell cleared is-ex" />{' '}{t('Extra clear')}</span>
+          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-top"><span>1</span><span>2</span><span>3</span></span></span>{' '}{t('Misses · bombs · starting lives')}</span>
+          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-nv" /></span>{' '}{t('No vertical movement')}</span>
+          <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-bottom"><span>F</span><span>P</span><span>U</span></span></span>{' '}{t('F no focus · P pacifist · U game-specific limit')}</span>
           <span className="arcade-credit">
             {t('Grid layout adapted from')}{' '}
             <a
@@ -245,7 +242,8 @@ export default function ArcadeView(props: Props) {
         </div>
       )}
 
-      {newOpen && <NewGameModal onCreate={onCreate} onClose={() => setNewOpen(false)} />}
+      {exportOpen && <ArcadeExportModal games={games} onClose={() => setExportOpen(false)} />}
+      {newOpen && <NewGameModal existing={games} onCreate={onCreate} onClose={() => setNewOpen(false)} />}
     </div>
   )
 }

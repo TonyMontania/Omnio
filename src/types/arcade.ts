@@ -9,7 +9,7 @@ import { t } from '../i18n'// Arcade / score-tracker data model. Users pick one 
 // Both types share the same Run history; the type just gates which
 // UI panels render for the game.
 
-export type RunFlag = '1cc' | 'no-miss' | 'no-bomb' | 'pacifist' | 'all-clear' | 'extra-clear'
+export type RunFlag = '1cc' | 'no-miss' | 'no-bomb' | 'pacifist' | 'all-clear' | 'extra-clear' | 'no-vertical' | 'no-focus' | 'unique'
 
 export const RUN_FLAG_OPTIONS: { value: RunFlag; label: string; short: string }[] = [
   { value: '1cc',         label: t('1 credit clear'), short: '1cc'   },
@@ -18,6 +18,9 @@ export const RUN_FLAG_OPTIONS: { value: RunFlag; label: string; short: string }[
   { value: 'pacifist',    label: t('Pacifist'),       short: t('PACI')  },
   { value: 'all-clear',   label: t('All clear bonus'),short: t('ALL')   },
   { value: 'extra-clear', label: t('Extra stage cleared'), short: t('EX') },
+  { value: 'no-vertical', label: t('No vertical movement'), short: t('NV') },
+  { value: 'no-focus',    label: t('No focus'),       short: t('NF') },
+  { value: 'unique',      label: t('Game-specific limitation'), short: t('U') },
 ]
 
 export interface Run {
@@ -40,7 +43,19 @@ export interface ArcadeGrid {
   characters: string[]
   difficulties: string[]
   trackedFlags: RunFlag[]
+  // "character||difficulty" pairs the game doesn't have (Extra only on
+  // some shot types, say). Drawn as gaps in the grid.
+  disabledCells?: string[]
+  // Per-cell colours the user picked, keyed like disabledCells.
+  cellStyles?: Record<string, CellStyle>
 }
+
+export interface CellStyle {
+  fill?: string
+  text?: string
+}
+
+export const cellKey = (character: string, difficulty: string) => `${character}||${difficulty}`
 
 export type ArcadeGameType = 'grid' | 'score'
 
@@ -51,6 +66,7 @@ export interface ArcadeGame {
   logo?: string                         // saved image path, or an inline data URL from older versions
   cover?: string                        // box art, shown on the Arcade cards
   bannerImage?: string                  // wide artwork across the top of the game page
+  color?: string                        // fill of cleared cells; the theme accent when unset
   createdAt: number
   runs: Run[]
   // Grid tracker specifics. Only meaningful when type === 'grid'.
