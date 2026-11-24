@@ -1,0 +1,76 @@
+// Settings → Library fields: which fields each library's editor and item
+// pages show. Turned-off fields are hidden; a tab whose fields are all
+// off disappears from the editor.
+
+import { useState, type Dispatch, type SetStateAction } from 'react'
+import { type Settings } from '../app/settings'
+import { LIBRARY_FIELDS } from '../app/libraryFields'
+import { CATEGORIES } from '../categories'
+import { editorTabLabel, type EditorTab } from '../editor/tabLabels'
+import { t } from '../i18n'
+import type { CategoryId } from '../types/items'
+
+interface Props {
+  settings: Settings
+  setSettings: Dispatch<SetStateAction<Settings>>
+}
+
+const TAB_ORDER: EditorTab[] = ['overview', 'identity', 'progress', 'media', 'history', 'related', 'notes']
+
+export default function LibraryFieldsSettings({ settings, setSettings }: Props) {
+  const libraries = CATEGORIES.filter((c) => !settings.enabledCategories || settings.enabledCategories.includes(c.id))
+  const [lib, setLib] = useState<CategoryId>((libraries[0]?.id ?? 'videojuegos') as CategoryId)
+  const fields = LIBRARY_FIELDS[lib] ?? []
+  const hidden = new Set(settings.hiddenFields?.[lib] ?? [])
+  // A label can appear twice in one library (two "Review" fields); one
+  // switch covers both.
+  const seen = new Set<string>()
+  const unique = fields.filter((f) => (seen.has(f.label) ? false : (seen.add(f.label), true)))
+
+  const setHidden = (next: Set<string>) =>
+    setSettings((s) => ({ ...s, hiddenFields: { ...s.hiddenFields, [lib]: Array.from(next) } }))
+  const toggle = (label: string) => {
+    const next = new Set(hidden)
+    if (next.has(label)) next.delete(label)
+    else next.add(label)
+    setHidden(next)
+  }
+
+  return (
+    <div className="settings-grid-card library-fields">
+      <p className="hint" style={{ marginTop: 0 }}>
+        {t('Turn off the fields you don\'t use. They disappear from the editor and the item page, and a tab whose fields are all off is removed. Your data stays saved.')}
+      </p>
+      <div className="library-fields-bar">
+        <select value={lib} onChange={(e) => setLib(e.target.value as CategoryId)} aria-label={t('Library')}>
+          {libraries.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+        </select>
+        {hidden.size > 0 && (
+          <button type="button" className="secondary-btn compact" onClick={() => setHidden(new Set())}>
+            {t('Show all ({n} hidden)', { n: hidden.size })}
+          </button>
+        )}
+      </div>
+      {TAB_ORDER.map((tab) => {
+        const inTab = unique.filter((f) => f.tab === tab)
+        if (inTab.length === 0) return null
+        const allOff = inTab.every((f) => hidden.has(f.label))
+        return (
+          <div key={tab} className="settings-grid-item library-fields-tab">
+            <div className="settings-grid-item-title">
+              {t(editorTabLabel(lib, tab))}
+              {allOff && tab !== 'overview' && <span className="library-fields-gone">{t('Tab hidden')}</span>}
+            </div>
+            <div className="pills">
+              {inTab.map((f) => (
+                <button key={f.label} type="button" className={hidden.has(f.label) ? 'pill' : 'pill active'} aria-pressed={!hidden.has(f.label)} onClick={() => toggle(f.label)}>
+                  {t(f.label)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}

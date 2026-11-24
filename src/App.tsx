@@ -153,6 +153,9 @@ import {
   type ItemTemplate, 
 } from './app/settings'
 import CardFieldsSettings from './settings/CardFieldsSettings'
+import LibraryFieldsSettings from './settings/LibraryFieldsSettings'
+import { hiddenLabels } from './app/libraryFields'
+import { HiddenFieldsContext } from './app/hiddenFieldsContext'
 import CustomFieldsSettings from './settings/CustomFieldsSettings'
 import AppearanceSettings from './settings/AppearanceSettings'
 import BehaviorSettings from './settings/BehaviorSettings'
@@ -173,13 +176,14 @@ const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', '
 
 const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'calendar', 'playlists'])
 
-type SettingsTab = 'appearance' | 'behavior' | 'libraries' | 'cards' | 'customFields' | 'shortcuts' | 'data' | 'sync' | 'integrations' | 'maintenance'
+type SettingsTab = 'appearance' | 'behavior' | 'libraries' | 'fields' | 'cards' | 'customFields' | 'shortcuts' | 'data' | 'sync' | 'integrations' | 'maintenance'
 
 // Settings sections in display order, grouped under the sidebar headings.
 const SETTINGS_SECTIONS: { id: SettingsTab; label: string; group: string; icon: React.ReactNode }[] = [
   { id: 'appearance', label: tk('Appearance'), group: tk('Look & feel'), icon: <PaletteIcon /> },
   { id: 'behavior', label: tk('Behavior'), group: tk('Look & feel'), icon: <GearIcon /> },
   { id: 'libraries', label: tk('Enabled libraries'), group: tk('Libraries'), icon: <StackIcon /> },
+  { id: 'fields', label: tk('Library fields'), group: tk('Libraries'), icon: <ListIcon /> },
   { id: 'cards', label: tk('Card fields'), group: tk('Libraries'), icon: <GridIcon /> },
   { id: 'customFields', label: tk('Custom fields'), group: tk('Libraries'), icon: <PencilIcon /> },
   { id: 'shortcuts', label: tk('Keyboard shortcuts'), group: tk('Libraries'), icon: <KeyboardIcon /> },
@@ -2088,26 +2092,28 @@ function App() {
       )}
         <main className="content">
           {viewing ? (
-            <DetailModalRouter
-              viewing={viewing}
-              items={items}
-              collections={collections}
-              onClose={() => setViewing(null)}
-              onEdit={openEditFromModal}
-              onDuplicate={handleDuplicate}
-              onSyncAchievements={canSyncAchievements(viewing, settings) ? () => syncAchievements(viewing) : undefined}
-              onNavigate={(id) => { const target = items.find((i) => i.id === id); if (target) setViewing(target) }}
-              onOpenCrossLibraryFranchise={(name) => setFranchiseTimelineOpen(name)}
-              franchiseSections={settings.franchiseSections}
-              franchiseViewMode={settings.franchiseViewMode}
-              franchiseGraphs={settings.franchiseGraphs}
-              onSaveTrackLyrics={(item, trackId, lyrics) => {
-                const updated: AnyItem = { ...item, tracks: (item.tracks ?? []).map((t) => t.id === trackId ? { ...t, lyrics: lyrics.trim() || undefined } : t) }
-                setItems((prev) => prev.map((i) => i.id === item.id ? updated : i))
-                setViewing(updated)
-                setToast(t('Lyrics saved'))
-              }}
-            />
+            <HiddenFieldsContext.Provider value={hiddenLabels(settings.hiddenFields?.[viewing.categoryId])}>
+              <DetailModalRouter
+                viewing={viewing}
+                items={items}
+                collections={collections}
+                onClose={() => setViewing(null)}
+                onEdit={openEditFromModal}
+                onDuplicate={handleDuplicate}
+                onSyncAchievements={canSyncAchievements(viewing, settings) ? () => syncAchievements(viewing) : undefined}
+                onNavigate={(id) => { const target = items.find((i) => i.id === id); if (target) setViewing(target) }}
+                onOpenCrossLibraryFranchise={(name) => setFranchiseTimelineOpen(name)}
+                franchiseSections={settings.franchiseSections}
+                franchiseViewMode={settings.franchiseViewMode}
+                franchiseGraphs={settings.franchiseGraphs}
+                onSaveTrackLyrics={(item, trackId, lyrics) => {
+                  const updated: AnyItem = { ...item, tracks: (item.tracks ?? []).map((t) => t.id === trackId ? { ...t, lyrics: lyrics.trim() || undefined } : t) }
+                  setItems((prev) => prev.map((i) => i.id === item.id ? updated : i))
+                  setViewing(updated)
+                  setToast(t('Lyrics saved'))
+                }}
+              />
+            </HiddenFieldsContext.Provider>
           ) : viewingArtist ? (
             <ArtistDetailView
               artist={viewingArtist}
@@ -2303,6 +2309,7 @@ function App() {
 
                 {settingsTab === 'libraries' && <LibrariesSettings settings={settings} setSettings={setSettings} unlockedPluginDefs={unlockedPluginDefs} />}
 
+                {settingsTab === 'fields' && <LibraryFieldsSettings settings={settings} setSettings={setSettings} />}
                 {settingsTab === 'cards' && <CardFieldsSettings settings={settings} setSettings={setSettings} visiblePlugins={visiblePlugins} />}
 
                 {settingsTab === 'customFields' && <CustomFieldsSettings settings={settings} setSettings={setSettings} />}

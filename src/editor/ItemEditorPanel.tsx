@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from 'react'
 import ItemCard from '../ItemCard'
 import { type ItemTemplate, type Settings } from '../app/settings'
+import { fieldNameOf, hiddenLabels } from '../app/libraryFields'
 import { CATEGORIES } from '../categories'
 import { BasedOnPicker } from '../components/BasedOn'
 import LibraryCustomFieldsSection from '../components/LibraryCustomFieldsSection'
@@ -157,6 +158,12 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     writers,
   } = form
 
+  // Tabs left with nothing to show (every field in them hidden).
+  const [emptyTabs, setEmptyTabs] = useState('')
+  useEffect(() => {
+    if (emptyTabs.split(',').includes(editorTab)) setEditorTab('overview')
+  }, [emptyTabs, editorTab, setEditorTab])
+
   // Toggle `.editor-hidden` per section based on the active tab, then keep
   // it in sync as fetchers add nodes post-render. Sections without
   // data-belongs-to default to 'notes'. attributes is deliberately not
@@ -174,23 +181,44 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
         if (node instanceof HTMLElement) node.classList.toggle('editor-hidden', editorTab !== 'overview')
         node = node.nextSibling
       }
+      // Fields hidden in Settings → Library fields; a section with no
+      // field left hides too, and a tab with no section left.
+      const hidden = hiddenLabels(settings.hiddenFields?.[activeCategory])
+      const tabHasContent = new Map<string, boolean>()
+      const isOff = (g: Element, title: string) => hidden.has(fieldNameOf(g, title))
       for (let i = 0; i < headers.length; i++) {
         const h = headers[i]
         const belongsTo = h.getAttribute('data-belongs-to') ?? 'notes'
         const show = belongsTo === editorTab
+        const title = h.querySelector('.form-section-title')?.textContent?.trim() ?? ''
         const next = headers[i + 1]
-        let cur: ChildNode | null = h
+        let sectionHasContent = false
+        let cur: ChildNode | null = h.nextSibling
         while (cur && cur !== next) {
-          if (cur instanceof HTMLElement) cur.classList.toggle('editor-hidden', !show)
+          if (cur instanceof HTMLElement) {
+            cur.classList.toggle('editor-hidden', !show)
+            const groups = cur.matches('.field-group')
+              ? [cur]
+              : Array.from(cur.querySelectorAll('.field-group')).filter((g) => !g.parentElement?.closest('.field-group'))
+            for (const g of groups) g.classList.toggle('field-off', isOff(g, title))
+            const off = groups.length > 0 && groups.every((g) => g.classList.contains('field-off'))
+            if (!cur.matches('.field-group')) cur.classList.toggle('field-off', off)
+            if (!off && !cur.matches('.form-section-hint')) sectionHasContent = true
+          }
           cur = cur.nextSibling
         }
+        h.classList.toggle('editor-hidden', !show)
+        h.classList.toggle('field-off', !sectionHasContent)
+        tabHasContent.set(belongsTo, (tabHasContent.get(belongsTo) ?? false) || sectionHasContent)
       }
+      const empty = Array.from(tabHasContent.entries()).filter(([tab, has]) => !has && tab !== 'overview').map(([tab]) => tab).sort().join(',')
+      setEmptyTabs((prev) => (prev === empty ? prev : empty))
     }
     apply()
     const observer = new MutationObserver(apply)
     observer.observe(root, { childList: true, subtree: true })
     return () => observer.disconnect()
-  }, [editorTab, editingId, activeCategory])
+  }, [editorTab, editingId, activeCategory, settings.hiddenFields])
 
   const isMobile = useIsMobile()
   const panelTitle = editingId ? t('Edit {label}', { label: current?.label }) : t('Add {label}', { label: current?.label })
@@ -485,7 +513,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
           <div className="edit-form-col">
 
             <div className="editor-tabs-bar" role="tablist">
-              {(['overview','identity','progress','media','history','related','notes'] as const).map((tab) => (
+              {(['overview','identity','progress','media','history','related','notes'] as const).filter((tab) => !emptyTabs.split(',').includes(tab)).map((tab) => (
                 <button
                   key={tab}
                   type="button"

@@ -3,10 +3,11 @@
 // quick stats, actions) and underline tabs. Each library only decides
 // which facts, stats and tabs it has.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AnyItem } from '../../types'
 import { assetSrc } from '../../types'
 import CoverPlaceholder from '../CoverPlaceholder'
+import { HiddenFieldsContext } from '../../app/hiddenFieldsContext'
 import { t } from '../../i18n'
 import { CopyIcon, DownloadIcon, MoreIcon, PencilIcon } from '../../icons'
 
@@ -141,13 +142,16 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
 
 /** Label / value grid used on the Overview tab. Empty values are skipped. */
 export function DetailFacts({ facts }: { facts: [string, ReactNode][] }) {
-  const shown = facts.filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== false && !(Array.isArray(v) && v.length === 0))
+  const hidden = useContext(HiddenFieldsContext)
+  const shown = facts.filter(([k, v]) => !hidden.has(k) && v !== null && v !== undefined && v !== '' && v !== false && !(Array.isArray(v) && v.length === 0))
   if (shown.length === 0) return null
   return <dl className="facts">{shown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 }
 
 /** Titled block inside a tab. */
 export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
+  const hidden = useContext(HiddenFieldsContext)
+  if (hidden.has(title)) return null
   return (
     <section className="hero-section">
       <h3>{title}</h3>

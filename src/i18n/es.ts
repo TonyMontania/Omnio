@@ -2878,6 +2878,10 @@ const es: Record<string, string> = {
   'PB {pb}': 'PB {pb}',
   'Extra': 'Extra',
   'Logo': 'Logo',
+  'Library fields': 'Campos de las bibliotecas',
+  'Turn off the fields you don\'t use. They disappear from the editor and the item page, and a tab whose fields are all off is removed. Your data stays saved.': 'Apagá los campos que no usás. Desaparecen del editor y de la ficha, y una pestaña con todos sus campos apagados se quita. Tus datos quedan guardados.',
+  'Show all ({n} hidden)': 'Mostrar todos ({n} ocultos)',
+  'Tab hidden': 'Pestaña oculta',
 }
 
 export default es

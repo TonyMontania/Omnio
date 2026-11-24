@@ -444,3 +444,12 @@
 .sync-pair-value { font-family: var(--font-mono); font-size: 26px; font-weight: 600; letter-spacing: .08em; color: var(--accent); }
 .sync-pair-value.small { font-size: 16px; letter-spacing: .02em; color: var(--text); padding-top: 8px; }
 .sync-error { color: var(--danger); }
+
+/* Settings → Library fields */
+.library-fields-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.library-fields-bar select { width: auto; min-width: 200px; }
+.library-fields-tab + .library-fields-tab { margin-top: 14px; }
+.library-fields-gone {
+  margin-left: 8px; font-size: 11px; font-weight: 500; text-transform: none; letter-spacing: 0;
+  padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim);
+}

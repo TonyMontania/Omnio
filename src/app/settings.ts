@@ -129,6 +129,8 @@ export interface Settings {
   // Key = action id from KEYBOARD_ACTIONS; empty string disables the action.
   shortcutOverrides?: Record<string, string>
   libraryCustomFields?: Record<string, LibraryCustomFieldDef[]>
+  // Editor fields hidden per library (labels, see app/libraryFields.ts).
+  hiddenFields?: Partial<Record<string, string[]>>
   // Auto-updated on each successful export so the next picker opens
   // where the previous one left off.
   lastExportFolder?: string

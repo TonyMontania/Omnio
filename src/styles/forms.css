@@ -1023,3 +1023,4 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .game-cover-hint { font-size: 11px; color: var(--text-faint); }
 /* Touch screens have no hover: keep the actions visible. */
 @media (hover: none) { .game-cover-actions { opacity: 1; } }
+.field-off { display: none !important; }
