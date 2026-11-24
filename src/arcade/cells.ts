@@ -88,3 +88,61 @@ export function boardProgress(game: ArcadeGame): { cleared: number; total: numbe
   }
   return { cleared, total }
 }
+
+const DIFF_LETTER: Record<string, string> = { extra: 'X', lunatic: 'L', hard: 'H', normal: 'N', easy: 'E', phantasm: 'P' }
+
+/** Row label the way the 1cc charts write it: X, L, H, N, E, P; "Lunatic B" becomes B-L. */
+export function shortDifficulty(d: string): string {
+  const words = d.trim().split(/\s+/)
+  const letter = DIFF_LETTER[words[0].toLowerCase()]
+  if (letter && words.length === 1) return letter
+  if (letter && words.length === 2 && words[1].length <= 2) return `${words[1].toUpperCase()}-${letter}`
+  return d.length <= 3 ? d : d.slice(0, 3)
+}
+
+// Code from a character name when the game has no codes of its own.
+function fallbackCode(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
+export interface ColumnLabels {
+  /** Line right under the cells: the shot type (A, B, SP…), or the whole code. */
+  top: string[]
+  /** Second line: the character, once per run of their shot types. */
+  groups: { label: string; span: number }[]
+}
+
+/**
+ * Column labels in two lines, like the 1cc charts: "Reimu A", "Reimu B"
+ * show A and B with one R under both. Columns without siblings show
+ * their code on the first line.
+ */
+export function columnLabels(game: ArcadeGame): ColumnLabels {
+  const chars = game.grid?.characters ?? []
+  const codes = game.characterCodes && game.characterCodes.length === chars.length ? game.characterCodes : chars.map(fallbackCode)
+  const stem = (name: string) => { const w = name.trim().split(/\s+/); return w.length > 1 ? w.slice(0, -1).join(' ') : '' }
+  const top: string[] = []
+  const groups: { label: string; span: number }[] = []
+  let i = 0
+  while (i < chars.length) {
+    const s = stem(chars[i])
+    let j = i + 1
+    if (s) while (j < chars.length && stem(chars[j]) === s) j++
+    const run = codes.slice(i, j)
+    if (run.length > 1) {
+      let prefix = run[0]
+      for (const c of run) while (!c.startsWith(prefix)) prefix = prefix.slice(0, -1)
+      if (prefix && run.every((c) => c.length > prefix.length)) {
+        top.push(...run.map((c) => c.slice(prefix.length)))
+        groups.push({ label: prefix, span: run.length })
+        i = j
+        continue
+      }
+    }
+    for (const c of run) { top.push(c); groups.push({ label: '', span: 1 }) }
+    i = j
+  }
+  return { top, groups }
+}

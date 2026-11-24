@@ -21,150 +21,71 @@
 .arcade-chart-flow {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
+  /* Bottom-aligned like the 1cc charts: Normal rows line up and the
+     Extra rows stick out on top. */
+  align-items: flex-end;
+  gap: 18px 22px;
 }
 
-/* ---- Mini-grid card ---- */
+/* ---- Mini-grid, drawn like the 1cc chart sheets ---- */
 
 .arcade-mini-card {
-  /* flex-start on both axes keeps the table at its natural content
-     width — otherwise the default `stretch` would expand a 3-column
-     grid to match the width of a wider logo above it, spacing the
-     cells out. */
+  --grid-line: color-mix(in srgb, var(--text) 38%, transparent);
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  padding: 12px 14px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 10px;
-  transition: border-color .15s;
+  gap: 3px;
 }
-.arcade-mini-card:hover { border-color: var(--accent); }
-.arcade-detail-grid-wrap .arcade-mini-card { background: none; border: 0; padding: 0; }
-.arcade-mini-table { width: auto; }
-/* Header: game logo displayed BIG at its natural aspect ratio (like a
-   Steam library logo), sized to roughly match the width of the grid
-   below. The header itself is a FIXED-HEIGHT box so every card's grid
-   starts at exactly the same Y-position on the row, regardless of the
-   logo's aspect ratio. The logo sits at the bottom of the header box
-   (justify-content: flex-end), abbreviation right below it. */
 .arcade-mini-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: 4px;
-  background: transparent;
-  border: 0;
-  padding: 0 0 8px;
-  color: var(--text);
-  cursor: pointer;
-  width: 220px;
-  height: 160px;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: none; border: 0; padding: 0; margin-left: 18px;
+  color: var(--text); cursor: pointer;
 }
-/* Without a logo the one-line label is the whole header. */
-.arcade-mini-header:has(.arcade-mini-abbr-only) { height: auto; padding-bottom: 6px; }
-.arcade-mini-header:hover .arcade-mini-abbr,
-.arcade-mini-header:hover .arcade-mini-abbr-only { color: var(--accent); }
-.arcade-mini-header:hover .arcade-mini-logo { opacity: 0.85; }
-
-.arcade-mini-logo {
-  display: block;
-  width: 100%;
-  max-width: 220px;
-  max-height: 130px;
-  object-fit: contain;
-  transition: opacity 120ms ease;
-}
+.arcade-mini-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .arcade-mini-abbr {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text);
-  padding-left: 2px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase;
 }
-/* When there's no logo, the compact one-line label is the whole
-   header — no wasted vertical space. */
-.arcade-mini-abbr-only {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text);
-  padding-left: 2px;
-}
-.arcade-mini-empty {
-  padding: 8px 12px;
-  border: 1px dashed var(--border);
-  border-radius: 4px;
-  font-size: 11px;
-}
+.arcade-mini-header:hover .arcade-mini-abbr { color: var(--accent); }
+.arcade-mini-empty { padding: 6px 10px; border: 1px dashed var(--border); border-radius: 4px; font-size: 11px; }
 
-.arcade-mini-table {
-  border-collapse: collapse;
-  font-family: var(--font-mono);
-}
+.arcade-mini-table { width: auto; border-collapse: collapse; font-family: var(--font-mono); }
 .arcade-mini-diff {
-  padding: 0 8px 0 0;
-  font-size: 11px;
-  color: var(--text-dim);
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  text-align: right;
-  min-width: 14px;
+  padding: 0 5px 0 0; min-width: 12px;
+  font-size: 10px; font-weight: 500; color: var(--text-dim); text-align: right; white-space: nowrap;
 }
-.arcade-mini-td { padding: 0; }
+.arcade-mini-td { padding: 0; width: 22px; height: 22px; border: 1px solid var(--grid-line); }
+.arcade-mini-td.off { border: 0; }
+.arcade-mini-td.is-off { border: 1px dashed var(--border-soft); }
 .arcade-mini-cell {
-  display: block;
-  width: 26px;
-  height: 26px;
-  background: transparent;
-  border: 1px solid var(--border);
-  cursor: pointer;
-  padding: 0;
-  transition: background 100ms;
+  position: relative; display: block; width: 22px; height: 22px; padding: 0;
+  background: transparent; border: 0; cursor: pointer;
+  color: var(--text); font-family: var(--font-mono); font-size: 6.5px; line-height: 1;
 }
-.arcade-mini-cell:hover {
-  border-color: var(--accent);
-  background: var(--surface-2);
-}
-/* Flag states — a cleared cell fills with accent-soft, then extra
-   flags layer visual markers on top. */
+.arcade-mini-cell:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+/* A cleared cell takes the game colour (set inline); games without one
+   use the accent, with the older flag patterns. */
 .arcade-mini-cell.cleared { background: var(--accent-soft); }
-.arcade-mini-cell.is-1cc  { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.arcade-mini-cell.is-nm {
-  background: linear-gradient(135deg, var(--accent-soft) 50%, var(--accent) 50%);
-}
-.arcade-mini-cell.is-nb {
-  background: linear-gradient(45deg, var(--accent-soft) 50%, var(--accent) 50%);
-}
-.arcade-mini-cell.is-ex { border-style: dashed; border-color: var(--accent); }
+.arcade-mini-cell.is-nm { background: linear-gradient(135deg, var(--accent-soft) 50%, var(--accent) 50%); }
+.arcade-mini-cell.is-nb { background: linear-gradient(45deg, var(--accent-soft) 50%, var(--accent) 50%); }
 .arcade-mini-cell.is-paci { background: var(--accent); }
-/* Marks inside a cell: misses, bombs and starting lives on top; F
-   (no focus), P (pacifist) and U (game-specific limit) below; a line
-   through the middle for no vertical movement. */
-.arcade-mini-cell { position: relative; padding: 0; color: var(--text); font-family: var(--font-mono); font-size: 7.5px; line-height: 1; }
+.arcade-mini-cell.off { opacity: .4; }
+/* Marks inside a cell: misses, bombs and starting lives on top; F (no
+   focus), P (pacifist) and U (game-specific limit) below; a line through
+   the middle for no vertical movement. */
 .arcade-mini-cell .cell-top,
 .arcade-mini-cell .cell-bottom { position: absolute; left: 1px; right: 1px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; pointer-events: none; }
 .arcade-mini-cell .cell-top { top: 2px; }
 .arcade-mini-cell .cell-bottom { bottom: 2px; }
 .arcade-mini-cell .cell-nv { position: absolute; left: 2px; right: 2px; top: 50%; border-top: 1px solid currentColor; pointer-events: none; }
-.arcade-mini-td.off { border: 0; }
-.arcade-mini-cell.off { border-style: dashed; border-color: var(--border-soft); opacity: .45; }
 
+/* Column labels: shot types, then the character under all of them. */
 .arcade-mini-codes td {
-  font-size: 10px;
-  color: var(--text-dim);
-  text-align: center;
-  padding: 4px 1px 0;
-  letter-spacing: 0.02em;
-  min-width: 26px;
-  vertical-align: top;
+  padding: 2px 0 0; min-width: 22px; text-align: center; vertical-align: top;
+  font-size: 9px; line-height: 1; color: var(--text-dim); letter-spacing: 0;
 }
+.arcade-mini-codes td.long { font-size: 7px; }
+.arcade-mini-codes.groups td { padding-top: 1px; color: var(--text-faint); }
 
 /* ---- Legend ---- */
 
@@ -175,7 +96,7 @@
   font-size: 12px; color: var(--text-dim);
 }
 .arcade-legend-row { display: inline-flex; align-items: center; gap: 8px; }
-.arcade-legend-row .arcade-mini-cell { cursor: default; width: 12px; height: 12px; }
+.arcade-legend-row .arcade-mini-cell { cursor: default; width: 12px; height: 12px; border: 1px solid color-mix(in srgb, var(--text) 38%, transparent); }
 /* Attribution, pushed to the end of the legend row. */
 .arcade-credit { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-faint); letter-spacing: 0.04em; }
 .arcade-credit a { color: var(--accent); text-decoration: none; }
@@ -516,4 +437,3 @@
 .arcade-legend-row .arcade-mini-cell .cell-top,
 .arcade-legend-row .arcade-mini-cell .cell-bottom { font-size: 5px; }
 .arcade-legend-row .arcade-mini-cell:has(span) { width: 22px; height: 22px; }
-.arcade-mini-codes td.long { font-size: 7px; letter-spacing: 0; }

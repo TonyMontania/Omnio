@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { ArcadeGame } from '../types/arcade'
-import { cellView } from './cells'
+import { cellView, columnLabels, shortDifficulty } from './cells'
 import { t } from '../i18n'
 
 interface Props {
@@ -24,7 +24,7 @@ const CELL = 18
 const GAP = 18
 const PAD = 16
 const HEAD = 18
-const CODES = 14
+const CODES = 22
 const FONT = '"JetBrains Mono", ui-monospace, Consolas, monospace'
 const INK = '#222222'
 const LINE = '#8a8a8a'
@@ -44,7 +44,7 @@ function blockFor(ctx: CanvasRenderingContext2D, game: ArcadeGame, opts: Options
   const rows = g.difficulties.filter((d) => (opts.easy || !isEasy(d)) && g.characters.some((c) => !cellView(game, c, d).off))
   if (rows.length === 0) return null
   ctx.font = `10px ${FONT}`
-  const labelW = Math.ceil(Math.max(...rows.map((r) => ctx.measureText(r).width))) + 6
+  const labelW = Math.ceil(Math.max(...rows.map((r) => ctx.measureText(shortDifficulty(r)).width))) + 6
   const titleW = Math.ceil(ctx.measureText(game.abbreviation || game.title).width) + 12
   const w = Math.max(labelW + g.characters.length * CELL, titleW)
   return { game, rows, labelW, w, h: HEAD + rows.length * CELL + CODES }
@@ -99,14 +99,25 @@ function drawBlock(ctx: CanvasRenderingContext2D, { b, x, y }: { b: Block; x: nu
     ctx.fillStyle = INK
     ctx.textAlign = 'right'
     ctx.font = `10px ${FONT}`
-    ctx.fillText(d, x + labelW - 4, cy + CELL / 2)
+    ctx.fillText(shortDifficulty(d), x + labelW - 4, cy + CELL / 2)
     g.characters.forEach((c, ci) => drawCell(ctx, game, c, d, x + labelW + ci * CELL, cy))
   })
-  const codes = game.characterCodes && game.characterCodes.length === g.characters.length ? game.characterCodes : g.characters.map((c) => c.slice(0, 2).toUpperCase())
+  const labels = columnLabels(game)
+  const base = y + HEAD + rows.length * CELL
   ctx.fillStyle = INK
   ctx.textAlign = 'center'
-  ctx.font = `${codes.some((c) => c.length > 2) ? 6 : 8}px ${FONT}`
-  codes.forEach((code, ci) => ctx.fillText(code, x + labelW + ci * CELL + CELL / 2, y + HEAD + rows.length * CELL + 7))
+  labels.top.forEach((code, ci) => {
+    ctx.font = `${code.length > 2 ? 6 : 8}px ${FONT}`
+    ctx.fillText(code, x + labelW + ci * CELL + CELL / 2, base + 6)
+  })
+  let col = 0
+  for (const grp of labels.groups) {
+    if (grp.label) {
+      ctx.font = `${grp.label.length > 2 ? 6 : 8}px ${FONT}`
+      ctx.fillText(grp.label, x + labelW + (col + grp.span / 2) * CELL, base + 16)
+    }
+    col += grp.span
+  }
 }
 
 function drawTitle(ctx: CanvasRenderingContext2D, text: string, y: number, width: number) {

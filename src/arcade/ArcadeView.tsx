@@ -225,10 +225,6 @@ export default function ArcadeView(props: Props) {
       {look === 'tables' && gridCount > 0 && filter !== 'score' && (
         <div className="arcade-legend">
           <span className="arcade-legend-row"><span className="arcade-mini-cell cleared" />{' '}{t('Cleared')}</span>
-          <span className="arcade-legend-row"><span className="arcade-mini-cell cleared is-1cc" /> 1cc</span>
-          <span className="arcade-legend-row"><span className="arcade-mini-cell cleared is-nm" />{' '}{t('No-miss')}</span>
-          <span className="arcade-legend-row"><span className="arcade-mini-cell cleared is-nb" />{' '}{t('No-bomb')}</span>
-          <span className="arcade-legend-row"><span className="arcade-mini-cell cleared is-ex" />{' '}{t('Extra clear')}</span>
           <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-top"><span>1</span><span>2</span><span>3</span></span></span>{' '}{t('Misses · bombs · starting lives')}</span>
           <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-nv" /></span>{' '}{t('No vertical movement')}</span>
           <span className="arcade-legend-row"><span className="arcade-mini-cell"><span className="cell-bottom"><span>F</span><span>P</span><span>U</span></span></span>{' '}{t('F no focus · P pacifist · U game-specific limit')}</span>
