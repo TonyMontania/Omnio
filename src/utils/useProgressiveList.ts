@@ -3,9 +3,17 @@
 // the list) comes within `margin` of the viewport. Libraries with
 // hundreds of cards open and filter without drawing all of them.
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export const PROGRESSIVE_STEP = 120
+
+function scrollParent(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY
+    if (o === 'auto' || o === 'scroll') return p
+  }
+  return null
+}
 
 /**
  * `resetKey` should change when the view changes (library, search,
@@ -19,17 +27,21 @@ export function useProgressiveList(total: number, resetKey: string, step = PROGR
     setKey(resetKey)
     setLimit(step)
   }
-  const sentinelRef = useRef<HTMLDivElement | null>(null)
+  // A callback ref, so the observer follows the sentinel when the list
+  // redraws it (layout or grouping switch, a dialog closing): watching a
+  // node that left the page would stop the list from ever growing.
+  const [node, setNode] = useState<HTMLDivElement | null>(null)
+  const sentinelRef = useCallback((el: HTMLDivElement | null) => setNode(el), [])
 
   useEffect(() => {
-    const el = sentinelRef.current
-    if (!el || limit >= total || typeof IntersectionObserver === 'undefined') return
+    if (!node || limit >= total || typeof IntersectionObserver === 'undefined') return
+    // Observe within the scrolling container so the margin counts there.
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) setLimit((l) => l + step)
-    }, { rootMargin: margin })
-    io.observe(el)
+    }, { root: scrollParent(node), rootMargin: margin })
+    io.observe(node)
     return () => io.disconnect()
-  }, [limit, total, step, margin])
+  }, [node, limit, total, step, margin])
 
   return { limit, sentinelRef, hasMore: limit < total }
 }

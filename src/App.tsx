@@ -2505,6 +2505,7 @@ function App() {
       {auditOpen && (
         <DataHealthAuditModal
           items={items}
+          hiddenFields={settings.hiddenFields}
           onOpenItem={navigateToItem}
           onClose={() => setAuditOpen(false)}
         />

@@ -21,6 +21,20 @@ type Props = {
   items: Item[]
   onOpenItem: (item: Item) => void
   onClose: () => void
+  /** Settings → Library fields: fields turned off per library, which aren't reported. */
+  hiddenFields?: Partial<Record<string, string[]>>
+}
+
+// The Library fields switch (label key) behind each rule. A rule is
+// skipped when any of its fields is turned off in that library.
+const RULE_FIELDS: Record<string, string[]> = {
+  cover: ['Cover'], rating: ['Rating', 'Your rating'], gameStatus: ['Status'], platforms: ['Platforms'],
+  releaseDate: ['Release date'], devs: ['Developers'], genres: ['Genres'], artist: ['Artist'], musicType: ['Type'],
+  releaseYear: ['Release year'], duration: ['Duration (minutes)'], directors: ['Directors'], seriesStatus: ['Watch status'],
+  totalEpisodes: ['Total episodes', 'Total episodes (if known)'], watchStatus: ['Watch status'], animeFormat: ['Format'],
+  studios: ['Studios'], mangaStatus: ['Reading status'], pubStatus: ['Publication status'], authors: ['Authors'],
+  totalChapters: ['Total chapters (if known)'], bookStatus: ['Status'], bookFormat: ['Format'], publisher: ['Publisher'],
+  totalPages: ['Total pages'],
 }
 
 type Miss = { key: string; label: string }
@@ -133,7 +147,7 @@ const RULES_PER_CATEGORY: Record<string, Rule[]> = {
   ],
 }
 
-export default function DataHealthAuditModal({ items, onOpenItem, onClose }: Props) {
+export default function DataHealthAuditModal({ items, onOpenItem, onClose, hiddenFields }: Props) {
   const [categoryFilter, setCategoryFilter] = useState<string>('__all__')
   const [severityFilter, setSeverityFilter] = useState<'any' | 'multi'>('any')
 
@@ -142,13 +156,14 @@ export default function DataHealthAuditModal({ items, onOpenItem, onClose }: Pro
     for (const item of items) {
       const rules = RULES_PER_CATEGORY[item.categoryId]
       if (!rules) continue
-      const misses = rules.filter((r) => r.missing(item)).map(({ key, label }) => ({ key, label }))
+      const hidden = hiddenFields?.[item.categoryId] ?? []
+      const misses = rules.filter((r) => !(RULE_FIELDS[r.key] ?? []).some((f) => hidden.includes(f)) && r.missing(item)).map(({ key, label }) => ({ key, label }))
       if (misses.length > 0) out.push({ item, misses })
     }
     // Most-missing first — the items that need the most love bubble up.
     out.sort((a, b) => b.misses.length - a.misses.length || a.item.title.localeCompare(b.item.title))
     return out
-  }, [items])
+  }, [items, hiddenFields])
 
   const filtered = useMemo(() => {
     return rows.filter((r) => {
