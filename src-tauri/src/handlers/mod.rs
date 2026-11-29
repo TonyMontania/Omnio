@@ -4,6 +4,7 @@
 
 pub mod data;
 pub mod fetchers;
+pub mod gacha;
 pub mod images;
 pub mod install_scan;
 pub mod notify;

@@ -6,13 +6,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { PluginPageMeta } from '../plugins/registry'
 import type { GachaGame, GachaPull } from '../types/gacha'
-import { GachaIcon, PencilIcon, TrashIcon, XIcon } from '../icons'
+import { DownloadIcon, GachaIcon, PencilIcon, TrashIcon, XIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import GachaBannerCard from './GachaBannerCard'
 import GachaEditModal from './GachaEditModal'
 import GachaRoster from './GachaRoster'
 import { buildRoster, unitKey } from './roster'
 import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
+import GachaImportModal from './GachaImportModal'
+import { HISTORY_SOURCES } from './historyImport'
 import { GACHA_PRESETS, newGachaGame } from './presets'
 import { pityOf } from './pity'
 import { assetSrc } from '../types'
@@ -84,6 +86,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const [selectedId, setSelectedId] = useState<string | null>(() => { try { return localStorage.getItem(SELECTED_KEY) } catch { return null } })
   const [newOpen, setNewOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [showLog, setShowLog] = useState(false)
   const [tab, setTab] = useState<Tab>(() => { try { return localStorage.getItem(TAB_KEY) === 'roster' ? 'roster' : 'banners' } catch { return 'banners' } })
   const chooseTab = (v: Tab) => { setTab(v); try { localStorage.setItem(TAB_KEY, v) } catch { /* not remembered */ } }
@@ -173,6 +176,9 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
           <button type="button" role="tab" aria-selected={tab === 'roster'} className={tab === 'roster' ? 'on' : ''} onClick={() => chooseTab('roster')}>{t('Roster')}</button>
         </div>
         <div className="gacha-head-actions">
+          {HISTORY_SOURCES[game.preset ?? ''] && (
+            <button type="button" className="secondary-btn compact" onClick={() => setImportOpen(true)}><DownloadIcon size={13} />{t('Import history')}</button>
+          )}
           <button type="button" className="secondary-btn compact" onClick={() => setEditOpen(true)}><PencilIcon size={13} />{t('Edit game')}</button>
           <button type="button" className="icon-btn" aria-label={t('Delete game')} title={t('Delete game')} onClick={() => {
             if (window.confirm(t('Delete "{title}" and everything logged in it?', { title: game.title }))) onDelete(game.id)
@@ -238,6 +244,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
       )}
 
       {newOpen && <NewGameModal onCreate={(g) => { onCreate(g); choose(g.id) }} onClose={() => setNewOpen(false)} />}
+      {importOpen && <GachaImportModal game={game} onApply={(fn) => onUpdate(game.id, fn)} onClose={() => setImportOpen(false)} />}
       {editOpen && <GachaEditModal game={game} onSave={(patch) => onUpdate(game.id, patch)} onClose={() => setEditOpen(false)} />}
     </div>
   )

@@ -23,19 +23,19 @@ export const GACHA_PRESETS: GachaPreset[] = [
     id: 'genshin', title: 'Genshin Impact', color: '#6f9fd8',
     dupeNames: { character: 'C', weapon: 'R' }, wiki: 'genshin-impact',
     banners: [
-      five('Character event', 90, 74, true),
-      five('Weapon event', 80, 63, true, 'weapon'),
-      five('Chronicled wish', 90, 74, true),
-      five('Standard', 90, 74, false),
+      { ...five('Character event', 90, 74, true), sourceType: '301' },
+      { ...five('Weapon event', 80, 63, true, 'weapon'), sourceType: '302' },
+      { ...five('Chronicled wish', 90, 74, true), sourceType: '500' },
+      { ...five('Standard', 90, 74, false), sourceType: '200' },
     ],
   },
   {
     id: 'hsr', title: 'Honkai: Star Rail', color: '#b38be0',
     dupeNames: { character: 'E', weapon: 'S' }, wiki: 'honkai-star-rail',
     banners: [
-      five('Character event', 90, 74, true),
-      five('Light cone event', 80, 66, true, 'weapon'),
-      five('Standard', 90, 74, false),
+      { ...five('Character event', 90, 74, true), sourceType: '11' },
+      { ...five('Light cone event', 80, 66, true, 'weapon'), sourceType: '12' },
+      { ...five('Standard', 90, 74, false), sourceType: '1' },
     ],
   },
   {

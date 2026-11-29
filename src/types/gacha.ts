@@ -18,6 +18,10 @@ export interface GachaBanner {
   minorPity?: number
   /** What its featured pulls are, so a new name lands in the right list. */
   gives?: GachaUnitKind
+  /** The game's own number for this banner type (301, 11…), for history import. */
+  sourceType?: string
+  /** Newest history record imported, so the next import starts after it. */
+  lastImportedId?: string
 }
 
 export type GachaUnitKind = 'character' | 'weapon'
@@ -58,6 +62,8 @@ export interface GachaPull {
    */
   baseline?: boolean
   guaranteed?: boolean
+  /** Came from the game's history rather than logged by hand. */
+  imported?: boolean
   createdAt: number
 }
 
