@@ -3031,6 +3031,17 @@ const es: Record<string, string> = {
   '50/50: won {won} of {total}': '50/50: ganados {won} de {total}',
   'Choose an image, or drop one here': 'Elegí una imagen o soltala acá',
   'Remove image': 'Quitar imagen',
+  'Couldn\'t reach the wiki: {error}': 'No se pudo conectar con la wiki: {error}',
+  'Fandom wiki': 'Wiki de Fandom',
+  'Find {n} portrait': 'Buscar {n} retrato',
+  'Find {n} portraits': 'Buscar {n} retratos',
+  'Found {found} of {total} on the wiki.': 'Se encontraron {found} de {total} en la wiki.',
+  'From {wiki}.fandom.com': 'Desde {wiki}.fandom.com',
+  'Look up on the wiki': 'Buscar en la wiki',
+  'Looking up… {done}/{total}': 'Buscando… {done}/{total}',
+  'No image for "{name}" on the wiki.': 'No hay imagen de "{name}" en la wiki.',
+  'Portraits are looked up there by name. Paste the wiki\'s address or just its name.': 'Los retratos se buscan ahí por nombre. Pegá la dirección de la wiki o solo su nombre.',
+  'Set the game\'s Fandom wiki in Edit game to fill portraits automatically.': 'Poné la wiki de Fandom del juego en Editar juego para completar los retratos solos.',
 }
 
 export default es

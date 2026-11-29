@@ -11,6 +11,8 @@ export interface GachaPreset {
   color: string
   banners: BannerSpec[]
   dupeNames: { character: string; weapon: string }
+  /** Subdomain of its Fandom wiki. */
+  wiki: string
 }
 
 const five = (name: string, hardPity: number, softPity: number | undefined, guarantee: boolean, gives: 'character' | 'weapon' = 'character'): BannerSpec =>
@@ -19,7 +21,7 @@ const five = (name: string, hardPity: number, softPity: number | undefined, guar
 export const GACHA_PRESETS: GachaPreset[] = [
   {
     id: 'genshin', title: 'Genshin Impact', color: '#6f9fd8',
-    dupeNames: { character: 'C', weapon: 'R' },
+    dupeNames: { character: 'C', weapon: 'R' }, wiki: 'genshin-impact',
     banners: [
       five('Character event', 90, 74, true),
       five('Weapon event', 80, 63, true, 'weapon'),
@@ -29,7 +31,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
   },
   {
     id: 'hsr', title: 'Honkai: Star Rail', color: '#b38be0',
-    dupeNames: { character: 'E', weapon: 'S' },
+    dupeNames: { character: 'E', weapon: 'S' }, wiki: 'honkai-star-rail',
     banners: [
       five('Character event', 90, 74, true),
       five('Light cone event', 80, 66, true, 'weapon'),
@@ -38,7 +40,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
   },
   {
     id: 'zzz', title: 'Zenless Zone Zero', color: '#e0b43a',
-    dupeNames: { character: 'M', weapon: 'P' },
+    dupeNames: { character: 'M', weapon: 'P' }, wiki: 'zenless-zone-zero',
     banners: [
       five('Exclusive channel', 90, 74, true),
       five('W-Engine channel', 80, 64, true, 'weapon'),
@@ -47,7 +49,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
   },
   {
     id: 'wuwa', title: 'Wuthering Waves', color: '#5fc4b8',
-    dupeNames: { character: 'S', weapon: 'R' },
+    dupeNames: { character: 'S', weapon: 'R' }, wiki: 'wutheringwaves',
     banners: [
       five('Featured resonator', 80, 66, true),
       five('Featured weapon', 80, 66, false, 'weapon'),
@@ -66,6 +68,7 @@ export function newGachaGame(presetId: string | null, title: string): GachaGame 
     preset: preset?.id,
     color: preset?.color,
     dupeNames: preset?.dupeNames ?? { character: 'C', weapon: 'R' },
+    wiki: preset?.wiki,
     banners: banners.map((b) => ({ ...b, id: crypto.randomUUID() })),
     pulls: [],
     createdAt: Date.now(),

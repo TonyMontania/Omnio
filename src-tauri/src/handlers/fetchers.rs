@@ -460,6 +460,59 @@ pub async fn wikipedia_wikitext(title: String, state: State<'_, AppState>) -> Re
     }
 }
 
+// Main image of each page on a Fandom wiki (`wiki` is the subdomain,
+// e.g. "genshin-impact"), for gacha portraits. Answers
+// { images: { <title as asked>: <url> } }, leaving out pages with none.
+#[command]
+pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<'_, AppState>) -> Result<Value, ()> {
+    let wiki = wiki.trim().to_lowercase();
+    if wiki.is_empty() || !wiki.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        return Ok(err("Not a Fandom wiki name"));
+    }
+    let titles: Vec<String> = titles.into_iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
+    let client = get_http_client(&state);
+    let mut images = serde_json::Map::new();
+    for chunk in titles.chunks(50) {
+        let url = format!(
+            "https://{wiki}.fandom.com/api.php?{}",
+            qs(&[("action", "query"), ("titles", &chunk.join("|")), ("prop", "pageimages"), ("pithumbsize", "512"), ("redirects", "1"), ("format", "json")])
+        );
+        let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("User-Agent", OMNIO_UA), ("Accept", "application/json")], body: None, http_error_prefix: "HTTP" };
+        let v = match proxy_json(&client, &url, opts).await {
+            Ok(v) => v,
+            Err(e) => return Ok(err(e)),
+        };
+        // Asked title → final page title, through normalization and redirects.
+        let mut resolve: std::collections::HashMap<String, String> = chunk.iter().map(|t| (t.clone(), t.clone())).collect();
+        for key in ["normalized", "redirects"] {
+            if let Some(list) = v.pointer(&format!("/query/{key}")).and_then(|x| x.as_array()) {
+                for m in list {
+                    let (Some(from), Some(to)) = (m.get("from").and_then(|x| x.as_str()), m.get("to").and_then(|x| x.as_str())) else { continue };
+                    for target in resolve.values_mut() {
+                        if target == from {
+                            *target = to.to_string();
+                        }
+                    }
+                }
+            }
+        }
+        let mut by_title = std::collections::HashMap::new();
+        if let Some(pages) = v.pointer("/query/pages").and_then(|x| x.as_object()) {
+            for p in pages.values() {
+                if let (Some(title), Some(src)) = (p.get("title").and_then(|x| x.as_str()), p.pointer("/thumbnail/source").and_then(|x| x.as_str())) {
+                    by_title.insert(title.to_string(), src.to_string());
+                }
+            }
+        }
+        for (asked, page) in resolve {
+            if let Some(src) = by_title.get(&page) {
+                images.insert(asked, Value::String(src.clone()));
+            }
+        }
+    }
+    Ok(ok(json!({ "images": images })))
+}
+
 // Wikidata entities by id (`Q15920`), in batches of 50 (the API limit).
 // `props` is e.g. "labels|claims"; `languages` e.g. "es|en".
 #[command]

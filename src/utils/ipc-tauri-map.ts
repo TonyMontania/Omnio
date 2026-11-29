@@ -72,6 +72,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'mb:artist': ['mbid'],
   'wikidata:entities': ['ids', 'props', 'languages'],
   'wikipedia:wikitext': ['title'],
+  'fandom:page-images': ['wiki', 'titles'],
   'vgmdb:search': ['term'],
   'vgmdb:album': ['link'],
   'igdb:search': ['clientId', 'clientSecret', 'term'],

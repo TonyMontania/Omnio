@@ -11,7 +11,8 @@ import { locale, plural, t } from '../i18n'
 import GachaBannerCard from './GachaBannerCard'
 import GachaEditModal from './GachaEditModal'
 import GachaRoster from './GachaRoster'
-import { buildRoster } from './roster'
+import { buildRoster, unitKey } from './roster'
+import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
 import { GACHA_PRESETS, newGachaGame } from './presets'
 import { pityOf } from './pity'
 import { assetSrc } from '../types'
@@ -20,7 +21,8 @@ interface Props {
   games: GachaGame[]
   setPageMeta: (meta: PluginPageMeta | null) => void
   onCreate: (game: GachaGame) => void
-  onUpdate: (gameId: string, patch: Partial<GachaGame>) => void
+  /** A patch, or a function of the latest copy of the game that returns one. */
+  onUpdate: (gameId: string, patch: Partial<GachaGame> | ((game: GachaGame) => Partial<GachaGame>)) => void
   onDelete: (gameId: string) => void
 }
 
@@ -113,7 +115,17 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
 
   const log = (bannerId: string, pull: Omit<GachaPull, 'id' | 'bannerId' | 'createdAt'>) => {
     if (!game) return
-    onUpdate(game.id, { pulls: [...game.pulls, { ...pull, id: crypto.randomUUID(), bannerId, createdAt: Date.now() }] })
+    const next: GachaGame = { ...game, pulls: [...game.pulls, { ...pull, id: crypto.randomUUID(), bannerId, createdAt: Date.now() }] }
+    onUpdate(game.id, { pulls: next.pulls })
+    // A name with no portrait yet gets one from the wiki in the background.
+    const wiki = wikiOf(game)
+    const key = pull.name ? unitKey(pull.name) : ''
+    if (!wiki || !key || pull.rarity <= 0) return
+    const entry = buildRoster(next).find((e) => e.key === key)
+    if (!entry || entry.unit?.portrait) return
+    void fetchPortraits(wiki, [entry]).then(({ found }) => {
+      if (found.length > 0) onUpdate(game.id, (g) => ({ units: withPortraits(g, buildRoster(g), found) }))
+    })
   }
   const removePull = (id: string) => { if (game) onUpdate(game.id, { pulls: game.pulls.filter((p) => p.id !== id) }) }
 

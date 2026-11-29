@@ -69,6 +69,8 @@ export interface GachaGame {
   color?: string
   /** Saved image path: the game's icon or key art. */
   cover?: string
+  /** Subdomain of its wiki on fandom.com, where portraits are looked up. */
+  wiki?: string
   banners: GachaBanner[]
   pulls: GachaPull[]
   units?: GachaUnit[]

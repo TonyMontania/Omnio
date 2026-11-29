@@ -2299,7 +2299,7 @@ function App() {
                 games={gachaGames}
                 setPageMeta={setPluginPageMeta}
                 onCreate={(g) => setGachaGames((prev) => [...prev, g])}
-                onUpdate={(gid, patch) => setGachaGames((prev) => prev.map((g) => g.id === gid ? { ...g, ...patch } : g))}
+                onUpdate={(gid, patch) => setGachaGames((prev) => prev.map((g) => g.id === gid ? { ...g, ...(typeof patch === 'function' ? patch(g) : patch) } : g))}
                 onDelete={(gid) => setGachaGames((prev) => prev.filter((g) => g.id !== gid))}
               />
             </Suspense>

@@ -9,11 +9,12 @@ import { PencilIcon, TrashIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import { buildRoster, dupeLevel, sortRoster, unitKey, type RosterEntry } from './roster'
 import GachaImagePicker from './GachaImagePicker'
+import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
 import { assetSrc } from '../types'
 
 interface Props {
   game: GachaGame
-  onUpdate: (patch: Partial<GachaGame>) => void
+  onUpdate: (patch: Partial<GachaGame> | ((game: GachaGame) => Partial<GachaGame>)) => void
 }
 
 type Filter = 'all' | GachaUnitKind
@@ -36,6 +37,30 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const shown = roster.filter((e) => filter === 'all' || e.kind === filter)
   const count = (k: GachaUnitKind) => roster.filter((e) => e.kind === k).length
   const names = game.dupeNames ?? { character: 'C', weapon: 'R' }
+  const wiki = wikiOf(game)
+  const [lookup, setLookup] = useState<{ done: number; total: number } | null>(null)
+  const [lookupNote, setLookupNote] = useState('')
+  const missing = roster.filter((e) => !e.unit?.portrait)
+  // Portraits for every entry without one, from the game's wiki.
+  const findAll = async () => {
+    if (!wiki || missing.length === 0) return
+    setLookupNote('')
+    setLookup({ done: 0, total: missing.length })
+    const { found, error } = await fetchPortraits(wiki, missing, (done, total) => setLookup({ done, total }))
+    setLookup(null)
+    if (found.length > 0) onUpdate((g) => ({ units: withPortraits(g, buildRoster(g), found) }))
+    setLookupNote(error
+      ? t('Couldn\'t reach the wiki: {error}', { error })
+      : t('Found {found} of {total} on the wiki.', { found: found.length, total: missing.length }))
+  }
+  // One entry, from its edit form.
+  const findOne = async (name: string) => {
+    if (!wiki || !name.trim()) return
+    const key = unitKey(name)
+    const { found, error } = await fetchPortraits(wiki, [{ key, name: name.trim(), kind: draft.kind, rarity: draft.rarity, copies: 0, pulled: 0 }])
+    if (found[0]) setDraft((d) => ({ ...d, portrait: found[0].path }))
+    else setLookupNote(error ? t('Couldn\'t reach the wiki: {error}', { error }) : t('No image for "{name}" on the wiki.', { name: name.trim() }))
+  }
 
   const units = game.units ?? []
   const saveUnit = (u: GachaUnit) => onUpdate({ units: units.some((x) => x.id === u.id) ? units.map((x) => (x.id === u.id ? u : x)) : [...units, u] })
@@ -83,7 +108,10 @@ export default function GachaRoster({ game, onUpdate }: Props) {
 
   const fields = (withName: boolean) => (
     <div className="gacha-unit-form">
-      <GachaImagePicker value={draft.portrait} kind="portrait" round hint={draft.name || 'portrait'} onChange={(portrait) => setDraft((d) => ({ ...d, portrait }))} />
+      <div className="gacha-unit-image-row">
+        <GachaImagePicker value={draft.portrait} kind="portrait" round hint={draft.name || 'portrait'} onChange={(portrait) => setDraft((d) => ({ ...d, portrait }))} />
+        {wiki && <button type="button" className="secondary-btn compact" disabled={!draft.name.trim()} onClick={() => void findOne(draft.name)}>{t('Look up on the wiki')}</button>}
+      </div>
       {withName && <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t('Name')} autoFocus />}
       {!withName && <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} aria-label={t('Name')} />}
       <div className="gacha-unit-form-row">
@@ -113,8 +141,17 @@ export default function GachaRoster({ game, onUpdate }: Props) {
             </button>
           ))}
         </div>
-        <button type="button" className="add-btn compact" onClick={() => { setEditing(null); setAdding((v) => !v); setDraft(emptyDraft()) }}>{t('+ Add to roster')}</button>
+        <div className="gacha-roster-tools">
+          {wiki && missing.length > 0 && (
+            <button type="button" className="secondary-btn compact" disabled={!!lookup} onClick={() => void findAll()} title={t('From {wiki}.fandom.com', { wiki })}>
+              {lookup ? t('Looking up… {done}/{total}', lookup) : plural(missing.length, 'Find {n} portrait', 'Find {n} portraits')}
+            </button>
+          )}
+          <button type="button" className="add-btn compact" onClick={() => { setEditing(null); setAdding((v) => !v); setDraft(emptyDraft()) }}>{t('+ Add to roster')}</button>
+        </div>
       </div>
+      {lookupNote && <p className="hint gacha-lookup-note">{lookupNote}</p>}
+      {!wiki && roster.length > 0 && <p className="hint gacha-lookup-note">{t('Set the game\'s Fandom wiki in Edit game to fill portraits automatically.')}</p>}
 
       {adding && (
         <div className="gacha-card gacha-unit-adding">

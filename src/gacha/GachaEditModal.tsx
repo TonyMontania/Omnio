@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import type { GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
 import { bannerGives } from './roster'
+import { parseWiki, wikiOf } from './wikiImages'
 import GachaImagePicker from './GachaImagePicker'
 import { plural, t } from '../i18n'
 import { XIcon } from '../icons'
@@ -23,6 +24,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const [title, setTitle] = useState(game.title)
   const [color, setColor] = useState(game.color ?? '#c9a227')
   const [cover, setCover] = useState(game.cover)
+  const [wiki, setWiki] = useState(wikiOf(game) ?? '')
   const [banners, setBanners] = useState<GachaBanner[]>(game.banners)
   const [dupes, setDupes] = useState(game.dupeNames ?? { character: 'C', weapon: 'R' })
 
@@ -35,7 +37,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const add = () => setBanners((list) => [...list, { id: crypto.randomUUID(), name: t('New banner'), hardPity: 90, topRarity: 5, guarantee: true, minorPity: 10 }])
   const save = () => {
     const ids = new Set(banners.map((b) => b.id))
-    onSave({ title: title.trim() || game.title, color, cover, banners, dupeNames: { character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
+    onSave({ title: title.trim() || game.title, color, cover, wiki: parseWiki(wiki) || undefined, banners, dupeNames: { character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
     onClose()
   }
 
@@ -72,6 +74,15 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
             </div>
           </div>
           <p className="hint" style={{ marginTop: -6 }}>{t('Letter before the duplicate level: C0–C6 for characters, R1–R5 for weapons, or whatever the game uses.')}</p>
+          <div className="field-group">
+            <label>{t('Fandom wiki')}</label>
+            <div className="gacha-wiki-input">
+              <span>https://</span>
+              <input value={wiki} onChange={(e) => setWiki(e.target.value)} onBlur={() => setWiki(parseWiki(wiki))} placeholder="genshin-impact" />
+              <span>.fandom.com</span>
+            </div>
+            <p className="hint">{t('Portraits are looked up there by name. Paste the wiki\'s address or just its name.')}</p>
+          </div>
           <div className="field-group">
             <label>{t('Banners')}</label>
             <div className="gacha-banner-rows">
