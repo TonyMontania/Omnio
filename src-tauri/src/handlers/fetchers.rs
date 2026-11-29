@@ -460,21 +460,28 @@ pub async fn wikipedia_wikitext(title: String, state: State<'_, AppState>) -> Re
     }
 }
 
-// Main image of each page on a Fandom wiki (`wiki` is the subdomain,
-// e.g. "genshin-impact"), for gacha portraits. Answers
-// { images: { <title as asked>: <url> } }, leaving out pages with none.
+// Main image of each page on a game wiki, for gacha portraits. `wiki` is
+// a Fandom subdomain ("genshin-impact") or a wiki.gg host
+// ("arknights.wiki.gg"). Pages with no main image fall back to the file
+// "<title> icon.png", the name several wikis give character icons.
+// Answers { images: { <title as asked>: <url> } }, leaving out misses.
 #[command]
 pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<'_, AppState>) -> Result<Value, ()> {
     let wiki = wiki.trim().to_lowercase();
-    if wiki.is_empty() || !wiki.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
-        return Ok(err("Not a Fandom wiki name"));
-    }
+    let label_ok = |l: &str| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    let api = if label_ok(&wiki) {
+        format!("https://{wiki}.fandom.com/api.php")
+    } else if wiki.strip_suffix(".wiki.gg").is_some_and(label_ok) {
+        format!("https://{wiki}/api.php")
+    } else {
+        return Ok(err("Not a Fandom or wiki.gg wiki"));
+    };
     let titles: Vec<String> = titles.into_iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
     let client = get_http_client(&state);
     let mut images = serde_json::Map::new();
     for chunk in titles.chunks(50) {
         let url = format!(
-            "https://{wiki}.fandom.com/api.php?{}",
+            "{api}?{}",
             qs(&[("action", "query"), ("titles", &chunk.join("|")), ("prop", "pageimages"), ("pithumbsize", "512"), ("redirects", "1"), ("format", "json")])
         );
         let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("User-Agent", OMNIO_UA), ("Accept", "application/json")], body: None, http_error_prefix: "HTTP" };
@@ -507,6 +514,35 @@ pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<
         for (asked, page) in resolve {
             if let Some(src) = by_title.get(&page) {
                 images.insert(asked, Value::String(src.clone()));
+            }
+        }
+    }
+    // Icons by file name for what the pages didn't give.
+    let missing: Vec<&String> = titles.iter().filter(|t| !images.contains_key(t.as_str())).collect();
+    for chunk in missing.chunks(50) {
+        let files: Vec<String> = chunk.iter().map(|t| format!("File:{t} icon.png")).collect();
+        let url = format!(
+            "{api}?{}",
+            qs(&[("action", "query"), ("titles", &files.join("|")), ("prop", "imageinfo"), ("iiprop", "url"), ("iiurlwidth", "512"), ("format", "json")])
+        );
+        let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("User-Agent", OMNIO_UA), ("Accept", "application/json")], body: None, http_error_prefix: "HTTP" };
+        let Ok(v) = proxy_json(&client, &url, opts).await else { break };
+        let mut by_file = std::collections::HashMap::new();
+        if let Some(pages) = v.pointer("/query/pages").and_then(|x| x.as_object()) {
+            for p in pages.values() {
+                let title = p.get("title").and_then(|x| x.as_str()).unwrap_or("");
+                let info = p.pointer("/imageinfo/0");
+                let src = info.and_then(|i| i.get("thumburl").or_else(|| i.get("url"))).and_then(|x| x.as_str());
+                if let Some(src) = src {
+                    by_file.insert(title.to_lowercase(), src.to_string());
+                }
+            }
+        }
+        for t in chunk {
+            // Titles come back normalized ("_" as spaces, first letter up).
+            let key = format!("file:{} icon.png", t.replace('_', " ")).to_lowercase();
+            if let Some(src) = by_file.get(&key) {
+                images.insert((*t).clone(), Value::String(src.clone()));
             }
         }
     }

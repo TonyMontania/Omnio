@@ -11,9 +11,13 @@ export interface GachaPreset {
   color: string
   banners: BannerSpec[]
   dupeNames: { character: string; weapon: string }
-  /** Subdomain of its Fandom wiki. */
+  /** Its wiki: a Fandom subdomain or a wiki.gg host. */
   wiki: string
+  dupeScale?: GachaGame['dupeScale']
 }
+
+const six = (name: string, hardPity: number, softPity: number | undefined, extra: Partial<BannerSpec> = {}): BannerSpec =>
+  ({ name, hardPity, softPity, topRarity: 6, guarantee: false, gives: 'character', ...extra })
 
 const five = (name: string, hardPity: number, softPity: number | undefined, guarantee: boolean, gives: 'character' | 'weapon' = 'character'): BannerSpec =>
   ({ name, hardPity, softPity, topRarity: 5, guarantee, minorPity: 10, gives })
@@ -56,6 +60,30 @@ export const GACHA_PRESETS: GachaPreset[] = [
       five('Standard', 80, 66, false),
     ],
   },
+  {
+    // 6★ odds climb 2% a pull after 50 without one, so the 99th is sure.
+    // Pity carries between standard banners; each limited run starts
+    // its own, with a 300-pull spark for the featured operator.
+    id: 'arknights', title: 'Arknights', color: '#e0e0e0',
+    dupeNames: { character: 'P', weapon: 'R' }, wiki: 'arknights.wiki.gg',
+    dupeScale: { character: { from: 1, max: 6 }, weapon: { from: 1, max: 5 } },
+    banners: [
+      six('Standard headhunting', 99, 51),
+      six('Limited headhunting', 99, 51, { spark: 300, pityCarries: false }),
+    ],
+  },
+  {
+    // Operators: a 6★ by the 80th pull, odds climbing from 65, and the
+    // featured one sure by the 120th of each run. Weapons: a 6★ by the 40th.
+    id: 'endfield', title: 'Arknights: Endfield', color: '#f2d21b',
+    dupeNames: { character: 'P', weapon: 'R' }, wiki: 'endfield.wiki.gg',
+    dupeScale: { character: { from: 0, max: 5 }, weapon: { from: 1, max: 5 } },
+    banners: [
+      six('Chartered headhunting', 80, 65, { spark: 120 }),
+      six('Standard headhunting', 80, 65),
+      six('Arsenal issue', 40, undefined, { gives: 'weapon', pityCarries: false }),
+    ],
+  },
 ]
 
 /** A new game from a preset, or a blank one with a single banner. */
@@ -69,6 +97,7 @@ export function newGachaGame(presetId: string | null, title: string): GachaGame 
     color: preset?.color,
     dupeNames: preset?.dupeNames ?? { character: 'C', weapon: 'R' },
     wiki: preset?.wiki,
+    dupeScale: preset?.dupeScale,
     banners: banners.map((b) => ({ ...b, id: crypto.randomUUID() })),
     pulls: [],
     createdAt: Date.now(),

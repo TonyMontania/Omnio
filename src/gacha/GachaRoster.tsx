@@ -9,7 +9,7 @@ import { PencilIcon, TrashIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import { buildRoster, dupeLevel, sortRoster, unitKey, type RosterEntry } from './roster'
 import GachaImagePicker from './GachaImagePicker'
-import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
+import { fetchPortraits, wikiHost, wikiOf, withPortraits } from './wikiImages'
 import { assetSrc } from '../types'
 
 interface Props {
@@ -143,7 +143,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
         </div>
         <div className="gacha-roster-tools">
           {wiki && missing.length > 0 && (
-            <button type="button" className="secondary-btn compact" disabled={!!lookup} onClick={() => void findAll()} title={t('From {wiki}.fandom.com', { wiki })}>
+            <button type="button" className="secondary-btn compact" disabled={!!lookup} onClick={() => void findAll()} title={t('From {wiki}', { wiki: wikiHost(wiki) })}>
               {lookup ? t('Looking up… {done}/{total}', lookup) : plural(missing.length, 'Find {n} portrait', 'Find {n} portraits')}
             </button>
           )}

@@ -19,6 +19,8 @@ export interface PityState {
   total: number
   tops: TopPull[]
   minors: number
+  /** Pulls since the current run of the banner started. */
+  sinceStart: number
 }
 
 export function bannerPulls(game: GachaGame, bannerId: string): GachaPull[] {
@@ -26,8 +28,17 @@ export function bannerPulls(game: GachaGame, bannerId: string): GachaPull[] {
 }
 
 export function pityOf(game: GachaGame, banner: GachaBanner): PityState {
-  const s: PityState = { pity: 0, minorPity: 0, guaranteed: false, total: 0, tops: [], minors: 0 }
+  const s: PityState = { pity: 0, minorPity: 0, guaranteed: false, total: 0, tops: [], minors: 0, sinceStart: 0 }
   for (const p of bannerPulls(game, banner.id)) {
+    if (p.bannerStart) {
+      s.sinceStart = 0
+      if (banner.pityCarries === false) {
+        s.pity = 0
+        s.minorPity = 0
+        s.guaranteed = false
+      }
+      continue
+    }
     if (p.baseline) {
       s.pity = p.count
       s.minorPity = 0
@@ -35,6 +46,7 @@ export function pityOf(game: GachaGame, banner: GachaBanner): PityState {
       continue
     }
     s.total += p.count
+    s.sinceStart += p.count
     if (p.rarity >= banner.topRarity) {
       s.pity += 1
       s.tops.push({ pull: p, at: s.pity })
@@ -52,6 +64,9 @@ export function pityOf(game: GachaGame, banner: GachaBanner): PityState {
   }
   return s
 }
+
+/** Pulls left to the banner's spark, or undefined without one. */
+export const sparkLeft = (banner: GachaBanner, state: PityState) => (banner.spark ? Math.max(0, banner.spark - state.sinceStart) : undefined)
 
 /** Pulls until hard pity, never below zero. */
 export const pullsLeft = (banner: GachaBanner, state: PityState) => Math.max(0, banner.hardPity - state.pity)

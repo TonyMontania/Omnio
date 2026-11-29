@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GachaBanner, GachaGame, GachaPull } from '../types/gacha'
-import { averagePity, pityOf, pullsLeft } from './pity'
+import { averagePity, pityOf, pullsLeft, sparkLeft } from './pity'
 
 const banner: GachaBanner = { id: 'b', name: 'Character event', hardPity: 90, softPity: 74, topRarity: 5, guarantee: true, minorPity: 10 }
 let n = 0
@@ -36,5 +36,18 @@ describe('pityOf', () => {
     const s = pityOf(game([pull({ count: 59 }), pull({ rarity: 5 }), pull({ count: 79 }), pull({ rarity: 5 })]), banner)
     expect(averagePity(s)).toBe(70)
     expect(averagePity(pityOf(game([]), banner))).toBeUndefined()
+  })
+})
+
+describe('runs of a banner', () => {
+  const limited: GachaBanner = { id: 'b', name: 'Limited headhunting', hardPity: 99, softPity: 51, topRarity: 6, guarantee: false, spark: 300, pityCarries: false }
+  it('a new run resets the spark, and the pity when it doesn\'t carry', () => {
+    const g = game([pull({ count: 40 }), pull({ count: 0, bannerStart: true }), pull({ count: 25 })])
+    const s = pityOf(g, limited)
+    expect(s).toMatchObject({ pity: 25, sinceStart: 25, total: 65 })
+    expect(sparkLeft(limited, s)).toBe(275)
+    const carries = pityOf(g, { ...limited, pityCarries: undefined })
+    expect(carries).toMatchObject({ pity: 65, sinceStart: 25 })
+    expect(sparkLeft({ ...limited, spark: undefined }, s)).toBeUndefined()
   })
 })

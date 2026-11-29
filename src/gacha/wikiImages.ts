@@ -14,12 +14,20 @@ export function wikiOf(game: GachaGame): string | undefined {
   return GACHA_PRESETS.find((p) => p.id === game.preset)?.wiki
 }
 
-/** "https://genshin-impact.fandom.com/" or a pasted URL → "genshin-impact". */
+/**
+ * A pasted address or name → what the lookup takes: the subdomain for
+ * Fandom ("genshin-impact"), the whole host for wiki.gg ("arknights.wiki.gg").
+ */
 export function parseWiki(input: string): string {
-  const v = input.trim().toLowerCase()
-  const m = /^(?:https?:\/\/)?([a-z0-9-]+)\.fandom\.com/.exec(v)
-  return m ? m[1] : v.replace(/[^a-z0-9-]/g, '')
+  const v = input.trim().toLowerCase().replace(/^https?:\/\//, '')
+  const gg = /^([a-z0-9-]+\.wiki\.gg)/.exec(v)
+  if (gg) return gg[1]
+  const fandom = /^([a-z0-9-]+)\.fandom\.com/.exec(v)
+  return fandom ? fandom[1] : v.replace(/[^a-z0-9-]/g, '')
 }
+
+/** Address of the wiki, for showing. */
+export const wikiHost = (wiki: string) => (wiki.includes('.') ? wiki : `${wiki}.fandom.com`)
 
 interface Found { key: string; path: string }
 

@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import type { GachaBanner, GachaPull } from '../types/gacha'
 import type { PityState } from './pity'
-import { averagePity, pullsLeft } from './pity'
+import { averagePity, pullsLeft, sparkLeft } from './pity'
 import { plural, t } from '../i18n'
 
 interface Props {
@@ -51,6 +51,9 @@ export default function GachaBannerCard({ banner, state, names, onLog }: Props) 
   const inSoft = soft != null && state.pity >= soft
   const fill = Math.min(100, (state.pity / banner.hardPity) * 100)
   const avg = averagePity(state)
+  const spark = sparkLeft(banner, state)
+  // Banners that restart per run (a spark, or pity that doesn't carry) get a button for it.
+  const runs = banner.spark != null || banner.pityCarries === false
   const minorLeft = banner.minorPity ? Math.max(0, banner.minorPity - state.minorPity) : undefined
   const top = `${banner.topRarity}★`
   const minor = `${banner.topRarity - 1}★`
@@ -80,6 +83,11 @@ export default function GachaBannerCard({ banner, state, names, onLog }: Props) 
           </span>
         )}
         {inSoft && <span className="gacha-chip soft">{t('Soft pity')}</span>}
+        {spark != null && (
+          <span className={spark === 0 ? 'gacha-chip on' : 'gacha-chip'} title={t('Pulls on this run of the banner: {n}', { n: state.sinceStart })}>
+            {spark === 0 ? t('Featured one is yours') : t('{n} to the featured guarantee', { n: spark })}
+          </span>
+        )}
         {minorLeft != null && <span className="gacha-chip muted">{t('{minor} within {n}', { minor, n: minorLeft })}</span>}
         {avg != null && <span className="gacha-chip muted">{t('Average {top} at {n}', { top, n: avg })}</span>}
       </div>
@@ -131,7 +139,16 @@ export default function GachaBannerCard({ banner, state, names, onLog }: Props) 
         </div>
       )}
       {!form && (
-        <button type="button" className="gacha-link" onClick={() => open('baseline')}>{t('Set the current pity')}</button>
+        <div className="gacha-links">
+          <button type="button" className="gacha-link" onClick={() => open('baseline')}>{t('Set the current pity')}</button>
+          {runs && (
+            <button type="button" className="gacha-link" onClick={() => {
+              if (window.confirm(banner.pityCarries === false
+                ? t('Start a new run of this banner? The pity and the featured count go back to zero.')
+                : t('Start a new run of this banner? The featured count goes back to zero; the pity carries over.'))) onLog({ date: today(), count: 0, rarity: 0, bannerStart: true })
+            }}>{t('New banner')}</button>
+          )}
+        </div>
       )}
     </article>
   )

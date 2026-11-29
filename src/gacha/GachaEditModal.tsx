@@ -4,7 +4,8 @@
 import { useState } from 'react'
 import type { GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
 import { bannerGives } from './roster'
-import { parseWiki, wikiOf } from './wikiImages'
+import { parseWiki, wikiHost, wikiOf } from './wikiImages'
+import { dupeScaleOf } from './roster'
 import GachaImagePicker from './GachaImagePicker'
 import { plural, t } from '../i18n'
 import { XIcon } from '../icons'
@@ -27,6 +28,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const [wiki, setWiki] = useState(wikiOf(game) ?? '')
   const [banners, setBanners] = useState<GachaBanner[]>(game.banners)
   const [dupes, setDupes] = useState(game.dupeNames ?? { character: 'C', weapon: 'R' })
+  const [scale, setScale] = useState(dupeScaleOf(game))
 
   const patch = (id: string, p: Partial<GachaBanner>) => setBanners((list) => list.map((b) => (b.id === id ? { ...b, ...p } : b)))
   const remove = (b: GachaBanner) => {
@@ -37,7 +39,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const add = () => setBanners((list) => [...list, { id: crypto.randomUUID(), name: t('New banner'), hardPity: 90, topRarity: 5, guarantee: true, minorPity: 10 }])
   const save = () => {
     const ids = new Set(banners.map((b) => b.id))
-    onSave({ title: title.trim() || game.title, color, cover, wiki: parseWiki(wiki) || undefined, banners, dupeNames: { character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
+    onSave({ title: title.trim() || game.title, color, cover, wiki: parseWiki(wiki) || undefined, banners, dupeNames: { character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
     onClose()
   }
 
@@ -66,20 +68,28 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
           <div className="field-row">
             <div className="field-group">
               <label>{t('Character duplicates')}</label>
-              <input value={dupes.character} maxLength={3} onChange={(e) => setDupes({ ...dupes, character: e.target.value })} placeholder="C" />
+              <div className="gacha-dupe-row">
+                <input value={dupes.character} maxLength={3} onChange={(e) => setDupes({ ...dupes, character: e.target.value })} placeholder="C" />
+                <input type="number" min={0} max={1} value={scale.character.from} onChange={(e) => setScale({ ...scale, character: { ...scale.character, from: Number(e.target.value) ? 1 : 0 } })} aria-label={t('First level')} title={t('First level')} />
+                <span>–</span>
+                <input type="number" min={1} max={20} value={scale.character.max} onChange={(e) => setScale({ ...scale, character: { ...scale.character, max: Math.max(1, Number(e.target.value) || 1) } })} aria-label={t('Last level')} title={t('Last level')} />
+              </div>
             </div>
             <div className="field-group">
               <label>{t('Weapon duplicates')}</label>
-              <input value={dupes.weapon} maxLength={3} onChange={(e) => setDupes({ ...dupes, weapon: e.target.value })} placeholder="R" />
+              <div className="gacha-dupe-row">
+                <input value={dupes.weapon} maxLength={3} onChange={(e) => setDupes({ ...dupes, weapon: e.target.value })} placeholder="R" />
+                <input type="number" min={0} max={1} value={scale.weapon.from} onChange={(e) => setScale({ ...scale, weapon: { ...scale.weapon, from: Number(e.target.value) ? 1 : 0 } })} aria-label={t('First level')} title={t('First level')} />
+                <span>–</span>
+                <input type="number" min={1} max={20} value={scale.weapon.max} onChange={(e) => setScale({ ...scale, weapon: { ...scale.weapon, max: Math.max(1, Number(e.target.value) || 1) } })} aria-label={t('Last level')} title={t('Last level')} />
+              </div>
             </div>
           </div>
-          <p className="hint" style={{ marginTop: -6 }}>{t('Letter before the duplicate level: C0–C6 for characters, R1–R5 for weapons, or whatever the game uses.')}</p>
+          <p className="hint" style={{ marginTop: -6 }}>{t('Letter and range of the duplicate level: C0–C6 for characters, R1–R5 for weapons, or whatever the game uses.')}</p>
           <div className="field-group">
-            <label>{t('Fandom wiki')}</label>
+            <label>{t('Wiki')}</label>
             <div className="gacha-wiki-input">
-              <span>https://</span>
-              <input value={wiki} onChange={(e) => setWiki(e.target.value)} onBlur={() => setWiki(parseWiki(wiki))} placeholder="genshin-impact" />
-              <span>.fandom.com</span>
+              <input value={wiki ? wikiHost(wiki) : ''} onChange={(e) => setWiki(e.target.value)} onBlur={() => setWiki(parseWiki(wiki))} placeholder="genshin-impact.fandom.com" />
             </div>
             <p className="hint">{t('Portraits are looked up there by name. Paste the wiki\'s address or just its name.')}</p>
           </div>
@@ -87,7 +97,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
             <label>{t('Banners')}</label>
             <div className="gacha-banner-rows">
               <div className="gacha-banner-row head">
-                <span>{t('Name')}</span><span>{t('Hard pity')}</span><span>{t('Soft pity')}</span><span>{t('Top rarity')}</span><span>{t('Second-tier pity')}</span><span>{t('Gives')}</span><span>{t('50/50')}</span><span />
+                <span>{t('Name')}</span><span>{t('Hard pity')}</span><span>{t('Soft pity')}</span><span>{t('Top rarity')}</span><span>{t('Second-tier pity')}</span><span>{t('Gives')}</span><span>{t('Spark')}</span><span>{t('Per run')}</span><span>{t('50/50')}</span><span />
               </div>
               {banners.map((b) => (
                 <div key={b.id} className="gacha-banner-row">
@@ -102,13 +112,15 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
                     <option value="character">{t('Characters')}</option>
                     <option value="weapon">{t('Weapons')}</option>
                   </select>
+                  <input type="number" min={1} value={b.spark ?? ''} onChange={(e) => patch(b.id, { spark: num(e.target.value) })} placeholder="—" aria-label={t('Spark')} />
+                  <input type="checkbox" checked={b.pityCarries === false} onChange={(e) => patch(b.id, { pityCarries: e.target.checked ? false : undefined })} aria-label={t('Per run')} title={t('Each new run of the banner starts the pity from zero')} />
                   <input type="checkbox" checked={b.guarantee} onChange={(e) => patch(b.id, { guarantee: e.target.checked })} aria-label={t('50/50')} title={t('Losing the 50/50 makes the next top pull the featured one')} />
                   <button type="button" className="icon-btn" onClick={() => remove(b)} aria-label={t('Remove')} title={t('Remove')} disabled={banners.length === 1}><XIcon size={14} /></button>
                 </div>
               ))}
             </div>
             <button type="button" className="secondary-btn compact gacha-add-banner" onClick={add}>{t('+ Add banner')}</button>
-            <p className="hint">{t('50/50: losing it makes the next top pull the featured one. Second-tier pity: pulls within which the rarity below the top is assured.')}</p>
+            <p className="hint">{t('50/50: losing it makes the next top pull the featured one. Second-tier pity: pulls within which the rarity below the top is assured. Spark: pulls on one run after which the featured unit is yours. Per run: each new run starts the pity from zero.')}</p>
           </div>
         </div>
         <div className="modal-footer">

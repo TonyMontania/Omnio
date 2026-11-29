@@ -3,7 +3,7 @@
 // log count by themselves; stored units add what the log doesn't know
 // (copies got another way, the right kind or rarity, notes).
 
-import type { GachaBanner, GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
+import type { DupeRange, GachaBanner, GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 
 export interface RosterEntry {
   /** Lower-case name, the entry's identity. */
@@ -23,6 +23,10 @@ export const unitKey = (name: string) => name.trim().toLowerCase()
 
 /** Characters top out at 6 duplicate levels (C6), weapons at 5 (R5). */
 export const MAX_LEVEL: Record<GachaUnitKind, number> = { character: 6, weapon: 5 }
+
+export function dupeScaleOf(game: GachaGame): Record<GachaUnitKind, DupeRange> {
+  return game.dupeScale ?? { character: { from: 0, max: MAX_LEVEL.character }, weapon: { from: 1, max: MAX_LEVEL.weapon } }
+}
 
 const WEAPON_WORDS = /weapon|light cone|w-engine|arma|cono/i
 
@@ -66,9 +70,11 @@ export interface DupeLevel {
 export function dupeLevel(game: GachaGame, e: RosterEntry): DupeLevel {
   if (e.copies <= 0) return { label: '', extra: 0, maxed: false }
   const names = game.dupeNames ?? { character: 'C', weapon: 'R' }
-  const max = MAX_LEVEL[e.kind]
-  // Characters count from 0 (the first copy is C0), weapons from 1 (R1).
-  const level = e.kind === 'character' ? e.copies - 1 : e.copies
+  // By default characters count from 0 (the first copy is C0) up to 6,
+  // weapons from 1 (R1) up to 5; games can set their own range.
+  const scale = dupeScaleOf(game)[e.kind]
+  const max = scale.max
+  const level = e.copies - 1 + scale.from
   const shown = Math.min(level, max)
   return { label: `${names[e.kind]}${shown}`, extra: Math.max(0, level - max), maxed: level >= max }
 }

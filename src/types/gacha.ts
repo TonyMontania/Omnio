@@ -22,9 +22,19 @@ export interface GachaBanner {
   sourceType?: string
   /** Newest history record imported, so the next import starts after it. */
   lastImportedId?: string
+  /**
+   * Pulls on one run of this banner after which the featured unit is
+   * yours (Arknights' 300-pull spark, Endfield's 120). Counted from the
+   * last "new banner" entry.
+   */
+  spark?: number
+  /** False when each new run of the banner starts the pity from zero. */
+  pityCarries?: boolean
 }
 
 export type GachaUnitKind = 'character' | 'weapon'
+
+export interface DupeRange { from: number; max: number }
 
 /**
  * A character or weapon on the roster. Copies come from the pulls
@@ -64,6 +74,8 @@ export interface GachaPull {
   guaranteed?: boolean
   /** Came from the game's history rather than logged by hand. */
   imported?: boolean
+  /** Marks the start of a new run of the banner (resets the spark). */
+  bannerStart?: boolean
   createdAt: number
 }
 
@@ -85,6 +97,8 @@ export interface GachaGame {
    * weapons at 1 (R1–R5).
    */
   dupeNames?: { character: string; weapon: string }
+  /** First and last duplicate level (C0–C6 is 0 to 6, Arknights' P1–P6 is 1 to 6). */
+  dupeScale?: { character: DupeRange; weapon: DupeRange }
   createdAt: number
   updatedAt?: number
 }

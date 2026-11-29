@@ -73,6 +73,7 @@ function NewGameModal({ onCreate, onClose }: { onCreate: (g: GachaGame) => void;
 }
 
 function describe(p: GachaPull, top: number): string {
+  if (p.bannerStart) return t('New run of the banner')
   if (p.baseline) return p.guaranteed ? t('Starting point: pity {n}, next one guaranteed', { n: p.count }) : t('Starting point: pity {n}', { n: p.count })
   if (p.rarity > 0) {
     const r = `${p.rarity}★`

@@ -38,3 +38,12 @@ describe('roster', () => {
     expect(buildRoster(g).map((e) => e.name)).toEqual(['Lisa'])
   })
 })
+
+describe('duplicate scale', () => {
+  it('follows the game\'s own range (Arknights potential starts at 1)', () => {
+    const g = { ...base([pull({ rarity: 6, name: 'Exusiai' })]), dupeNames: { character: 'P', weapon: 'R' }, dupeScale: { character: { from: 1, max: 6 }, weapon: { from: 1, max: 5 } } }
+    const e = buildRoster(g)[0]
+    expect(dupeLevel(g, e).label).toBe('P1')
+    expect(dupeLevel(g, { ...e, copies: 7 })).toEqual({ label: 'P6', extra: 1, maxed: true })
+  })
+})
