@@ -3028,6 +3028,9 @@ const es: Record<string, string> = {
   '{n} copies come from the log.': '{n} copias vienen del registro.',
   '{n} copy': '{n} copia',
   '{n} copy comes from the log.': '1 copia viene del registro.',
+  '50/50: won {won} of {total}': '50/50: ganados {won} de {total}',
+  'Choose an image, or drop one here': 'Elegí una imagen o soltala acá',
+  'Remove image': 'Quitar imagen',
 }
 
 export default es

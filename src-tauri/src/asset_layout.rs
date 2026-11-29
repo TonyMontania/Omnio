@@ -53,6 +53,7 @@ pub fn library_folder(cat: &str, lang: Lang) -> Option<&'static str> {
         "artists" => ("Artists", "Artistas"),
         "groups" => ("Groups", "Grupos"),
         "arcade" => ("Arcade", "Arcade"),
+        "gacha" => ("Gacha", "Gacha"),
         _ => return None,
     };
     Some(if lang == Lang::Es { es } else { en })
@@ -73,6 +74,7 @@ pub fn kind_folder(kind: &str, lang: Lang) -> &'static str {
         "screenshots" => ("Screenshots", "Capturas"),
         "saves" => ("Saves", "Partidas guardadas"),
         "achievements" => ("Achievements", "Logros"),
+        "portrait" => ("Portraits", "Retratos"),
         _ => ("Other", "Otros"),
     };
     if lang == Lang::Es { es } else { en }

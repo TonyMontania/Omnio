@@ -8,6 +8,8 @@ import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { PencilIcon, TrashIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import { buildRoster, dupeLevel, sortRoster, unitKey, type RosterEntry } from './roster'
+import GachaImagePicker from './GachaImagePicker'
+import { assetSrc } from '../types'
 
 interface Props {
   game: GachaGame
@@ -17,7 +19,7 @@ interface Props {
 type Filter = 'all' | GachaUnitKind
 const RARITIES = [6, 5, 4, 3]
 
-interface Draft { name: string; kind: GachaUnitKind; rarity: number; copies: string; notes: string }
+interface Draft { name: string; kind: GachaUnitKind; rarity: number; copies: string; notes: string; portrait?: string }
 const emptyDraft = (): Draft => ({ name: '', kind: 'character', rarity: 5, copies: '1', notes: '' })
 
 function initials(name: string): string {
@@ -51,12 +53,12 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const startEdit = (e: RosterEntry) => {
     setAdding(false)
     setEditing(e.key)
-    setDraft({ name: e.name, kind: e.kind, rarity: e.rarity, copies: String(e.unit?.baseCopies ?? 0), notes: e.unit?.notes ?? '' })
+    setDraft({ name: e.name, kind: e.kind, rarity: e.rarity, copies: String(e.unit?.baseCopies ?? 0), notes: e.unit?.notes ?? '', portrait: e.unit?.portrait })
   }
   const commitEdit = (e: RosterEntry) => {
     const name = draft.name.trim() || e.name
     const u = unitFor(e)
-    const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined }
+    const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined, portrait: draft.portrait }
     // A new name is carried to the pulls logged under the old one.
     const renamed = unitKey(name) !== e.key
     const pulls = renamed ? game.pulls.map((p) => (p.name && unitKey(p.name) === e.key ? { ...p, name } : p)) : game.pulls
@@ -71,9 +73,9 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     const copies = Math.max(0, Math.floor(Number(draft.copies)) || 0)
     if (existing) {
       const u = unitFor(existing)
-      saveUnit({ ...u, baseCopies: u.baseCopies + copies })
+      saveUnit({ ...u, baseCopies: u.baseCopies + copies, portrait: draft.portrait ?? u.portrait })
     } else {
-      saveUnit({ id: crypto.randomUUID(), name, kind: draft.kind, rarity: draft.rarity, baseCopies: copies, notes: draft.notes.trim() || undefined, createdAt: Date.now() })
+      saveUnit({ id: crypto.randomUUID(), name, kind: draft.kind, rarity: draft.rarity, baseCopies: copies, notes: draft.notes.trim() || undefined, portrait: draft.portrait, createdAt: Date.now() })
     }
     setAdding(false)
     setDraft(emptyDraft())
@@ -81,6 +83,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
 
   const fields = (withName: boolean) => (
     <div className="gacha-unit-form">
+      <GachaImagePicker value={draft.portrait} kind="portrait" round hint={draft.name || 'portrait'} onChange={(portrait) => setDraft((d) => ({ ...d, portrait }))} />
       {withName && <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={t('Name')} autoFocus />}
       {!withName && <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} aria-label={t('Name')} />}
       <div className="gacha-unit-form-row">
@@ -145,7 +148,9 @@ export default function GachaRoster({ game, onUpdate }: Props) {
             return (
               <div key={e.key} className={`gacha-card gacha-unit r${Math.min(e.rarity, 6)}`}>
                 <div className="gacha-unit-top">
-                  <span className="gacha-unit-avatar" aria-hidden>{initials(e.name)}</span>
+                  <span className="gacha-unit-avatar" aria-hidden>
+                    {e.unit?.portrait ? <img src={assetSrc(e.unit.portrait)} alt="" /> : initials(e.name)}
+                  </span>
                   <div className="gacha-unit-id">
                     <strong title={e.name}>{e.name}</strong>
                     <small>{e.rarity}★ · {e.kind === 'weapon' ? t('Weapon') : t('Character')}</small>

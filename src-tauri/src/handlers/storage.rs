@@ -346,6 +346,7 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
     names.push("collections.json".into());
     names.push("artists.json".into());
     names.push("arcadeGames.json".into());
+    names.push("gachaGames.json".into());
 
     for name in names {
         let p = data_dir.join(&name);
@@ -370,6 +371,14 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
             for key in SCALAR_ASSET_FIELDS {
                 if let Some(v) = obj.get(*key) {
                     push_ref(v, &mut refs);
+                }
+            }
+            // Gacha games: each roster entry's portrait.
+            if let Some(units) = obj.get("units").and_then(|v| v.as_array()) {
+                for u in units {
+                    if let Some(v) = u.get("portrait") {
+                        push_ref(v, &mut refs);
+                    }
                 }
             }
             // Array fields — each element carries one path under `sub`.

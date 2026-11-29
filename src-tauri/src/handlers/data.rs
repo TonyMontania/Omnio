@@ -433,6 +433,13 @@ pub async fn rename_all_assets(payload: &mut Map<String, Value>) -> Vec<Rewrite>
             }
         }
     }
+    if let Some(games) = payload.get_mut("gachaGames").and_then(|v| v.as_array_mut()) {
+        for g in games {
+            if let Some(obj) = g.as_object_mut() {
+                rename_gacha_assets(obj, lang, &mut rewrites).await;
+            }
+        }
+    }
     let moves: Vec<(String, String)> = rewrites.iter().map(|r| (r.from.clone(), r.to.clone())).collect();
     asset_layout::record_moves(&moves).await;
     rewrites
@@ -534,6 +541,28 @@ async fn rename_arcade_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: 
     place_scalar(g, "bannerImage", owner.dir("banner"), &format!("{title} banner"), rewrites).await;
     // Older logos are inline data URLs and stay that way; saved files move.
     place_scalar(g, "logo", owner.dir("logo"), &format!("{title} logo"), rewrites).await;
+}
+
+// Gacha/<game>/Portadas for the game's image, Gacha/<game>/Retratos for
+// each character or weapon's portrait, named after it.
+async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
+    let title = sanitize_asset_name(g.get("title").and_then(|v| v.as_str()).unwrap_or(""));
+    if title.is_empty() {
+        return;
+    }
+    let owner = Owner { cat: "gacha", name: &title, lang };
+    place_scalar(g, "cover", owner.dir("cover"), &format!("{title} cover"), rewrites).await;
+    let dir = owner.dir("portrait");
+    if let Some(units) = g.get_mut("units").and_then(|v| v.as_array_mut()) {
+        for u in units {
+            let Some(obj) = u.as_object_mut() else { continue };
+            let name = sanitize_asset_name(obj.get("name").and_then(|v| v.as_str()).unwrap_or(""));
+            if name.is_empty() {
+                continue;
+            }
+            place_scalar(obj, "portrait", dir.clone(), &format!("{name} portrait"), rewrites).await;
+        }
+    }
 }
 
 async fn place_scalar(

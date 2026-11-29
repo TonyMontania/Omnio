@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import type { GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
 import { bannerGives } from './roster'
+import GachaImagePicker from './GachaImagePicker'
 import { plural, t } from '../i18n'
 import { XIcon } from '../icons'
 
@@ -21,6 +22,7 @@ const num = (v: string): number | undefined => {
 export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const [title, setTitle] = useState(game.title)
   const [color, setColor] = useState(game.color ?? '#c9a227')
+  const [cover, setCover] = useState(game.cover)
   const [banners, setBanners] = useState<GachaBanner[]>(game.banners)
   const [dupes, setDupes] = useState(game.dupeNames ?? { character: 'C', weapon: 'R' })
 
@@ -33,7 +35,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const add = () => setBanners((list) => [...list, { id: crypto.randomUUID(), name: t('New banner'), hardPity: 90, topRarity: 5, guarantee: true, minorPity: 10 }])
   const save = () => {
     const ids = new Set(banners.map((b) => b.id))
-    onSave({ title: title.trim() || game.title, color, banners, dupeNames: { character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
+    onSave({ title: title.trim() || game.title, color, cover, banners, dupeNames: { character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
     onClose()
   }
 
@@ -46,6 +48,10 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
         </div>
         <div className="modal-body arcade-new-form">
           <div className="field-row">
+            <div className="field-group gacha-cover-field">
+              <label>{t('Image')}</label>
+              <GachaImagePicker value={cover} kind="cover" hint={title || game.title} onChange={setCover} />
+            </div>
             <div className="field-group">
               <label>{t('Title')}</label>
               <input value={title} onChange={(e) => setTitle(e.target.value)} />

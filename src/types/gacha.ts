@@ -35,6 +35,8 @@ export interface GachaUnit {
   rarity: number
   baseCopies: number
   notes?: string
+  /** Saved image path. */
+  portrait?: string
   createdAt: number
 }
 
@@ -65,6 +67,8 @@ export interface GachaGame {
   /** Preset the banners came from (genshin, hsr…), if any. */
   preset?: string
   color?: string
+  /** Saved image path: the game's icon or key art. */
+  cover?: string
   banners: GachaBanner[]
   pulls: GachaPull[]
   units?: GachaUnit[]

@@ -14,6 +14,7 @@ import GachaRoster from './GachaRoster'
 import { buildRoster } from './roster'
 import { GACHA_PRESETS, newGachaGame } from './presets'
 import { pityOf } from './pity'
+import { assetSrc } from '../types'
 
 interface Props {
   games: GachaGame[]
@@ -133,11 +134,27 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
     .flatMap(({ banner, state }) => state.tops.map((x) => ({ ...x, banner })))
     .sort((a, b) => b.pull.createdAt - a.pull.createdAt)
   const entries = [...game.pulls].sort((a, b) => b.createdAt - a.createdAt)
+  // 50/50s decided: top pulls on banners that have one, except those the
+  // guarantee already decided (the pull right after a lost one).
+  const fifty = (() => {
+    let won = 0, total = 0
+    for (const { banner, state } of states) {
+      if (!banner.guarantee) continue
+      let guaranteed = false
+      for (const x of state.tops) {
+        if (!guaranteed) { total++; if (!x.pull.lostFiftyFifty) won++ }
+        guaranteed = !!x.pull.lostFiftyFifty
+      }
+    }
+    return { won, total }
+  })()
 
   return (
     <div className="content-scroll gacha-view">
       <header className="gacha-head">
-        <span className="gacha-dot big" style={{ background: game.color ?? 'var(--accent)' }} />
+        {game.cover
+          ? <img className="gacha-head-cover" src={assetSrc(game.cover)} alt="" />
+          : <span className="gacha-dot big" style={{ background: game.color ?? 'var(--accent)' }} />}
         <h2>{game.title}</h2>
         <div className="seg gacha-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'banners'} className={tab === 'banners' ? 'on' : ''} onClick={() => chooseTab('banners')}>{t('Banners')}</button>
@@ -161,7 +178,10 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
       </div>
 
       <section className="gacha-section">
-        <h3 className="arcade-block-title">{t('Top pulls')}<span className="arcade-block-count">{tops.length}</span></h3>
+        <div className="gacha-section-head">
+          <h3 className="arcade-block-title">{t('Top pulls')}<span className="arcade-block-count">{tops.length}</span></h3>
+          {fifty.total > 0 && <span className="gacha-chip muted">{t('50/50: won {won} of {total}', fifty)}</span>}
+        </div>
         {tops.length === 0 ? (
           <p className="hint">{t('Your top pulls show up here with the pity they came at.')}</p>
         ) : (
