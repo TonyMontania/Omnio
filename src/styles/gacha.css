@@ -77,11 +77,11 @@
 .gacha-preset.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* Edit game: banner rows */
-.gacha-edit-modal { width: min(820px, 96vw); }
+.gacha-edit-modal { width: min(900px, 96vw); }
 .gacha-color-field { flex: 0 0 auto; }
 .gacha-color-field input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; }
 .gacha-banner-rows { display: flex; flex-direction: column; gap: 6px; }
-.gacha-banner-row { display: grid; grid-template-columns: minmax(140px, 1fr) 74px 74px 70px 84px 44px 32px; align-items: center; gap: 6px; }
+.gacha-banner-row { display: grid; grid-template-columns: minmax(130px, 1fr) 70px 70px 64px 78px 104px 44px 32px; align-items: center; gap: 6px; }
 .gacha-banner-row.head span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); }
 .gacha-banner-row input:not([type=checkbox]), .gacha-banner-row select { width: 100%; min-width: 0; }
 .gacha-banner-row input[type=checkbox] { justify-self: center; }
@@ -93,3 +93,42 @@
   .gacha-log li { grid-template-columns: 1fr auto; }
   .gacha-log-banner { display: none; }
 }
+
+/* Banners / Roster switch */
+.gacha-tabs { margin-left: 6px; }
+
+/* ---- Roster ---- */
+.gacha-roster { display: flex; flex-direction: column; gap: 14px; }
+.gacha-roster-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.seg-count { margin-left: 6px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-faint); }
+.gacha-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.gacha-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 12px 14px; }
+.gacha-unit { display: flex; flex-direction: column; gap: 8px; }
+.gacha-unit-top { display: flex; align-items: center; gap: 10px; }
+.gacha-unit-avatar {
+  width: 38px; height: 38px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 14px; font-weight: 600;
+  color: var(--text-dim); background: var(--surface-2); border: 2px solid var(--border);
+}
+.gacha-unit.r5 .gacha-unit-avatar, .gacha-unit.r6 .gacha-unit-avatar { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.gacha-unit.r4 .gacha-unit-avatar { color: #a98be0; border-color: #8a6cc9; background: rgba(138, 108, 201, .14); }
+.gacha-unit-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gacha-unit-id strong { font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gacha-unit-id small { font-size: 11px; color: var(--text-faint); }
+.gacha-unit-level {
+  font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums;
+}
+.gacha-unit-level.maxed { color: var(--accent); }
+.gacha-unit-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 11.5px; color: var(--text-dim); }
+.gacha-unit-notes { margin: 0; font-size: 12px; color: var(--text-dim); }
+.gacha-unit-actions { display: flex; align-items: center; gap: 4px; }
+.gacha-unit-actions .icon-btn { min-width: 28px; height: 26px; font-size: 15px; line-height: 1; }
+.gacha-unit-spacer { flex: 1; }
+.gacha-unit-form { display: flex; flex-direction: column; gap: 6px; }
+.gacha-unit-form-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gacha-unit-form-row select { width: auto; }
+.gacha-unit-copies { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-dim); }
+.gacha-unit-copies input { width: 64px; }
+.gacha-unit.editing .hint { margin: 0; font-size: 11.5px; }
+.gacha-unit-adding { max-width: 520px; display: flex; flex-direction: column; gap: 8px; }

@@ -2,7 +2,8 @@
 // a banner also removes the pulls logged on it, after asking.
 
 import { useState } from 'react'
-import type { GachaBanner, GachaGame } from '../types/gacha'
+import type { GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
+import { bannerGives } from './roster'
 import { plural, t } from '../i18n'
 import { XIcon } from '../icons'
 
@@ -21,6 +22,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const [title, setTitle] = useState(game.title)
   const [color, setColor] = useState(game.color ?? '#c9a227')
   const [banners, setBanners] = useState<GachaBanner[]>(game.banners)
+  const [dupes, setDupes] = useState(game.dupeNames ?? { character: 'C', weapon: 'R' })
 
   const patch = (id: string, p: Partial<GachaBanner>) => setBanners((list) => list.map((b) => (b.id === id ? { ...b, ...p } : b)))
   const remove = (b: GachaBanner) => {
@@ -31,7 +33,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const add = () => setBanners((list) => [...list, { id: crypto.randomUUID(), name: t('New banner'), hardPity: 90, topRarity: 5, guarantee: true, minorPity: 10 }])
   const save = () => {
     const ids = new Set(banners.map((b) => b.id))
-    onSave({ title: title.trim() || game.title, color, banners, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
+    onSave({ title: title.trim() || game.title, color, banners, dupeNames: { character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
     onClose()
   }
 
@@ -53,11 +55,22 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
               <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
             </div>
           </div>
+          <div className="field-row">
+            <div className="field-group">
+              <label>{t('Character duplicates')}</label>
+              <input value={dupes.character} maxLength={3} onChange={(e) => setDupes({ ...dupes, character: e.target.value })} placeholder="C" />
+            </div>
+            <div className="field-group">
+              <label>{t('Weapon duplicates')}</label>
+              <input value={dupes.weapon} maxLength={3} onChange={(e) => setDupes({ ...dupes, weapon: e.target.value })} placeholder="R" />
+            </div>
+          </div>
+          <p className="hint" style={{ marginTop: -6 }}>{t('Letter before the duplicate level: C0–C6 for characters, R1–R5 for weapons, or whatever the game uses.')}</p>
           <div className="field-group">
             <label>{t('Banners')}</label>
             <div className="gacha-banner-rows">
               <div className="gacha-banner-row head">
-                <span>{t('Name')}</span><span>{t('Hard pity')}</span><span>{t('Soft pity')}</span><span>{t('Top rarity')}</span><span>{t('Second-tier pity')}</span><span>{t('50/50')}</span><span />
+                <span>{t('Name')}</span><span>{t('Hard pity')}</span><span>{t('Soft pity')}</span><span>{t('Top rarity')}</span><span>{t('Second-tier pity')}</span><span>{t('Gives')}</span><span>{t('50/50')}</span><span />
               </div>
               {banners.map((b) => (
                 <div key={b.id} className="gacha-banner-row">
@@ -68,6 +81,10 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
                     {[4, 5, 6].map((r) => <option key={r} value={r}>{r}★</option>)}
                   </select>
                   <input type="number" min={1} value={b.minorPity ?? ''} onChange={(e) => patch(b.id, { minorPity: num(e.target.value) })} placeholder="—" aria-label={t('Second-tier pity')} />
+                  <select value={bannerGives(b)} onChange={(e) => patch(b.id, { gives: e.target.value as GachaUnitKind })} aria-label={t('Gives')}>
+                    <option value="character">{t('Characters')}</option>
+                    <option value="weapon">{t('Weapons')}</option>
+                  </select>
                   <input type="checkbox" checked={b.guarantee} onChange={(e) => patch(b.id, { guarantee: e.target.checked })} aria-label={t('50/50')} title={t('Losing the 50/50 makes the next top pull the featured one')} />
                   <button type="button" className="icon-btn" onClick={() => remove(b)} aria-label={t('Remove')} title={t('Remove')} disabled={banners.length === 1}><XIcon size={14} /></button>
                 </div>

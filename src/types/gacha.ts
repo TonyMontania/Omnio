@@ -16,6 +16,26 @@ export interface GachaBanner {
   guarantee: boolean
   /** Pulls within which the rarity below the top is assured (10). */
   minorPity?: number
+  /** What its featured pulls are, so a new name lands in the right list. */
+  gives?: GachaUnitKind
+}
+
+export type GachaUnitKind = 'character' | 'weapon'
+
+/**
+ * A character or weapon on the roster. Copies come from the pulls
+ * logged with its name, plus `baseCopies` for ones got another way
+ * (free, or before the log began). A unit only needs storing when it
+ * has something the log doesn't say.
+ */
+export interface GachaUnit {
+  id: string
+  name: string
+  kind: GachaUnitKind
+  rarity: number
+  baseCopies: number
+  notes?: string
+  createdAt: number
 }
 
 export interface GachaPull {
@@ -47,6 +67,12 @@ export interface GachaGame {
   color?: string
   banners: GachaBanner[]
   pulls: GachaPull[]
+  units?: GachaUnit[]
+  /**
+   * How the game names duplicate levels: characters start at 0 (C0–C6),
+   * weapons at 1 (R1–R5).
+   */
+  dupeNames?: { character: string; weapon: string }
   createdAt: number
   updatedAt?: number
 }

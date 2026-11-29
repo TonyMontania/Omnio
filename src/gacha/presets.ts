@@ -10,42 +10,47 @@ export interface GachaPreset {
   title: string
   color: string
   banners: BannerSpec[]
+  dupeNames: { character: string; weapon: string }
 }
 
-const five = (name: string, hardPity: number, softPity: number | undefined, guarantee: boolean): BannerSpec =>
-  ({ name, hardPity, softPity, topRarity: 5, guarantee, minorPity: 10 })
+const five = (name: string, hardPity: number, softPity: number | undefined, guarantee: boolean, gives: 'character' | 'weapon' = 'character'): BannerSpec =>
+  ({ name, hardPity, softPity, topRarity: 5, guarantee, minorPity: 10, gives })
 
 export const GACHA_PRESETS: GachaPreset[] = [
   {
     id: 'genshin', title: 'Genshin Impact', color: '#6f9fd8',
+    dupeNames: { character: 'C', weapon: 'R' },
     banners: [
       five('Character event', 90, 74, true),
-      five('Weapon event', 80, 63, true),
+      five('Weapon event', 80, 63, true, 'weapon'),
       five('Chronicled wish', 90, 74, true),
       five('Standard', 90, 74, false),
     ],
   },
   {
     id: 'hsr', title: 'Honkai: Star Rail', color: '#b38be0',
+    dupeNames: { character: 'E', weapon: 'S' },
     banners: [
       five('Character event', 90, 74, true),
-      five('Light cone event', 80, 66, true),
+      five('Light cone event', 80, 66, true, 'weapon'),
       five('Standard', 90, 74, false),
     ],
   },
   {
     id: 'zzz', title: 'Zenless Zone Zero', color: '#e0b43a',
+    dupeNames: { character: 'M', weapon: 'P' },
     banners: [
       five('Exclusive channel', 90, 74, true),
-      five('W-Engine channel', 80, 64, true),
+      five('W-Engine channel', 80, 64, true, 'weapon'),
       five('Standard', 90, 74, false),
     ],
   },
   {
     id: 'wuwa', title: 'Wuthering Waves', color: '#5fc4b8',
+    dupeNames: { character: 'S', weapon: 'R' },
     banners: [
       five('Featured resonator', 80, 66, true),
-      five('Featured weapon', 80, 66, false),
+      five('Featured weapon', 80, 66, false, 'weapon'),
       five('Standard', 80, 66, false),
     ],
   },
@@ -60,6 +65,7 @@ export function newGachaGame(presetId: string | null, title: string): GachaGame 
     title: title.trim() || preset?.title || 'Gacha',
     preset: preset?.id,
     color: preset?.color,
+    dupeNames: preset?.dupeNames ?? { character: 'C', weapon: 'R' },
     banners: banners.map((b) => ({ ...b, id: crypto.randomUUID() })),
     pulls: [],
     createdAt: Date.now(),

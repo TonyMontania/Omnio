@@ -10,6 +10,8 @@ import { GachaIcon, PencilIcon, TrashIcon, XIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import GachaBannerCard from './GachaBannerCard'
 import GachaEditModal from './GachaEditModal'
+import GachaRoster from './GachaRoster'
+import { buildRoster } from './roster'
 import { GACHA_PRESETS, newGachaGame } from './presets'
 import { pityOf } from './pity'
 
@@ -22,6 +24,8 @@ interface Props {
 }
 
 const SELECTED_KEY = 'omnio.gachaGame'
+const TAB_KEY = 'omnio.gachaTab'
+type Tab = 'banners' | 'roster'
 
 function NewGameModal({ onCreate, onClose }: { onCreate: (g: GachaGame) => void; onClose: () => void }) {
   const [preset, setPreset] = useState<string | null>(GACHA_PRESETS[0].id)
@@ -78,6 +82,8 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const [newOpen, setNewOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [showLog, setShowLog] = useState(false)
+  const [tab, setTab] = useState<Tab>(() => { try { return localStorage.getItem(TAB_KEY) === 'roster' ? 'roster' : 'banners' } catch { return 'banners' } })
+  const chooseTab = (v: Tab) => { setTab(v); try { localStorage.setItem(TAB_KEY, v) } catch { /* not remembered */ } }
   const game = games.find((g) => g.id === selectedId) ?? games[0] ?? null
   const choose = (id: string) => {
     setSelectedId(id)
@@ -99,7 +105,8 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   }, [games, game?.id, setPageMeta])
 
   const states = useMemo(() => (game ? game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })) : []), [game])
-  const names = useMemo(() => (game ? Array.from(new Set(game.pulls.map((p) => p.name).filter((n): n is string => !!n))).sort() : []), [game])
+  // Suggested when logging a pull: everything on the roster.
+  const names = useMemo(() => (game ? buildRoster(game).map((e) => e.name).sort((a, b) => a.localeCompare(b)) : []), [game])
   const bannerName = (id: string) => t(game?.banners.find((b) => b.id === id)?.name ?? '?')
   const topOf = (id: string) => game?.banners.find((b) => b.id === id)?.topRarity ?? 5
 
@@ -132,6 +139,10 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
       <header className="gacha-head">
         <span className="gacha-dot big" style={{ background: game.color ?? 'var(--accent)' }} />
         <h2>{game.title}</h2>
+        <div className="seg gacha-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === 'banners'} className={tab === 'banners' ? 'on' : ''} onClick={() => chooseTab('banners')}>{t('Banners')}</button>
+          <button type="button" role="tab" aria-selected={tab === 'roster'} className={tab === 'roster' ? 'on' : ''} onClick={() => chooseTab('roster')}>{t('Roster')}</button>
+        </div>
         <div className="gacha-head-actions">
           <button type="button" className="secondary-btn compact" onClick={() => setEditOpen(true)}><PencilIcon size={13} />{t('Edit game')}</button>
           <button type="button" className="icon-btn" aria-label={t('Delete game')} title={t('Delete game')} onClick={() => {
@@ -140,6 +151,9 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
         </div>
       </header>
 
+      {tab === 'roster' && <GachaRoster game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
+      {tab === 'banners' && (
+        <>
       <div className="gacha-banners">
         {states.map(({ banner, state }) => (
           <GachaBannerCard key={banner.id} banner={banner} state={state} names={names} onLog={(p) => log(banner.id, p)} />
@@ -187,6 +201,9 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
           </ul>
         )}
       </section>
+
+        </>
+      )}
 
       {newOpen && <NewGameModal onCreate={(g) => { onCreate(g); choose(g.id) }} onClose={() => setNewOpen(false)} />}
       {editOpen && <GachaEditModal game={game} onSave={(patch) => onUpdate(game.id, patch)} onClose={() => setEditOpen(false)} />}
