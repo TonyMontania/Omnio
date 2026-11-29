@@ -47,7 +47,6 @@
   letter-spacing: .06em; text-transform: uppercase;
 }
 .arcade-mini-header:hover .arcade-mini-abbr { color: var(--accent); }
-.arcade-mini-empty { padding: 6px 10px; border: 1px dashed var(--border); border-radius: 4px; font-size: 11px; }
 
 .arcade-mini-table { width: auto; border-collapse: collapse; font-family: var(--font-mono); }
 .arcade-mini-diff {
@@ -439,8 +438,30 @@
 .arcade-legend-row .arcade-mini-cell:has(span) { width: 22px; height: 22px; }
 
 /* ---- Chart page: switches, legend, cell panel ---- */
-.arcade-chart-options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 12.5px; }
-.arcade-chart-options .hint { margin: 0 0 0 auto; font-size: 11.5px; }
+.arcade-chart-options {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+  padding: 10px 14px; margin-bottom: -14px;
+  background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px 10px 0 0; border-bottom: 0;
+  font-size: 12.5px; color: var(--text-dim);
+}
+.arcade-chart-options:not(:has(+ .arcade-legend)) { border-radius: 10px; border-bottom: 1px solid var(--border-soft); margin-bottom: 0; }
+.arcade-chart-options + .arcade-legend { border-radius: 0 0 10px 10px; border-top: 1px dashed var(--border-soft); }
+.arcade-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.arcade-check:hover { color: var(--text); }
+.arcade-check:has(input:checked) { color: var(--text); }
+.arcade-chart-hint { margin-left: auto; font-size: 11.5px; color: var(--text-faint); }
+.arcade-block-count { margin-left: 8px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; color: var(--text-faint); letter-spacing: 0; }
+.arcade-block-list { display: contents; }
+.arcade-franchise { gap: 18px; padding-top: 4px; }
+.arcade-franchise + .arcade-franchise { border-top: 1px solid var(--border-soft); padding-top: 22px; }
+.arcade-franchise-title {
+  margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--text);
+  display: flex; align-items: baseline;
+}
+.arcade-franchise .arcade-block-title { font-size: 11px; }
+.arcade-section-seg { align-self: flex-start; }
+.arcade-mini-empty { padding: 6px 10px; border: 1px dashed var(--border); border-radius: 4px; font-size: 11px; color: var(--text-faint); background: none; cursor: pointer; }
+.arcade-mini-empty:hover { border-color: var(--accent); color: var(--accent); }
 .arcade-legend-title { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-faint); }
 .arcade-legend-row b { font-family: var(--font-mono); color: var(--text); }
 .arcade-legend-break { flex-basis: 100%; height: 0; }

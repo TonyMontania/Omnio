@@ -44,11 +44,11 @@ export default function ArcadeMiniGrid({ game, onOpen, onCellClick, showOff, hid
     </button>
   )
 
-  if (!grid) {
+  if (!grid || grid.characters.length === 0 || grid.difficulties.length === 0) {
     return (
       <div className="arcade-mini-card">
         {header}
-        <div className="arcade-mini-empty hint">{t('no grid')}</div>
+        <button type="button" className="arcade-mini-empty" onClick={onOpen}>{t('No axes yet')}</button>
       </div>
     )
   }

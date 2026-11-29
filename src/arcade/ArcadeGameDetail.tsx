@@ -15,6 +15,7 @@ import { MoreIcon, PencilIcon, TrashIcon } from '../icons'
 import { assetSrc } from '../types'
 import ArcadeImagesModal from './ArcadeImagesModal'
 import ArcadeCellPanel from './ArcadeCellPanel'
+import ArcadeInfoModal from './ArcadeInfoModal'
 
 type Tab = 'grid' | 'runs' | 'progression'
 
@@ -26,6 +27,8 @@ interface Props {
   onUpdateRun: (runId: string, patch: Partial<Run>) => void
   onDelete: () => void
   sgdbApiKey?: string
+  /** Franchises used in Arcade, suggested in the Details dialog. */
+  franchises: string[]
 }
 
 function bestScore(runs: Run[]): { score?: number; run?: Run } {
@@ -39,8 +42,9 @@ function bestScore(runs: Run[]): { score?: number; run?: Run } {
 }
 
 export default function ArcadeGameDetail(props: Props) {
-  const { game, onUpdate, onAddRun, onRemoveRun, onUpdateRun, onDelete, sgdbApiKey } = props
+  const { game, onUpdate, onAddRun, onRemoveRun, onUpdateRun, onDelete, sgdbApiKey, franchises } = props
   const [imagesOpen, setImagesOpen] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
   // The title wraps onto more lines instead of being cut off.
   const fitTitle = (el: HTMLTextAreaElement | null) => {
     if (!el) return
@@ -96,6 +100,7 @@ export default function ArcadeGameDetail(props: Props) {
               <span>{isGrid ? t('Grid') : t('Score log')}</span>
               {clears.length > 0 && <span>1cc</span>}
               {game.abbreviation && <span>{game.abbreviation}</span>}
+              {game.franchise && <span>{game.franchise}</span>}
             </div>
             <textarea
               ref={fitTitle}
@@ -110,6 +115,7 @@ export default function ArcadeGameDetail(props: Props) {
             />
           </div>
           <div className="hero-actions">
+            <button type="button" className="secondary-btn compact" onClick={() => setInfoOpen(true)}><PencilIcon size={13} />{t('Details')}</button>
             <button type="button" className="secondary-btn compact" onClick={() => setImagesOpen(true)}><PencilIcon size={13} />{t('Images')}</button>
             {isGrid && (
               <button type="button" className="add-btn" onClick={() => { setTab('grid'); setEditingAxes((v) => !v) }}>
@@ -178,6 +184,7 @@ export default function ArcadeGameDetail(props: Props) {
         {tab === 'runs' && <ArcadeRunEditor key={preset?.n ?? 0} preset={preset ?? undefined} game={game} onAdd={onAddRun} onRemove={onRemoveRun} onUpdate={onUpdateRun} />}
         {tab === 'progression' && hasScores && <ScoreChart runs={game.runs} />}
       </div>
+      {infoOpen && <ArcadeInfoModal game={game} franchises={franchises} onUpdate={onUpdate} onClose={() => setInfoOpen(false)} />}
       {imagesOpen && <ArcadeImagesModal game={game} sgdbApiKey={sgdbApiKey} onUpdate={onUpdate} onClose={() => setImagesOpen(false)} />}
     </div>
   )

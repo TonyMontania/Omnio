@@ -2935,6 +2935,12 @@ const es: Record<string, string> = {
   'Short row names (X, L, H, N)': 'Filas abreviadas (X, L, H, N)',
   'YYYY or YYYY-MM-DD': 'AAAA o AAAA-MM-DD',
   'e.g. 6 or 12.5': 'ej. 6 o 12.5',
+  'Abbreviation': 'Abreviatura',
+  'Group by franchise': 'Agrupar por franquicia',
+  'Main chart': 'Tabla principal',
+  'No axes yet': 'Sin ejes todavía',
+  'No franchise': 'Sin franquicia',
+  'Section': 'Sección',
 }
 
 export default es

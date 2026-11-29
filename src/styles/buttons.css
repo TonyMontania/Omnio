@@ -199,3 +199,22 @@
   border-color: var(--danger);
   background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
+
+/* ---------- Buttons with no style of their own ------------------
+   A button that no class or parent rule dresses would show the
+   system's grey button; it takes the secondary look instead. Zero
+   specificity, so any other rule wins. */
+:where(button:not([class])) {
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.2;
+  padding: 6px 11px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+:where(button:not([class]):hover:not(:disabled)) { border-color: var(--accent); color: var(--accent); }
+:where(button:not([class]):disabled) { opacity: .5; cursor: not-allowed; }

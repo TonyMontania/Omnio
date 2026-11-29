@@ -61,23 +61,6 @@ export default function GridEditor({ game, onUpdate }: Props) {
 
   return (
     <div className="grid-editor">
-      <div className="field-row">
-        <div className="field-group">
-          <label>{t('Number in the series')}</label>
-          <input value={game.number ?? ''} onChange={(e) => onUpdate({ number: e.target.value || undefined })} placeholder={t('e.g. 6 or 12.5')} />
-        </div>
-        <div className="field-group">
-          <label>{t('Release date')}</label>
-          <input value={game.releaseDate ?? ''} onChange={(e) => onUpdate({ releaseDate: e.target.value || undefined })} placeholder={t('YYYY or YYYY-MM-DD')} />
-        </div>
-      </div>
-      <div className="field-group">
-        <label>{t('Colour of cleared cells')}</label>
-        <div className="arcade-cell-colors">
-          <input type="color" value={game.color ?? '#7f7f7f'} onChange={(e) => onUpdate({ color: e.target.value })} aria-label={t('Colour of cleared cells')} />
-          {game.color && <button type="button" className="ghost-btn compact" onClick={() => onUpdate({ color: undefined })}>{t('Use the theme colour')}</button>}
-        </div>
-      </div>
       <div className="field-group">
         <label>{t('Rows — Difficulties (top-to-bottom)')}</label>
         <div className="tag-list">

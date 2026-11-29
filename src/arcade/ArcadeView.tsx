@@ -39,10 +39,10 @@ function readSort(): ArcadeSort {
 }
 
 // The chart page's switches, like the 1cc chart sheets have.
-interface ChartOptions { extra: boolean; easy: boolean; legend: boolean; short: boolean }
+interface ChartOptions { extra: boolean; easy: boolean; legend: boolean; short: boolean; group: boolean }
 const CHART_KEY = 'omnio.arcadeChart'
 function readChart(): ChartOptions {
-  const base: ChartOptions = { extra: true, easy: true, legend: true, short: false }
+  const base: ChartOptions = { extra: true, easy: true, legend: true, short: false, group: false }
   try { return { ...base, ...JSON.parse(localStorage.getItem(CHART_KEY) ?? '{}') } } catch { return base }
 }
 
@@ -110,6 +110,22 @@ export default function ArcadeView(props: Props) {
     return { chartGames: chart, extraGames: extra, scoreGames: score, gridCount: grids, scoreCount: scores }
   }, [games, filter, query, sort])
 
+  const franchises = useMemo(() => Array.from(new Set(games.map((g) => g.franchise?.trim()).filter((f): f is string => !!f))).sort((a, b) => a.localeCompare(b)), [games])
+  // With "Group by franchise" on, each franchise gets its own block,
+  // alphabetically, games inside in the chosen order; games without a
+  // franchise go last.
+  const byFranchise = (list: ArcadeGame[]): { name: string; games: ArcadeGame[] }[] => {
+    if (!chart.group) return [{ name: '', games: list }]
+    const out = new Map<string, ArcadeGame[]>()
+    for (const g of list) {
+      const k = g.franchise?.trim() || ''
+      out.set(k, [...(out.get(k) ?? []), g])
+    }
+    const named = [...out.entries()].filter(([k]) => k).sort(([x], [y]) => x.localeCompare(y, undefined, { sensitivity: 'base' }))
+    const none = out.get('')
+    return [...named.map(([name, games]) => ({ name, games })), ...(none ? [{ name: '', games: none }] : [])]
+  }
+
   useEffect(() => {
     if (selected) {
       setPageMeta({ icon: <ArcadeIcon />, title: t('Arcade'), onBack: () => setSelectedId(null) })
@@ -156,6 +172,7 @@ export default function ArcadeView(props: Props) {
         onRemoveRun={(rid) => onRemoveRun(selected.id, rid)}
         onUpdateRun={(rid, patch) => onUpdateRun(selected.id, rid, patch)}
         sgdbApiKey={sgdbApiKey}
+        franchises={franchises}
         onDelete={() => {
           if (!window.confirm(t('Delete "{title}" and its {runs} runs?', { title: selected.title, runs: selected.runs.length }))) return
           onDelete(selected.id)
@@ -169,64 +186,23 @@ export default function ArcadeView(props: Props) {
 
   return (
     <div className="content-scroll arcade-view">
-      {games.length === 0 ? (
-        <div className="arcade-empty">
-          <p>{t('No arcade games yet.')}</p>
-          <p className="hint">{t('Click')}{' '}<b>{t('+ Add game')}</b>{' '}{t('to create one. Choose')}{' '}<b>{t('Grid')}</b>{' '}{t('for a character × difficulty clear tracker, or')}{' '}<b>{t('Score log')}</b>{' '}{t('for a simple high-score list.')}</p>
-        </div>
-      ) : nothingShown && (
-        <div className="arcade-empty"><p>{t('No games match this view.')}</p></div>
-      )}
-
-      {look === 'cards' && !nothingShown && (
-        <div className="arcade-cards">
-          {sortGames([...chartGames, ...extraGames, ...scoreGames], sort).map((g) => {
-            const pb = bestScore(g.runs)
-            const has1cc = g.runs.some((r) => r.flags.includes('1cc'))
-            const board = g.type === 'grid' ? boardProgress(g) : null
-            const art = g.cover || g.logo
-            const sub = board && board.total > 0
-              ? t('{cleared} / {total} cleared', { cleared: board.cleared, total: board.total })
-              : plural(g.runs.length, '{n} run', '{n} runs')
-            return (
-              <button key={g.id} type="button" className="arcade-card" onClick={() => setSelectedId(g.id)}>
-                <div className={g.cover ? 'arcade-card-art' : 'arcade-card-art no-cover'}>
-                  {art ? <img src={assetSrc(art)} alt="" loading="lazy" /> : <span>{(g.abbreviation || g.title).slice(0, 4)}</span>}
-                  <span className="arcade-card-badges">
-                    {has1cc && <span className="arcade-badge">1cc</span>}
-                    {g.section === 'extra' && <span className="arcade-badge muted">{t('Extra')}</span>}
-                  </span>
-                  {board && board.total > 0 && (
-                    <span className="arcade-card-progress" aria-hidden><span style={{ width: `${Math.round((board.cleared / board.total) * 100)}%` }} /></span>
-                  )}
-                </div>
-                <div className="arcade-card-title">{g.title || t('(untitled)')}</div>
-                <div className="arcade-card-sub">
-                  {sub}{pb !== undefined && ` · ${t('PB {pb}', { pb: pb.toLocaleString(locale()) })}`}
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {look === 'tables' && gridCount > 0 && filter !== 'score' && (
+      {games.length > 0 && (
         <div className="arcade-chart-options">
           {([
-            ['extra', t('Show Extra games')],
-            ['easy', t('Show Easy rows')],
-            ['legend', t('Show the legend')],
-            ['short', t('Short row names (X, L, H, N)')],
-          ] as [keyof ChartOptions, string][]).map(([key, label]) => (
-            <label key={key} className="arcade-cell-check">
+            ['group', t('Group by franchise'), true],
+            ['extra', t('Show Extra games'), look === 'tables' && gridCount > 0],
+            ['easy', t('Show Easy rows'), look === 'tables' && gridCount > 0],
+            ['legend', t('Show the legend'), look === 'tables' && gridCount > 0],
+            ['short', t('Short row names (X, L, H, N)'), look === 'tables' && gridCount > 0],
+          ] as [keyof ChartOptions, string, boolean][]).filter(([, , shown]) => shown).map(([key, label]) => (
+            <label key={key} className="arcade-check">
               <input type="checkbox" checked={chart[key]} onChange={(e) => setChartOption(key, e.target.checked)} />
               {label}
             </label>
           ))}
-          <span className="hint">{t('Click a cell to mark it.')}</span>
+          {look === 'tables' && gridCount > 0 && <span className="arcade-chart-hint">{t('Click a cell to mark it.')}</span>}
         </div>
       )}
-
       {look === 'tables' && chart.legend && gridCount > 0 && filter !== 'score' && (
         <div className="arcade-legend">
           <span className="arcade-legend-title">{t('Rows')}</span>
@@ -253,50 +229,67 @@ export default function ArcadeView(props: Props) {
           </span>
         </div>
       )}
-
-      {look === 'tables' && chartGames.length > 0 && (
-        <section className="arcade-block">
-          <h2 className="arcade-block-title">{t('Chart')}</h2>
-          <div className="arcade-chart-flow">
-            {chartGames.map((g) => (
-              <ArcadeMiniGrid
-                key={g.id}
-                game={g}
-                hideEasy={!chart.easy}
-                shortRows={chart.short}
-                selected={cellSel?.gameId === g.id ? cellKey(cellSel.character, cellSel.difficulty) : undefined}
-                onOpen={() => setSelectedId(g.id)}
-                onCellClick={(character, difficulty) => setCellSel({ gameId: g.id, character, difficulty })}
-              />
-            ))}
-          </div>
-        </section>
+      {games.length === 0 ? (
+        <div className="arcade-empty">
+          <p>{t('No arcade games yet.')}</p>
+          <p className="hint">{t('Click')}{' '}<b>{t('+ Add game')}</b>{' '}{t('to create one. Choose')}{' '}<b>{t('Grid')}</b>{' '}{t('for a character × difficulty clear tracker, or')}{' '}<b>{t('Score log')}</b>{' '}{t('for a simple high-score list.')}</p>
+        </div>
+      ) : nothingShown && (
+        <div className="arcade-empty"><p>{t('No games match this view.')}</p></div>
       )}
 
-      {look === 'tables' && chart.extra && extraGames.length > 0 && (
-        <section className="arcade-block">
-          <h2 className="arcade-block-title">{t('Extra')}</h2>
-          <div className="arcade-chart-flow">
-            {extraGames.map((g) => (
-              <ArcadeMiniGrid
-                key={g.id}
-                game={g}
-                hideEasy={!chart.easy}
-                shortRows={chart.short}
-                selected={cellSel?.gameId === g.id ? cellKey(cellSel.character, cellSel.difficulty) : undefined}
-                onOpen={() => setSelectedId(g.id)}
-                onCellClick={(character, difficulty) => setCellSel({ gameId: g.id, character, difficulty })}
-              />
-            ))}
+      {look === 'cards' && !nothingShown && byFranchise(sortGames([...chartGames, ...extraGames, ...scoreGames], sort)).map((group) => (
+        <section key={group.name || '-'} className="arcade-block">
+          {chart.group && <h2 className="arcade-block-title">{group.name || t('No franchise')}<span className="arcade-block-count">{group.games.length}</span></h2>}
+          <div className="arcade-cards">
+            {group.games.map((g) => {
+              const pb = bestScore(g.runs)
+              const has1cc = g.runs.some((r) => r.flags.includes('1cc'))
+              const board = g.type === 'grid' ? boardProgress(g) : null
+              const art = g.cover || g.logo
+              const sub = board && board.total > 0
+                ? t('{cleared} / {total} cleared', { cleared: board.cleared, total: board.total })
+                : plural(g.runs.length, '{n} run', '{n} runs')
+              return (
+                <button key={g.id} type="button" className="arcade-card" onClick={() => setSelectedId(g.id)}>
+                  <div className={g.cover ? 'arcade-card-art' : 'arcade-card-art no-cover'}>
+                    {art ? <img src={assetSrc(art)} alt="" loading="lazy" /> : <span>{(g.abbreviation || g.title).slice(0, 4)}</span>}
+                    <span className="arcade-card-badges">
+                      {has1cc && <span className="arcade-badge">1cc</span>}
+                      {g.section === 'extra' && <span className="arcade-badge muted">{t('Extra')}</span>}
+                    </span>
+                    {board && board.total > 0 && (
+                      <span className="arcade-card-progress" aria-hidden><span style={{ width: `${Math.round((board.cleared / board.total) * 100)}%` }} /></span>
+                    )}
+                  </div>
+                  <div className="arcade-card-title">{g.title || t('(untitled)')}</div>
+                  <div className="arcade-card-sub">
+                    {sub}{pb !== undefined && ` · ${t('PB {pb}', { pb: pb.toLocaleString(locale()) })}`}
+                  </div>
+                </button>
+              )
+            })}
           </div>
         </section>
-      )}
+      ))}
 
-      {look === 'tables' && scoreGames.length > 0 && (
-        <section className="arcade-block">
-          <h2 className="arcade-block-title">{t('Score logs')}</h2>
+
+
+      {look === 'tables' && (() => {
+        const grid = (g: ArcadeGame) => (
+          <ArcadeMiniGrid
+              key={g.id}
+              game={g}
+              hideEasy={!chart.easy}
+              shortRows={chart.short}
+              selected={cellSel?.gameId === g.id ? cellKey(cellSel.character, cellSel.difficulty) : undefined}
+              onOpen={() => setSelectedId(g.id)}
+              onCellClick={(character, difficulty) => setCellSel({ gameId: g.id, character, difficulty })}
+            />
+        )
+        const scores = (list: ArcadeGame[]) => (
           <div className="arcade-score-flow">
-            {scoreGames.map((g) => {
+            {list.map((g) => {
               const pb = bestScore(g.runs)
               const has1cc = g.runs.some((r) => r.flags.includes('1cc'))
               return (
@@ -313,9 +306,38 @@ export default function ArcadeView(props: Props) {
               )
             })}
           </div>
-        </section>
-      )}
-
+        )
+        const all = [...chartGames, ...(chart.extra ? extraGames : []), ...scoreGames]
+        return byFranchise(all).map((group) => {
+          const main = group.games.filter((g) => g.type === 'grid' && g.section !== 'extra')
+          const extra = group.games.filter((g) => g.type === 'grid' && g.section === 'extra')
+          const logs = group.games.filter((g) => g.type === 'score')
+          const sub = chart.group
+          return (
+            <section key={group.name || '-'} className={sub ? 'arcade-block arcade-franchise' : 'arcade-block-list'}>
+              {sub && <h2 className="arcade-franchise-title">{group.name || t('No franchise')}<span className="arcade-block-count">{group.games.length}</span></h2>}
+              {main.length > 0 && (
+                <div className="arcade-block">
+                  <h3 className="arcade-block-title">{t('Chart')}<span className="arcade-block-count">{main.length}</span></h3>
+                  <div className="arcade-chart-flow">{main.map(grid)}</div>
+                </div>
+              )}
+              {extra.length > 0 && (
+                <div className="arcade-block">
+                  <h3 className="arcade-block-title">{t('Extra')}<span className="arcade-block-count">{extra.length}</span></h3>
+                  <div className="arcade-chart-flow">{extra.map(grid)}</div>
+                </div>
+              )}
+              {logs.length > 0 && (
+                <div className="arcade-block">
+                  <h3 className="arcade-block-title">{t('Score logs')}<span className="arcade-block-count">{logs.length}</span></h3>
+                  {scores(logs)}
+                </div>
+              )}
+            </section>
+          )
+        })
+      })()}
 
       {look === 'tables' && cellSel && (() => {
         const g = games.find((x) => x.id === cellSel.gameId)
