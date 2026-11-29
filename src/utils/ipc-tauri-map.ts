@@ -129,7 +129,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'plugin:saves-reveal': ['slug', 'gameName', 'fileName'],
   'plugin:saves-rename-folder': ['slug', 'oldName', 'newName'],
   'plugin:saves-delete-all': ['slug', 'gameName'],
-  'net:fetch-text': ['url', 'headers'],
 }
 
 // 'storage:copy-data-to' → 'storage_copy_data_to' — collapse both `-`

@@ -160,9 +160,9 @@ pub async fn plugin_asset_download(
     }
     // Derive extension from Content-Type, fall back to URL.
     //
-    // We trust the server's Content-Type over the URL path — F95's
-    // image CDN transcodes uploads to AVIF and serves `image/avif`
-    // for URLs that still carry a `.png` / `.jpg` suffix. Saving the
+    // We trust the server's Content-Type over the URL path: some image
+    // CDNs transcode uploads to AVIF and serve `image/avif` for URLs
+    // that still carry a `.png` / `.jpg` suffix. Saving the
     // AVIF bytes as `.png` produces a file the webview refuses to
     // render (mismatched magic bytes vs. mime).
     let ct = resp.headers().get(reqwest::header::CONTENT_TYPE)
@@ -525,66 +525,6 @@ pub async fn plugin_saves_delete_all(
     let Some(folder) = saves_folder(&slug, &gameName) else { return false };
     if !folder.exists() { return false }
     fs::remove_dir_all(&folder).await.is_ok()
-}
-
-// -- Generic HTTP text fetch ---------------------------------------
-
-// GET a URL and return the response body as a String. Used by plugins
-// that need to scrape HTML (e.g. an update checker that reads
-// version info from a forum thread). Public generic infra; nothing
-// plugin-specific here.
-//
-// Uses the shared reqwest client from `AppState` — that client has
-// keep-alive + HTTP/2 connection pooling on, so a batch of same-host
-// requests (like checking every entry on the same fetcher site)
-// reuses TCP + TLS across the whole loop instead of paying the
-// handshake per call.
-#[command]
-pub async fn net_fetch_text(
-    url: String,
-    headers: Option<std::collections::HashMap<String, String>>,
-    state: tauri::State<'_, crate::state::AppState>,
-) -> Result<StringResult, String> {
-    let client = crate::net::get_http_client(&state);
-    // Force HTTP/1.1 and build headers via a HeaderMap so `insert()`
-    // replaces any client-level defaults (like a reqwest-set UA) —
-    // Cloudflare / WAFs reject duplicate headers and the HTTP/2
-    // fingerprint reqwest ships with.
-    let mut header_map = reqwest::header::HeaderMap::new();
-    if let Some(h) = headers {
-        for (k, v) in h {
-            if let (Ok(name), Ok(value)) = (
-                reqwest::header::HeaderName::from_bytes(k.as_bytes()),
-                reqwest::header::HeaderValue::from_str(&v),
-            ) {
-                header_map.insert(name, value);
-            }
-        }
-    }
-    let req = client
-        .get(&url)
-        .version(reqwest::Version::HTTP_11)
-        .headers(header_map);
-    let resp = match req.send().await {
-        Ok(r) => r,
-        Err(e) => return Ok(StringResult::Err { ok: false, error: e.to_string() }),
-    };
-    if !resp.status().is_success() {
-        let status = resp.status().as_u16();
-        let mut hint = String::new();
-        for name in ["server", "cf-mitigated", "cf-ray", "x-served-by", "x-cache", "x-sucuri-id", "x-sucuri-block"] {
-            if let Some(v) = resp.headers().get(name).and_then(|v| v.to_str().ok()) {
-                if !hint.is_empty() { hint.push_str("; "); }
-                hint.push_str(&format!("{name}={v}"));
-            }
-        }
-        eprintln!("[net:fetch-text] HTTP {status} from {} — {hint}", crate::net::redact_url_for_log_public(&url));
-        return Ok(StringResult::Err { ok: false, error: format!("HTTP {status}{}", if hint.is_empty() { String::new() } else { format!(" ({hint})") }) });
-    }
-    Ok(match resp.text().await {
-        Ok(t) => StringResult::Ok(t),
-        Err(e) => StringResult::Err { ok: false, error: e.to_string() },
-    })
 }
 
 // -- helpers -----------------------------------------------------

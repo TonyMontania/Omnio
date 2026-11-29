@@ -182,7 +182,6 @@ pub fn run() {
             handlers::plugins::plugin_saves_reveal,
             handlers::plugins::plugin_saves_rename_folder,
             handlers::plugins::plugin_saves_delete_all,
-            handlers::plugins::net_fetch_text,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
