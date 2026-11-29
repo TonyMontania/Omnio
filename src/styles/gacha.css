@@ -1,0 +1,95 @@
+/* Extras → Gacha: pity per banner, top pulls and the full log. */
+
+.gacha-view { display: flex; flex-direction: column; gap: 22px; }
+.gacha-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.gacha-head h2 { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--text); }
+.gacha-head-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.gacha-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); flex: none; }
+.gacha-dot.big { width: 12px; height: 12px; }
+
+.gacha-banners { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.gacha-banner {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 16px 18px;
+  background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+}
+.gacha-banner.in-soft { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-soft)); }
+.gacha-banner-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gacha-banner-head h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.gacha-banner-total { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); white-space: nowrap; }
+
+.gacha-pity { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.gacha-pity-n { font-family: var(--font-display); font-size: 44px; font-weight: 600; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.gacha-pity-of { font-family: var(--font-mono); font-size: 15px; color: var(--text-dim); }
+.gacha-pity-left { margin-left: auto; font-size: 11.5px; color: var(--text-faint); }
+
+.gacha-bar { position: relative; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: visible; }
+.gacha-bar-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--accent); transition: width .25s; }
+.gacha-bar-soft { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text-dim); border-radius: 1px; }
+
+.gacha-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.gacha-chip {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  font-size: 11.5px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-soft);
+}
+.gacha-chip.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--accent-soft); }
+.gacha-chip.soft { color: var(--accent); }
+.gacha-chip.muted { color: var(--text-dim); }
+
+.gacha-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.gacha-actions .on { border-color: var(--accent); }
+.gacha-form {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
+}
+.gacha-form .hint { margin: 0; font-size: 11.5px; }
+.gacha-form-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.gacha-link {
+  align-self: flex-start; padding: 0; background: none; border: 0; cursor: pointer;
+  font-size: 12px; color: var(--text-dim); text-decoration: underline; text-underline-offset: 3px;
+}
+.gacha-link:hover { color: var(--accent); }
+
+.gacha-section { display: flex; flex-direction: column; gap: 10px; }
+.gacha-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.gacha-table th, .gacha-table td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--border-soft); }
+.gacha-table th { font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); border-bottom-color: var(--border); }
+.gacha-pity-tag { font-family: var(--font-mono); padding: 1px 6px; border-radius: 4px; background: var(--surface-2); }
+.gacha-pity-tag.early { color: var(--accent); background: var(--accent-soft); }
+
+.gacha-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gacha-log li { display: grid; grid-template-columns: 96px minmax(120px, 180px) 1fr auto; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border-soft); font-size: 12.5px; }
+.gacha-log-date { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
+.gacha-log-banner { color: var(--text-dim); }
+.gacha-log-what.top { color: var(--accent); font-weight: 600; }
+
+/* New game: presets */
+.gacha-new-modal { width: min(620px, 94vw); }
+.gacha-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.gacha-preset {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
+  padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
+  color: var(--text); cursor: pointer;
+}
+.gacha-preset strong { font-size: 13px; }
+.gacha-preset small { font-size: 11px; color: var(--text-faint); line-height: 1.35; }
+.gacha-preset:hover { border-color: var(--border); }
+.gacha-preset.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* Edit game: banner rows */
+.gacha-edit-modal { width: min(820px, 96vw); }
+.gacha-color-field { flex: 0 0 auto; }
+.gacha-color-field input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; }
+.gacha-banner-rows { display: flex; flex-direction: column; gap: 6px; }
+.gacha-banner-row { display: grid; grid-template-columns: minmax(140px, 1fr) 74px 74px 70px 84px 44px 32px; align-items: center; gap: 6px; }
+.gacha-banner-row.head span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); }
+.gacha-banner-row input:not([type=checkbox]), .gacha-banner-row select { width: 100%; min-width: 0; }
+.gacha-banner-row input[type=checkbox] { justify-self: center; }
+.gacha-add-banner { align-self: flex-start; margin-top: 6px; }
+
+@media (max-width: 640px) {
+  .gacha-banner-row { grid-template-columns: 1fr 1fr 1fr; }
+  .gacha-banner-row.head { display: none; }
+  .gacha-log li { grid-template-columns: 1fr auto; }
+  .gacha-log-banner { display: none; }
+}

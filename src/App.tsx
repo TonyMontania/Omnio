@@ -57,6 +57,7 @@ import Sidebar from './Sidebar'
 const ReleaseCalendar    = lazy(() => import('./ReleaseCalendar'))
 const Home              = lazy(() => import('./home/HomeBoard'))
 const ArcadeView        = lazy(() => import('./arcade/ArcadeView'))
+const GachaView         = lazy(() => import('./gacha/GachaView'))
 import { PLUGINS } from './plugins/registry'
 import type { PluginDef, PluginPageMeta } from './plugins/registry'
 import { subscribePluginCounts } from './plugins/counts'
@@ -174,7 +175,7 @@ const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', '
 
 
 
-const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'calendar', 'playlists'])
+const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'gacha', 'calendar', 'playlists'])
 
 type SettingsTab = 'appearance' | 'behavior' | 'libraries' | 'fields' | 'cards' | 'customFields' | 'shortcuts' | 'data' | 'sync' | 'integrations' | 'maintenance'
 
@@ -201,7 +202,7 @@ function App() {
   const skipHistoryRef = useRef(false)
   const {
     items, setItems, collections, setCollections, settings, setSettings, loaded,
-    musicArtists, setMusicArtists, arcadeGames, setArcadeGames, smartLists, setSmartLists,
+    musicArtists, setMusicArtists, arcadeGames, setArcadeGames, gachaGames, setGachaGames, smartLists, setSmartLists,
     playlists, setPlaylists, customOrders, setCustomOrders, loadFromDisk,
   } = useLibraryData({
     skipHistoryRef,
@@ -243,7 +244,7 @@ function App() {
   // ItemCard only supports the three classic layouts; degrade for special views.
   const classicLayout: 'list' | 'grid' | 'compact' =
     layout === 'list' || layout === 'compact' ? layout : 'grid'
-  const [specialView, setSpecialView] = useState<'none' | 'home' | 'libraries' | 'simulcastBoard' | 'stats' | 'calendar' | 'settings' | 'arcade' | 'playlists'>('none')
+  const [specialView, setSpecialView] = useState<'none' | 'home' | 'libraries' | 'simulcastBoard' | 'stats' | 'calendar' | 'settings' | 'arcade' | 'gacha' | 'playlists'>('none')
   const [activeSmartListId, setActiveSmartListId] = useState<string | null>(null)
   const [smartListsModalOpen, setSmartListsModalOpen] = useState(false)
   const [apiGuide, setApiGuide] = useState<ApiGuideId | null>(null)
@@ -374,10 +375,10 @@ function App() {
   }, [settings.enabledCategories, activeCategory, statsCategory])
 
   useEffect(() => {
-    if (settings.arcadeEnabled === false && specialView === 'arcade') {
+    if ((settings.arcadeEnabled === false && specialView === 'arcade') || (settings.gachaEnabled === false && specialView === 'gacha')) {
       setSpecialView('home')
     }
-  }, [settings.arcadeEnabled, specialView])
+  }, [settings.arcadeEnabled, settings.gachaEnabled, specialView])
 
   const [subView, setSubView] = useState<'items' | 'groups' | 'artists'>('items')
   // Independent of the main library `sortBy` so the two don't clobber each other.
@@ -2013,12 +2014,15 @@ function App() {
           enabledCategories={settings.enabledCategories}
           arcadeEnabled={settings.arcadeEnabled}
           arcadeCount={arcadeGames.length}
+          gachaEnabled={settings.gachaEnabled}
+          gachaCount={gachaGames.length}
           active={
             specialView === 'home' ? { kind: 'home' } :
             specialView === 'calendar' ? { kind: 'special', id: 'calendar' } :
             specialView === 'stats' ? { kind: 'special', id: 'stats' } :
             specialView === 'settings' ? { kind: 'special', id: 'settings' } :
             specialView === 'arcade' ? { kind: 'arcade' } :
+            specialView === 'gacha' ? { kind: 'gacha' } :
             specialView === 'playlists' ? { kind: 'special', id: 'playlists' } :
             activePluginSlug ? { kind: 'plugin', slug: activePluginSlug } :
             { kind: 'library', categoryId: activeCategory }
@@ -2034,6 +2038,7 @@ function App() {
           onOpenQuickAdd={() => setQuickAddOpen(true)}
           onOpenRandomizer={() => setRandomizerOpen(true)}
           onOpenArcade={() => { setSpecialView('arcade'); setActivePluginSlug(null); closePanel(); closeAllDetailViews() }}
+          onOpenGacha={() => { setSpecialView('gacha'); setActivePluginSlug(null); closePanel(); closeAllDetailViews() }}
           onOpenPlaylists={() => { setSpecialView('playlists'); setActivePluginSlug(null); closePanel(); closeAllDetailViews() }}
           onDropItemOnLibrary={(itemId, targetCat) => {
             const it = items.find((x) => x.id === itemId)
@@ -2189,11 +2194,13 @@ function App() {
               items={items}
               enabledCategories={settings.enabledCategories}
               arcadeEnabled={settings.arcadeEnabled}
+              gachaEnabled={settings.gachaEnabled}
               visiblePlugins={visiblePlugins}
               pluginCounts={pluginCounts}
               onOpenLibrary={(id) => { setActivePluginSlug(null); switchCategory(id); closePanel(); closeAllDetailViews() }}
               onOpenPlugin={(slug) => { setSpecialView('none'); setActivePluginSlug(slug); closePanel(); closeAllDetailViews() }}
               onOpenArcade={() => { setSpecialView('arcade'); setActivePluginSlug(null) }}
+              onOpenGacha={() => { setSpecialView('gacha'); setActivePluginSlug(null) }}
               onOpenCalendar={() => setSpecialView('calendar')}
               onOpenPlaylists={() => setSpecialView('playlists')}
               onOpenStats={() => setSpecialView('stats')}
@@ -2282,6 +2289,18 @@ function App() {
                 onRemoveRun={(gid, rid) => setArcadeGames((prev) => prev.map((g) => g.id === gid ? { ...g, runs: g.runs.filter((r) => r.id !== rid) } : g))}
                 onUpdateRun={(gid, rid, patch) => setArcadeGames((prev) => prev.map((g) => g.id === gid ? { ...g, runs: g.runs.map((r) => r.id === rid ? { ...r, ...patch } : r) } : g))}
                 sgdbApiKey={settings.sgdbApiKey}
+              />
+            </Suspense>
+          )}
+
+          {specialView === 'gacha' && (
+            <Suspense fallback={<div style={{ padding: 32 }} className="hint">{t('Loading…')}</div>}>
+              <GachaView
+                games={gachaGames}
+                setPageMeta={setPluginPageMeta}
+                onCreate={(g) => setGachaGames((prev) => [...prev, g])}
+                onUpdate={(gid, patch) => setGachaGames((prev) => prev.map((g) => g.id === gid ? { ...g, ...patch } : g))}
+                onDelete={(gid) => setGachaGames((prev) => prev.filter((g) => g.id !== gid))}
               />
             </Suspense>
           )}

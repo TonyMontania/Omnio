@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import type { AnyItem, Collection, MusicArtist } from '../types'
 import type { ArcadeGame } from '../types/arcade'
+import type { GachaGame } from '../types/gacha'
 import type { SmartList } from '../types/smartLists'
 import type { Playlist } from '../types/playlists'
 import { DEFAULT_SETTINGS, type Settings } from '../app/settings'
@@ -17,6 +18,7 @@ interface SavedLibrary {
   settings?: Settings
   customOrders?: Record<string, string[]>
   arcadeGames?: ArcadeGame[]
+  gachaGames?: GachaGame[]
   smartLists?: SmartList[]
   playlists?: Playlist[]
   deletions?: Tombstone[]
@@ -43,6 +45,7 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
   const [loaded, setLoaded] = useState(false)
   const [musicArtists, setMusicArtists] = useState<MusicArtist[]>([])
   const [arcadeGames, setArcadeGames] = useState<ArcadeGame[]>([])
+  const [gachaGames, setGachaGames] = useState<GachaGame[]>([])
   const [smartLists, setSmartLists] = useState<SmartList[]>([])
   const [playlists, setPlaylists] = useState<Playlist[]>([])
   const [customOrders, setCustomOrders] = useState<Record<string, string[]>>({})
@@ -68,6 +71,7 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
     setCollections(data?.collections ?? [])
     setMusicArtists(moved.artists)
     setArcadeGames(data?.arcadeGames ?? [])
+    setGachaGames(data?.gachaGames ?? [])
     setSmartLists(data?.smartLists ?? [])
     setPlaylists(data?.playlists ?? [])
     if (applySettings && data?.settings) {
@@ -97,6 +101,7 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
         settings,
         artists: tracker.track('artist', musicArtists, now),
         arcadeGames: tracker.track('arcadeGame', arcadeGames, now),
+        gachaGames: tracker.track('gachaGame', gachaGames, now),
         smartLists: tracker.track('smartList', smartLists, now),
         playlists: tracker.track('playlist', playlists, now),
         deletions: tracker.deletions(now),
@@ -114,11 +119,11 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
       callbacks.current.onAssetsRenamed(swap)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, collections, settings, musicArtists, arcadeGames, smartLists, playlists, loaded])
+  }, [items, collections, settings, musicArtists, arcadeGames, gachaGames, smartLists, playlists, loaded])
 
   return {
     items, setItems, collections, setCollections, settings, setSettings, loaded,
-    musicArtists, setMusicArtists, arcadeGames, setArcadeGames, smartLists, setSmartLists,
+    musicArtists, setMusicArtists, arcadeGames, setArcadeGames, gachaGames, setGachaGames, smartLists, setSmartLists,
     playlists, setPlaylists, customOrders, setCustomOrders, loadFromDisk,
   }
 }

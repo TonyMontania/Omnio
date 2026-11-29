@@ -1,0 +1,138 @@
+// One banner of a gacha game: the pity count against hard pity, with
+// the soft pity mark, the 50/50 state, the pity for the rarity below,
+// and the ways to log pulls: plain pulls (1, 10 or any number), a top
+// or second-tier pull, or a starting point for pulls made before.
+
+import { useState } from 'react'
+import type { GachaBanner, GachaPull } from '../types/gacha'
+import type { PityState } from './pity'
+import { averagePity, pullsLeft } from './pity'
+import { plural, t } from '../i18n'
+
+interface Props {
+  banner: GachaBanner
+  state: PityState
+  /** Names logged before on this game, offered as suggestions. */
+  names: string[]
+  onLog: (pull: Omit<GachaPull, 'id' | 'bannerId' | 'createdAt'>) => void
+}
+
+const today = () => new Date().toISOString().slice(0, 10)
+type Form = null | 'top' | 'minor' | 'count' | 'baseline'
+
+export default function GachaBannerCard({ banner, state, names, onLog }: Props) {
+  const [form, setForm] = useState<Form>(null)
+  const [name, setName] = useState('')
+  const [lost, setLost] = useState(false)
+  const [date, setDate] = useState(today)
+  const [count, setCount] = useState('')
+  const [guaranteed, setGuaranteed] = useState(false)
+
+  const open = (f: Form) => {
+    setForm((cur) => (cur === f ? null : f))
+    setName(''); setLost(false); setDate(today()); setCount(''); setGuaranteed(false)
+  }
+  const plain = (n: number) => { if (n > 0) onLog({ date: today(), count: n, rarity: 0 }) }
+  const save = () => {
+    if (form === 'top' || form === 'minor') {
+      const rarity = form === 'top' ? banner.topRarity : banner.topRarity - 1
+      onLog({ date, count: 1, rarity, name: name.trim() || undefined, lostFiftyFifty: form === 'top' && banner.guarantee ? lost : undefined })
+    } else if (form === 'count') {
+      plain(Math.floor(Number(count)))
+    } else if (form === 'baseline') {
+      const n = Math.floor(Number(count))
+      if (!(n >= 0)) return
+      onLog({ date: today(), count: n, rarity: 0, baseline: true, guaranteed: banner.guarantee ? guaranteed : undefined })
+    }
+    setForm(null)
+  }
+
+  const soft = banner.softPity && banner.softPity < banner.hardPity ? banner.softPity : undefined
+  const inSoft = soft != null && state.pity >= soft
+  const fill = Math.min(100, (state.pity / banner.hardPity) * 100)
+  const avg = averagePity(state)
+  const minorLeft = banner.minorPity ? Math.max(0, banner.minorPity - state.minorPity) : undefined
+  const top = `${banner.topRarity}★`
+  const minor = `${banner.topRarity - 1}★`
+  const listId = `gacha-names-${banner.id}`
+
+  return (
+    <article className={`gacha-banner${inSoft ? ' in-soft' : ''}`}>
+      <header className="gacha-banner-head">
+        <h3>{t(banner.name)}</h3>
+        <span className="gacha-banner-total">{plural(state.total, '{n} pull', '{n} pulls')}</span>
+      </header>
+
+      <div className="gacha-pity">
+        <span className="gacha-pity-n">{state.pity}</span>
+        <span className="gacha-pity-of">/ {banner.hardPity}</span>
+        <span className="gacha-pity-left">{t('{n} to guaranteed {top}', { n: pullsLeft(banner, state), top })}</span>
+      </div>
+      <div className="gacha-bar" role="progressbar" aria-valuemin={0} aria-valuemax={banner.hardPity} aria-valuenow={state.pity}>
+        <span className="gacha-bar-fill" style={{ width: `${fill}%` }} />
+        {soft != null && <span className="gacha-bar-soft" style={{ left: `${(soft / banner.hardPity) * 100}%` }} title={t('Soft pity from pull {n}', { n: soft })} />}
+      </div>
+
+      <div className="gacha-facts">
+        {banner.guarantee && (
+          <span className={state.guaranteed ? 'gacha-chip on' : 'gacha-chip'}>
+            {state.guaranteed ? t('Next {top} is the featured one', { top }) : t('Next {top}: 50/50', { top })}
+          </span>
+        )}
+        {inSoft && <span className="gacha-chip soft">{t('Soft pity')}</span>}
+        {minorLeft != null && <span className="gacha-chip muted">{t('{minor} within {n}', { minor, n: minorLeft })}</span>}
+        {avg != null && <span className="gacha-chip muted">{t('Average {top} at {n}', { top, n: avg })}</span>}
+      </div>
+
+      <div className="gacha-actions">
+        <button type="button" className="secondary-btn compact" onClick={() => plain(1)}>{t('+1 pull')}</button>
+        <button type="button" className="secondary-btn compact" onClick={() => plain(10)}>{t('+10 pulls')}</button>
+        <button type="button" className={`secondary-btn compact${form === 'count' ? ' on' : ''}`} onClick={() => open('count')}>{t('Other…')}</button>
+        <button type="button" className={`add-btn compact${form === 'top' ? ' on' : ''}`} onClick={() => open('top')}>{t('Got a {r}', { r: top })}</button>
+        <button type="button" className={`secondary-btn compact${form === 'minor' ? ' on' : ''}`} onClick={() => open('minor')}>{t('Got a {r}', { r: minor })}</button>
+      </div>
+
+      {form && (
+        <div className="gacha-form">
+          {(form === 'top' || form === 'minor') && (
+            <>
+              <input value={name} onChange={(e) => setName(e.target.value)} list={listId} placeholder={t('Character or weapon (optional)')} autoFocus />
+              <datalist id={listId}>{names.map((n) => <option key={n} value={n} />)}</datalist>
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={t('Date')} />
+              {form === 'top' && banner.guarantee && (
+                <label className="arcade-check">
+                  <input type="checkbox" checked={lost} onChange={(e) => setLost(e.target.checked)} />
+                  {t('Lost the 50/50 (not the featured one)')}
+                </label>
+              )}
+              <p className="hint">{t('Counts as one pull. Log the pulls before it with +1 / +10.')}</p>
+            </>
+          )}
+          {form === 'count' && (
+            <input type="number" min={1} value={count} onChange={(e) => setCount(e.target.value)} placeholder={t('How many pulls')} autoFocus
+              onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
+          )}
+          {form === 'baseline' && (
+            <>
+              <input type="number" min={0} value={count} onChange={(e) => setCount(e.target.value)} placeholder={t('Current pity in the game')} autoFocus />
+              {banner.guarantee && (
+                <label className="arcade-check">
+                  <input type="checkbox" checked={guaranteed} onChange={(e) => setGuaranteed(e.target.checked)} />
+                  {t('The next {top} is guaranteed', { top })}
+                </label>
+              )}
+              <p className="hint">{t('For pulls made before you started logging: the count starts from here.')}</p>
+            </>
+          )}
+          <div className="gacha-form-actions">
+            <button type="button" className="ghost-btn compact" onClick={() => setForm(null)}>{t('Cancel')}</button>
+            <button type="button" className="primary-btn compact" onClick={save}>{t('Save')}</button>
+          </div>
+        </div>
+      )}
+      {!form && (
+        <button type="button" className="gacha-link" onClick={() => open('baseline')}>{t('Set the current pity')}</button>
+      )}
+    </article>
+  )
+}

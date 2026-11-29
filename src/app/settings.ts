@@ -115,6 +115,7 @@ export interface Settings {
   homeWidgets?: { id: string; size: 'small' | 'medium' | 'large'; categories?: string[] }[]
   sidebarCollapsed?: boolean
   arcadeEnabled?: boolean
+  gachaEnabled?: boolean
   // Plugins whose slug the user has unlocked via the Home keyboard listener.
   unlockedPlugins?: string[]
   // Subset of unlockedPlugins hidden from the sidebar — reversible from Settings.

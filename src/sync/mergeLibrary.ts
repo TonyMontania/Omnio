@@ -18,6 +18,7 @@ export interface SyncLibrary {
   collections?: SyncRecord[]
   artists?: SyncRecord[]
   arcadeGames?: SyncRecord[]
+  gachaGames?: SyncRecord[]
   smartLists?: SyncRecord[]
   playlists?: SyncRecord[]
   customOrders?: Record<string, string[]>
@@ -31,6 +32,7 @@ const LISTS: [keyof SyncLibrary, TrackedKind][] = [
   ['collections', 'collection'],
   ['artists', 'artist'],
   ['arcadeGames', 'arcadeGame'],
+  ['gachaGames', 'gachaGame'],
   ['smartLists', 'smartList'],
   ['playlists', 'playlist'],
 ]

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { CATEGORIES } from '../categories'
 import { plural, t } from '../i18n'
-import { ArcadeIcon, CalendarIcon, CategoryIcon, ChevronIcon, DiceIcon, InsightsIcon, MusicNoteIcon, SettingsIcon } from '../icons'
+import { ArcadeIcon, GachaIcon, CalendarIcon, CategoryIcon, ChevronIcon, DiceIcon, InsightsIcon, MusicNoteIcon, SettingsIcon } from '../icons'
 import type { PluginDef } from '../plugins/registry'
 import type { Item } from '../types'
 import type { CategoryId } from '../types/items'
@@ -10,11 +10,13 @@ interface Props {
   items: Item[]
   enabledCategories?: string[]
   arcadeEnabled?: boolean
+  gachaEnabled?: boolean
   visiblePlugins: PluginDef[]
   pluginCounts: Record<string, number>
   onOpenLibrary: (id: CategoryId) => void
   onOpenPlugin: (slug: string) => void
   onOpenArcade: () => void
+  onOpenGacha: () => void
   onOpenCalendar: () => void
   onOpenPlaylists: () => void
   onOpenStats: () => void
@@ -54,6 +56,7 @@ export default function MobileLibrariesView(p: Props) {
       </div>
       <div className="mlib-list">
         {p.arcadeEnabled !== false && row('arcade', <ArcadeIcon />, t('Arcade'), p.onOpenArcade)}
+        {p.gachaEnabled !== false && row('gacha', <GachaIcon />, t('Gacha'), p.onOpenGacha)}
         {row('calendar', <CalendarIcon />, t('Calendar'), p.onOpenCalendar)}
         {row('playlists', <MusicNoteIcon />, t('Playlists'), p.onOpenPlaylists)}
         {row('stats', <InsightsIcon />, t('Stats'), p.onOpenStats)}

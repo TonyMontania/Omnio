@@ -6,7 +6,7 @@ import { CATEGORIES } from './categories'
 import type { CategoryId } from './types/items'
 import {
   CategoryIcon, HomeIcon, CalendarIcon, InsightsIcon, SettingsIcon, DiceIcon,
-  MusicNoteIcon,
+  MusicNoteIcon, GachaIcon,
 } from './icons'
 import { useState } from 'react'
 import type { PluginDef } from './plugins/registry'
@@ -29,6 +29,7 @@ export type SidebarView =
   | { kind: 'home' }
   | { kind: 'library'; categoryId: string }
   | { kind: 'arcade' }
+  | { kind: 'gacha' }
   | { kind: 'plugin'; slug: string }
   | { kind: 'special'; id: 'calendar' | 'stats' | 'settings' | 'playlists' }
 
@@ -38,6 +39,8 @@ interface Props {
   enabledCategories?: string[]
   arcadeEnabled?: boolean
   arcadeCount?: number
+  gachaEnabled?: boolean
+  gachaCount?: number
   active: SidebarView
   collapsed: boolean
   onToggleCollapsed: () => void
@@ -50,6 +53,7 @@ interface Props {
   onOpenQuickAdd?: () => void
   onOpenRandomizer?: () => void
   onOpenArcade: () => void
+  onOpenGacha: () => void
   onOpenPlaylists?: () => void
   // Sprint H — a card was dropped onto a library entry. Consumer
   // moves the item to that library (rewrites categoryId).
@@ -68,13 +72,14 @@ function isActiveSpecial(active: SidebarView, id: 'calendar' | 'stats' | 'settin
 
 export default function Sidebar(props: Props) {
   const {
-    items, enabledCategories, arcadeEnabled, arcadeCount, active, collapsed, onToggleCollapsed,
-    onOpenHome, onOpenLibrary, onOpenCalendar, onOpenStats, onOpenSettings, onOpenSearch, onOpenQuickAdd, onOpenRandomizer, onOpenArcade,
+    items, enabledCategories, arcadeEnabled, arcadeCount, gachaEnabled, gachaCount, active, collapsed, onToggleCollapsed,
+    onOpenHome, onOpenLibrary, onOpenCalendar, onOpenStats, onOpenSettings, onOpenSearch, onOpenQuickAdd, onOpenRandomizer, onOpenArcade, onOpenGacha,
     onOpenPlaylists,
     onDropItemOnLibrary,
     pluginCounts, onOpenPlugin, visiblePlugins,
   } = props
   const arcadeOn = arcadeEnabled !== false
+  const gachaOn = gachaEnabled !== false
 
   // Sprint H — which library entry is currently being hovered by a
   // card drag. Rendered as a soft accent-tinted highlight so the
@@ -102,7 +107,7 @@ export default function Sidebar(props: Props) {
   const cats = enabledCats.filter((c) => !EXTRA_CATEGORY_IDS.has(c.id))
   const extraCats = enabledCats.filter((c) => EXTRA_CATEGORY_IDS.has(c.id))
   const plugins = onOpenPlugin ? (visiblePlugins ?? []) : []
-  const showExtras = arcadeOn || extraCats.length > 0 || plugins.length > 0
+  const showExtras = arcadeOn || gachaOn || extraCats.length > 0 || plugins.length > 0
 
   const sidebarClass = [
     'sidebar',
@@ -192,6 +197,18 @@ export default function Sidebar(props: Props) {
               </span>
               <span className="sidebar-label">{t('Arcade')}</span>
               {!collapsed && arcadeCount != null && <span className="sidebar-count">{arcadeCount}</span>}
+            </button>
+          )}
+          {gachaOn && (
+            <button
+              type="button"
+              className={active.kind === 'gacha' ? 'sidebar-item active' : 'sidebar-item'}
+              onClick={onOpenGacha}
+              title={t('Gacha — pity on each banner')}
+            >
+              <span className="sidebar-icon"><GachaIcon /></span>
+              <span className="sidebar-label">{t('Gacha')}</span>
+              {!collapsed && gachaCount != null && <span className="sidebar-count">{gachaCount}</span>}
             </button>
           )}
           {extraCats.map((c) => {

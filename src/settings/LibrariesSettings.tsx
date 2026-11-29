@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import { type Settings } from '../app/settings'
 import { CATEGORIES } from '../categories'
 import { t } from '../i18n'
-import { CategoryIcon } from '../icons'
+import { CategoryIcon, GachaIcon } from '../icons'
 import { type PluginDef } from '../plugins/registry'
 
 interface Props {
@@ -57,6 +57,15 @@ export default function LibrariesSettings({ settings, setSettings, unlockedPlugi
               </svg>
             </span>
             <span>{t('Arcade')}</span>
+          </label>
+          <label className="library-toggle-row">
+            <input
+              type="checkbox"
+              checked={settings.gachaEnabled !== false}
+              onChange={() => setSettings((s) => ({ ...s, gachaEnabled: s.gachaEnabled === false ? true : false }))}
+            />
+            <span className="library-toggle-icon"><GachaIcon /></span>
+            <span>{t('Gacha')}</span>
           </label>
         </div>
       </div>

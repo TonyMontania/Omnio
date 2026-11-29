@@ -210,6 +210,16 @@ export function ArcadeIcon() {
   )
 }
 
+export function GachaIcon() {
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17" />
+      <circle cx="12" cy="12" r="2.4" />
+    </Icon>
+  )
+}
+
 export function KeyIcon({ size = 16 }: { size?: number }) {
   return (
     <Icon size={size}>
