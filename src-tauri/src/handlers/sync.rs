@@ -192,7 +192,12 @@ fn handle(app: &AppHandle, code: &str, mut req: tiny_http::Request) {
             respond_json(req, 200, &serde_json::to_value(list_assets()).unwrap_or_default())
         }
         (tiny_http::Method::Get, "/asset") => {
-            let Some(file) = query_param(&url, "path").and_then(|p| asset_path(&p)) else {
+            let Some(rel) = query_param(&url, "path") else {
+                return respond_json(req, 400, &json!({ "error": "bad path" }));
+            };
+            // A file moved since the other side listed it is served from where it went.
+            let moved = tauri::async_runtime::block_on(crate::asset_layout::moved_to(&rel));
+            let Some(file) = asset_path(moved.as_deref().unwrap_or(&rel)) else {
                 return respond_json(req, 400, &json!({ "error": "bad path" }));
             };
             match std::fs::read(&file) {
@@ -208,6 +213,10 @@ fn handle(app: &AppHandle, code: &str, mut req: tiny_http::Request) {
             if req.as_reader().read_to_end(&mut bytes).is_err() {
                 return respond_json(req, 400, &json!({ "error": "unreadable body" }));
             }
+            let rel = query_param(&url, "path").unwrap_or_default();
+            if !file.exists() && has_copy(&list_assets(), &rel, bytes.len() as u64) {
+                return respond_json(req, 200, &json!({ "ok": true, "skipped": true }));
+            }
             let written = file.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|_| std::fs::write(&file, bytes));
             match written {
                 Ok(()) => respond_json(req, 200, &json!({ "ok": true })),
@@ -222,6 +231,16 @@ fn handle(app: &AppHandle, code: &str, mut req: tiny_http::Request) {
 struct AssetEntry {
     path: String,
     size: u64,
+}
+
+/// Whether `list` already holds this file under another path: same name
+/// (ignoring case) and same size. Each device files images in folders
+/// named in its own language and layout, so the same cover can sit at two
+/// paths; copying it across would leave a stray duplicate behind.
+fn has_copy(list: &[AssetEntry], path: &str, size: u64) -> bool {
+    let name = |p: &str| p.rsplit('/').next().unwrap_or(p).to_lowercase();
+    let wanted = name(path);
+    list.iter().any(|e| e.size == size && name(&e.path) == wanted)
 }
 
 /// Every image file in the assets folder, as `/`-separated relative paths.
@@ -355,8 +374,16 @@ pub async fn sync_assets(app: AppHandle, address: String, code: String) -> Resul
         .map_err(|e| e.to_string())?;
     let local = tauri::async_runtime::spawn_blocking(list_assets).await.unwrap_or_default();
     let has = |list: &[AssetEntry], p: &str| list.iter().any(|e| e.path == p);
-    let download: Vec<String> = remote.iter().filter(|e| !has(&local, &e.path)).map(|e| e.path.clone()).collect();
-    let upload: Vec<String> = local.iter().filter(|e| !has(&remote, &e.path)).map(|e| e.path.clone()).collect();
+    let download: Vec<String> = remote
+        .iter()
+        .filter(|e| !has(&local, &e.path) && !has_copy(&local, &e.path, e.size))
+        .map(|e| e.path.clone())
+        .collect();
+    let upload: Vec<String> = local
+        .iter()
+        .filter(|e| !has(&remote, &e.path) && !has_copy(&remote, &e.path, e.size))
+        .map(|e| e.path.clone())
+        .collect();
 
     let total = download.len() + upload.len();
     let mut result = AssetsResult { downloaded: 0, uploaded: 0, failed: 0 };

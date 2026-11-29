@@ -335,7 +335,7 @@ pub async fn storage_cleanup_migration_artifacts() -> CleanupArtifactsResult {
 // Paths that are data:/https:/blob:/file:/omnio-asset: skip the set —
 // those aren't files under assets/ so the orphan sweep would never
 // touch them anyway.
-async fn collect_referenced_assets() -> Result<HashSet<String>, String> {
+pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, String> {
     let mut refs: HashSet<String> = HashSet::new();
     let data_dir = &paths::get().data_dir;
 

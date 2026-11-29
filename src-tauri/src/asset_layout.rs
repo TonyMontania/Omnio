@@ -217,6 +217,107 @@ pub async fn place(rel: &str, desired_dir: &str, desired_stem: Option<&str>) -> 
     if new_rel == rel { None } else { Some(new_rel) }
 }
 
+// -- Stray copies --------------------------------------------------------
+//
+// Phone sync used to copy every file one side had and the other didn't,
+// so a device still on an older folder layout sent back copies of files
+// already moved here (Games/cover/x.png next to Juegos/X/Portadas/x.png).
+// A copy is a file nothing in the library points to, with the same name
+// and size as one that is used. Copies are deleted and their emptied
+// folders removed. Files changed in the last hour are left alone, since
+// an editor may be holding one it just saved.
+
+fn ref_key(rel: &str) -> String {
+    if cfg!(windows) { rel.to_lowercase() } else { rel.to_string() }
+}
+
+/// Every file under the assets folder (plugins aside): relative path, size, modified time.
+async fn all_asset_files() -> Vec<(String, u64, Option<std::time::SystemTime>)> {
+    let root = paths::get().assets_root.clone();
+    let mut out = Vec::new();
+    let mut stack = vec![root.clone()];
+    while let Some(dir) = stack.pop() {
+        let Ok(mut entries) = fs::read_dir(&dir).await else { continue };
+        while let Ok(Some(e)) = entries.next_entry().await {
+            let p = e.path();
+            let Ok(meta) = e.metadata().await else { continue };
+            if meta.is_dir() {
+                if !(dir == root && e.file_name() == "plugins") {
+                    stack.push(p);
+                }
+            } else if let Ok(rel) = p.strip_prefix(&root) {
+                let rel = rel.to_string_lossy().replace('\\', "/");
+                out.push((rel, meta.len(), meta.modified().ok()));
+            }
+        }
+    }
+    out
+}
+
+fn collect_strings(v: &serde_json::Value, out: &mut std::collections::HashSet<String>) {
+    match v {
+        serde_json::Value::String(s) if s.contains('/') && s.len() < 1024 => { out.insert(ref_key(s)); }
+        serde_json::Value::Array(a) => a.iter().for_each(|x| collect_strings(x, out)),
+        serde_json::Value::Object(o) => o.values().for_each(|x| collect_strings(x, out)),
+        _ => {}
+    }
+}
+
+/// Every path-like string in a JSON file, or in all JSON files under a
+/// folder, so plugin libraries and items in the trash count as using
+/// their files.
+async fn strings_in_json(path: &Path, out: &mut std::collections::HashSet<String>) {
+    let mut stack = vec![path.to_path_buf()];
+    while let Some(p) = stack.pop() {
+        if p.is_dir() {
+            let Ok(mut entries) = fs::read_dir(&p).await else { continue };
+            while let Ok(Some(e)) = entries.next_entry().await {
+                stack.push(e.path());
+            }
+        } else if p.extension().is_some_and(|x| x == "json") {
+            if let Ok(raw) = fs::read(&p).await {
+                if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&raw) {
+                    collect_strings(&v, out);
+                }
+            }
+        }
+    }
+}
+
+/// Deletes stray copies of files the library uses. Returns how many went.
+pub async fn remove_stray_copies(referenced: &std::collections::HashSet<String>) -> usize {
+    let mut refs: std::collections::HashSet<String> = referenced.iter().map(|r| ref_key(r)).collect();
+    let data_dir = paths::get().data_dir.clone();
+    strings_in_json(&data_dir.join("plugins"), &mut refs).await;
+    strings_in_json(&data_dir.join("deletions.json"), &mut refs).await;
+    let files = all_asset_files().await;
+    let name_of = |rel: &str| rel.rsplit('/').next().unwrap_or(rel).to_lowercase();
+    let used: std::collections::HashSet<(String, u64)> = files
+        .iter()
+        .filter(|(rel, _, _)| refs.contains(&ref_key(rel)))
+        .map(|(rel, size, _)| (name_of(rel), *size))
+        .collect();
+    let hour_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+    let root = paths::get().assets_root.clone();
+    let mut removed = 0;
+    for (rel, size, modified) in &files {
+        if refs.contains(&ref_key(rel)) || !used.contains(&(name_of(rel), *size)) {
+            continue;
+        }
+        if modified.is_some_and(|m| m > hour_ago) {
+            continue;
+        }
+        let abs = root.join(rel);
+        if fs::remove_file(&abs).await.is_ok() {
+            removed += 1;
+            if let Some(dir) = abs.parent() {
+                prune_empty_dirs(dir).await;
+            }
+        }
+    }
+    removed
+}
+
 // -- Moves journal -----------------------------------------------------
 //
 // Every move is remembered in data/asset-moves.json, so a path written
@@ -334,6 +435,21 @@ mod tests {
         record_moves(&[("games/cover/other.png".into(), moved.clone()), (moved.clone(), back.clone())]).await;
         assert_eq!(moved_to("games/cover/other.png").await.as_deref(), Some(back.as_str()));
         assert_eq!(moved_to("games/cover/never.png").await, None);
+
+        // A copy synced back to the old folder goes; files nothing uses
+        // but with no used twin stay.
+        std::fs::create_dir_all(assets.join("Old/cover")).unwrap();
+        std::fs::write(assets.join("Old/cover/A Hat in Time cover.png"), b"img2").unwrap();
+        std::fs::write(assets.join("Old/cover/lonely.png"), b"zz").unwrap();
+        let old = std::time::SystemTime::now() - std::time::Duration::from_secs(7200);
+        for f in ["Old/cover/A Hat in Time cover.png", "Old/cover/lonely.png"] {
+            std::fs::File::options().write(true).open(assets.join(f)).unwrap().set_modified(old).unwrap();
+        }
+        let refs: std::collections::HashSet<String> = [back.clone()].into_iter().collect();
+        assert_eq!(remove_stray_copies(&refs).await, 1);
+        assert!(!assets.join("Old/cover/A Hat in Time cover.png").exists());
+        assert!(assets.join("Old/cover/lonely.png").exists());
+        assert!(assets.join(&back).exists());
         let _ = std::fs::remove_dir_all(&root);
     }
 }

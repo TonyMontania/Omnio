@@ -625,6 +625,8 @@ async fn relocate(
     Some(new_rel)
 }
 
+static STRAYS_CHECKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 // -- Commands -------------------------------------------------------
 
 #[command]
@@ -636,6 +638,12 @@ pub async fn data_save(
     let rewrites = write_split_data(&state, &payload)
         .await
         .map_err(|e| e.to_string())?;
+    // Once per run, clear stray copies of used files (see asset_layout.rs).
+    if !STRAYS_CHECKED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        if let Ok(refs) = crate::handlers::storage::collect_referenced_assets().await {
+            asset_layout::remove_stray_copies(&refs).await;
+        }
+    }
     Ok(SaveResult { ok: true, rewrites })
 }
 
