@@ -218,3 +218,28 @@
 }
 :where(button:not([class]):hover:not(:disabled)) { border-color: var(--accent); color: var(--accent); }
 :where(button:not([class]):disabled) { opacity: .5; cursor: not-allowed; }
+
+/* ---------- Ghost button -----------------------------------------
+   The quiet one next to a primary action (Cancel, Default colours,
+   All / None): transparent with a hairline border. Modal footers size
+   it on their own (panels.css). */
+.ghost-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 8px 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color .14s, border-color .14s, background .14s;
+}
+.ghost-btn:hover:not(:disabled) { color: var(--text); border-color: var(--border); background: var(--surface-2); }
+.ghost-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ghost-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.ghost-btn.compact,
+.add-btn.compact { padding: 6px 10px; font-size: 12px; }

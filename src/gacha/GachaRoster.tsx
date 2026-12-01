@@ -21,7 +21,7 @@ type Filter = 'all' | GachaUnitKind
 const RARITIES = [6, 5, 4, 3]
 
 interface Draft { name: string; kind: GachaUnitKind; rarity: number; copies: string; notes: string; portrait?: string }
-const emptyDraft = (): Draft => ({ name: '', kind: 'character', rarity: 5, copies: '1', notes: '' })
+const emptyDraft = (rarity = 5): Draft => ({ name: '', kind: 'character', rarity, copies: '1', notes: '' })
 
 function initials(name: string): string {
   const w = name.trim().split(/\s+/).filter(Boolean)
@@ -32,7 +32,9 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const [filter, setFilter] = useState<Filter>('all')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
-  const [draft, setDraft] = useState<Draft>(emptyDraft)
+  // New entries start at the game's top rarity (6★ in Arknights).
+  const topRarity = Math.max(5, ...game.banners.map((b) => b.topRarity))
+  const [draft, setDraft] = useState<Draft>(() => emptyDraft(topRarity))
   const roster = useMemo(() => sortRoster(buildRoster(game)), [game])
   const shown = roster.filter((e) => filter === 'all' || e.kind === filter)
   const count = (k: GachaUnitKind) => roster.filter((e) => e.kind === k).length
@@ -103,7 +105,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
       saveUnit({ id: crypto.randomUUID(), name, kind: draft.kind, rarity: draft.rarity, baseCopies: copies, notes: draft.notes.trim() || undefined, portrait: draft.portrait, createdAt: Date.now() })
     }
     setAdding(false)
-    setDraft(emptyDraft())
+    setDraft(emptyDraft(topRarity))
   }
 
   const fields = (withName: boolean) => (
@@ -147,7 +149,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
               {lookup ? t('Looking up… {done}/{total}', lookup) : plural(missing.length, 'Find {n} portrait', 'Find {n} portraits')}
             </button>
           )}
-          <button type="button" className="add-btn compact" onClick={() => { setEditing(null); setAdding((v) => !v); setDraft(emptyDraft()) }}>{t('+ Add to roster')}</button>
+          <button type="button" className="add-btn compact" onClick={() => { setEditing(null); setAdding((v) => !v); setDraft(emptyDraft(topRarity)) }}>{t('+ Add to roster')}</button>
         </div>
       </div>
       {lookupNote && <p className="hint gacha-lookup-note">{lookupNote}</p>}

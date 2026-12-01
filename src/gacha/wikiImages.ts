@@ -41,16 +41,19 @@ export async function fetchPortraits(wiki: string, entries: RosterEntry[], onPro
   if (!res?.ok) return { found: [], error: res?.error ?? 'No answer' }
   const images = res.data?.images ?? {}
   const found: Found[] = []
+  let failed = ''
   let done = 0
   for (const e of entries) {
     const url = images[e.name]
     if (url) {
-      const dl = await window.ipcRenderer.invoke('image:download', url, 'gacha', 'portrait', assetBasename(e.name, 'portrait')) as { ok: boolean; path?: string }
+      const dl = await window.ipcRenderer.invoke('image:download', url, 'gacha', 'portrait', assetBasename(e.name, 'portrait')) as { ok: boolean; path?: string; error?: string }
       if (dl?.ok && dl.path) found.push({ key: e.key, path: dl.path })
+      // The wiki has it but the download failed: say why rather than "not found".
+      else failed = dl?.error ?? 'Download failed'
     }
     onProgress?.(++done, entries.length)
   }
-  return { found }
+  return { found, error: found.length === 0 && failed ? failed : undefined }
 }
 
 /** The game's units with the found portraits set, adding units the log alone had. */

@@ -335,7 +335,9 @@ pub async fn image_download(
     kind: String,
     basename: Option<String>,
 ) -> DownloadResult {
-    let client = match reqwest::Client::builder().build() {
+    // Some image hosts (wiki.gg) refuse requests that don't say what's
+    // asking, with a 403.
+    let client = match reqwest::Client::builder().user_agent(concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)")).build() {
         Ok(c) => c,
         Err(e) => return DownloadResult::Err { ok: false, error: e.to_string() },
     };
