@@ -51,6 +51,8 @@ export interface GachaUnit {
   notes?: string
   /** Saved image path. */
   portrait?: string
+  /** Element, class, skills, duplicate unlocks and lore, from the game's data. */
+  info?: GachaUnitInfo
   createdAt: number
 }
 
@@ -101,4 +103,35 @@ export interface GachaGame {
   dupeScale?: { character: DupeRange; weapon: DupeRange }
   createdAt: number
   updatedAt?: number
+}
+
+export interface GachaInfoAttr {
+  /** element and class drive the roster filters. */
+  kind: 'element' | 'class' | 'weapon' | 'faction' | 'other'
+  /** Translation key. */
+  label: string
+  value: string
+}
+
+export interface GachaInfoEntry {
+  /** "Elemental Skill", "Ultimate", "Talent"… (translation key). */
+  kind?: string
+  name: string
+  description: string
+  /** Remote URL. */
+  icon?: string
+}
+
+export interface GachaUnitInfo {
+  /** Where it came from, for the page footer. */
+  source: string
+  fetchedAt: number
+  intro?: string
+  attributes: GachaInfoAttr[]
+  skills: GachaInfoEntry[]
+  /** What each duplicate level unlocks (C1, E2, P3…). */
+  dupes: (GachaInfoEntry & { level: number })[]
+  lore: { title: string; text: string }[]
+  /** A portrait URL the source offers, used when the unit has none. */
+  portrait?: string
 }

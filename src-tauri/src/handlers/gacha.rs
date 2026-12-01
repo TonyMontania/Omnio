@@ -304,3 +304,119 @@ mod tests {
         assert!(!id_gt("99", "100"));
     }
 }
+
+// -- Character data for roster pages ---------------------------------
+//
+// Elements, classes, skills, duplicate unlocks and lore come from
+// community databases built from each game's files. `gacha_fetch_json`
+// reads them, limited to those hosts; Arknights' tables are large, so
+// `arknights_operator` downloads them once a week and answers one
+// operator at a time.
+
+const INFO_HOSTS: &[&str] = &["gi.yatta.moe", "sr.yatta.moe", "api.encore.moe", "api-v2.encore.moe"];
+const INFO_UA: &str = concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)");
+
+fn host_allowed(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("https://") else { return false };
+    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+    INFO_HOSTS.contains(&host) || host.ends_with(".fandom.com") || host.ends_with(".wiki.gg")
+}
+
+#[command]
+pub async fn gacha_fetch_json(url: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    if !host_allowed(&url) {
+        return Ok(serde_json::json!({ "ok": false, "error": "Not a game data source" }));
+    }
+    let opts = crate::net::ProxyJsonOptions { method: reqwest::Method::GET, headers: vec![("User-Agent", INFO_UA), ("Accept", "application/json")], body: None, http_error_prefix: "HTTP" };
+    Ok(match crate::net::proxy_json(&get_http_client(&state), &url, opts).await {
+        Ok(v) => serde_json::json!({ "ok": true, "data": v }),
+        Err(e) => serde_json::json!({ "ok": false, "error": e }),
+    })
+}
+
+const AK_BASE: &str = "https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData_YoStar/main/en_US/gamedata/excel/";
+const AK_TABLES: &[&str] = &["character_table", "skill_table", "handbook_info_table", "uniequip_table", "handbook_team_table"];
+const AK_MAX_AGE: std::time::Duration = std::time::Duration::from_secs(7 * 24 * 3600);
+
+struct AkTables {
+    chars: Value,
+    skills: Value,
+    handbook: Value,
+    /// Branch names (subProfDict) and faction names, by id.
+    equip: Value,
+    teams: Value,
+}
+
+static AK: tokio::sync::Mutex<Option<std::sync::Arc<AkTables>>> = tokio::sync::Mutex::const_new(None);
+
+/// A table from the cache, downloading it when missing or older than a week.
+async fn ak_table(client: &reqwest::Client, name: &str) -> Result<Value, String> {
+    let dir = crate::paths::get().data_dir.join("cache").join("arknights");
+    let file = dir.join(format!("{name}.json"));
+    let fresh = std::fs::metadata(&file).and_then(|m| m.modified()).ok()
+        .and_then(|t| t.elapsed().ok())
+        .is_some_and(|age| age < AK_MAX_AGE);
+    if !fresh {
+        let url = format!("{AK_BASE}{name}.json");
+        match client.get(&url).header("User-Agent", INFO_UA).send().await {
+            Ok(r) if r.status().is_success() => {
+                if let Ok(bytes) = r.bytes().await {
+                    let _ = tokio::fs::create_dir_all(&dir).await;
+                    let _ = tokio::fs::write(&file, &bytes).await;
+                }
+            }
+            Ok(r) if !file.exists() => return Err(crate::net::describe_http_failure("HTTP", r).await),
+            Err(e) if !file.exists() => return Err(crate::net::describe_send_error(&url, &e)),
+            // An old copy beats none when the download fails.
+            _ => {}
+        }
+    }
+    let bytes = tokio::fs::read(&file).await.map_err(|e| e.to_string())?;
+    serde_json::from_slice(&bytes).map_err(|e| e.to_string())
+}
+
+/// One operator by name: its character entry, its skills and its archive.
+#[command]
+pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let tables = {
+        let mut guard = AK.lock().await;
+        if guard.is_none() {
+            let client = get_http_client(&state);
+            let mut loaded = Vec::new();
+            for t in AK_TABLES {
+                match ak_table(&client, t).await {
+                    Ok(v) => loaded.push(v),
+                    Err(e) => return Ok(serde_json::json!({ "ok": false, "error": e })),
+                }
+            }
+            let mut it = loaded.into_iter();
+            let mut next = || it.next().unwrap_or(Value::Null);
+            let (chars, skills, handbook, equip, teams) = (next(), next(), next(), next(), next());
+            *guard = Some(std::sync::Arc::new(AkTables { chars, skills, handbook, equip, teams }));
+        }
+        guard.clone().expect("loaded above")
+    };
+    let wanted = name.trim().to_lowercase();
+    let found = tables.chars.as_object().and_then(|m| {
+        m.iter().find(|(id, c)| id.starts_with("char_") && c.get("name").and_then(|n| n.as_str()).is_some_and(|n| n.to_lowercase() == wanted))
+    });
+    let Some((id, ch)) = found else {
+        return Ok(serde_json::json!({ "ok": false, "error": format!("No operator called \"{}\"", name.trim()) }));
+    };
+    let skills: Vec<Value> = ch.get("skills").and_then(|s| s.as_array()).map(|list| {
+        list.iter()
+            .filter_map(|s| s.get("skillId").and_then(|v| v.as_str()))
+            .filter_map(|sid| tables.skills.get(sid).cloned().map(|mut v| { v["skillId"] = Value::String(sid.to_string()); v }))
+            .collect()
+    }).unwrap_or_default();
+    let handbook = tables.handbook.pointer(&format!("/handbookDict/{id}")).cloned().unwrap_or(Value::Null);
+    let branch = ch.get("subProfessionId").and_then(|v| v.as_str())
+        .and_then(|sub| tables.equip.pointer(&format!("/subProfDict/{sub}/subProfessionName")))
+        .cloned().unwrap_or(Value::Null);
+    // Faction: the most specific of team, group and nation.
+    let faction = ["teamId", "groupId", "nationId"].iter()
+        .filter_map(|k| ch.get(*k).and_then(|v| v.as_str()))
+        .find_map(|tid| tables.teams.pointer(&format!("/{tid}/powerName")).cloned())
+        .unwrap_or(Value::Null);
+    Ok(serde_json::json!({ "ok": true, "data": { "id": id, "char": ch, "skills": skills, "handbook": handbook, "branch": branch, "faction": faction } }))
+}

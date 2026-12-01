@@ -173,3 +173,47 @@
 .gacha-dupe-row input:first-child { width: 64px; }
 .gacha-dupe-row input[type=number] { width: 58px; }
 .gacha-dupe-row span { color: var(--text-faint); }
+
+/* ---- Roster: open a card, attribute filters ---- */
+button.gacha-unit-top { width: 100%; padding: 0; background: none; border: 0; text-align: left; color: inherit; cursor: pointer; font: inherit; }
+button.gacha-unit-top:hover strong { color: var(--accent); }
+.gacha-attr-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -4px; }
+.gacha-attr-filter-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); margin-right: 4px; }
+
+/* ---- Character page ---- */
+.gacha-unit-page { width: min(760px, 96vw); max-height: 90vh; display: flex; flex-direction: column; }
+.gacha-unit-page-body { overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.gacha-unit-hero { display: flex; gap: 16px; align-items: flex-start; }
+.gacha-unit-avatar.big { width: 96px; height: 96px; font-size: 26px; border-width: 3px; }
+.gacha-unit-page.r5 .gacha-unit-avatar.big, .gacha-unit-page.r6 .gacha-unit-avatar.big { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.gacha-unit-page.r4 .gacha-unit-avatar.big { color: #a98be0; border-color: #8a6cc9; background: rgba(138, 108, 201, .14); }
+.gacha-unit-hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.gacha-unit-hero-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: 13px; color: var(--text-dim); }
+.gacha-unit-stars { color: var(--accent); font-weight: 600; }
+.gacha-unit-copies-n { font-family: var(--font-mono); font-size: 11.5px; }
+.gacha-unit-attrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; margin: 0; }
+.gacha-attr { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.gacha-attr dt { font-family: var(--font-mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--text-faint); }
+.gacha-attr dd { margin: 0; font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.gacha-attr.element dd, .gacha-attr.class dd { color: var(--accent); font-weight: 600; }
+.gacha-unit-intro { margin: 0; font-size: 13px; color: var(--text-dim); font-style: italic; white-space: pre-line; }
+.gacha-unit-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 8px 0; }
+.gacha-unit-tabs { align-self: flex-start; }
+.gacha-skill-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gacha-skill { display: flex; gap: 12px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+.gacha-skill-icon { width: 44px; height: 44px; flex: none; border-radius: 10px; background: var(--surface); border: 1px solid var(--border-soft); display: grid; place-items: center; overflow: hidden; font-family: var(--font-display); color: var(--text-dim); }
+.gacha-skill-icon img { width: 100%; height: 100%; object-fit: contain; }
+.gacha-skill > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.gacha-skill small { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); }
+.gacha-skill strong { font-size: 13.5px; color: var(--text); }
+.gacha-skill p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-dim); white-space: pre-line; }
+.gacha-skill.unlocked { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-soft)); }
+.gacha-skill.unlocked small { color: var(--accent); }
+.gacha-skill.locked { opacity: .62; }
+.gacha-lore { display: flex; flex-direction: column; gap: 6px; }
+.gacha-lore section { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+.gacha-lore-head { width: 100%; text-align: left; padding: 10px 12px; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.gacha-lore-head:hover { color: var(--accent); }
+.gacha-lore p { margin: 0; padding: 0 12px 12px; font-size: 13px; line-height: 1.6; color: var(--text-dim); white-space: pre-line; }
+.gacha-unit-footer { align-items: center; }
+.gacha-unit-footer .hint { margin: 0 auto 0 0; font-size: 11.5px; }

@@ -14,6 +14,8 @@ export interface GachaPreset {
   /** Its wiki: a Fandom subdomain or a wiki.gg host. */
   wiki: string
   dupeScale?: GachaGame['dupeScale']
+  /** What the game calls the character duplicate unlocks. */
+  dupeTitle?: string
 }
 
 const six = (name: string, hardPity: number, softPity: number | undefined, extra: Partial<BannerSpec> = {}): BannerSpec =>
@@ -24,7 +26,7 @@ const five = (name: string, hardPity: number, softPity: number | undefined, guar
 
 export const GACHA_PRESETS: GachaPreset[] = [
   {
-    id: 'genshin', title: 'Genshin Impact', color: '#6f9fd8',
+    id: 'genshin', title: 'Genshin Impact', color: '#6f9fd8', dupeTitle: 'Constellations',
     dupeNames: { character: 'C', weapon: 'R' }, wiki: 'genshin-impact',
     banners: [
       { ...five('Character event', 90, 74, true), sourceType: '301' },
@@ -34,7 +36,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     ],
   },
   {
-    id: 'hsr', title: 'Honkai: Star Rail', color: '#b38be0',
+    id: 'hsr', title: 'Honkai: Star Rail', color: '#b38be0', dupeTitle: 'Eidolons',
     dupeNames: { character: 'E', weapon: 'S' }, wiki: 'honkai-star-rail',
     banners: [
       { ...five('Character event', 90, 74, true), sourceType: '11' },
@@ -43,7 +45,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     ],
   },
   {
-    id: 'zzz', title: 'Zenless Zone Zero', color: '#e0b43a',
+    id: 'zzz', title: 'Zenless Zone Zero', color: '#e0b43a', dupeTitle: 'Mindscape Cinema',
     dupeNames: { character: 'M', weapon: 'P' }, wiki: 'zenless-zone-zero',
     banners: [
       five('Exclusive channel', 90, 74, true),
@@ -52,7 +54,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     ],
   },
   {
-    id: 'wuwa', title: 'Wuthering Waves', color: '#5fc4b8',
+    id: 'wuwa', title: 'Wuthering Waves', color: '#5fc4b8', dupeTitle: 'Resonance Chain',
     dupeNames: { character: 'S', weapon: 'R' }, wiki: 'wutheringwaves',
     banners: [
       five('Featured resonator', 80, 66, true),
@@ -64,7 +66,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     // 6★ odds climb 2% a pull after 50 without one, so the 99th is sure.
     // Pity carries between standard banners; each limited run starts
     // its own, with a 300-pull spark for the featured operator.
-    id: 'arknights', title: 'Arknights', color: '#e0e0e0',
+    id: 'arknights', title: 'Arknights', color: '#e0e0e0', dupeTitle: 'Potential',
     dupeNames: { character: 'P', weapon: 'R' }, wiki: 'arknights.wiki.gg',
     dupeScale: { character: { from: 1, max: 6 }, weapon: { from: 1, max: 5 } },
     banners: [
@@ -75,7 +77,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
   {
     // Operators: a 6★ by the 80th pull, odds climbing from 65, and the
     // featured one sure by the 120th of each run. Weapons: a 6★ by the 40th.
-    id: 'endfield', title: 'Arknights: Endfield', color: '#f2d21b',
+    id: 'endfield', title: 'Arknights: Endfield', color: '#f2d21b', dupeTitle: 'Potential',
     dupeNames: { character: 'P', weapon: 'R' }, wiki: 'endfield.wiki.gg',
     dupeScale: { character: { from: 0, max: 5 }, weapon: { from: 1, max: 5 } },
     banners: [

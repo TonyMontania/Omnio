@@ -75,6 +75,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'fandom:page-images': ['wiki', 'titles'],
   'gacha:find-history-url': ['game'],
   'gacha:fetch-history': ['game', 'url', 'types', 'since'],
+  'gacha:fetch-json': ['url'],
+  'arknights:operator': ['name'],
   'vgmdb:search': ['term'],
   'vgmdb:album': ['link'],
   'igdb:search': ['clientId', 'clientSecret', 'term'],

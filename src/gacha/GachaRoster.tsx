@@ -11,6 +11,9 @@ import { buildRoster, dupeLevel, sortRoster, unitKey, type RosterEntry } from '.
 import GachaImagePicker from './GachaImagePicker'
 import { fetchPortraits, wikiHost, wikiOf, withPortraits } from './wikiImages'
 import { assetSrc } from '../types'
+import GachaUnitPage from './GachaUnitPage'
+import { hasUnitInfo, loadUnitInfo } from './unitInfo'
+import type { GachaUnitInfo } from '../types/gacha'
 
 interface Props {
   game: GachaGame
@@ -36,7 +39,13 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const topRarity = Math.max(5, ...game.banners.map((b) => b.topRarity))
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(topRarity))
   const roster = useMemo(() => sortRoster(buildRoster(game)), [game])
-  const shown = roster.filter((e) => filter === 'all' || e.kind === filter)
+  // Element and class filters, from the game data loaded on the entries.
+  const [attrFilter, setAttrFilter] = useState<{ element?: string; class?: string }>({})
+  const attrOf = (e: RosterEntry, kind: 'element' | 'class') => e.unit?.info?.attributes.find((a) => a.kind === kind)?.value
+  const attrValues = (kind: 'element' | 'class') => Array.from(new Set(roster.map((e) => attrOf(e, kind)).filter((v): v is string => !!v))).sort()
+  const shown = roster.filter((e) => (filter === 'all' || e.kind === filter)
+    && (!attrFilter.element || attrOf(e, 'element') === attrFilter.element)
+    && (!attrFilter.class || attrOf(e, 'class') === attrFilter.class))
   const count = (k: GachaUnitKind) => roster.filter((e) => e.kind === k).length
   const names = game.dupeNames ?? { character: 'C', weapon: 'R' }
   const wiki = wikiOf(game)
@@ -63,6 +72,50 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     if (found[0]) setDraft((d) => ({ ...d, portrait: found[0].path }))
     else setLookupNote(error ? t('Couldn\'t reach the wiki: {error}', { error }) : t('No image for "{name}" on the wiki.', { name: name.trim() }))
   }
+
+  // Game data (element, class, skills, duplicate unlocks, story) per entry.
+  const canLoad = hasUnitInfo(game.preset)
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const [loadingKeys, setLoadingKeys] = useState<Set<string>>(new Set())
+  const [infoErrors, setInfoErrors] = useState<Record<string, string>>({})
+  const [bulk, setBulk] = useState<{ done: number; total: number } | null>(null)
+  const withoutInfo = roster.filter((e) => e.kind === 'character' && !e.unit?.info)
+  const saveInfo = (key: string, info: GachaUnitInfo) => onUpdate((g) => {
+    const list = [...(g.units ?? [])]
+    const i = list.findIndex((u) => unitKey(u.name) === key)
+    if (i >= 0) list[i] = { ...list[i], info }
+    else {
+      const e = buildRoster(g).find((x) => x.key === key)
+      if (e) list.push({ id: crypto.randomUUID(), name: e.name, kind: e.kind, rarity: e.rarity, baseCopies: 0, info, createdAt: Date.now() })
+    }
+    return { units: list }
+  })
+  const loadInfo = async (e: RosterEntry): Promise<boolean> => {
+    setLoadingKeys((s) => new Set(s).add(e.key))
+    try {
+      saveInfo(e.key, await loadUnitInfo(game.preset, e.name))
+      setInfoErrors((m) => { const n = { ...m }; delete n[e.key]; return n })
+      return true
+    } catch (err) {
+      setInfoErrors((m) => ({ ...m, [e.key]: (err as Error).message }))
+      return false
+    } finally {
+      setLoadingKeys((s) => { const n = new Set(s); n.delete(e.key); return n })
+    }
+  }
+  const loadAll = async () => {
+    const list = withoutInfo
+    setLookupNote('')
+    setBulk({ done: 0, total: list.length })
+    let ok = 0
+    for (let i = 0; i < list.length; i++) {
+      if (await loadInfo(list[i])) ok++
+      setBulk({ done: i + 1, total: list.length })
+    }
+    setBulk(null)
+    setLookupNote(t('Loaded game data for {ok} of {total}.', { ok, total: list.length }))
+  }
+  const openEntry = roster.find((e) => e.key === openKey)
 
   const units = game.units ?? []
   const saveUnit = (u: GachaUnit) => onUpdate({ units: units.some((x) => x.id === u.id) ? units.map((x) => (x.id === u.id ? u : x)) : [...units, u] })
@@ -144,6 +197,11 @@ export default function GachaRoster({ game, onUpdate }: Props) {
           ))}
         </div>
         <div className="gacha-roster-tools">
+          {canLoad && withoutInfo.length > 0 && (
+            <button type="button" className="secondary-btn compact" disabled={!!bulk} onClick={() => void loadAll()}>
+              {bulk ? t('Loading… {done}/{total}', bulk) : plural(withoutInfo.length, 'Load game data for {n}', 'Load game data for {n}')}
+            </button>
+          )}
           {wiki && missing.length > 0 && (
             <button type="button" className="secondary-btn compact" disabled={!!lookup} onClick={() => void findAll()} title={t('From {wiki}', { wiki: wikiHost(wiki) })}>
               {lookup ? t('Looking up… {done}/{total}', lookup) : plural(missing.length, 'Find {n} portrait', 'Find {n} portraits')}
@@ -152,6 +210,19 @@ export default function GachaRoster({ game, onUpdate }: Props) {
           <button type="button" className="add-btn compact" onClick={() => { setEditing(null); setAdding((v) => !v); setDraft(emptyDraft(topRarity)) }}>{t('+ Add to roster')}</button>
         </div>
       </div>
+      {(['element', 'class'] as const).map((kind) => {
+        const values = attrValues(kind)
+        if (values.length < 2) return null
+        return (
+          <div key={kind} className="gacha-attr-filter">
+            <span className="gacha-attr-filter-label">{kind === 'element' ? t('Element') : t('Class')}</span>
+            <button type="button" className={!attrFilter[kind] ? 'pill active' : 'pill'} onClick={() => setAttrFilter((f) => ({ ...f, [kind]: undefined }))}>{t('All')}</button>
+            {values.map((v) => (
+              <button key={v} type="button" className={attrFilter[kind] === v ? 'pill active' : 'pill'} onClick={() => setAttrFilter((f) => ({ ...f, [kind]: f[kind] === v ? undefined : v }))}>{v}</button>
+            ))}
+          </div>
+        )
+      })}
       {lookupNote && <p className="hint gacha-lookup-note">{lookupNote}</p>}
       {!wiki && roster.length > 0 && <p className="hint gacha-lookup-note">{t('Set the game\'s Fandom wiki in Edit game to fill portraits automatically.')}</p>}
 
@@ -186,16 +257,16 @@ export default function GachaRoster({ game, onUpdate }: Props) {
             }
             return (
               <div key={e.key} className={`gacha-card gacha-unit r${Math.min(e.rarity, 6)}`}>
-                <div className="gacha-unit-top">
+                <button type="button" className="gacha-unit-top" onClick={() => setOpenKey(e.key)} title={t('Open')}>
                   <span className="gacha-unit-avatar" aria-hidden>
-                    {e.unit?.portrait ? <img src={assetSrc(e.unit.portrait)} alt="" /> : initials(e.name)}
+                    {e.unit?.portrait ? <img src={assetSrc(e.unit.portrait)} alt="" /> : e.unit?.info?.portrait ? <img src={e.unit.info.portrait} alt="" /> : initials(e.name)}
                   </span>
-                  <div className="gacha-unit-id">
+                  <span className="gacha-unit-id">
                     <strong title={e.name}>{e.name}</strong>
-                    <small>{e.rarity}★ · {e.kind === 'weapon' ? t('Weapon') : t('Character')}</small>
-                  </div>
+                    <small>{[`${e.rarity}★`, attrOf(e, 'element'), attrOf(e, 'class') ?? (e.kind === 'weapon' ? t('Weapon') : t('Character'))].filter(Boolean).join(' · ')}</small>
+                  </span>
                   <span className={lv.maxed ? 'gacha-unit-level maxed' : 'gacha-unit-level'} title={t('Duplicate level')}>{lv.label || `${names[e.kind]}–`}</span>
-                </div>
+                </button>
                 <div className="gacha-unit-meta">
                   <span>{plural(e.copies, '{n} copy', '{n} copies')}{lv.extra > 0 && ` · ${t('+{n} past the top', { n: lv.extra })}`}</span>
                   {e.firstDate && <span>{t('First on {date}', { date: new Date(e.firstDate + 'T00:00').toLocaleDateString(locale()) })}</span>}
@@ -214,6 +285,16 @@ export default function GachaRoster({ game, onUpdate }: Props) {
             )
           })}
         </div>
+      )}
+      {openEntry && (
+        <GachaUnitPage
+          game={game}
+          entry={openEntry}
+          loading={loadingKeys.has(openEntry.key)}
+          error={infoErrors[openEntry.key]}
+          onLoad={() => void loadInfo(openEntry)}
+          onClose={() => setOpenKey(null)}
+        />
       )}
     </div>
   )
