@@ -115,28 +115,6 @@ what `electron/main.ts` does for its `registerFileProtocol` handler.
 Content-Type is derived via `mime_guess::from_path` so `image/jpeg`,
 `image/webp` etc. are set correctly for the webview.
 
-### First-boot library migration (Fase E)
-
-`src-tauri/src/migrate_from_electron.rs` runs once inside the Tauri
-`setup()` callback. If it detects:
-
-- an existing Electron storage root (`%APPDATA%\Omnio` on Windows,
-  `~/Library/Application Support/Omnio` on macOS, `~/.config/Omnio`
-  on Linux) **and**
-- a fresh Tauri storage root (no `data/` folder present, no marker
-  file)
-
-then it copies `data/` and `assets/` from Electron's dir into
-Tauri's. The user sees their full library on first open. A marker
-file `.migrated-from-electron` is written on success so the migration
-never runs again — subsequent boots see the marker and skip.
-
-Copy semantics (not move): the Electron install stays fully intact,
-so a user who wants to roll back to Electron loses nothing.
-
-The Electron build (`npm run dev`) still handles every channel as
-before. Nothing about that path changed.
-
 ## First-time setup (Windows)
 
 The two dependencies Tauri needs and this repo doesn't already have:

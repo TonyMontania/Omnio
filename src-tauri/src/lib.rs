@@ -14,7 +14,6 @@
 
 mod asset_protocol;
 mod handlers;
-mod migrate_from_electron;
 mod net;
 mod asset_layout;
 mod paths;
@@ -52,14 +51,11 @@ pub fn run() {
             // downloaded installers) are cleared on the next start.
             handlers::updates::cleanup_after_update(app.handle());
 
-            // Fase E first-boot migration — clone the user's Electron
-            // library into the Tauri storage root if we detect one.
             // Runs before the renderer ever calls `data:load`, so the
-            // first `data:load` sees the migrated files.
+            // first `data:load` sees the moved files.
             let root = paths::get().storage_root.clone();
             tauri::async_runtime::block_on(async move {
                 paths::migrate_from_install_dir(&root).await;
-                let _ = migrate_from_electron::migrate_if_needed(&root).await;
             });
             Ok(())
         })

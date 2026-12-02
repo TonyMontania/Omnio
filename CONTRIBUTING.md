@@ -43,9 +43,7 @@ configuration lives in [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json).
 
 The first launch creates `data/` and `assets/` under
 `%APPDATA%\com.omnio.app\` (Windows), `~/Library/Application Support/com.omnio.app/`
-(macOS) or `~/.config/com.omnio.app/` (Linux). If a previous Electron
-install exists, its library is imported once on first boot (see
-`src-tauri/src/migrate_from_electron.rs`).
+(macOS) or `~/.config/com.omnio.app/` (Linux).
 
 ## Before you push
 
@@ -126,8 +124,6 @@ src-tauri/                        Backend (Rust). 8 handler modules under
     asset_protocol.rs             `omnio-asset://` URI scheme handler
                                   (used indirectly via convertFileSrc under
                                   Tauri's built-in asset:// protocol).
-    migrate_from_electron.rs      First-boot: copy old Electron library into
-                                  the Tauri storage root, drop marker.
     handlers/
       system.rs                   proxy_apply, cache clear, export site/csv,
                                   item export json, dialog directory pick.
