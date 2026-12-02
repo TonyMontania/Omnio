@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GachaGame } from '../types/gacha'
-import { applyHistory, importedSince, manualOnFirstImport, type HistoryRecord } from './historyImport'
+import { applyHistory, HISTORY_SOURCES, importedSince, manualOnFirstImport, type HistoryRecord } from './historyImport'
 import { newGachaGame } from './presets'
 import { pityOf } from './pity'
 
@@ -42,6 +42,37 @@ describe('applyHistory', () => {
     const state = pityOf(g2, g2.banners.find((b) => b.sourceType === '11')!)
     expect(state.tops[0]).toMatchObject({ at: 3 })
     expect(state.tops[0].pull.lostFiftyFifty).toBe(false)
+  })
+
+  it('reads Zenless Zone Zero ranks (S = 4) and folds rescreenings into their channel', () => {
+    const game = newGachaGame('zzz', '')
+    const records = [
+      ...Array.from({ length: 40 }, () => rec('2', 2)),
+      rec('2', 3, 'Anby'),
+      rec('2', 4, 'Nekomata'),
+      ...Array.from({ length: 30 }, () => rec('102', 2)),
+      rec('102', 4, 'Ellen'),
+    ]
+    const { patch, summary } = applyHistory(game, records, true)
+    expect(summary).toEqual({ pulls: 73, tops: 2, minors: 1 })
+    const g: GachaGame = { ...game, ...patch }
+    const channel = g.banners.find((b) => b.sourceType === '2')!
+    const state = pityOf(g, channel)
+    expect(state.tops.map((t) => [t.pull.name, t.pull.rarity, t.at, t.pull.lostFiftyFifty])).toEqual([['Nekomata', 5, 42, true], ['Ellen', 5, 31, false]])
+    expect(g.banners.some((b) => b.sourceType === '102')).toBe(false)
+    expect(importedSince(g, HISTORY_SOURCES.zzz)['102']).toBe(records[records.length - 1].id)
+  })
+
+  it('adds banners the preset lacks only when the history has pulls on them', () => {
+    const game = newGachaGame('wuwa', '')
+    const before = game.banners.length
+    const time = (i: number) => `2026-11-0${1 + Math.floor(i / 10)} 10:00:00`
+    const recs: HistoryRecord[] = Array.from({ length: 20 }, (_, i) =>
+      ({ id: `20261101100000${String(i).padStart(3, '0')}`, type: '5', name: 'Sword', item: 'Weapons', rank: 3, time: time(i) }))
+    const g: GachaGame = { ...game, ...applyHistory(game, recs, true).patch }
+    expect(g.banners.length).toBe(before + 1)
+    expect(g.banners.find((b) => b.sourceType === '5')).toMatchObject({ name: 'Beginner convene', hardPity: 50 })
+    expect(g.banners.some((b) => b.sourceType === '6')).toBe(false)
   })
 
   it('counts entries logged by hand on banners importing for the first time, and can replace them', () => {

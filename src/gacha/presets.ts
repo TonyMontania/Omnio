@@ -48,18 +48,19 @@ export const GACHA_PRESETS: GachaPreset[] = [
     id: 'zzz', title: 'Zenless Zone Zero', color: '#e0b43a', dupeTitle: 'Mindscape Cinema',
     dupeNames: { character: 'M', weapon: 'P' }, wiki: 'zenless-zone-zero',
     banners: [
-      five('Exclusive channel', 90, 74, true),
-      five('W-Engine channel', 80, 64, true, 'weapon'),
-      five('Standard', 90, 74, false),
+      { ...five('Exclusive channel', 90, 74, true), sourceType: '2' },
+      { ...five('W-Engine channel', 80, 64, true, 'weapon'), sourceType: '3' },
+      { ...five('Standard', 90, 74, false), sourceType: '1' },
     ],
   },
   {
     id: 'wuwa', title: 'Wuthering Waves', color: '#5fc4b8', dupeTitle: 'Resonance Chain',
     dupeNames: { character: 'S', weapon: 'R' }, wiki: 'wutheringwaves',
     banners: [
-      five('Featured resonator', 80, 66, true),
-      five('Featured weapon', 80, 66, false, 'weapon'),
-      five('Standard', 80, 66, false),
+      { ...five('Featured resonator', 80, 66, true), sourceType: '1' },
+      { ...five('Featured weapon', 80, 66, false, 'weapon'), sourceType: '2' },
+      { ...five('Standard', 80, 66, false), sourceType: '3' },
+      { ...five('Standard weapon', 80, 66, false, 'weapon'), sourceType: '4' },
     ],
   },
   {

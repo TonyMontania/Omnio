@@ -91,6 +91,8 @@ export interface GachaGame {
   cover?: string
   /** Subdomain of its wiki on fandom.com, where portraits are looked up. */
   wiki?: string
+  /** Where the game is installed, once found, so the next history import looks there first. */
+  installDir?: string
   banners: GachaBanner[]
   pulls: GachaPull[]
   units?: GachaUnit[]

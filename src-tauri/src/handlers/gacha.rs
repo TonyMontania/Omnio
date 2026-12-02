@@ -1,9 +1,10 @@
-// Gacha history import for HoYoverse games (Genshin Impact, Honkai: Star
-// Rail). Opening the pull history in the game leaves a link with a
-// temporary key (authkey, valid about a day) in the game's web cache; the
-// same link reads the player's history from the game's record API, which
-// keeps about six months. `gacha_find_history_url` digs the newest link
-// out of the cache; `gacha_fetch_history` pages through every banner.
+// Gacha history import. HoYoverse games (Genshin Impact, Honkai: Star
+// Rail, Zenless Zone Zero): opening the pull history in the game leaves a
+// link with a temporary key (authkey, valid about a day) in the game's web
+// cache; the same link reads the player's history from the game's record
+// API, which keeps about six months. Wuthering Waves writes its link to the
+// game's own log instead (see the section below). `gacha_find_history_url`
+// digs the newest link out; `gacha_fetch_history` reads every banner.
 //
 // The link gives access to the player's history, so it is never stored or
 // written to logs, and errors never repeat it.
@@ -18,7 +19,8 @@ use tauri::{command, State};
 #[derive(Serialize)]
 #[serde(untagged)]
 pub enum FindResult {
-    Ok { ok: bool, url: String, found: String },
+    /// `dir`: the game folder the link came from, when the game was searched for.
+    Ok { ok: bool, url: String, found: String, dir: String },
     Err { ok: bool, error: String },
 }
 
@@ -42,6 +44,10 @@ fn spec(game: &str) -> Option<GameSpec> {
         "hsr" => Some(GameSpec {
             logs: &["Cognosphere/Star Rail/Player.log", "miHoYo/崩坏：星穹铁道/Player.log"],
             data_dirs: &["StarRail_Data"],
+        }),
+        "zzz" => Some(GameSpec {
+            logs: &["miHoYo/ZenlessZoneZero/Player.log", "miHoYo/绝区零/Player.log"],
+            data_dirs: &["ZenlessZoneZero_Data"],
         }),
         _ => None,
     }
@@ -104,7 +110,12 @@ fn last_history_link(bytes: &[u8]) -> Option<String> {
 }
 
 #[command]
-pub async fn gacha_find_history_url(game: String) -> FindResult {
+pub async fn gacha_find_history_url(game: String, dir: Option<String>) -> FindResult {
+    if game == "wuwa" {
+        return tauri::async_runtime::spawn_blocking(move || wuwa::find(dir.as_deref()))
+            .await
+            .unwrap_or_else(|_| fail("Couldn't search for the game"));
+    }
     let Some(spec) = spec(&game) else { return fail("This game can't import its history yet") };
     let Some(home) = std::env::var_os("USERPROFILE").map(PathBuf::from) else { return fail("Couldn't find your user folder") };
     let low = home.join("AppData/LocalLow");
@@ -133,7 +144,7 @@ pub async fn gacha_find_history_url(game: String) -> FindResult {
                 .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
                 .map(|d| d.as_millis().to_string())
                 .unwrap_or_default();
-            FindResult::Ok { ok: true, url, found }
+            FindResult::Ok { ok: true, url, found, dir: String::new() }
         }
         None => fail("Open the pull history inside the game, then try again."),
     }
@@ -178,6 +189,8 @@ fn api_for(game: &str, url: &str) -> Option<&'static str> {
         ("genshin", true) => Some("https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog"),
         ("hsr", false) => Some("https://public-operation-hkrpg-sg.hoyoverse.com/common/gacha_record/api/getGachaLog"),
         ("hsr", true) => Some("https://public-operation-hkrpg.mihoyo.com/common/gacha_record/api/getGachaLog"),
+        ("zzz", false) => Some("https://public-operation-nap-sg.hoyoverse.com/common/gacha_record/api/getGachaLog"),
+        ("zzz", true) => Some("https://public-operation-nap.mihoyo.com/common/gacha_record/api/getGachaLog"),
         _ => None,
     }
 }
@@ -197,6 +210,11 @@ pub async fn gacha_fetch_history(
     since: Option<std::collections::HashMap<String, String>>,
     state: State<'_, AppState>,
 ) -> Result<FetchResult, ()> {
+    let since = since.unwrap_or_default();
+    let client = get_http_client(&state);
+    if game == "wuwa" {
+        return Ok(wuwa::fetch(&client, &url, &types, &since).await);
+    }
     let Some(api) = api_for(&game, &url) else { return Ok(FetchResult::Err { ok: false, error: "This game can't import its history yet".into() }) };
     let params = query_of(&url);
     if !params.iter().any(|(k, _)| k == "authkey") {
@@ -206,11 +224,11 @@ pub async fn gacha_fetch_history(
     // come in English, as the wikis and the standard-pool lists use them.
     let keep: Vec<(String, String)> = params
         .into_iter()
-        .filter(|(k, _)| !matches!(k.as_str(), "gacha_type" | "page" | "size" | "end_id" | "begin_id" | "lang"))
+        .filter(|(k, _)| !matches!(k.as_str(), "gacha_type" | "real_gacha_type" | "page" | "size" | "end_id" | "begin_id" | "lang"))
         .chain(std::iter::once(("lang".to_string(), "en-us".to_string())))
         .collect();
-    let since = since.unwrap_or_default();
-    let client = get_http_client(&state);
+    // Zenless Zone Zero names the banner type differently.
+    let type_param = if game == "zzz" { "real_gacha_type" } else { "gacha_type" };
     let mut records = Vec::new();
     let mut uid = String::new();
     for ty in &types {
@@ -218,7 +236,7 @@ pub async fn gacha_fetch_history(
         let mut end_id = "0".to_string();
         'pages: for page in 1..=500 {
             let mut q = keep.clone();
-            q.push(("gacha_type".into(), ty.clone()));
+            q.push((type_param.into(), ty.clone()));
             q.push(("page".into(), page.to_string()));
             q.push(("size".into(), "20".into()));
             q.push(("end_id".into(), end_id.clone()));
@@ -273,9 +291,246 @@ pub async fn gacha_fetch_history(
     Ok(FetchResult::Ok { ok: true, records, uid })
 }
 
+// -- Wuthering Waves ---------------------------------------------------
+//
+// Opening Convene History in the game writes a link to Client.log in the
+// game folder. Since 3.4 the log is obfuscated byte by byte (even bytes
+// XOR 0xEF, odd ones XOR 0xA5). The link carries the player, server and
+// record ids the record API takes; each banner type is one request that
+// returns the whole list, newest first, with no ids of its own: records get
+// one from their time and order, so later imports know where they stopped.
+
+mod wuwa {
+    use super::{fail, id_gt, query_of, FetchResult, FindResult, HistoryRecord};
+    use serde_json::{json, Value};
+    use std::collections::HashMap;
+    use std::path::{Path, PathBuf};
+    use std::time::SystemTime;
+
+    const LINK: &str = r#"https://aki-gm-resources(?:-oversea)?\.aki-game\.(?:com|net)/aki/gacha[^\x00-\x20"'<>\\]*"#;
+    const API_GLOBAL: &str = "https://gmserver-api.aki-game2.net/gacha/record/query";
+    const API_CN: &str = "https://gmserver-api.aki-game2.com/gacha/record/query";
+
+    /// Where the launchers put the game, under each drive.
+    const INSTALLS: &[&str] = &[
+        "Wuthering Waves/Wuthering Waves Game",
+        "Wuthering Waves Game",
+        "Games/Wuthering Waves/Wuthering Waves Game",
+        "Program Files/Wuthering Waves/Wuthering Waves Game",
+        "Program Files (x86)/Wuthering Waves/Wuthering Waves Game",
+        "SteamLibrary/steamapps/common/Wuthering Waves/Wuthering Waves Game",
+        "SteamLibrary/steamapps/common/Wuthering Waves",
+        "Program Files (x86)/Steam/steamapps/common/Wuthering Waves/Wuthering Waves Game",
+        "Program Files (x86)/Steam/steamapps/common/Wuthering Waves",
+    ];
+
+    pub fn deobfuscate(bytes: &[u8]) -> Vec<u8> {
+        bytes.iter().map(|&c| c ^ if c & 1 == 0 { 0xEF } else { 0xA5 }).collect()
+    }
+
+    /// The newest history link in a log, plain or obfuscated.
+    pub fn last_link(bytes: &[u8]) -> Option<String> {
+        let re = regex::bytes::Regex::new(LINK).ok()?;
+        let last = |b: &[u8]| re.find_iter(b).last().map(|m| String::from_utf8_lossy(m.as_bytes()).into_owned());
+        last(bytes).or_else(|| last(&deobfuscate(bytes)))
+    }
+
+    /// Folders that may hold the game: the one picked, the running game's,
+    /// and the usual install places.
+    fn roots(dir: Option<&str>) -> Vec<PathBuf> {
+        let mut roots = Vec::new();
+        if let Some(d) = dir.map(str::trim).filter(|d| !d.is_empty()) {
+            roots.push(PathBuf::from(d));
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+            let mut sys = System::new();
+            sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet));
+            for p in sys.processes().values() {
+                let name = p.name().to_string_lossy().to_lowercase();
+                if name.starts_with("client-win64-shipping") || name.starts_with("wuthering waves") {
+                    if let Some(exe) = p.exe() {
+                        roots.extend(exe.ancestors().skip(1).take(6).map(Path::to_path_buf));
+                    }
+                }
+            }
+        }
+        if cfg!(windows) {
+            for letter in b'C'..=b'Z' {
+                let drive = PathBuf::from(format!("{}:/", letter as char));
+                if !drive.exists() {
+                    continue;
+                }
+                roots.extend(INSTALLS.iter().map(|s| drive.join(s)));
+                if let Ok(rd) = std::fs::read_dir(drive.join("Program Files/Epic Games")) {
+                    roots.extend(rd.flatten().map(|e| e.path()));
+                }
+            }
+        }
+        roots
+    }
+
+    /// Log folders under a root; a picked Logs folder counts as one.
+    fn log_dirs(root: &Path) -> Vec<PathBuf> {
+        let mut out: Vec<PathBuf> = ["Client/Saved/Logs", "Wuthering Waves Game/Client/Saved/Logs", "Saved/Logs"]
+            .iter()
+            .map(|s| root.join(s))
+            .filter(|p| p.is_dir())
+            .collect();
+        if root.file_name().is_some_and(|n| n.eq_ignore_ascii_case("Logs")) && root.is_dir() {
+            out.push(root.to_path_buf());
+        }
+        out
+    }
+
+    /// The game folder a log sits in (<game>/Client/Saved/Logs/Client.log).
+    fn game_dir(log: &Path) -> PathBuf {
+        let logs = log.parent().unwrap_or(log);
+        logs.ancestors().nth(3).filter(|_| logs.ends_with("Client/Saved/Logs")).unwrap_or(logs).to_path_buf()
+    }
+
+    pub fn find(dir: Option<&str>) -> FindResult {
+        let mut logs: Vec<(SystemTime, PathBuf)> = Vec::new();
+        for root in roots(dir) {
+            for d in log_dirs(&root) {
+                let Ok(rd) = std::fs::read_dir(&d) else { continue };
+                for e in rd.flatten() {
+                    let p = e.path();
+                    if !p.extension().is_some_and(|x| x.eq_ignore_ascii_case("log")) {
+                        continue;
+                    }
+                    if let Ok(t) = e.metadata().and_then(|m| m.modified()) {
+                        if !logs.iter().any(|(_, q)| q == &p) {
+                            logs.push((t, p));
+                        }
+                    }
+                }
+            }
+        }
+        if logs.is_empty() {
+            return fail("Couldn't find the game on this PC. Choose its folder, or paste the history link instead.");
+        }
+        logs.sort_by_key(|l| std::cmp::Reverse(l.0));
+        for (t, log) in logs {
+            let Ok(bytes) = std::fs::read(&log) else { continue };
+            if let Some(url) = last_link(&bytes) {
+                let found = t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis().to_string()).unwrap_or_default();
+                return FindResult::Ok { ok: true, url, found, dir: game_dir(&log).to_string_lossy().into_owned() };
+            }
+        }
+        fail("Open Convene History inside the game, then try again.")
+    }
+
+    /// "2025-01-02 03:04:05" and its place within that second → a sortable id.
+    pub fn record_id(time: &str, seq: usize) -> String {
+        let digits: String = time.chars().filter(char::is_ascii_digit).collect();
+        format!("{digits:0<14}{seq:03}")
+    }
+
+    /// The API's list (newest first) as records, oldest first, each with its id.
+    pub fn records_of(list: &[Value], kind: &str, stop: &str) -> Vec<HistoryRecord> {
+        let mut out = Vec::new();
+        let mut last_time = String::new();
+        let mut seq = 0;
+        for r in list.iter().rev() {
+            let s = |k: &str| r.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let time = s("time");
+            let count = r.get("count").and_then(|v| v.as_u64()).unwrap_or(1).max(1);
+            for _ in 0..count {
+                seq = if time == last_time { seq + 1 } else { 0 };
+                last_time = time.clone();
+                let id = record_id(&time, seq);
+                if !stop.is_empty() && !id_gt(&id, stop) {
+                    continue;
+                }
+                out.push(HistoryRecord {
+                    id,
+                    kind: kind.to_string(),
+                    name: s("name"),
+                    item: s("resourceType"),
+                    rank: r.get("qualityLevel").and_then(|v| v.as_u64()).unwrap_or(0) as u32,
+                    time: time.clone(),
+                });
+            }
+        }
+        out
+    }
+
+    pub async fn fetch(client: &reqwest::Client, url: &str, types: &[String], since: &HashMap<String, String>) -> FetchResult {
+        let params: HashMap<String, String> = query_of(url).into_iter().collect();
+        let (Some(player), Some(record), Some(server)) = (params.get("player_id"), params.get("record_id"), params.get("svr_id")) else {
+            return FetchResult::Err { ok: false, error: "That isn't a Convene History link".into() };
+        };
+        let global = url.contains("-oversea") || params.get("svr_area").is_some_and(|a| a == "global");
+        let api = if global { API_GLOBAL } else { API_CN };
+        let origin = url.split("/aki/").next().unwrap_or("https://aki-gm-resources-oversea.aki-game.net").to_string();
+        let mut records = Vec::new();
+        for (i, ty) in types.iter().enumerate() {
+            if i > 0 {
+                tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            }
+            let body = json!({
+                "playerId": player,
+                "cardPoolId": params.get("resources_id").cloned().unwrap_or_default(),
+                "cardPoolType": ty.parse::<u32>().unwrap_or(1),
+                "serverId": server,
+                "languageCode": "en",
+                "recordId": record,
+            });
+            let resp = match client.post(api).header("Origin", &origin).header("Referer", format!("{origin}/")).json(&body).send().await {
+                Ok(r) => r,
+                Err(e) => return FetchResult::Err { ok: false, error: crate::net::describe_send_error(api, &e) },
+            };
+            if !resp.status().is_success() {
+                return FetchResult::Err { ok: false, error: crate::net::describe_http_failure("HTTP", resp).await };
+            }
+            let body: Value = match resp.json().await {
+                Ok(v) => v,
+                Err(e) => return FetchResult::Err { ok: false, error: e.to_string() },
+            };
+            let code = body.get("code").and_then(|v| v.as_i64()).unwrap_or(-1);
+            if code != 0 {
+                let msg = body.get("message").and_then(|v| v.as_str()).unwrap_or("unknown error");
+                return FetchResult::Err { ok: false, error: format!("{msg} ({code}) — the link may have expired: open Convene History in the game again") };
+            }
+            let list = body.get("data").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+            records.extend(records_of(&list, ty, since.get(ty).map(String::as_str).unwrap_or("")));
+        }
+        FetchResult::Ok { ok: true, records, uid: player.clone() }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finds_the_wuthering_waves_link_in_a_plain_or_obfuscated_log() {
+        let link = "https://aki-gm-resources-oversea.aki-game.net/aki/gacha/index.html#/record?svr_id=abc&player_id=123&lang=en&gacha_id=4&gacha_type=1&svr_area=global&record_id=xyz&resources_id=917";
+        let log = format!("[2025.01.01] LogTemp: old https://aki-gm-resources-oversea.aki-game.net/aki/gacha/index.html#/record?player_id=1\n[2025.01.02] LogTemp: {link}\n");
+        assert_eq!(wuwa::last_link(log.as_bytes()).as_deref(), Some(link));
+        // How the game hides it: each mask flips the byte's parity, so odd
+        // bytes take 0xEF (landing even) and even ones 0xA5 (landing odd).
+        let hidden: Vec<u8> = log.bytes().map(|c| c ^ if c & 1 == 1 { 0xEF } else { 0xA5 }).collect();
+        assert_eq!(wuwa::deobfuscate(&hidden), log.as_bytes());
+        assert_eq!(wuwa::last_link(&hidden).as_deref(), Some(link));
+        assert!(wuwa::last_link(b"nothing here").is_none());
+    }
+
+    #[test]
+    fn numbers_wuthering_waves_records_by_time_and_order() {
+        let list: Vec<Value> = serde_json::from_str(r#"[
+            {"name":"Jiyan","qualityLevel":5,"resourceType":"Resonators","time":"2025-01-02 10:00:05","count":1},
+            {"name":"Sword","qualityLevel":3,"resourceType":"Weapons","time":"2025-01-02 10:00:05","count":1},
+            {"name":"Chixia","qualityLevel":4,"resourceType":"Resonators","time":"2025-01-01 09:00:00","count":1}
+        ]"#).unwrap();
+        let all = wuwa::records_of(&list, "1", "");
+        assert_eq!(all.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["20250101090000000", "20250102100005000", "20250102100005001"]);
+        assert_eq!(all[2].name, "Jiyan");
+        let newer = wuwa::records_of(&list, "1", "20250101090000000");
+        assert_eq!(newer.len(), 2);
+    }
 
     #[test]
     fn finds_the_last_history_link_in_a_cache() {

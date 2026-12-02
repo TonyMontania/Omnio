@@ -16,7 +16,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
   - A roster of every character and weapon with its copies and duplicate level, filled in from your pulls.
   - Portraits from each game's wiki, for the whole roster at once or as you log pulls.
   - Character pages with the game's own element, class, weapon and faction, skills with their icons, what each duplicate unlocks (marked up to the level you have) and the character's stories. The roster can be filtered by element and class.
-  - Import your whole pull history in Genshin Impact and Honkai: Star Rail from the link the game opens.
+  - Import your whole pull history in Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Wuthering Waves from the link the game opens. Omnio finds the link on your PC by itself, and for Wuthering Waves you can point it to the game folder if it is somewhere unusual. Later imports only add the new pulls.
 - **Achievements from Steam and RetroAchievements.** Import a game's full achievement list from Steam, with names in your language, icons and how rare each one is. With your Steam or RetroAchievements account linked in Settings → Data → Integrations, unlocks come in with their exact date and time. Achievements split into the base game and each DLC, and the game page shows them as a list, a grid of icons or compact lines. Hidden achievements stay covered until you unlock or tap them.
 - **Play time from a game's executable.** Link a game to its `.exe` and Omnio counts the time while it's running. Omnio never launches the game.
 - **Game editions and extra covers.** A game can have several editions, each with its own cover, keep extra covers besides the main one, and its DLC and expansions show with covers in a grid or a list.

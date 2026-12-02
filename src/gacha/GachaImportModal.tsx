@@ -1,11 +1,13 @@
 // Imports a game's pull history. The link comes from the game's own
 // files (open the history in the game first) or is pasted; it's used for
-// this import only and never saved.
+// this import only and never saved. Wuthering Waves keeps its link in the
+// game folder, so that folder is remembered once found or picked.
 
 import { useState } from 'react'
 import type { GachaGame } from '../types/gacha'
 import { locale, plural, t } from '../i18n'
-import { applyHistory, HISTORY_SOURCES, importedSince, manualOnFirstImport, type HistoryRecord } from './historyImport'
+import { useFolderPicker } from '../components/FolderPickerHost'
+import { applyHistory, HISTORY_SOURCES, importedSince, manualOnFirstImport, sourceTypes, type HistoryRecord } from './historyImport'
 
 interface Props {
   game: GachaGame
@@ -13,41 +15,58 @@ interface Props {
   onClose: () => void
 }
 
-type FindRes = { ok: true; url: string; found: string } | { ok: false; error: string }
+type FindRes = { ok: true; url: string; found: string; dir: string } | { ok: false; error: string }
 type FetchRes = { ok: true; records: HistoryRecord[]; uid: string } | { ok: false; error: string }
 
-const MENU: Record<string, string> = { genshin: 'Wish → History', hsr: 'Warp → View Details → Records' }
+const MENU: Record<string, string> = {
+  genshin: 'Wish → History',
+  hsr: 'Warp → View Details → Records',
+  zzz: 'Signal Search → Records',
+  wuwa: 'Convene → Convene History',
+}
+
+/** Games whose record API keeps only about six months. */
+const SIX_MONTHS = new Set(['genshin', 'hsr', 'zzz'])
 
 export default function GachaImportModal({ game, onApply, onClose }: Props) {
   const preset = game.preset ?? ''
   const source = HISTORY_SOURCES[preset]
+  const { pickFolder } = useFolderPicker()
   const [url, setUrl] = useState('')
   const [foundAt, setFoundAt] = useState<string | null>(null)
   const [pasting, setPasting] = useState(false)
   const [busy, setBusy] = useState<'' | 'finding' | 'importing'>('')
   const [error, setError] = useState('')
+  const [canPick, setCanPick] = useState(false)
   const [done, setDone] = useState<string | null>(null)
 
-  const find = async () => {
-    setBusy('finding'); setError('')
-    const r = await window.ipcRenderer.invoke('gacha:find-history-url', preset) as FindRes
+  const find = async (dir?: string) => {
+    setBusy('finding'); setError(''); setCanPick(false)
+    const r = await window.ipcRenderer.invoke('gacha:find-history-url', preset, dir ?? game.installDir ?? null) as FindRes
     setBusy('')
     if (r.ok) {
       setUrl(r.url)
       setFoundAt(r.found ? new Date(Number(r.found)).toLocaleString(locale()) : '')
+      if (r.dir && r.dir !== game.installDir) onApply(() => ({ installDir: r.dir }))
     } else {
       setError(t(r.error))
+      setCanPick(preset === 'wuwa')
     }
+  }
+
+  const pickGameFolder = async () => {
+    const dir = await pickFolder(t('Choose the {game} folder', { game: game.title }), game.installDir)
+    if (dir) await find(dir)
   }
 
   const run = async () => {
     const link = url.trim()
     if (!link || !source) return
     setBusy('importing'); setError('')
-    const r = await window.ipcRenderer.invoke('gacha:fetch-history', preset, link, source.types.map((x) => x.type), importedSince(game)) as FetchRes
+    const r = await window.ipcRenderer.invoke('gacha:fetch-history', preset, link, sourceTypes(source), importedSince(game, source)) as FetchRes
     setBusy('')
     if (!r.ok) { setError(r.error); return }
-    const manual = manualOnFirstImport(game, source)
+    const manual = manualOnFirstImport(game, source, r.records)
     const replace = manual > 0 && window.confirm(plural(manual,
       'The game\'s history covers what you logged by hand on these banners. Replace the {n} entry you logged with the history?',
       'The game\'s history covers what you logged by hand on these banners. Replace the {n} entries you logged with the history?'))
@@ -74,18 +93,24 @@ export default function GachaImportModal({ game, onApply, onClose }: Props) {
           ) : (
             <>
               <ol className="gacha-import-steps">
-                <li>{t('Open {game} on this PC and go to {menu}. The game keeps about the last six months.', { game: game.title, menu: MENU[preset] ?? t('the pull history') })}</li>
+                <li>
+                  {t('Open {game} on this PC and go to {menu}.', { game: game.title, menu: MENU[preset] ?? t('the pull history') })}
+                  {SIX_MONTHS.has(preset) && <> {t('The game keeps about the last six months.')}</>}
+                </li>
                 <li>{t('Come back here and look for the link.')}</li>
               </ol>
               <div className="gacha-import-find">
                 <button type="button" className="secondary-btn" disabled={!!busy} onClick={() => void find()}>
                   {busy === 'finding' ? t('Looking…') : t('Find the link')}
                 </button>
+                {canPick && (
+                  <button type="button" className="ghost-btn" disabled={!!busy} onClick={() => void pickGameFolder()}>{t('Choose the game folder')}</button>
+                )}
                 {url && !pasting && <span className="gacha-import-ok">{foundAt ? t('Link found (history opened {date}).', { date: foundAt }) : t('Link found.')}</span>}
               </div>
               <button type="button" className="gacha-link" onClick={() => setPasting((v) => !v)}>{t('Or paste the link yourself')}</button>
               {pasting && (
-                <textarea rows={3} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…authkey=…" spellCheck={false} />
+                <textarea rows={3} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" spellCheck={false} />
               )}
               {error && <p className="gacha-import-error">{error}</p>}
               <p className="hint">{t('The link only works for about a day and gives access to your pull history, so it is used for this import and not saved.')}</p>

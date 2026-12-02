@@ -73,7 +73,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'wikidata:entities': ['ids', 'props', 'languages'],
   'wikipedia:wikitext': ['title'],
   'fandom:page-images': ['wiki', 'titles'],
-  'gacha:find-history-url': ['game'],
+  'gacha:find-history-url': ['game', 'dir'],
   'gacha:fetch-history': ['game', 'url', 'types', 'since'],
   'gacha:fetch-json': ['url'],
   'arknights:operator': ['name'],
