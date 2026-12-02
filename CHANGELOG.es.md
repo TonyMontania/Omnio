@@ -2,6 +2,53 @@
 
 Versión en español de las notas de cada versión, la que muestra Omnio cuando la interfaz está en español. La referencia es [CHANGELOG.md](CHANGELOG.md), que también es el texto de cada [versión en GitHub](https://github.com/TonyMontania/Omnio/releases).
 
+## v0.6.0 — 2026-12-02
+
+### Novedades
+
+- **Omnio en Android.** La app del teléfono tiene barra inferior, una pestaña de Bibliotecas, un Inicio con filas que se deslizan, editores a pantalla completa con campos cómodos para el pulgar, ajustes en pantallas propias y menús y diálogos que suben desde abajo. El gesto de volver de Android cierra lo que está encima antes de salir. La app se actualiza sola con cada versión.
+- **Sincronización entre la PC y el teléfono por Wi-Fi.** Configuración → Sincronización en la PC permite que el teléfono la encuentre en tu red, verifica un código de 6 dígitos y combina las dos bibliotecas registro por registro: gana la edición más reciente y un borrado gana sobre ediciones anteriores. Las imágenes que le faltan a cada lado se copian. Un teléfono nuevo puede traer toda la biblioteca desde la pantalla de bienvenida.
+- **Gacha.** Un extra nuevo para juegos gacha, con perfiles listos para Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights y Arknights: Endfield:
+  - Contador de pity por banner, con la garantía del 50/50, el spark y banners cuyo pity se reinicia en cada ronda.
+  - Registro de tus mejores tiradas y de tu récord de 50/50.
+  - Fichas de cada personaje y arma con sus copias y su nivel de duplicado, completadas a partir de tus tiradas.
+  - Retratos desde la wiki de cada juego, para todas las fichas de una vez o a medida que anotas tiradas.
+  - Páginas de personaje con el elemento, la clase, el arma y la facción del juego, las habilidades con sus íconos, lo que desbloquea cada duplicado (marcado hasta el nivel que tienes) y las historias del personaje. Las fichas se pueden filtrar por elemento y clase.
+  - Importación de todo tu historial de tiradas de Genshin Impact y Honkai: Star Rail desde el enlace que abre el juego.
+- **Logros de Steam y RetroAchievements.** Importa la lista completa de logros de un juego desde Steam, con los nombres en tu idioma, los íconos y qué tan raro es cada uno. Con tu cuenta de Steam o de RetroAchievements vinculada en Configuración → Datos → Integraciones, los desbloqueos llegan con su fecha y hora exactas. Los logros se separan en el juego base y cada DLC, y la página del juego los muestra en lista, en grilla de íconos o en líneas compactas. Los logros ocultos quedan tapados hasta que los desbloqueas o los tocas.
+- **Tiempo de juego desde el ejecutable.** Vincula un juego a su `.exe` y Omnio cuenta el tiempo mientras está abierto. Omnio nunca abre el juego.
+- **Ediciones de juegos y portadas extra.** Un juego puede tener varias ediciones, cada una con su portada, guardar portadas además de la principal, y sus DLC y expansiones se muestran con portada en grilla o en lista.
+- **Elige qué campos muestra cada biblioteca.** Los campos ocultos salen del editor y de la página de detalle, y las pestañas que quedan vacías desaparecen.
+- **Arcade renovado.**
+  - La grilla de 1cc se ve como las planillas que comparten los jugadores, con leyenda, interruptores para sin bombas, sin muertes y otras condiciones, orden a elección y celdas que un juego no tiene.
+  - Los tableros de Touhou están listos para agregar.
+  - Las celdas pueden llevar colores y la tabla se puede guardar como imagen.
+  - Los juegos tienen portada, banner y una vista de tarjetas como Juegos, se agrupan por franquicia y abren un diálogo de detalles.
+  - La barra lateral cuenta los juegos de Arcade.
+- **Perfiles de artista desde MusicBrainz, Wikidata y Wikipedia**, completados con un clic.
+- **Elige qué conservar cuando los datos descargados difieren.** Las fuentes muestran todos los campos que traen y eliges campo por campo antes de que cambie nada.
+- **EPs en la línea de tiempo de una banda.**
+- **Discos en la música.** La cantidad de discos está junto a la lista de canciones y las separa por disco, también en ediciones digitales.
+
+### Cambios
+
+- **Una carpeta por elemento.** Las portadas, DLC, ediciones, partidas guardadas y demás archivos de cada elemento están juntos en una carpeta con su nombre, en el idioma de la interfaz.
+- **Las bibliotecas grandes abren mucho más rápido.** Las tarjetas se dibujan de a una página mientras bajas; una biblioteca de 1.500 juegos abre unas diez veces más rápido.
+- **Las pestañas del editor llevan el nombre de lo que contienen:** Canciones, Episodios, Capítulos, Juego y logros, etc.
+- **Arrastrar y soltar acepta cualquier archivo en escritorio**, incluidos comprimidos y partidas grandes, y los botones para agregar partidas y capturas abren el selector de archivos del sistema.
+- **Casillas, interruptores y todos los botones siguen el tema de la app.**
+- **Íconos de línea** en lugar de los símbolos de texto que quedaban en menús, configuración y listas de reproducción.
+
+### Correcciones
+
+- Las bibliotecas largas dejaban de cargar a mitad de camino al bajar.
+- Los campos ocultos contaban como incompletos en la revisión de campos faltantes.
+- Los logos de Arcade guardados desde SteamGridDB no se veían en las tablas.
+- La sincronización con el teléfono copiaba imágenes a carpetas viejas.
+- Los errores de metadatos ahora muestran la respuesta exacta del sitio.
+- Completar la lista de canciones con el artista principal reemplazaba los artistas que ya estaban.
+- Las portadas de DLC en la grilla perdían su forma.
+
 ## v0.5.8 — 2026-10-27
 
 ### Novedades

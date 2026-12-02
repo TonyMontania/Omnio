@@ -18,23 +18,27 @@ Games · Music · Movies · Series · Anime · Donghua · Manga · Manhwa · Man
 [![Tests](https://github.com/TonyMontania/Omnio/actions/workflows/test.yml/badge.svg)](https://github.com/TonyMontania/Omnio/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-c9a227)](LICENSE)
 
-![Platform: Windows · macOS · Linux](https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational)
+![Platform: Windows · macOS · Linux · Android](https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android-informational)
 ![Local-first](https://img.shields.io/badge/local--first-no%20account%20%C2%B7%20no%20telemetry-success)
 [![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri%202-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
 [![GitHub stars](https://img.shields.io/github/stars/TonyMontania/Omnio?style=social)](https://github.com/TonyMontania/Omnio/stargazers)
 
 </div>
 
+**Your own Letterboxd, Backloggd, MyAnimeList and Goodreads in one app — on your computer, with no account.**
+
 - **12 libraries, one app** — stop juggling a site per hobby.
 - **One-click metadata from 14 sources** — covers, descriptions, tracklists, cast, tags.
+- **Made for collectors** — achievements from Steam and RetroAchievements, a 1cc chart for arcade games and a pity counter for gacha games.
+- **On your PC and your phone** — the Android app syncs with your computer over Wi-Fi.
 - **Yours, offline** — no accounts, no cloud, no telemetry. Your library is a folder of JSON files you own.
 
 https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
 
 ## Contents
 
-- [Install](#install)
 - [See it in action](#see-it-in-action)
+- [Install](#install)
 - [Why Omnio?](#why-omnio)
 - [Features](#features)
 - [Metadata sources](#metadata-sources)
@@ -44,6 +48,14 @@ https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
 - [Credits](#credits)
 - [License](#license)
 
+## See it in action
+
+<table>
+<tr><td colspan="2" valign="top"><img src="docs/screenshots/home.jpg" alt="Omnio home"><br><sub>Home: a board of widgets you can drag, resize and rearrange: what you're in the middle of, a cover carousel, big numbers, something to pick from your backlog and more.</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/library.jpg" alt="Omnio library grid"><br><sub>Library: cover-first browsing with status filters, search, sorting, grouping and bulk actions.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/detail.jpg" alt="Omnio detail page"><br><sub>Detail page: banner, cover, your stats at a glance and everything the metadata sources filled in.</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/editor.jpg" alt="Omnio editor"><br><sub>Editor: tabs for every part of an item, a live preview of the card and the detail page, and one-click metadata from 14 sources.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/stats.jpg" alt="Omnio statistics"><br><sub>Statistics: time invested per library, status breakdown, completion activity and your top developers, publishers and platforms.</sub></td></tr>
+</table>
+
 ## Install
 
 | OS | Quickest way |
@@ -51,6 +63,7 @@ https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
 | **Windows** | [`-setup.exe` installer](https://github.com/TonyMontania/Omnio/releases/latest) — or the portable `.zip` |
 | **macOS** | [`.dmg`](https://github.com/TonyMontania/Omnio/releases/latest) — `aarch64` for Apple Silicon, `x64` for Intel |
 | **Linux** | [`.AppImage`](https://github.com/TonyMontania/Omnio/releases/latest), `.deb` or `.rpm` |
+| **Android** | [`.apk`](https://github.com/TonyMontania/Omnio/releases/latest) — updates itself from each release |
 
 Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a one-time warning on first launch. Details for every package are below.
 
@@ -62,7 +75,6 @@ Builds are unsigned, so Windows SmartScreen and macOS Gatekeeper show a one-time
 | **NSIS installer** | `Omnio_<version>_x64-setup.exe` | double-click | Per-user, no admin. Recommended default. |
 | **MSI installer** | `Omnio_<version>_x64_en-US.msi` | `msiexec /i Omnio_<version>_x64_en-US.msi /qb` | For group-policy / SCCM / Intune rollouts. |
 | **Portable ZIP** | `Omnio_<version>_windows-portable.zip` | extract, run `omnio.exe` | Windows 10 21H2+ and every Windows 11 already have WebView2. On older builds install the [Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/) once; otherwise `omnio.exe` closes immediately with no window. |
-| **winget** | — | `winget install TonyMontania.Omnio` | Ships the NSIS build. Available once the manifest lands in [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs). |
 
 Data lives under `%APPDATA%\com.omnio.app\` (the portable build keeps it next to `omnio.exe`).
 
@@ -97,30 +109,12 @@ Data lives under `~/Library/Application Support/com.omnio.app/`.
 | **AppImage** | `omnio_<version>_amd64.AppImage` | `chmod +x omnio_<version>_amd64.AppImage && ./omnio_<version>_amd64.AppImage` | Universal. Debian / Ubuntu 22.04+ need `libfuse2` (`sudo apt install libfuse2`). No FUSE? Run with `./omnio_<version>_amd64.AppImage --appimage-extract-and-run`. |
 | **Debian package** | `omnio_<version>_amd64.deb` | `sudo dpkg -i omnio_<version>_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS, elementary. |
 | **RPM package** | `omnio-<version>-1.x86_64.rpm` | `sudo dnf install ./omnio-<version>-1.x86_64.rpm` | Fedora, RHEL, CentOS Stream, Rocky, Alma, openSUSE. |
-| **AUR** | — | `yay -S omnio-bin` (or your AUR helper) | Arch, Manjaro, EndeavourOS. Repackages the upstream `.deb`. Coming soon. |
 
 Data lives under `~/.local/share/com.omnio.app/`.
 
 </details>
 
 Building from source? See [CONTRIBUTING.md → Running locally](CONTRIBUTING.md#running-locally).
-
-## See it in action
-
-![Omnio home](docs/screenshots/home.jpg)
-*Home: a board of widgets you can drag, resize and rearrange: what you're in the middle of, a cover carousel, big numbers, something to pick from your backlog and more.*
-
-![Omnio library grid](docs/screenshots/library.jpg)
-*Library: cover-first browsing with status filters, search, sorting, grouping and bulk actions.*
-
-![Omnio detail page](docs/screenshots/detail.jpg)
-*Detail page: banner, cover, your stats at a glance and everything the metadata sources filled in.*
-
-![Omnio editor](docs/screenshots/editor.jpg)
-*Editor: tabs for every part of an item, a live preview of the card and the detail page, and one-click metadata from 14 sources.*
-
-![Omnio statistics](docs/screenshots/stats.jpg)
-*Statistics: time invested per library, status breakdown, completion activity and your top developers, publishers and platforms.*
 
 ## Why Omnio?
 
@@ -186,6 +180,14 @@ Building from source? See [CONTRIBUTING.md → Running locally](CONTRIBUTING.md#
 </td>
 </tr>
 </table>
+
+**Extras**
+
+- **Arcade** — score and 1cc tracker for shmups and arcade games, with chart sheets like the ones players share, Touhou boards ready to add, a legend, run conditions and the chart as an image
+- **Gacha** — pity per banner with the 50/50 and the spark, a roster with copies and duplicate levels, character pages with skills and stories, and the pull history of Genshin Impact and Honkai: Star Rail imported from the game's link. Presets for Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights and Endfield
+- **Achievements** — the full list from Steam with icons and rarity, your unlock dates from Steam and RetroAchievements, split by DLC
+- **Play time** — link a game to its executable and Omnio counts the time while it runs
+- **Android app** — phone screens built for touch, Wi-Fi sync with your PC record by record, and updates from each release
 
 ## Metadata sources
 

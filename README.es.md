@@ -18,23 +18,27 @@ Juegos · Música · Películas · Series · Anime · Donghua · Manga · Manhwa
 [![Tests](https://github.com/TonyMontania/Omnio/actions/workflows/test.yml/badge.svg)](https://github.com/TonyMontania/Omnio/actions/workflows/test.yml)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-c9a227)](LICENSE)
 
-![Plataformas: Windows · macOS · Linux](https://img.shields.io/badge/plataformas-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational)
+![Plataformas: Windows · macOS · Linux · Android](https://img.shields.io/badge/plataformas-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android-informational)
 ![Local](https://img.shields.io/badge/local-sin%20cuenta%20%C2%B7%20sin%20telemetría-success)
 [![Hecho con Tauri](https://img.shields.io/badge/hecho%20con-Tauri%202-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
 [![Estrellas en GitHub](https://img.shields.io/github/stars/TonyMontania/Omnio?style=social)](https://github.com/TonyMontania/Omnio/stargazers)
 
 </div>
 
+**Tu propio Letterboxd, Backloggd, MyAnimeList y Goodreads en una sola app: en tu computadora y sin cuenta.**
+
 - **12 bibliotecas, una sola app**: no más un sitio distinto para cada pasatiempo.
 - **Metadatos con un clic desde 14 fuentes**: portadas, descripciones, listas de temas, reparto, etiquetas.
+- **Pensada para coleccionistas**: logros de Steam y RetroAchievements, tabla de 1cc para juegos arcade y contador de pity para juegos gacha.
+- **En tu PC y en tu teléfono**: la app de Android se sincroniza con tu computadora por Wi-Fi.
 - **Tuyo y sin conexión**: sin cuentas, sin nube, sin telemetría. Tu biblioteca es una carpeta de archivos JSON que te pertenece.
 
 https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
 
 ## Contenido
 
-- [Instalación](#instalación)
 - [Cómo se ve](#cómo-se-ve)
+- [Instalación](#instalación)
 - [¿Por qué Omnio?](#por-qué-omnio)
 - [Funciones](#funciones)
 - [Fuentes de metadatos](#fuentes-de-metadatos)
@@ -44,6 +48,14 @@ https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
 - [Créditos](#créditos)
 - [Licencia](#licencia)
 
+## Cómo se ve
+
+<table>
+<tr><td colspan="2" valign="top"><img src="docs/screenshots/home.jpg" alt="Inicio de Omnio"><br><sub>Inicio: un tablero de widgets que puedes arrastrar, cambiar de tamaño y reordenar: lo que tienes en curso, un carrusel de portadas, números grandes, algo para elegir de tus pendientes y más.</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/library.jpg" alt="Biblioteca de Omnio"><br><sub>Biblioteca: navegación por portadas con filtros por estado, búsqueda, orden, agrupación y acciones en lote.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/detail.jpg" alt="Página de detalle de Omnio"><br><sub>Página de detalle: banner, portada, tus datos de un vistazo y todo lo que completaron las fuentes de metadatos.</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/editor.jpg" alt="Editor de Omnio"><br><sub>Editor: pestañas para cada parte del elemento, vista previa en vivo de la tarjeta y del detalle, y metadatos con un clic desde 14 fuentes.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/stats.jpg" alt="Estadísticas de Omnio"><br><sub>Estadísticas: tiempo invertido por biblioteca, distribución por estado, actividad de finalización y tus desarrolladores, distribuidoras y plataformas más frecuentes.</sub></td></tr>
+</table>
+
 ## Instalación
 
 | Sistema | La forma más rápida |
@@ -51,6 +63,7 @@ https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
 | **Windows** | [Instalador `-setup.exe`](https://github.com/TonyMontania/Omnio/releases/latest), o el `.zip` portable |
 | **macOS** | [`.dmg`](https://github.com/TonyMontania/Omnio/releases/latest): `aarch64` para Apple Silicon, `x64` para Intel |
 | **Linux** | [`.AppImage`](https://github.com/TonyMontania/Omnio/releases/latest), `.deb` o `.rpm` |
+| **Android** | [`.apk`](https://github.com/TonyMontania/Omnio/releases/latest): se actualiza sola con cada versión |
 
 Las versiones no están firmadas, así que Windows SmartScreen y macOS Gatekeeper muestran un aviso la primera vez que abres la app. Abajo están los detalles de cada paquete.
 
@@ -62,7 +75,6 @@ Las versiones no están firmadas, así que Windows SmartScreen y macOS Gatekeepe
 | **Instalador NSIS** | `Omnio_<version>_x64-setup.exe` | doble clic | Por usuario, sin permisos de administrador. La opción recomendada. |
 | **Instalador MSI** | `Omnio_<version>_x64_en-US.msi` | `msiexec /i Omnio_<version>_x64_en-US.msi /qb` | Para despliegues con directivas de grupo / SCCM / Intune. |
 | **ZIP portable** | `Omnio_<version>_windows-portable.zip` | descomprimir y ejecutar `omnio.exe` | Windows 10 21H2+ y todos los Windows 11 ya traen WebView2. En versiones más viejas instala una vez el [runtime Evergreen](https://developer.microsoft.com/microsoft-edge/webview2/); si no, `omnio.exe` se cierra enseguida sin abrir ninguna ventana. |
-| **winget** | — | `winget install TonyMontania.Omnio` | Instala la versión NSIS. Disponible cuando el manifiesto llegue a [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkgs). |
 
 Los datos se guardan en `%APPDATA%\com.omnio.app\` (la versión portable los guarda junto a `omnio.exe`).
 
@@ -97,30 +109,12 @@ Los datos se guardan en `~/Library/Application Support/com.omnio.app/`.
 | **AppImage** | `omnio_<version>_amd64.AppImage` | `chmod +x omnio_<version>_amd64.AppImage && ./omnio_<version>_amd64.AppImage` | Universal. Debian / Ubuntu 22.04+ necesitan `libfuse2` (`sudo apt install libfuse2`). ¿Sin FUSE? Ejecútalo con `./omnio_<version>_amd64.AppImage --appimage-extract-and-run`. |
 | **Paquete Debian** | `omnio_<version>_amd64.deb` | `sudo dpkg -i omnio_<version>_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS, elementary. |
 | **Paquete RPM** | `omnio-<version>-1.x86_64.rpm` | `sudo dnf install ./omnio-<version>-1.x86_64.rpm` | Fedora, RHEL, CentOS Stream, Rocky, Alma, openSUSE. |
-| **AUR** | — | `yay -S omnio-bin` (o tu ayudante de AUR) | Arch, Manjaro, EndeavourOS. Reempaqueta el `.deb` original. Próximamente. |
 
 Los datos se guardan en `~/.local/share/com.omnio.app/`.
 
 </details>
 
 ¿Quieres compilarla tú? Mira [CONTRIBUTING.md → Running locally](CONTRIBUTING.md#running-locally).
-
-## Cómo se ve
-
-![Inicio de Omnio](docs/screenshots/home.jpg)
-*Inicio: un tablero de widgets que puedes arrastrar, cambiar de tamaño y reordenar: lo que tienes en curso, un carrusel de portadas, números grandes, algo para elegir de tus pendientes y más.*
-
-![Biblioteca de Omnio](docs/screenshots/library.jpg)
-*Biblioteca: navegación por portadas con filtros por estado, búsqueda, orden, agrupación y acciones en lote.*
-
-![Página de detalle de Omnio](docs/screenshots/detail.jpg)
-*Página de detalle: banner, portada, tus datos de un vistazo y todo lo que completaron las fuentes de metadatos.*
-
-![Editor de Omnio](docs/screenshots/editor.jpg)
-*Editor: pestañas para cada parte del elemento, vista previa en vivo de la tarjeta y del detalle, y metadatos con un clic desde 14 fuentes.*
-
-![Estadísticas de Omnio](docs/screenshots/stats.jpg)
-*Estadísticas: tiempo invertido por biblioteca, distribución por estado, actividad de finalización y tus desarrolladores, distribuidoras y plataformas más frecuentes.*
 
 ## ¿Por qué Omnio?
 
@@ -186,6 +180,14 @@ Los datos se guardan en `~/.local/share/com.omnio.app/`.
 </td>
 </tr>
 </table>
+
+**Extras**
+
+- **Arcade**: registro de puntajes y 1cc para shmups y juegos arcade, con planillas como las que comparten los jugadores, tableros de Touhou listos para agregar, leyenda, condiciones de partida y la tabla como imagen
+- **Gacha**: pity por banner con el 50/50 y el spark, fichas con copias y nivel de duplicado, páginas de personaje con habilidades e historias, e importación del historial de tiradas de Genshin Impact y Honkai: Star Rail desde el enlace del juego. Perfiles listos para Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights y Endfield
+- **Logros**: la lista completa de Steam con íconos y rareza, tus fechas de desbloqueo desde Steam y RetroAchievements, separadas por DLC
+- **Tiempo de juego**: vincula un juego a su ejecutable y Omnio cuenta el tiempo mientras está abierto
+- **App de Android**: pantallas pensadas para el tacto, sincronización por Wi-Fi con tu PC registro por registro y actualizaciones con cada versión
 
 ## Fuentes de metadatos
 

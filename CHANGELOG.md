@@ -4,6 +4,53 @@ All notable changes to Omnio are documented here. Format loosely follows [Keep a
 
 Each `## v<version>` section is the body of that tag's [GitHub Release](https://github.com/TonyMontania/Omnio/releases). Only user-visible changes land here — new features, fixes and behavior changes you'll actually notice while using the app.
 
+## v0.6.0 — 2026-12-02
+
+### Added
+
+- **Omnio on Android.** The phone app has a bottom bar, a Libraries tab, a Home made of swipeable rows, full-screen editors with thumb-sized fields, settings as their own screens and bottom sheets for menus and dialogs. Android's back gesture closes what's on top before leaving. The app updates itself from each release.
+- **Sync between your PC and your phone over Wi-Fi.** Settings → Sync on the PC lets the phone find it on your network, checks a 6-digit code and merges both libraries record by record: the latest edit wins and a deletion wins over older edits. Images either side is missing are copied over. A fresh phone can bring the whole library over from the welcome screen.
+- **Gacha.** A new extra for gacha games, with presets for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights and Arknights: Endfield:
+  - A pity counter for every banner, with the 50/50 guarantee, the spark and banners whose pity restarts each run.
+  - A log of your top pulls and your 50/50 record.
+  - A roster of every character and weapon with its copies and duplicate level, filled in from your pulls.
+  - Portraits from each game's wiki, for the whole roster at once or as you log pulls.
+  - Character pages with the game's own element, class, weapon and faction, skills with their icons, what each duplicate unlocks (marked up to the level you have) and the character's stories. The roster can be filtered by element and class.
+  - Import your whole pull history in Genshin Impact and Honkai: Star Rail from the link the game opens.
+- **Achievements from Steam and RetroAchievements.** Import a game's full achievement list from Steam, with names in your language, icons and how rare each one is. With your Steam or RetroAchievements account linked in Settings → Data → Integrations, unlocks come in with their exact date and time. Achievements split into the base game and each DLC, and the game page shows them as a list, a grid of icons or compact lines. Hidden achievements stay covered until you unlock or tap them.
+- **Play time from a game's executable.** Link a game to its `.exe` and Omnio counts the time while it's running. Omnio never launches the game.
+- **Game editions and extra covers.** A game can have several editions, each with its own cover, keep extra covers besides the main one, and its DLC and expansions show with covers in a grid or a list.
+- **Choose which fields each library shows.** Hidden fields leave the editor and the detail page, and tabs left empty go away.
+- **Arcade, rebuilt.**
+  - The 1cc grid looks like the chart sheets players share, with a legend, switches for no-bomb, no-miss and other conditions, a choice of order and cells a game doesn't have.
+  - Touhou boards are ready to add.
+  - Cells take colours, and the chart can be saved as an image.
+  - Games get a cover, a banner and a cards view like Games, are grouped by franchise and open a details dialog.
+  - The sidebar counts Arcade games.
+- **Artist profiles from MusicBrainz, Wikidata and Wikipedia**, filled in with one click.
+- **Pick what to keep when fetched metadata differs.** Metadata sources show every field they bring, and you choose field by field before anything changes.
+- **EPs on a band's timeline.**
+- **Music discs.** The number of discs sits with the song list and splits songs by disc, digital releases included.
+
+### Changed
+
+- **One folder per item.** Each item's covers, DLC, editions, saves and other files live together in a folder named after it, in the interface language.
+- **Large libraries open much faster.** Cards are drawn a page at a time as you scroll; a library of 1,500 games opens about ten times faster.
+- **Editor tabs are named after what they hold:** Songs, Episodes, Chapters, Play & achievements and so on.
+- **Drag and drop takes any file on desktop**, archives and large saves included, and the Add buttons for saves and screenshots open the system file picker.
+- **Checkboxes, switches and every button follow the app's theme.**
+- **Line icons** replace the remaining text symbols in menus, settings and playlists.
+
+### Fixed
+
+- Long libraries stopped loading partway through when scrolling down.
+- Hidden fields counted as incomplete in the missing-fields check.
+- Arcade logos saved from SteamGridDB didn't show in the tables.
+- Phone sync copied images back into old folders.
+- Metadata errors now show the site's exact answer.
+- Filling a song list with the main artist replaced the artists already there.
+- DLC covers in the grid lost their shape.
+
 ## v0.5.8 — 2026-10-27
 
 ### Added
