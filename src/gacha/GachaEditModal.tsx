@@ -39,7 +39,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const add = () => setBanners((list) => [...list, { id: crypto.randomUUID(), name: t('New banner'), hardPity: 90, topRarity: 5, guarantee: true, minorPity: 10 }])
   const save = () => {
     const ids = new Set(banners.map((b) => b.id))
-    onSave({ title: title.trim() || game.title, color, cover, wiki: parseWiki(wiki) || undefined, banners, dupeNames: { character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
+    onSave({ title: title.trim() || game.title, color, cover, wiki: parseWiki(wiki) || undefined, banners, dupeNames: { ...dupes, character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
     onClose()
   }
 
@@ -111,6 +111,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
                   <select value={bannerGives(b)} onChange={(e) => patch(b.id, { gives: e.target.value as GachaUnitKind })} aria-label={t('Gives')}>
                     <option value="character">{t('Characters')}</option>
                     <option value="weapon">{t('Weapons')}</option>
+                    {(game.preset === 'zzz' || bannerGives(b) === 'bangboo') && <option value="bangboo">{t('Bangboo')}</option>}
                   </select>
                   <input type="number" min={1} value={b.spark ?? ''} onChange={(e) => patch(b.id, { spark: num(e.target.value) })} placeholder="—" aria-label={t('Spark')} />
                   <input type="checkbox" checked={b.pityCarries === false} onChange={(e) => patch(b.id, { pityCarries: e.target.checked ? false : undefined })} aria-label={t('Per run')} title={t('Each new run of the banner starts the pity from zero')} />

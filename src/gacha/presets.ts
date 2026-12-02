@@ -1,7 +1,7 @@
 // Banner rules of well-known gacha games, to start a game with. They're
 // the commonly cited numbers; every value stays editable per game.
 
-import type { GachaBanner, GachaGame } from '../types/gacha'
+import type { DupeNames, GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
 
 type BannerSpec = Omit<GachaBanner, 'id'>
 
@@ -10,7 +10,7 @@ export interface GachaPreset {
   title: string
   color: string
   banners: BannerSpec[]
-  dupeNames: { character: string; weapon: string }
+  dupeNames: DupeNames
   /** Its wiki: a Fandom subdomain or a wiki.gg host. */
   wiki: string
   dupeScale?: GachaGame['dupeScale']
@@ -21,7 +21,7 @@ export interface GachaPreset {
 const six = (name: string, hardPity: number, softPity: number | undefined, extra: Partial<BannerSpec> = {}): BannerSpec =>
   ({ name, hardPity, softPity, topRarity: 6, guarantee: false, gives: 'character', ...extra })
 
-const five = (name: string, hardPity: number, softPity: number | undefined, guarantee: boolean, gives: 'character' | 'weapon' = 'character'): BannerSpec =>
+const five = (name: string, hardPity: number, softPity: number | undefined, guarantee: boolean, gives: GachaUnitKind = 'character'): BannerSpec =>
   ({ name, hardPity, softPity, topRarity: 5, guarantee, minorPity: 10, gives })
 
 export const GACHA_PRESETS: GachaPreset[] = [
@@ -46,11 +46,12 @@ export const GACHA_PRESETS: GachaPreset[] = [
   },
   {
     id: 'zzz', title: 'Zenless Zone Zero', color: '#e0b43a', dupeTitle: 'Mindscape Cinema',
-    dupeNames: { character: 'M', weapon: 'P' }, wiki: 'zenless-zone-zero',
+    dupeNames: { character: 'M', weapon: 'P', bangboo: 'R' }, wiki: 'zenless-zone-zero',
     banners: [
       { ...five('Exclusive channel', 90, 74, true), sourceType: '2' },
       { ...five('W-Engine channel', 80, 64, true, 'weapon'), sourceType: '3' },
       { ...five('Standard', 90, 74, false), sourceType: '1' },
+      { ...five('Bangboo channel', 80, undefined, false, 'bangboo'), sourceType: '5' },
     ],
   },
   {

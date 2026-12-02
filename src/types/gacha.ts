@@ -32,9 +32,13 @@ export interface GachaBanner {
   pityCarries?: boolean
 }
 
-export type GachaUnitKind = 'character' | 'weapon'
+/** Bangboo are Zenless Zone Zero's companions, with a channel of their own. */
+export type GachaUnitKind = 'character' | 'weapon' | 'bangboo'
 
 export interface DupeRange { from: number; max: number }
+/** Bangboo, where a game has them, count like weapons unless set. */
+export interface DupeNames { character: string; weapon: string; bangboo?: string }
+export interface DupeScale { character: DupeRange; weapon: DupeRange; bangboo?: DupeRange }
 
 /**
  * A character or weapon on the roster. Copies come from the pulls
@@ -100,11 +104,45 @@ export interface GachaGame {
    * How the game names duplicate levels: characters start at 0 (C0–C6),
    * weapons at 1 (R1–R5).
    */
-  dupeNames?: { character: string; weapon: string }
+  dupeNames?: DupeNames
   /** First and last duplicate level (C0–C6 is 0 to 6, Arknights' P1–P6 is 1 to 6). */
-  dupeScale?: { character: DupeRange; weapon: DupeRange }
+  dupeScale?: DupeScale
+  /** What the player has to pull with, for the planner. */
+  plan?: GachaPlan
+  /** Banners and events: from the game's calendar, plus ones added by hand. */
+  events?: GachaEvent[]
+  /** When the calendar was last fetched. */
+  eventsFetchedAt?: number
   createdAt: number
   updatedAt?: number
+}
+
+export interface GachaPlan {
+  /** Premium currency on hand (Primogems, Stellar Jade…). */
+  currency: number
+  /** Pull tickets on hand (Fates, Passes…). */
+  tickets: number
+  /** Currency one pull costs. */
+  perPull: number
+  /** Currency earned a day, on average. */
+  daily: number
+  /** YYYY-MM-DD to count the income up to. */
+  until?: string
+}
+
+export interface GachaEvent {
+  id: string
+  title: string
+  kind: 'banner' | 'event' | 'challenge'
+  /** Epoch milliseconds. */
+  startAt?: number
+  endAt?: number
+  /** Featured top-rarity names, for banners. */
+  featured?: string[]
+  /** Remote image the calendar offers. */
+  image?: string
+  /** Added by hand, so a calendar refresh keeps it. */
+  manual?: boolean
 }
 
 export interface GachaInfoAttr {

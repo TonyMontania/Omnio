@@ -1,16 +1,19 @@
 // Extras → Gacha: pity tracking for gacha games. The top bar lists the
-// games as chips; the page shows the chosen game's banners with their
-// pity, the top pulls so far and the full log, where any entry can be
-// removed to fix a mistake.
+// games as chips; the page opens with the game's header (its art, colour
+// and a few totals), then four tabs: the banners with their pity, the
+// top pulls so far and the full log; the roster; the pull planner; and
+// the calendar of banners and events.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { PluginPageMeta } from '../plugins/registry'
 import type { GachaGame, GachaPull } from '../types/gacha'
-import { DownloadIcon, GachaIcon, PencilIcon, TrashIcon, XIcon } from '../icons'
+import { CalendarIcon, DownloadIcon, GachaIcon, GridIcon, PencilIcon, StarIcon, TrashIcon, XIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import GachaBannerCard from './GachaBannerCard'
 import GachaEditModal from './GachaEditModal'
 import GachaRoster from './GachaRoster'
+import GachaPlanner from './GachaPlanner'
+import GachaCalendar from './GachaCalendar'
 import { buildRoster, unitKey } from './roster'
 import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
 import GachaImportModal from './GachaImportModal'
@@ -30,7 +33,9 @@ interface Props {
 
 const SELECTED_KEY = 'omnio.gachaGame'
 const TAB_KEY = 'omnio.gachaTab'
-type Tab = 'banners' | 'roster'
+type Tab = 'banners' | 'roster' | 'planner' | 'calendar'
+const TABS: Tab[] = ['banners', 'roster', 'planner', 'calendar']
+const TOPS_SHOWN = 12
 
 function NewGameModal({ onCreate, onClose }: { onCreate: (g: GachaGame) => void; onClose: () => void }) {
   const [preset, setPreset] = useState<string | null>(GACHA_PRESETS[0].id)
@@ -45,7 +50,7 @@ function NewGameModal({ onCreate, onClose }: { onCreate: (g: GachaGame) => void;
         <div className="modal-body arcade-new-form">
           <div className="gacha-presets">
             {GACHA_PRESETS.map((p) => (
-              <button key={p.id} type="button" className={preset === p.id ? 'gacha-preset on' : 'gacha-preset'} onClick={() => setPreset(p.id)}>
+              <button key={p.id} type="button" className={preset === p.id ? 'gacha-preset on' : 'gacha-preset'} style={{ ['--game' as string]: p.color }} onClick={() => setPreset(p.id)}>
                 <span className="gacha-dot" style={{ background: p.color }} />
                 <strong>{p.title}</strong>
                 <small>{p.banners.map((b) => t(b.name)).join(' · ')}</small>
@@ -89,7 +94,8 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const [editOpen, setEditOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [showLog, setShowLog] = useState(false)
-  const [tab, setTab] = useState<Tab>(() => { try { return localStorage.getItem(TAB_KEY) === 'roster' ? 'roster' : 'banners' } catch { return 'banners' } })
+  const [allTops, setAllTops] = useState(false)
+  const [tab, setTab] = useState<Tab>(() => { try { const v = localStorage.getItem(TAB_KEY) as Tab; return TABS.includes(v) ? v : 'banners' } catch { return 'banners' } })
   const chooseTab = (v: Tab) => { setTab(v); try { localStorage.setItem(TAB_KEY, v) } catch { /* not remembered */ } }
   const game = games.find((g) => g.id === selectedId) ?? games[0] ?? null
   const choose = (id: string) => {
@@ -112,8 +118,9 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   }, [games, game?.id, setPageMeta])
 
   const states = useMemo(() => (game ? game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })) : []), [game])
+  const roster = useMemo(() => (game ? buildRoster(game) : []), [game])
   // Suggested when logging a pull: everything on the roster.
-  const names = useMemo(() => (game ? buildRoster(game).map((e) => e.name).sort((a, b) => a.localeCompare(b)) : []), [game])
+  const names = useMemo(() => roster.map((e) => e.name).sort((a, b) => a.localeCompare(b)), [roster])
   const bannerName = (id: string) => t(game?.banners.find((b) => b.id === id)?.name ?? '?')
   const topOf = (id: string) => game?.banners.find((b) => b.id === id)?.topRarity ?? 5
 
@@ -164,83 +171,116 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
     }
     return { won, total }
   })()
+  const totalPulls = states.reduce((n, s) => n + s.state.total, 0)
+  const avgTop = tops.length > 0 ? Math.round(tops.reduce((n, x) => n + x.at, 0) / tops.length) : undefined
+  const portraitOf = new Map(roster.map((e) => [e.key, e.unit?.portrait ? assetSrc(e.unit.portrait) : e.unit?.info?.portrait ? assetSrc(e.unit.info.portrait) : undefined]))
+  const shownTops = allTops ? tops : tops.slice(0, TOPS_SHOWN)
+  const presetTitle = GACHA_PRESETS.find((p) => p.id === game.preset)?.title
+  const tabLabel: Record<Tab, string> = { banners: t('Banners'), roster: t('Roster'), planner: t('Planner'), calendar: t('Calendar') }
+  const tabIcon: Record<Tab, ReactNode> = { banners: <GachaIcon />, roster: <GridIcon size={15} />, planner: <StarIcon size={15} />, calendar: <CalendarIcon size={15} /> }
 
   return (
-    <div className="content-scroll gacha-view">
-      <header className="gacha-head">
-        {game.cover
-          ? <img className="gacha-head-cover" src={assetSrc(game.cover)} alt="" />
-          : <span className="gacha-dot big" style={{ background: game.color ?? 'var(--accent)' }} />}
-        <h2>{game.title}</h2>
-        <div className="seg gacha-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'banners'} className={tab === 'banners' ? 'on' : ''} onClick={() => chooseTab('banners')}>{t('Banners')}</button>
-          <button type="button" role="tab" aria-selected={tab === 'roster'} className={tab === 'roster' ? 'on' : ''} onClick={() => chooseTab('roster')}>{t('Roster')}</button>
+    <div className="content-scroll gacha-view" style={{ ['--game' as string]: game.color ?? 'var(--accent)' }}>
+      <header className="gacha-hero">
+        {game.cover && <img className="gacha-hero-bg" src={assetSrc(game.cover)} alt="" aria-hidden />}
+        <div className="gacha-hero-main">
+          {game.cover
+            ? <img className="gacha-hero-cover" src={assetSrc(game.cover)} alt="" />
+            : <span className="gacha-hero-mono" aria-hidden>{game.title.slice(0, 1).toUpperCase()}</span>}
+          <div className="gacha-hero-text">
+            {presetTitle && presetTitle !== game.title && <span className="gacha-hero-kicker">{presetTitle}</span>}
+            <h2>{game.title}</h2>
+            <div className="gacha-hero-stats">
+              <span className="gacha-stat"><strong>{totalPulls}</strong><span>{t('pulls')}</span></span>
+              <span className="gacha-stat"><strong>{tops.length}</strong><span>{t('top pulls')}</span></span>
+              {avgTop != null && <span className="gacha-stat"><strong>{avgTop}</strong><span>{t('average pity')}</span></span>}
+              {fifty.total > 0 && <span className="gacha-stat"><strong>{fifty.won}/{fifty.total}</strong><span>{t('50/50 won')}</span></span>}
+              <span className="gacha-stat"><strong>{roster.length}</strong><span>{t('on the roster')}</span></span>
+            </div>
+          </div>
+          <div className="gacha-head-actions">
+            {HISTORY_SOURCES[game.preset ?? ''] && (
+              <button type="button" className="secondary-btn compact" onClick={() => setImportOpen(true)}><DownloadIcon size={13} />{t('Import history')}</button>
+            )}
+            <button type="button" className="secondary-btn compact" onClick={() => setEditOpen(true)}><PencilIcon size={13} />{t('Edit game')}</button>
+            <button type="button" className="icon-btn" aria-label={t('Delete game')} title={t('Delete game')} onClick={() => {
+              if (window.confirm(t('Delete "{title}" and everything logged in it?', { title: game.title }))) onDelete(game.id)
+            }}><TrashIcon /></button>
+          </div>
         </div>
-        <div className="gacha-head-actions">
-          {HISTORY_SOURCES[game.preset ?? ''] && (
-            <button type="button" className="secondary-btn compact" onClick={() => setImportOpen(true)}><DownloadIcon size={13} />{t('Import history')}</button>
-          )}
-          <button type="button" className="secondary-btn compact" onClick={() => setEditOpen(true)}><PencilIcon size={13} />{t('Edit game')}</button>
-          <button type="button" className="icon-btn" aria-label={t('Delete game')} title={t('Delete game')} onClick={() => {
-            if (window.confirm(t('Delete "{title}" and everything logged in it?', { title: game.title }))) onDelete(game.id)
-          }}><TrashIcon /></button>
-        </div>
+        <nav className="gacha-hero-tabs" role="tablist">
+          {TABS.map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => chooseTab(k)}>
+              {tabIcon[k]}{tabLabel[k]}
+            </button>
+          ))}
+        </nav>
       </header>
 
       {tab === 'roster' && <GachaRoster game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
+      {tab === 'planner' && <GachaPlanner game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
+      {tab === 'calendar' && <GachaCalendar game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
       {tab === 'banners' && (
         <>
-      <div className="gacha-banners">
-        {states.map(({ banner, state }) => (
-          <GachaBannerCard key={banner.id} banner={banner} state={state} names={names} onLog={(p) => log(banner.id, p)} />
-        ))}
-      </div>
-
-      <section className="gacha-section">
-        <div className="gacha-section-head">
-          <h3 className="arcade-block-title">{t('Top pulls')}<span className="arcade-block-count">{tops.length}</span></h3>
-          {fifty.total > 0 && <span className="gacha-chip muted">{t('50/50: won {won} of {total}', fifty)}</span>}
-        </div>
-        {tops.length === 0 ? (
-          <p className="hint">{t('Your top pulls show up here with the pity they came at.')}</p>
-        ) : (
-          <table className="gacha-table">
-            <thead>
-              <tr><th>{t('Date')}</th><th>{t('Banner')}</th><th>{t('Name')}</th><th>{t('Pity')}</th><th>{t('50/50')}</th></tr>
-            </thead>
-            <tbody>
-              {tops.map(({ pull, at, banner }) => (
-                <tr key={pull.id}>
-                  <td>{new Date(pull.date + 'T00:00').toLocaleDateString(locale())}</td>
-                  <td>{t(banner.name)}</td>
-                  <td>{pull.name || '—'}</td>
-                  <td><span className={banner.softPity && at < banner.softPity ? 'gacha-pity-tag early' : 'gacha-pity-tag'}>{at}</span></td>
-                  <td>{banner.guarantee ? (pull.lostFiftyFifty ? t('Lost') : t('Won')) : '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
-
-      <section className="gacha-section">
-        <button type="button" className="gacha-link" onClick={() => setShowLog((v) => !v)}>
-          {showLog ? t('Hide the full log') : t('Show the full log ({n})', { n: entries.length })}
-        </button>
-        {showLog && (
-          <ul className="gacha-log">
-            {entries.map((p) => (
-              <li key={p.id}>
-                <span className="gacha-log-date">{new Date(p.date + 'T00:00').toLocaleDateString(locale())}</span>
-                <span className="gacha-log-banner">{bannerName(p.bannerId)}</span>
-                <span className={p.rarity >= topOf(p.bannerId) ? 'gacha-log-what top' : 'gacha-log-what'}>{describe(p, topOf(p.bannerId))}</span>
-                <button type="button" className="icon-btn" aria-label={t('Remove')} title={t('Remove')} onClick={() => removePull(p.id)}><XIcon size={13} /></button>
-              </li>
+          <div className="gacha-banners">
+            {states.map(({ banner, state }) => (
+              <GachaBannerCard key={banner.id} banner={banner} state={state} names={names} onLog={(p) => log(banner.id, p)} />
             ))}
-          </ul>
-        )}
-      </section>
+          </div>
 
+          <section className="gacha-section">
+            <div className="gacha-section-head">
+              <h3 className="arcade-block-title">{t('Top pulls')}<span className="arcade-block-count">{tops.length}</span></h3>
+            </div>
+            {tops.length === 0 ? (
+              <p className="hint">{t('Your top pulls show up here with the pity they came at.')}</p>
+            ) : (
+              <>
+                <div className="gacha-tops">
+                  {shownTops.map(({ pull, at, banner }) => {
+                    const img = pull.name ? portraitOf.get(unitKey(pull.name)) : undefined
+                    const early = banner.softPity != null && at < banner.softPity
+                    return (
+                      <div key={pull.id} className={`gacha-top r${Math.min(pull.rarity, 6)}`}>
+                        <span className="gacha-unit-avatar" aria-hidden>{img ? <img src={img} alt="" /> : (pull.name || '?').slice(0, 2).toUpperCase()}</span>
+                        <span className="gacha-top-text">
+                          <strong title={pull.name}>{pull.name || t('Unnamed')}</strong>
+                          <small>{t(banner.name)} · {new Date(pull.date + 'T00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}</small>
+                        </span>
+                        <span className="gacha-top-tags">
+                          <span className={early ? 'gacha-pity-tag early' : 'gacha-pity-tag'} title={t('Pity')}>{at}</span>
+                          {banner.guarantee && <span className={pull.lostFiftyFifty ? 'gacha-top-fifty lost' : 'gacha-top-fifty'}>{pull.lostFiftyFifty ? t('Lost') : t('Won')}</span>}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+                {tops.length > TOPS_SHOWN && (
+                  <button type="button" className="gacha-link" onClick={() => setAllTops((v) => !v)}>
+                    {allTops ? t('Show fewer') : t('Show all {n}', { n: tops.length })}
+                  </button>
+                )}
+              </>
+            )}
+          </section>
+
+          <section className="gacha-section">
+            <button type="button" className="gacha-link" onClick={() => setShowLog((v) => !v)}>
+              {showLog ? t('Hide the full log') : t('Show the full log ({n})', { n: entries.length })}
+            </button>
+            {showLog && (
+              <ul className="gacha-log">
+                {entries.map((p) => (
+                  <li key={p.id}>
+                    <span className="gacha-log-date">{new Date(p.date + 'T00:00').toLocaleDateString(locale())}</span>
+                    <span className="gacha-log-banner">{bannerName(p.bannerId)}</span>
+                    <span className={p.rarity >= topOf(p.bannerId) ? 'gacha-log-what top' : 'gacha-log-what'}>{describe(p, topOf(p.bannerId))}</span>
+                    <button type="button" className="icon-btn" aria-label={t('Remove')} title={t('Remove')} onClick={() => removePull(p.id)}><XIcon size={13} /></button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </>
       )}
 

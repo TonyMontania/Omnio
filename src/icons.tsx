@@ -180,9 +180,9 @@ export function InsightsIcon() {
   )
 }
 
-export function CalendarIcon() {
+export function CalendarIcon({ size = 16 }: { size?: number } = {}) {
   return (
-    <Icon>
+    <Icon size={size}>
       <rect x="3" y="5" width="18" height="16" rx="2" />
       <path d="M3 9h18M8 3v4M16 3v4" />
     </Icon>

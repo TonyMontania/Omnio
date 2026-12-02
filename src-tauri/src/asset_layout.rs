@@ -75,6 +75,7 @@ pub fn kind_folder(kind: &str, lang: Lang) -> &'static str {
         "saves" => ("Saves", "Partidas guardadas"),
         "achievements" => ("Achievements", "Logros"),
         "portrait" => ("Portraits", "Retratos"),
+        "skills" => ("Skills", "Habilidades"),
         _ => ("Other", "Otros"),
     };
     if lang == Lang::Es { es } else { en }

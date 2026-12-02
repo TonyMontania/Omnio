@@ -1,5 +1,5 @@
-// One banner of a gacha game: the pity count against hard pity, with
-// the soft pity mark, the 50/50 state, the pity for the rarity below,
+// One banner of a gacha game: the pity as a ring filling toward hard
+// pity, with the soft pity mark, the 50/50 state, the pity for the rarity below,
 // and the ways to log pulls: plain pulls (1, 10 or any number), a top
 // or second-tier pull, or a starting point for pulls made before.
 
@@ -18,6 +18,31 @@ interface Props {
 }
 
 const today = () => new Date().toISOString().slice(0, 10)
+
+/** The pity as a ring filling toward hard pity, with a tick where soft pity starts. */
+function PityRing({ pity, hard, soft }: { pity: number; hard: number; soft?: number }) {
+  const r = 44
+  const c = 2 * Math.PI * r
+  const part = Math.min(1, pity / Math.max(1, hard))
+  const tick = soft != null ? (soft / hard) * 360 : null
+  return (
+    <div className="gacha-ring" role="progressbar" aria-valuemin={0} aria-valuemax={hard} aria-valuenow={pity}>
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <circle className="gacha-ring-track" cx="50" cy="50" r={r} />
+        {pity > 0 && <circle className="gacha-ring-fill" cx="50" cy="50" r={r} strokeDasharray={`${c * part} ${c}`} transform="rotate(-90 50 50)" />}
+        {tick != null && (
+          <line className="gacha-ring-soft" x1="50" y1="0.5" x2="50" y2="11.5" transform={`rotate(${tick} 50 50)`}>
+            <title>{t('Soft pity from pull {n}', { n: soft! })}</title>
+          </line>
+        )}
+      </svg>
+      <span className="gacha-ring-text">
+        <strong>{pity}</strong>
+        <small>/ {hard}</small>
+      </span>
+    </div>
+  )
+}
 type Form = null | 'top' | 'minor' | 'count' | 'baseline'
 
 export default function GachaBannerCard({ banner, state, names, onLog }: Props) {
@@ -49,7 +74,6 @@ export default function GachaBannerCard({ banner, state, names, onLog }: Props) 
 
   const soft = banner.softPity && banner.softPity < banner.hardPity ? banner.softPity : undefined
   const inSoft = soft != null && state.pity >= soft
-  const fill = Math.min(100, (state.pity / banner.hardPity) * 100)
   const avg = averagePity(state)
   const spark = sparkLeft(banner, state)
   // Banners that restart per run (a spark, or pity that doesn't carry) get a button for it.
@@ -61,35 +85,30 @@ export default function GachaBannerCard({ banner, state, names, onLog }: Props) 
 
   return (
     <article className={`gacha-banner${inSoft ? ' in-soft' : ''}`}>
-      <header className="gacha-banner-head">
-        <h3>{t(banner.name)}</h3>
-        <span className="gacha-banner-total">{plural(state.total, '{n} pull', '{n} pulls')}</span>
-      </header>
-
-      <div className="gacha-pity">
-        <span className="gacha-pity-n">{state.pity}</span>
-        <span className="gacha-pity-of">/ {banner.hardPity}</span>
-        <span className="gacha-pity-left">{t('{n} to guaranteed {top}', { n: pullsLeft(banner, state), top })}</span>
-      </div>
-      <div className="gacha-bar" role="progressbar" aria-valuemin={0} aria-valuemax={banner.hardPity} aria-valuenow={state.pity}>
-        <span className="gacha-bar-fill" style={{ width: `${fill}%` }} />
-        {soft != null && <span className="gacha-bar-soft" style={{ left: `${(soft / banner.hardPity) * 100}%` }} title={t('Soft pity from pull {n}', { n: soft })} />}
-      </div>
-
-      <div className="gacha-facts">
-        {banner.guarantee && (
-          <span className={state.guaranteed ? 'gacha-chip on' : 'gacha-chip'}>
-            {state.guaranteed ? t('Next {top} is the featured one', { top }) : t('Next {top}: 50/50', { top })}
-          </span>
-        )}
-        {inSoft && <span className="gacha-chip soft">{t('Soft pity')}</span>}
-        {spark != null && (
-          <span className={spark === 0 ? 'gacha-chip on' : 'gacha-chip'} title={t('Pulls on this run of the banner: {n}', { n: state.sinceStart })}>
-            {spark === 0 ? t('Featured one is yours') : t('{n} to the featured guarantee', { n: spark })}
-          </span>
-        )}
-        {minorLeft != null && <span className="gacha-chip muted">{t('{minor} within {n}', { minor, n: minorLeft })}</span>}
-        {avg != null && <span className="gacha-chip muted">{t('Average {top} at {n}', { top, n: avg })}</span>}
+      <div className="gacha-banner-main">
+        <PityRing pity={state.pity} hard={banner.hardPity} soft={soft} />
+        <div className="gacha-banner-side">
+          <header className="gacha-banner-head">
+            <h3>{t(banner.name)}</h3>
+            <span className="gacha-banner-total">{plural(state.total, '{n} pull', '{n} pulls')}</span>
+          </header>
+          <span className="gacha-pity-left">{t('{n} to guaranteed {top}', { n: pullsLeft(banner, state), top })}</span>
+          <div className="gacha-facts">
+            {banner.guarantee && (
+              <span className={state.guaranteed ? 'gacha-chip on' : 'gacha-chip'}>
+                {state.guaranteed ? t('Next {top} is the featured one', { top }) : t('Next {top}: 50/50', { top })}
+              </span>
+            )}
+            {inSoft && <span className="gacha-chip soft">{t('Soft pity')}</span>}
+            {spark != null && (
+              <span className={spark === 0 ? 'gacha-chip on' : 'gacha-chip'} title={t('Pulls on this run of the banner: {n}', { n: state.sinceStart })}>
+                {spark === 0 ? t('Featured one is yours') : t('{n} to the featured guarantee', { n: spark })}
+              </span>
+            )}
+            {minorLeft != null && <span className="gacha-chip muted">{t('{minor} within {n}', { minor, n: minorLeft })}</span>}
+            {avg != null && <span className="gacha-chip muted">{t('Average {top} at {n}', { top, n: avg })}</span>}
+          </div>
+        </div>
       </div>
 
       <div className="gacha-actions">

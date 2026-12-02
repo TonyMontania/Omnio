@@ -544,7 +544,8 @@ async fn rename_arcade_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: 
 }
 
 // Gacha/<game>/Portadas for the game's image, Gacha/<game>/Retratos for
-// each character or weapon's portrait, named after it.
+// each character or weapon's portrait, named after it, and
+// Gacha/<game>/Habilidades for the skill and duplicate icons of its page.
 async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
     let title = sanitize_asset_name(g.get("title").and_then(|v| v.as_str()).unwrap_or(""));
     if title.is_empty() {
@@ -561,6 +562,19 @@ async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &
                 continue;
             }
             place_scalar(obj, "portrait", dir.clone(), &format!("{name} portrait"), rewrites).await;
+            let Some(info) = obj.get_mut("info").and_then(|v| v.as_object_mut()) else { continue };
+            place_scalar(info, "portrait", dir.clone(), &format!("{name} art"), rewrites).await;
+            let skills = owner.dir("skills");
+            for list in ["skills", "dupes"] {
+                let Some(entries) = info.get_mut(list).and_then(|v| v.as_array_mut()) else { continue };
+                for e in entries {
+                    let Some(e) = e.as_object_mut() else { continue };
+                    let what = sanitize_asset_name(e.get("name").and_then(|v| v.as_str()).unwrap_or(""));
+                    if !what.is_empty() {
+                        place_scalar(e, "icon", skills.clone(), &format!("{name} - {what}"), rewrites).await;
+                    }
+                }
+            }
         }
     }
 }

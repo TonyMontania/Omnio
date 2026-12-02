@@ -4,6 +4,7 @@
 // (copies got another way, the right kind or rarity, notes).
 
 import type { DupeRange, GachaBanner, GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
+import { t } from '../i18n'
 
 export interface RosterEntry {
   /** Lower-case name, the entry's identity. */
@@ -22,10 +23,17 @@ export interface RosterEntry {
 export const unitKey = (name: string) => name.trim().toLowerCase()
 
 /** Characters top out at 6 duplicate levels (C6), weapons at 5 (R5). */
-export const MAX_LEVEL: Record<GachaUnitKind, number> = { character: 6, weapon: 5 }
+export const MAX_LEVEL: Record<GachaUnitKind, number> = { character: 6, weapon: 5, bangboo: 5 }
 
 export function dupeScaleOf(game: GachaGame): Record<GachaUnitKind, DupeRange> {
-  return game.dupeScale ?? { character: { from: 0, max: MAX_LEVEL.character }, weapon: { from: 1, max: MAX_LEVEL.weapon } }
+  const s = game.dupeScale ?? { character: { from: 0, max: MAX_LEVEL.character }, weapon: { from: 1, max: MAX_LEVEL.weapon } }
+  return { character: s.character, weapon: s.weapon, bangboo: s.bangboo ?? s.weapon }
+}
+
+/** The prefix of each kind's duplicate levels (C, R…). */
+export function dupeNamesOf(game: GachaGame): Record<GachaUnitKind, string> {
+  const n = game.dupeNames ?? { character: 'C', weapon: 'R' }
+  return { character: n.character, weapon: n.weapon, bangboo: n.bangboo ?? n.weapon }
 }
 
 const WEAPON_WORDS = /weapon|light cone|w-engine|arma|cono/i
@@ -33,8 +41,16 @@ const WEAPON_WORDS = /weapon|light cone|w-engine|arma|cono/i
 /** What a banner's pulls are: as set on the banner, else guessed from its name. */
 export function bannerGives(banner: GachaBanner | undefined): GachaUnitKind {
   if (banner?.gives) return banner.gives
+  if (banner && /bangboo/i.test(banner.name)) return 'bangboo'
   return banner && WEAPON_WORDS.test(banner.name) ? 'weapon' : 'character'
 }
+
+/** "Character", "Weapon", "Bangboo", translated. */
+export const kindLabel = (kind: GachaUnitKind) => t(kind === 'weapon' ? 'Weapon' : kind === 'bangboo' ? 'Bangboo' : 'Character')
+export const kindsLabel = (kind: GachaUnitKind) => t(kind === 'weapon' ? 'Weapons' : kind === 'bangboo' ? 'Bangboo' : 'Characters')
+
+/** Whether the game has Bangboo: a banner that gives them, or one on the roster. */
+export const hasBangboo = (game: GachaGame) => game.preset === 'zzz' || game.banners.some((b) => bannerGives(b) === 'bangboo') || (game.units ?? []).some((u) => u.kind === 'bangboo')
 
 export function buildRoster(game: GachaGame): RosterEntry[] {
   const byKey = new Map<string, RosterEntry>()
@@ -69,7 +85,7 @@ export interface DupeLevel {
 
 export function dupeLevel(game: GachaGame, e: RosterEntry): DupeLevel {
   if (e.copies <= 0) return { label: '', extra: 0, maxed: false }
-  const names = game.dupeNames ?? { character: 'C', weapon: 'R' }
+  const names = dupeNamesOf(game)
   // By default characters count from 0 (the first copy is C0) up to 6,
   // weapons from 1 (R1) up to 5; games can set their own range.
   const scale = dupeScaleOf(game)[e.kind]

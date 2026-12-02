@@ -568,7 +568,8 @@ mod tests {
 // `arknights_operator` downloads them once a week and answers one
 // operator at a time.
 
-const INFO_HOSTS: &[&str] = &["gi.yatta.moe", "sr.yatta.moe", "api.encore.moe", "api-v2.encore.moe"];
+// api.ennead.cc: the current banners and events of the HoYoverse games.
+const INFO_HOSTS: &[&str] = &["gi.yatta.moe", "sr.yatta.moe", "api.encore.moe", "api-v2.encore.moe", "api.ennead.cc"];
 const INFO_UA: &str = concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)");
 
 fn host_allowed(url: &str) -> bool {

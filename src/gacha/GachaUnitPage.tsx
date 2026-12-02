@@ -1,14 +1,16 @@
-// A roster entry's page: portrait, duplicate level and copies, the
-// game's own attributes (element, class, weapon, faction…), then tabs
-// for skills, what each duplicate unlocks (marked up to the level you
-// have) and the character's stories. Data comes from the game's files
-// (unitInfo.ts) and is kept with the entry.
+// A roster entry's page: a header with its art, duplicate level and
+// copies and the game's own attributes (element, class, weapon,
+// faction…), then tabs for skills, what each duplicate or refinement
+// level unlocks (marked up to the level you have) and its stories. Data
+// comes from the game's files (unitInfo.ts) and is kept with the entry,
+// its images saved locally.
 
 import { useState } from 'react'
 import type { GachaGame, GachaUnitInfo } from '../types/gacha'
 import type { RosterEntry } from './roster'
-import { dupeLevel, dupeScaleOf } from './roster'
+import { dupeLevel, dupeNamesOf, dupeScaleOf, kindLabel } from './roster'
 import { GACHA_PRESETS } from './presets'
+import { hasUnitInfo } from './unitInfo'
 import { assetSrc } from '../types'
 import { locale, plural, t } from '../i18n'
 
@@ -28,7 +30,8 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onC
   const lv = dupeLevel(game, entry)
   const scale = dupeScaleOf(game)[entry.kind]
   const current = entry.copies > 0 ? Math.min(entry.copies - 1 + scale.from, scale.max) : -1
-  const dupeTitle = GACHA_PRESETS.find((p) => p.id === game.preset)?.dupeTitle ?? 'Duplicates'
+  const dupeTitle = entry.kind === 'character' ? GACHA_PRESETS.find((p) => p.id === game.preset)?.dupeTitle ?? 'Duplicates' : 'Refinements'
+  const canLoad = hasUnitInfo(game.preset, entry.kind)
   const tabs: { id: Tab; label: string; n: number }[] = info ? [
     { id: 'skills' as Tab, label: t('Skills'), n: info.skills.length },
     { id: 'dupes' as Tab, label: t(dupeTitle), n: info.dupes.length },
@@ -37,8 +40,10 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onC
   const [tab, setTab] = useState<Tab>('skills')
   const active = tabs.some((x) => x.id === tab) ? tab : tabs[0]?.id
   const [openLore, setOpenLore] = useState(0)
-  const portrait = entry.unit?.portrait ? assetSrc(entry.unit.portrait) : info?.portrait
-  const prefix = (game.dupeNames ?? { character: 'C', weapon: 'R' })[entry.kind]
+  // The art the data brought is the bigger one; the roster portrait is the fallback.
+  const art = info?.portrait ? assetSrc(info.portrait) : entry.unit?.portrait ? assetSrc(entry.unit.portrait) : undefined
+  const avatar = entry.unit?.portrait ? assetSrc(entry.unit.portrait) : art
+  const prefix = dupeNamesOf(game)[entry.kind]
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -49,13 +54,14 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onC
         </div>
         <div className="modal-body gacha-unit-page-body">
           <header className="gacha-unit-hero">
+            {art && <img className="gacha-unit-hero-bg" src={art} alt="" aria-hidden />}
             <span className="gacha-unit-avatar big" aria-hidden>
-              {portrait ? <img src={portrait} alt="" /> : entry.name.slice(0, 2).toUpperCase()}
+              {avatar ? <img src={avatar} alt="" /> : entry.name.slice(0, 2).toUpperCase()}
             </span>
             <div className="gacha-unit-hero-text">
               <div className="gacha-unit-hero-line">
                 <span className="gacha-unit-stars">{entry.rarity}★</span>
-                <span>{entry.kind === 'weapon' ? t('Weapon') : t('Character')}</span>
+                <span>{kindLabel(entry.kind)}</span>
                 {lv.label && <span className={lv.maxed ? 'gacha-unit-level maxed' : 'gacha-unit-level'}>{lv.label}</span>}
                 <span className="gacha-unit-copies-n">{plural(entry.copies, '{n} copy', '{n} copies')}</span>
               </div>
@@ -75,11 +81,13 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onC
 
           {!info && (
             <div className="gacha-unit-empty">
-              {entry.kind === 'weapon'
-                ? <p className="hint">{t('Weapons have no game data yet; only characters do.')}</p>
+              {!canLoad
+                ? <p className="hint">{t('No game data source for this kind of entry yet.')}</p>
                 : (
                   <>
-                    <p className="hint">{t('Load the element, class, skills, {dupes} and story from the game\'s data.', { dupes: t(dupeTitle) })}</p>
+                    <p className="hint">{entry.kind === 'character'
+                      ? t('Load the element, class, skills, {dupes} and story from the game\'s data.', { dupes: t(dupeTitle) })
+                      : t('Load the type, passive, what each refinement gives and the story from the game\'s data.')}</p>
                     <button type="button" className="primary-btn" disabled={loading} onClick={onLoad}>{loading ? t('Loading…') : t('Load game data')}</button>
                   </>
                 )}
@@ -101,7 +109,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onC
                 <ul className="gacha-skill-list">
                   {info.skills.map((s, i) => (
                     <li key={i} className="gacha-skill">
-                      {s.icon && <span className="gacha-skill-icon"><img src={s.icon} alt="" loading="lazy" /></span>}
+                      {s.icon && <span className="gacha-skill-icon"><img src={assetSrc(s.icon)} alt="" loading="lazy" /></span>}
                       <div>
                         {s.kind && <small>{t(s.kind)}</small>}
                         <strong>{s.name}</strong>
@@ -118,7 +126,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onC
                     const unlocked = d.level <= current
                     return (
                       <li key={d.level} className={unlocked ? 'gacha-skill unlocked' : 'gacha-skill locked'}>
-                        <span className="gacha-skill-icon">{d.icon ? <img src={d.icon} alt="" loading="lazy" /> : <b>{prefix}{d.level}</b>}</span>
+                        <span className="gacha-skill-icon">{d.icon ? <img src={assetSrc(d.icon)} alt="" loading="lazy" /> : <b>{prefix}{d.level}</b>}</span>
                         <div>
                           <small>{prefix}{d.level}{unlocked ? ` · ${t('Unlocked')}` : ''}</small>
                           <strong>{d.name}</strong>

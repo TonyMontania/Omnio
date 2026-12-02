@@ -4,7 +4,7 @@
 // pull counts. A top pull from the standard pool on a limited banner is a
 // lost 50/50. Later imports only add what came after the last one.
 
-import type { GachaBanner, GachaGame, GachaPull } from '../types/gacha'
+import type { GachaBanner, GachaGame, GachaPull, GachaUnitKind } from '../types/gacha'
 import { GACHA_PRESETS } from './presets'
 
 export interface HistoryRecord {
@@ -30,7 +30,7 @@ interface Source {
   rankOffset?: number
 }
 
-const fiveStar = (hardPity: number, softPity: number | undefined, gives: 'character' | 'weapon') =>
+const fiveStar = (hardPity: number, softPity: number | undefined, gives: GachaUnitKind) =>
   ({ hardPity, softPity, topRarity: 5, guarantee: false, minorPity: 10, gives })
 
 export const HISTORY_SOURCES: Record<string, Source> = {
@@ -65,6 +65,7 @@ export const HISTORY_SOURCES: Record<string, Source> = {
       { type: '2', banner: 'Exclusive channel', also: ['102'] },
       { type: '3', banner: 'W-Engine channel', also: ['103'] },
       { type: '1', banner: 'Standard' },
+      { type: '5', banner: 'Bangboo channel', spec: fiveStar(80, undefined, 'bangboo') },
     ],
     rankOffset: 1,
     standard: [
