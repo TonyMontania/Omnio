@@ -3220,6 +3220,20 @@ const es: Record<string, string> = {
   'Effect': 'Efecto',
   'Superimpositions': 'Superposiciones',
   'Phases': 'Fases',
+  'Add this account\'s UID first, with the pencil next to the account.': 'Primero agrega el UID de esta cuenta, con el lápiz junto a la cuenta.',
+  'Couldn\'t read the profile: {error}': 'No se pudo leer el perfil: {error}',
+  'Levels and duplicates of the characters on the in-game showcase, from {source}': 'Niveles y duplicados de los personajes de la vitrina del juego, desde {source}',
+  'Load from the profile': 'Cargar desde el perfil',
+  'Lv. {n}': 'Nv. {n}',
+  'Nothing on show in this profile. Put characters in the in-game showcase, wait a few minutes and try again.': 'Este perfil no muestra nada. Pon personajes en la vitrina del juego, espera unos minutos y vuelve a intentarlo.',
+  'Reading the profile…': 'Leyendo el perfil…',
+  'The calendar source follows the Global server; for this server, add its banners and events by hand.': 'La fuente del calendario sigue al servidor Global; para este servidor, agrega sus banners y eventos a mano.',
+  'The roster already matches the profile.': 'Las fichas ya coinciden con el perfil.',
+  'Updated from the profile: {names}. Only what is on the in-game showcase is shared.': 'Actualizado desde el perfil: {names}. Solo se comparte lo que está en la vitrina del juego.',
+  'No player with that UID.': 'No hay ningún jugador con ese UID.',
+  'The game is updating; try again in a while.': 'El juego se está actualizando; vuelve a intentarlo en un rato.',
+  'Too many requests; try again in a minute.': 'Demasiadas consultas; vuelve a intentarlo en un minuto.',
+  'The profile service is down; try again later.': 'El servicio de perfiles no responde; vuelve a intentarlo más tarde.',
 }
 
 export default es

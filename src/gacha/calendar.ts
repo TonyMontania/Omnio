@@ -24,8 +24,34 @@ const WIKIS: Record<string, string> = { arknights: 'arknights.wiki.gg', endfield
 export const CALENDAR_SOURCE = 'api.ennead.cc'
 export const calendarSource = (preset: string | undefined) => WIKIS[preset ?? ''] ?? CALENDAR_SOURCE
 
-/** Whether the game's calendar can be fetched. */
-export const hasCalendar = (preset: string | undefined) => !!preset && (preset in CALENDARS || preset in WIKIS)
+/** Arknights servers on their own schedule, which the wiki (it follows Global) doesn't list. */
+const AK_OWN_SCHEDULE = new Set(['cn', 'bilibili', 'tw'])
+
+/** Whether the game's calendar can be fetched, for this server when one is given. */
+export const hasCalendar = (preset: string | undefined, server?: string) =>
+  !!preset && (preset in CALENDARS || preset in WIKIS) && !(preset === 'arknights' && server && AK_OWN_SCHEDULE.has(server))
+
+/** The game has a calendar, but not for this server. */
+export const calendarNotForServer = (preset: string | undefined, server?: string) => hasCalendar(preset) && !hasCalendar(preset, server)
+
+/** HoYoverse servers' clocks, in hours from UTC; the calendar gives Asia's (UTC+8). */
+const HOYO_OFFSET: Record<string, number> = { america: -5, europe: 1, asia: 8, tw: 8, cn: 8, bilibili: 8 }
+
+/**
+ * A HoYoverse time moved to the server's clock. Times on the server's own
+ * clock (resets at 04:00, events at 10:00, second-half banners at 12:00 or
+ * 18:00, ends at hh:59) move with it; the rest, like the version update,
+ * happen at once everywhere and stay.
+ */
+export function onServer(ms: number | undefined, server: string | undefined): number | undefined {
+  const offset = HOYO_OFFSET[server ?? '']
+  if (ms == null || offset == null || offset === 8) return ms
+  const asia = new Date(ms + 8 * 3_600_000)
+  const h = asia.getUTCHours()
+  const m = asia.getUTCMinutes()
+  const local = m === 59 || (m === 0 && [4, 10, 12, 18].includes(h))
+  return local ? ms + (8 - offset) * 3_600_000 : ms
+}
 
 /** "2026/11/30 08:00:00" in a server's time zone (hours from UTC) as epoch ms. */
 export function wikiTime(s: string | undefined, offsetHours: number): number | undefined {
@@ -143,9 +169,10 @@ async function wikiPage(host: string, page: string): Promise<{ text: string; ima
 /** Top-rarity names of a list of characters or weapons (5, or rank S). */
 const tops = (list: unknown) => arr(list).map(obj).filter((x) => str(x.rarity) === '5' || str(x.rarity) === 'S').map((x) => str(x.name).trim()).filter(Boolean)
 
-/** The calendar's answer as entries; exported for tests. */
-export function readCalendar(preset: string, data: Json): GachaEvent[] {
+/** The calendar's answer as entries, in the server's times; exported for tests. */
+export function readCalendar(preset: string, data: Json, server?: string): GachaEvent[] {
   const out: GachaEvent[] = []
+  const at = (s: unknown) => onServer(ms(s), server)
   arr(data.banners).map(obj).forEach((b, i) => {
     const chars = tops(b.characters ?? b.agents)
     const weapons = tops(b.weapons ?? b.light_cones ?? b.w_engines)
@@ -159,17 +186,17 @@ export function readCalendar(preset: string, data: Json): GachaEvent[] {
       id: `banner-${str(b.id) || i}-${str(b.start_time)}`,
       title: str(b.name).trim() || fallback,
       kind: 'banner',
-      startAt: ms(b.start_time), endAt: ms(b.end_time),
+      startAt: at(b.start_time), endAt: at(b.end_time),
       featured: [...chars, ...weapons],
     })
   })
   arr(data.events).map(obj).forEach((e, i) => {
     if (!str(e.name).trim()) return
-    out.push({ id: `event-${str(e.id) || i}`, title: str(e.name).trim(), kind: 'event', startAt: ms(e.start_time), endAt: ms(e.end_time), image: str(e.image_url) || undefined })
+    out.push({ id: `event-${str(e.id) || i}`, title: str(e.name).trim(), kind: 'event', startAt: at(e.start_time), endAt: at(e.end_time), image: str(e.image_url) || undefined })
   })
   arr(data.challenges).map(obj).forEach((c, i) => {
     if (!str(c.name).trim()) return
-    out.push({ id: `challenge-${str(c.name)}-${str(c.start_time) || i}`, title: str(c.name).trim(), kind: 'challenge', startAt: ms(c.start_time), endAt: ms(c.end_time) })
+    out.push({ id: `challenge-${str(c.name)}-${str(c.start_time) || i}`, title: str(c.name).trim(), kind: 'challenge', startAt: at(c.start_time), endAt: at(c.end_time) })
   })
   return out
 }
@@ -182,6 +209,7 @@ const cargoRows = async (table: string, fields: string, where: string, order: st
 /** The game's calendar; `server` picks the times where the source has one per server (Endfield). */
 export async function fetchCalendar(preset: string, server?: string): Promise<GachaEvent[]> {
   const year = new Date().getFullYear()
+  if (!hasCalendar(preset, server)) throw new Error('This server has no calendar source')
   if (preset === 'arknights') {
     const [banners, events] = await Promise.all([wikiPage(WIKIS.arknights, `Headhunting/Banners/${year}`), wikiPage(WIKIS.arknights, 'Event')])
     return readArknightsWiki(banners.text, events.text, [...banners.images, ...events.images])
@@ -202,7 +230,7 @@ export async function fetchCalendar(preset: string, server?: string): Promise<Ga
   }
   const game = CALENDARS[preset]
   if (!game) throw new Error('This game has no calendar source')
-  return readCalendar(preset, await fetchData(`https://${CALENDAR_SOURCE}/mihoyo/${game}/calendar`))
+  return readCalendar(preset, await fetchData(`https://${CALENDAR_SOURCE}/mihoyo/${game}/calendar`), server)
 }
 
 const KEEP_ENDED = 2 * 365 * 86_400_000

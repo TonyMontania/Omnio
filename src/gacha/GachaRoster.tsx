@@ -2,7 +2,9 @@
 // its portrait, duplicate level (C2, R1…) and copies. Copies from the pull log count
 // by themselves; − / + adjust the ones got another way, and units can be
 // added by hand (free characters, ones from before the log). A star marks
-// the ones you want; they can be on the roster with no copies yet.
+// the ones you want; they can be on the roster with no copies yet. Games
+// with a public profile fill levels and duplicates from the account's
+// showcase (profile.ts).
 
 import { useMemo, useState } from 'react'
 import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
@@ -17,6 +19,8 @@ import GachaUnitPage from './GachaUnitPage'
 import { hasUnitInfo, loadUnitInfo } from './unitInfo'
 import type { GachaUnitInfo } from '../types/gacha'
 import { hasRemoteImages, saveInfoImages } from './offlineIcons'
+import { applyProfile, fetchProfile, hasProfile, PROFILE_SOURCE } from './profile'
+import { SyncIcon } from '../icons'
 
 // Pages whose web images were already sent to be saved this session.
 const savingImages = new Set<string>()
@@ -135,6 +139,29 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     }
     setBulk(null)
     setLookupNote(t('Loaded game data for {ok} of {total}.', { ok, total: list.length }))
+  }
+  // Levels and duplicates from the account's profile (its in-game showcase).
+  const [profiling, setProfiling] = useState(false)
+  const loadProfile = async () => {
+    if (!game.uid) { setLookupNote(t('Add this account\'s UID first, with the pencil next to the account.')); return }
+    setProfiling(true)
+    setLookupNote('')
+    try {
+      const list = await fetchProfile(game)
+      if (list.length === 0) {
+        setLookupNote(t('Nothing on show in this profile. Put characters in the in-game showcase, wait a few minutes and try again.'))
+        return
+      }
+      const { units, changed } = applyProfile(game, list)
+      if (changed.length) onUpdate({ units })
+      setLookupNote(changed.length
+        ? t('Updated from the profile: {names}. Only what is on the in-game showcase is shared.', { names: changed.join(', ') })
+        : t('The roster already matches the profile.'))
+    } catch (err) {
+      setLookupNote(t('Couldn\'t read the profile: {error}', { error: t((err as Error).message) }))
+    } finally {
+      setProfiling(false)
+    }
   }
   const openEntry = roster.find((e) => e.key === openKey)
   // A page loaded before images were saved gets them saved when opened.
@@ -264,6 +291,11 @@ export default function GachaRoster({ game, onUpdate }: Props) {
               {ROSTER_SORTS.map((s) => <option key={s} value={s}>{sortLabel(s)}</option>)}
             </select>
           </label>
+          {hasProfile(game.preset) && (
+            <button type="button" className="secondary-btn compact" disabled={profiling} onClick={() => void loadProfile()} title={t('Levels and duplicates of the characters on the in-game showcase, from {source}', { source: PROFILE_SOURCE })}>
+              <SyncIcon size={13} />{profiling ? t('Reading the profile…') : t('Load from the profile')}
+            </button>
+          )}
           {withoutInfo.length > 0 && (
             <button type="button" className="secondary-btn compact" disabled={!!bulk} onClick={() => void loadAll()}>
               {bulk ? t('Loading… {done}/{total}', bulk) : plural(withoutInfo.length, 'Load game data for {n}', 'Load game data for {n}')}
@@ -338,7 +370,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
                   </span>
                   <span className="gacha-unit-id">
                     <strong title={e.name}>{e.name}</strong>
-                    <small>{[attrOf(e, 'element'), attrOf(e, 'class') ?? kindLabel(e.kind, game)].filter(Boolean).join(' · ')}</small>
+                    <small>{[attrOf(e, 'element'), attrOf(e, 'class') ?? kindLabel(e.kind, game), e.unit?.level ? t('Lv. {n}', { n: e.unit.level }) : ''].filter(Boolean).join(' · ')}</small>
                   </span>
                 </button>
                 <div className="gacha-unit-meta">

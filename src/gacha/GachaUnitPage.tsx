@@ -130,6 +130,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
           <div className="gacha-unit-hero-line">
             <span className="gacha-unit-stars">{rarityLabel(game, entry.rarity)}</span>
             <span>{kindLabel(entry.kind, game)}</span>
+            {entry.unit?.level != null && <span>{t('Lv. {n}', { n: entry.unit.level })}</span>}
             {lv.label && <span className={lv.maxed ? 'gacha-unit-level maxed' : 'gacha-unit-level'}>{lv.label}</span>}
             <span className="gacha-unit-copies-n">{plural(entry.copies, '{n} copy', '{n} copies')}</span>
           </div>

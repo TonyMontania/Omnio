@@ -127,6 +127,9 @@ const loaded = new Map<string, Promise<CatalogEntry[]>>()
 const STORE = 'omnio.gachaCatalog.'
 const MAX_AGE = 7 * 24 * 3600 * 1000
 
+/** Names without the markup some sources keep in them ("LV.<unbreak>999</unbreak>"). */
+const plainNames = (list: CatalogEntry[]) => list.map((e) => (/[<>]/.test(e.name) ? { ...e, name: e.name.replace(/<[^>]*>/g, '').trim() } : e))
+
 export function loadCatalog(preset: string | undefined, kind: GachaUnitKind): Promise<CatalogEntry[]> {
   const load = preset ? LOADERS[preset]?.[kind] : undefined
   if (!preset || !load) return Promise.resolve([])
@@ -137,12 +140,12 @@ export function loadCatalog(preset: string | undefined, kind: GachaUnitKind): Pr
   try {
     const saved = JSON.parse(localStorage.getItem(STORE + key) ?? 'null') as { at: number; list: CatalogEntry[] } | null
     if (saved?.list?.length) {
-      if (Date.now() - saved.at < MAX_AGE) { p = Promise.resolve(saved.list); loaded.set(key, p); return p }
-      stale = saved.list
+      if (Date.now() - saved.at < MAX_AGE) { p = Promise.resolve(plainNames(saved.list)); loaded.set(key, p); return p }
+      stale = plainNames(saved.list)
     }
   } catch { /* fetched again */ }
   p = load().then((list) => {
-    const clean = list.filter((e) => e.name && e.id)
+    const clean = plainNames(list).filter((e) => e.name && e.id)
     try { localStorage.setItem(STORE + key, JSON.stringify({ at: Date.now(), list: clean })) } catch { /* not kept */ }
     return clean
   }).catch((e: unknown) => {

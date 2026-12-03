@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { GachaEvent, GachaGame } from '../types/gacha'
 import { CalendarIcon, StarIcon, SyncIcon, TrashIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
-import { calendarSource, daysTo, fetchCalendar, hasCalendar, mergeCalendar, phaseOf, sortEvents, upcomingBirthdays } from './calendar'
+import { calendarNotForServer, calendarSource, daysTo, fetchCalendar, hasCalendar, mergeCalendar, phaseOf, sortEvents, upcomingBirthdays } from './calendar'
 import { buildRoster, unitKey } from './roster'
 import { assetSrc } from '../types'
 import GachaImagePicker from './GachaImagePicker'
@@ -27,7 +27,7 @@ interface Draft { title: string; kind: GachaEvent['kind']; start: string; end: s
 const emptyDraft: Draft = { title: '', kind: 'banner', start: '', end: '', featured: '' }
 
 export default function GachaCalendar({ game, onUpdate }: Props) {
-  const canFetch = hasCalendar(game.preset)
+  const canFetch = hasCalendar(game.preset, game.server)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
@@ -49,9 +49,9 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
   }
   useEffect(() => {
     if (canFetch && Date.now() - (game.eventsFetchedAt ?? 0) > STALE) void refresh()
-    // Once per game opened.
+    // Once per account opened, and again when its server changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game.id])
+  }, [game.id, game.server])
 
   // Portraits of featured names already on the roster, and the wanted ones.
   const roster = useMemo(() => buildRoster(game), [game])
@@ -136,7 +136,9 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
         <p className="hint gacha-calendar-source">
           {canFetch
             ? (game.eventsFetchedAt ? t('From {source}, updated {date}', { source, date: new Date(game.eventsFetchedAt).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : t('From {source}', { source }))
-            : t('This game has no calendar source yet; add its banners and events by hand.')}
+            : calendarNotForServer(game.preset, game.server)
+              ? t('The calendar source follows the Global server; for this server, add its banners and events by hand.')
+              : t('This game has no calendar source yet; add its banners and events by hand.')}
         </p>
         <div className="gacha-roster-tools">
           {canFetch && (

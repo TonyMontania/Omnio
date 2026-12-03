@@ -66,6 +66,8 @@ export interface GachaUnit {
   wanted?: boolean
   /** The game data's own id, when the name alone isn't enough (Amiya, the Traveler…). */
   sourceId?: string
+  /** Character or weapon level, from the account's profile. */
+  level?: number
   createdAt: number
 }
 

@@ -206,7 +206,10 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
 
   const accounts = group?.accounts ?? [game]
   const saveAccount = (fields: AccountFields) => {
-    if (accountOpen === 'edit') { onUpdate(game.id, { server: fields.server, uid: fields.uid, account: fields.account }); return }
+    if (accountOpen === 'edit') {
+      onUpdate(game.id, { server: fields.server, uid: fields.uid, account: fields.account, ...(fields.server !== game.server ? { eventsFetchedAt: undefined } : {}) })
+      return
+    }
     // A new account: the game's look and wiki, its preset's banners, an empty log.
     const fresh = newGachaGame(game.preset ?? null, game.title, fields)
     const next: GachaGame = {
