@@ -89,11 +89,35 @@ describe('wiki calendars', () => {
     expect(out[0].startAt).toBe(Date.UTC(2026, 10, 20, 11))
   })
 
-  it('reads Endfield banners and cargo events', () => {
-    const banners = '{{Banners cell|name=Scars of the Forge|start=2026/11/20 11:00|end=2026/12/10 11:59|rateup=[[Laevatain]]}}'
-    const out = readEndfieldWiki(banners, [{ title: { Event: 'Hazard Drill', Type: 'Challenge', AsiaStartTime: '2026-11-22 02:00:00', AsiaEndTime: '2026-12-01 20:00:00' } }])
-    expect(out.map((e) => [e.kind, e.title, e.featured])).toEqual([['banner', 'Scars of the Forge', ['Laevatain']], ['challenge', 'Hazard Drill', undefined]])
-    expect(out[1].startAt).toBe(Date.UTC(2026, 10, 22, 2))
+  it('reads Endfield banners, issues and events in the server\'s time', () => {
+    const banners = [{ title: { Banner: 'Anvil', RateUpOperator: 'Kay', LimitedOperators: 'Kay;Si', AsiaStartTime: '2026-11-25 04:00:00', AsiaEndTime: '2026-12-23 03:59:59', AmeuStartTime: '2026-11-25 04:00:00', AmeuEndTime: '2026-12-23 16:59:59' } }]
+    const issues = [{ title: { Issue: 'Scarlet Claws', RateUpWeapon: 'Lupine Scarlet', IsPermanent: '0', AsiaStartTime: '2026-12-16 04:00:00', AmeuStartTime: '2026-12-16 17:00:00' } }]
+    const events = [{ title: { Event: 'Hazard Drill', Type: 'Challenge', AsiaStartTime: '2026-11-22 02:00:00', AsiaEndTime: '2026-12-01 20:00:00' } }]
+    const asia = readEndfieldWiki(banners, issues, events, 'asia')
+    expect(asia.map((e) => [e.kind, e.title, e.featured])).toEqual([['banner', 'Anvil', ['Kay']], ['banner', 'Scarlet Claws', ['Lupine Scarlet']], ['challenge', 'Hazard Drill', undefined]])
+    expect(asia[0].startAt).toBe(Date.UTC(2026, 10, 24, 20))
+    expect(asia[2].startAt).toBe(Date.UTC(2026, 10, 22, 2))
+    const ameu = readEndfieldWiki(banners, issues, events, 'ameu')
+    expect(ameu[0].endAt).toBe(Date.UTC(2026, 11, 23, 21, 59, 59))
+  })
+
+  it('finds the art of Arknights banners and events, Global first', () => {
+    const banners = '{{Banners cell|type=crossover rerun|name=Sharpened by Flame|globalstart=2026/11/30 08:00:00}}{{Banners cell|type=standard|no=120|name=Standard|globalstart=2026/12/01 08:00:00}}'
+    const events = '{{Onup events cell|name=Contingency Contract Obliteration|globalstart=2026/12/10 08:00:00}}{{Onup events cell|name=No Art|globalstart=2026/12/11 08:00:00}}'
+    const files = ['EN_Sharpened_by_Flame_Rerun_banner.png', 'Kirin_R_Yato_icon.png', 'EN_Standard_Pool_120_banner.png', 'CN_Contingency_Contract_Obliteration_banner.png', 'EN_Contingency_Contract_Obliteration_banner.png']
+    expect(readArknightsWiki(banners, events, files).map((e) => e.image)).toEqual([
+      'https://arknights.wiki.gg/images/EN_Sharpened_by_Flame_Rerun_banner.png',
+      'https://arknights.wiki.gg/images/EN_Standard_Pool_120_banner.png',
+      'https://arknights.wiki.gg/images/EN_Contingency_Contract_Obliteration_banner.png',
+      undefined,
+    ])
+  })
+
+  it('gives Endfield entries the art of their image file', () => {
+    const banners = [{ title: { Banner: 'Anvil', Image: 'Anvil banner.png', AsiaStartTime: '2026-11-25 04:00:00' } }]
+    const events = [{ title: { Event: 'Drill', Image: '', AsiaStartTime: '2026-11-22 02:00:00' } }]
+    const out = readEndfieldWiki(banners, [], events, 'asia', (f) => (f ? `https://x/${f}` : undefined))
+    expect(out.map((e) => e.image)).toEqual(['https://x/Anvil banner.png', undefined])
   })
 
   it('keeps past banners on refresh, for reruns', () => {

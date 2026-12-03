@@ -5,6 +5,7 @@
 
 import type { DupeRange, GachaBanner, GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { t } from '../i18n'
+import { presetOf } from './presets'
 
 export interface RosterEntry {
   /** Lower-case name, the entry's identity. */
@@ -47,12 +48,44 @@ export function bannerGives(banner: GachaBanner | undefined): GachaUnitKind {
   return banner && WEAPON_WORDS.test(banner.name) ? 'weapon' : 'character'
 }
 
-/** "Character", "Weapon", "Bangboo", translated. */
-export const kindLabel = (kind: GachaUnitKind) => t(kind === 'weapon' ? 'Weapon' : kind === 'bangboo' ? 'Bangboo' : 'Character')
-export const kindsLabel = (kind: GachaUnitKind) => t(kind === 'weapon' ? 'Weapons' : kind === 'bangboo' ? 'Bangboo' : 'Characters')
+/**
+ * What the game calls a kind: "Operator", "Resonator", "Light Cone",
+ * "W-Engine"… or "Character" / "Weapon" / "Bangboo", translated.
+ */
+export function kindLabel(kind: GachaUnitKind, game?: Pick<GachaGame, 'preset'>): string {
+  const own = presetOf(game)?.names?.[kind]?.one
+  return t(own ?? (kind === 'weapon' ? 'Weapon' : kind === 'bangboo' ? 'Bangboo' : 'Character'))
+}
+export function kindsLabel(kind: GachaUnitKind, game?: Pick<GachaGame, 'preset'>): string {
+  const own = presetOf(game)?.names?.[kind]?.many
+  return t(own ?? (kind === 'weapon' ? 'Weapons' : kind === 'bangboo' ? 'Bangboo' : 'Characters'))
+}
 
-/** Whether the game has Bangboo: a banner that gives them, or one on the roster. */
-export const hasBangboo = (game: GachaGame) => game.preset === 'zzz' || game.banners.some((b) => bannerGives(b) === 'bangboo') || (game.units ?? []).some((u) => u.kind === 'bangboo')
+/**
+ * What the game's banners can give: its preset says (Arknights has only
+ * operators); other games have characters and weapons, plus Bangboo when
+ * a banner gives them or one is on the roster.
+ */
+export function kindsOf(game: GachaGame): GachaUnitKind[] {
+  const preset = presetOf(game)
+  if (preset) return preset.kinds
+  const bangboo = game.banners.some((b) => bannerGives(b) === 'bangboo') || (game.units ?? []).some((u) => u.kind === 'bangboo')
+  return bangboo ? ['character', 'weapon', 'bangboo'] : ['character', 'weapon']
+}
+
+/** Whether the game has Bangboo. */
+export const hasBangboo = (game: GachaGame) => kindsOf(game).includes('bangboo')
+
+/** Rarities a kind comes in, highest first. */
+export function raritiesOf(game: GachaGame, kind: GachaUnitKind): number[] {
+  const own = presetOf(game)?.rarities[kind]
+  if (own) return own
+  const top = Math.max(5, ...game.banners.map((b) => b.topRarity))
+  return top >= 6 ? [6, 5, 4, 3] : [5, 4, 3]
+}
+
+/** "5★", or the game's letter for it (Zenless Zone Zero's S, A, B). */
+export const rarityLabel = (game: Pick<GachaGame, 'preset'> | undefined, rarity: number) => presetOf(game)?.ranks?.[rarity] ?? `${rarity}★`
 
 export function buildRoster(game: GachaGame): RosterEntry[] {
   const byKey = new Map<string, RosterEntry>()

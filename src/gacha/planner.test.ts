@@ -28,7 +28,7 @@ describe('planner', () => {
     const chartered = game.banners.find((b) => b.spark)!
     game.pulls.push({ id: 'a', bannerId: chartered.id, date: '2026-12-01', count: 50, rarity: 0, createdAt: 1 })
     expect(bannerNeed(chartered, pityOf(game, chartered))).toEqual({ toTop: 30, toFeatured: 70 })
-    const standard = game.banners.find((b) => b.name === 'Standard headhunting')!
+    const standard = game.banners.find((b) => b.name === 'Basic headhunting')!
     expect(bannerNeed(standard, pityOf(game, standard)).toFeatured).toBeNull()
   })
 })

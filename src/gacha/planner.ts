@@ -69,5 +69,11 @@ export function bannerNeed(banner: GachaBanner, state: PityState): BannerNeed {
   let toFeatured: number | null = banner.guarantee ? (state.guaranteed ? toTop : toTop + banner.hardPity) : null
   const spark = sparkLeft(banner, state)
   if (spark != null) toFeatured = toFeatured == null ? spark : Math.min(toFeatured, spark)
+  // Focused Selection: the first top pull past `focus` pulls on the run
+  // is a featured one, so at worst the pulls to get there plus a full pity.
+  if (banner.focus) {
+    const focus = state.sinceStart >= banner.focus ? toTop : banner.focus - state.sinceStart + banner.hardPity
+    toFeatured = toFeatured == null ? focus : Math.min(toFeatured, focus)
+  }
   return { toTop, toFeatured }
 }

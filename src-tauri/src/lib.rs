@@ -129,6 +129,7 @@ pub fn run() {
             handlers::gacha::gacha_fetch_history,
             handlers::gacha::gacha_fetch_json,
             handlers::gacha::arknights_operator,
+        handlers::gacha::arknights_operators,
             handlers::fetchers::vgmdb_search,
             handlers::fetchers::vgmdb_album,
             handlers::fetchers::igdb_search,

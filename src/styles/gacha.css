@@ -159,8 +159,8 @@ button.gacha-unit-top:hover strong { color: var(--accent); }
 .gacha-attr-filter-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); margin-right: 4px; }
 
 /* ---- Character page ---- */
-.gacha-unit-page { width: min(760px, 96vw); max-height: 90vh; display: flex; flex-direction: column; }
-.gacha-unit-page-body { overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.gacha-unit-page { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.gacha-unit-page-body { display: flex; flex-direction: column; gap: 14px; }
 .gacha-unit-hero { display: flex; gap: 16px; align-items: flex-start; }
 .gacha-unit-avatar.big { width: 96px; height: 96px; font-size: 26px; border-width: 3px; }
 .gacha-unit-page.r5 .gacha-unit-avatar.big, .gacha-unit-page.r6 .gacha-unit-avatar.big { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
@@ -476,3 +476,72 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
   .gacha-banners { grid-template-columns: 1fr; }
   .gacha-units { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
+
+/* ---- Game picker: the game's name opens the list of games ---- */
+.gacha-picker { position: relative; align-self: flex-start; }
+.gacha-picker-toggle {
+  display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px 2px 0; margin: 0;
+  background: none; border: 0; border-radius: var(--radius-sm); color: var(--text); cursor: pointer; text-align: left;
+}
+.gacha-picker-toggle svg { width: 16px; height: 16px; color: var(--text-faint); transition: color .15s; }
+.gacha-picker-toggle:hover svg, .gacha-picker-toggle[aria-expanded="true"] svg { color: var(--g-text); }
+.gacha-picker-toggle:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+.gacha-picker-menu {
+  position: fixed; z-index: 60; width: min(340px, 86vw); max-height: 60vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: 0 14px 36px rgba(0, 0, 0, .35);
+}
+.gacha-picker-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px;
+  background: none; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--text); cursor: pointer; text-align: left;
+}
+.gacha-picker-item:hover { background: var(--surface-2); }
+.gacha-picker-item.on { border-color: var(--game, var(--accent)); background: var(--surface-2); }
+.gacha-picker-art {
+  flex: none; width: 34px; height: 34px; border-radius: 9px; overflow: hidden; display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--game, var(--border-soft)); color: var(--game, var(--text-dim));
+  font-family: var(--font-display); font-weight: 600; font-size: 15px;
+}
+.gacha-picker-art img { width: 100%; height: 100%; object-fit: cover; }
+.gacha-picker-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.gacha-picker-text strong { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gacha-picker-text small { font-size: 11px; color: var(--text-faint); }
+.gacha-picker-item.add { border-top: 1px solid var(--border-soft); border-radius: 0 0 var(--radius-sm) var(--radius-sm); margin-top: 4px; padding-top: 9px; }
+.gacha-picker-item.add .gacha-picker-art { border-style: dashed; color: var(--g-text); }
+
+/* ---- Accounts of a game (server and UID) ---- */
+.gacha-accounts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+.gacha-accounts .pill { font-size: 11.5px; }
+.gacha-accounts .gacha-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; }
+.gacha-account-modal { width: min(440px, 94vw); }
+.gacha-preset:disabled { opacity: .5; cursor: default; }
+.gacha-preset:disabled:hover { border-color: var(--border-soft); }
+
+/* ---- Name field with the game's list and its versions ---- */
+.gacha-name-input { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gacha-unit-form-row > .gacha-name-input { flex: 1 1 200px; }
+.gacha-name-input input { width: 100%; }
+.gacha-name-versions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.gacha-name-versions .pill { font-size: 11.5px; }
+.gacha-name-versions .pill small { margin-left: 4px; color: var(--text-faint); font-size: 10.5px; }
+.gacha-name-versions .pill.active small { color: inherit; }
+
+/* ---- Character page as a page of its own ---- */
+.gacha-unit-page-bar { display: flex; align-items: center; gap: 6px; }
+.gacha-unit-page-bar .ghost-btn svg { width: 14px; height: 14px; }
+.gacha-unit-spacer { flex: 1; }
+.gacha-unit-hero h2 { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.15; color: var(--text); }
+.gacha-unit-hero-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.gacha-attr-tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; color: var(--text-dim); background: var(--surface-2); border: 1px solid var(--border-soft);
+}
+.gacha-attr-tag.element, .gacha-attr-tag.class { color: var(--g-text); border-color: var(--g-line); }
+.gacha-unit-tabs { align-self: stretch; margin: 0; border-bottom: 1px solid var(--border-soft); }
+.gacha-unit-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: start; }
+.gacha-unit-summary > .gacha-unit-intro, .gacha-unit-summary > .gacha-unit-empty, .gacha-unit-summary > .gacha-import-error { grid-column: 1 / -1; }
+.gacha-unit-mine { margin: 0; font-size: 13px; color: var(--text); }
+.gacha-unit-notes { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); white-space: pre-line; }
+.gacha-unit-pulls { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 6px; }
+.gacha-unit-pulls li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; }
+.gacha-unit-source { margin-top: 4px; }

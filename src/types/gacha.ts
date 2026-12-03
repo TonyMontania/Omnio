@@ -30,6 +30,11 @@ export interface GachaBanner {
   spark?: number
   /** False when each new run of the banner starts the pity from zero. */
   pityCarries?: boolean
+  /**
+   * Pulls on one run after which the next top pull is the featured one
+   * (Arknights' Focused Selection, 150).
+   */
+  focus?: number
 }
 
 /** Bangboo are Zenless Zone Zero's companions, with a channel of their own. */
@@ -59,6 +64,8 @@ export interface GachaUnit {
   info?: GachaUnitInfo
   /** On the wishlist: one you hope to get. */
   wanted?: boolean
+  /** The game data's own id, when the name alone isn't enough (Amiya, the Traveler…). */
+  sourceId?: string
   createdAt: number
 }
 
@@ -103,8 +110,18 @@ export interface GachaGame {
   wiki?: string
   /** Where the game is installed, once found, so the next history import looks there first. */
   installDir?: string
-  /** The account's id, from an imported history, for exports. */
+  /**
+   * One account of the game: its server and id. A game played on more
+   * than one server has one record per account, each with its own log,
+   * roster and plan, shown together as one game.
+   */
+  server?: string
+  /** The account's id (UID), typed in or from an imported history. */
   uid?: string
+  /** A name for the account, to tell accounts apart. */
+  account?: string
+  /** The presets' revision the game's banners were last brought up to. */
+  presetRev?: number
   banners: GachaBanner[]
   pulls: GachaPull[]
   units?: GachaUnit[]
@@ -147,7 +164,7 @@ export interface GachaEvent {
   endAt?: number
   /** Featured top-rarity names, for banners. */
   featured?: string[]
-  /** Remote image the calendar offers. */
+  /** The entry's art: the calendar's web address, or a saved image for entries added by hand. */
   image?: string
   /** Added by hand, so a calendar refresh keeps it. */
   manual?: boolean

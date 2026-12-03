@@ -9,7 +9,7 @@ import { t } from '../i18n'
 
 interface Props {
   value?: string
-  kind: 'portrait' | 'cover' | 'pulls'
+  kind: 'portrait' | 'cover' | 'pulls' | 'events'
   /** Name the file is saved under. */
   hint: string
   round?: boolean

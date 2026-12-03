@@ -12,6 +12,7 @@ import { locale, plural, t } from '../i18n'
 import { calendarSource, daysTo, fetchCalendar, hasCalendar, mergeCalendar, phaseOf, sortEvents, upcomingBirthdays } from './calendar'
 import { buildRoster, unitKey } from './roster'
 import { assetSrc } from '../types'
+import GachaImagePicker from './GachaImagePicker'
 
 interface Props {
   game: GachaGame
@@ -22,7 +23,7 @@ const STALE = 6 * 3600 * 1000
 const KIND_LABEL: Record<GachaEvent['kind'], string> = { banner: 'Banner', event: 'Event', challenge: 'Challenge' }
 const day = (ms: number) => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })
 
-interface Draft { title: string; kind: GachaEvent['kind']; start: string; end: string; featured: string }
+interface Draft { title: string; kind: GachaEvent['kind']; start: string; end: string; featured: string; image?: string }
 const emptyDraft: Draft = { title: '', kind: 'banner', start: '', end: '', featured: '' }
 
 export default function GachaCalendar({ game, onUpdate }: Props) {
@@ -38,7 +39,7 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
     setLoading(true)
     setError('')
     try {
-      const fetched = await fetchCalendar(game.preset)
+      const fetched = await fetchCalendar(game.preset, game.server)
       onUpdate((g) => ({ events: mergeCalendar(g, fetched), eventsFetchedAt: Date.now() }))
     } catch (e) {
       setError((e as Error).message)
@@ -78,7 +79,7 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
     const startAt = draft.start ? new Date(draft.start + 'T00:00').getTime() : undefined
     const endAt = draft.end ? new Date(draft.end + 'T23:59').getTime() : undefined
     const featured = draft.featured.split(',').map((s) => s.trim()).filter(Boolean)
-    const ev: GachaEvent = { id: crypto.randomUUID(), title, kind: draft.kind, startAt, endAt, featured: featured.length ? featured : undefined, manual: true }
+    const ev: GachaEvent = { id: crypto.randomUUID(), title, kind: draft.kind, startAt, endAt, featured: featured.length ? featured : undefined, image: draft.image, manual: true }
     onUpdate((g) => ({ events: [...(g.events ?? []), ev] }))
     setDraft(emptyDraft)
     setAdding(false)
@@ -94,7 +95,7 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
       : phase === 'soon' ? plural(daysTo(e.startAt!, now), 'Starts in {n} day', 'Starts in {n} days') : t('Ended')
     return (
       <article key={e.id} className={`gacha-event ${e.kind} ${phase}`}>
-        {e.image && <img className="gacha-event-art" src={e.image} alt="" loading="lazy" />}
+        {e.image && <img className="gacha-event-art" src={assetSrc(e.image)} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.hidden = true }} />}
         <div className="gacha-event-body">
           <div className="gacha-event-top">
             <span className="gacha-event-kind">{t(KIND_LABEL[e.kind])}</span>
@@ -163,6 +164,7 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
           {draft.kind === 'banner' && (
             <input value={draft.featured} onChange={(e) => setDraft({ ...draft, featured: e.target.value })} placeholder={t('Featured, separated by commas (optional)')} />
           )}
+          <GachaImagePicker value={draft.image} kind="events" hint={draft.title || 'event'} onChange={(image) => setDraft({ ...draft, image })} />
           <div className="gacha-form-actions">
             <button type="button" className="ghost-btn compact" onClick={() => setAdding(false)}>{t('Cancel')}</button>
             <button type="button" className="primary-btn compact" disabled={!draft.title.trim()} onClick={add}>{t('Add')}</button>

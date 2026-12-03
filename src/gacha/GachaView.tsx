@@ -1,13 +1,15 @@
-// Extras → Gacha: pity tracking for gacha games. The top bar lists the
-// games as chips; the page opens with the game's header (its art, colour
-// and a few totals), then four tabs: the banners with their pity, the
-// top pulls so far and the full log; the roster; the pull planner; and
-// the calendar of banners and events.
+// Extras → Gacha: pity tracking for gacha games. The page opens with the
+// game's header (its art, colour and a few totals); its name opens the
+// list of games, and under it are the game's accounts (server and UID),
+// each with its own log. Then five tabs: the banners with their pity, the
+// top pulls so far and the full log; the roster; the pull planner; the
+// calendar of banners and events; and stats. A game can be added once;
+// playing it on another server is another account.
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { PluginPageMeta } from '../plugins/registry'
 import type { GachaGame, GachaPull } from '../types/gacha'
-import { CalendarIcon, DownloadIcon, GachaIcon, GridIcon, InsightsIcon, PencilIcon, StarIcon, TrashIcon, XIcon } from '../icons'
+import { CalendarIcon, DownloadIcon, GachaIcon, GridIcon, InsightsIcon, PencilIcon, PlusIcon, StarIcon, TrashIcon, XIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import GachaBannerCard from './GachaBannerCard'
 import GachaEditModal from './GachaEditModal'
@@ -20,7 +22,10 @@ import { buildRoster, unitKey } from './roster'
 import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
 import GachaImportModal from './GachaImportModal'
 import { HISTORY_SOURCES } from './historyImport'
-import { GACHA_PRESETS, newGachaGame } from './presets'
+import { GACHA_PRESETS, newGachaGame, presetOf, presetUpdate } from './presets'
+import { accountLabel, groupGames, groupKey, uidProblem } from './accounts'
+import GachaGamePicker from './GachaGamePicker'
+import GachaAccountModal, { type AccountFields } from './GachaAccountModal'
 import { pityOf } from './pity'
 import { assetSrc } from '../types'
 
@@ -39,9 +44,16 @@ type Tab = 'banners' | 'roster' | 'planner' | 'calendar' | 'stats'
 const TABS: Tab[] = ['banners', 'roster', 'planner', 'calendar', 'stats']
 const TOPS_SHOWN = 12
 
-function NewGameModal({ onCreate, onClose }: { onCreate: (g: GachaGame) => void; onClose: () => void }) {
-  const [preset, setPreset] = useState<string | null>(GACHA_PRESETS[0].id)
+function NewGameModal({ taken, onCreate, onClose }: { taken: Set<string>; onCreate: (g: GachaGame) => void; onClose: () => void }) {
+  const free = GACHA_PRESETS.filter((p) => !taken.has(p.id))
+  const [preset, setPreset] = useState<string | null>(free[0]?.id ?? null)
   const [title, setTitle] = useState('')
+  const [server, setServer] = useState('')
+  const [uid, setUid] = useState('')
+  const chosen = GACHA_PRESETS.find((p) => p.id === preset)
+  const titleTaken = !preset && !!title.trim() && taken.has(groupKey({ title, preset: undefined }))
+  const problem = uidProblem({ preset: preset ?? undefined }, uid)
+  const typeUid = (v: string) => { setUid(v); const sv = chosen?.uid.serverOf?.(v.trim()); if (sv) setServer(sv) }
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-panel gacha-new-modal" onClick={(e) => e.stopPropagation()}>
@@ -51,28 +63,51 @@ function NewGameModal({ onCreate, onClose }: { onCreate: (g: GachaGame) => void;
         </div>
         <div className="modal-body arcade-new-form">
           <div className="gacha-presets">
-            {GACHA_PRESETS.map((p) => (
-              <button key={p.id} type="button" className={preset === p.id ? 'gacha-preset on' : 'gacha-preset'} style={{ ['--game' as string]: p.color }} onClick={() => setPreset(p.id)}>
-                <span className="gacha-dot" style={{ background: p.color }} />
-                <strong>{p.title}</strong>
-                <small>{p.banners.map((b) => t(b.name)).join(' · ')}</small>
-              </button>
-            ))}
+            {GACHA_PRESETS.map((p) => {
+              const added = taken.has(p.id)
+              return (
+                <button key={p.id} type="button" disabled={added} className={preset === p.id ? 'gacha-preset on' : 'gacha-preset'} style={{ ['--game' as string]: p.color }} onClick={() => { setPreset(p.id); setServer('') }}>
+                  <span className="gacha-dot" style={{ background: p.color }} />
+                  <strong>{p.title}</strong>
+                  <small>{added ? t('Already added; another server is another account of it.') : p.banners.map((b) => t(b.name)).join(' · ')}</small>
+                </button>
+              )
+            })}
             <button type="button" className={preset === null ? 'gacha-preset on' : 'gacha-preset'} onClick={() => setPreset(null)}>
               <span className="gacha-dot" />
               <strong>{t('Other game')}</strong>
               <small>{t('One banner to start; add the rest in Edit game.')}</small>
             </button>
           </div>
-          <div className="field-group">
-            <label>{preset ? t('Name (optional)') : t('Name')}</label>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={GACHA_PRESETS.find((p) => p.id === preset)?.title ?? t('e.g. Blue Archive')} />
-          </div>
+          {!preset && (
+            <div className="field-group">
+              <label>{t('Name')}</label>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('e.g. Blue Archive')} />
+              {titleTaken && <p className="gacha-import-error">{t('That game is already added.')}</p>}
+            </div>
+          )}
+          {chosen && (
+            <div className="gacha-unit-form-row">
+              <label className="field-group">
+                <span>{t('Server')}</span>
+                <select value={server} onChange={(e) => setServer(e.target.value)}>
+                  <option value="">{t('No server')}</option>
+                  {chosen.servers.map((s) => <option key={s.id} value={s.id}>{t(s.name)}</option>)}
+                </select>
+              </label>
+              <label className="field-group">
+                <span>{t('UID (optional)')}</span>
+                <input value={uid} onChange={(e) => typeUid(e.target.value)} inputMode="numeric" />
+              </label>
+            </div>
+          )}
+          {chosen && <p className="hint">{t(chosen.uid.hint)}</p>}
+          {problem && <p className="gacha-import-error">{problem}</p>}
           <p className="hint">{t('Pity numbers come from each game\'s published rates and can be changed per banner.')}</p>
         </div>
         <div className="modal-footer">
           <button type="button" className="ghost-btn" onClick={onClose}>{t('Cancel')}</button>
-          <button type="button" className="primary-btn" disabled={!preset && !title.trim()} onClick={() => { onCreate(newGachaGame(preset, title)); onClose() }}>{t('Create')}</button>
+          <button type="button" className="primary-btn" disabled={(!preset && (!title.trim() || titleTaken)) || !!problem} onClick={() => { onCreate(newGachaGame(preset, title, { server: server || undefined, uid: uid.trim() || undefined })); onClose() }}>{t('Create')}</button>
         </div>
       </div>
     </div>
@@ -95,29 +130,43 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const [newOpen, setNewOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState<'add' | 'edit' | null>(null)
   const [showLog, setShowLog] = useState(false)
   const [allTops, setAllTops] = useState(false)
   const [tab, setTab] = useState<Tab>(() => { try { const v = localStorage.getItem(TAB_KEY) as Tab; return TABS.includes(v) ? v : 'banners' } catch { return 'banners' } })
   const chooseTab = (v: Tab) => { setTab(v); try { localStorage.setItem(TAB_KEY, v) } catch { /* not remembered */ } }
   const game = games.find((g) => g.id === selectedId) ?? games[0] ?? null
+  const groups = useMemo(() => groupGames(games), [games])
+  const group = game ? groups.find((g) => g.key === groupKey(game)) : undefined
+  const taken = new Set(groups.map((g) => g.key))
   const choose = (id: string) => {
     setSelectedId(id)
     try { localStorage.setItem(SELECTED_KEY, id) } catch { /* not remembered */ }
   }
 
+  // Games added before a preset gained banners or rules get them, once.
+  const updated = useRef(new Set<string>())
+  useEffect(() => {
+    for (const g of games) {
+      if (updated.current.has(g.id)) continue
+      updated.current.add(g.id)
+      const patch = presetUpdate(g)
+      if (patch) onUpdate(g.id, patch)
+    }
+  }, [games, onUpdate])
+
   useEffect(() => {
     setPageMeta({
       icon: <GachaIcon />,
       title: t('Gacha'),
-      count: { n: games.length, unit: games.length === 1 ? 'game' : 'games' },
-      chips: games.map((g) => ({ key: g.id, label: g.title, count: g.pulls.reduce((n, p) => n + (p.baseline ? 0 : p.count), 0), active: g.id === game?.id, onClick: () => choose(g.id) })),
+      count: { n: groups.length, unit: groups.length === 1 ? 'game' : 'games' },
       actions: (
         <div className="ctl">
           <button type="button" className="add-btn" onClick={() => setNewOpen(true)}>{t('+ Add game')}</button>
         </div>
       ),
     })
-  }, [games, game?.id, setPageMeta])
+  }, [groups.length, setPageMeta])
 
   const states = useMemo(() => (game ? game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })) : []), [game])
   const roster = useMemo(() => (game ? buildRoster(game) : []), [game])
@@ -150,9 +199,29 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
           <p className="hint">{t('Add one to keep count of your pity on each banner, whether your next top pull is guaranteed, and every top pull you got.')}</p>
           <button type="button" className="add-btn" onClick={() => setNewOpen(true)}>{t('+ Add game')}</button>
         </div>
-        {newOpen && <NewGameModal onCreate={(g) => { onCreate(g); choose(g.id) }} onClose={() => setNewOpen(false)} />}
+        {newOpen && <NewGameModal taken={taken} onCreate={(g) => { onCreate(g); choose(g.id) }} onClose={() => setNewOpen(false)} />}
       </div>
     )
+  }
+
+  const accounts = group?.accounts ?? [game]
+  const saveAccount = (fields: AccountFields) => {
+    if (accountOpen === 'edit') { onUpdate(game.id, { server: fields.server, uid: fields.uid, account: fields.account }); return }
+    // A new account: the game's look and wiki, its preset's banners, an empty log.
+    const fresh = newGachaGame(game.preset ?? null, game.title, fields)
+    const next: GachaGame = {
+      ...fresh, title: game.title, color: game.color, cover: game.cover, wiki: game.wiki, installDir: game.installDir, account: fields.account,
+      ...(game.preset ? {} : { banners: game.banners.map((b) => ({ ...b, id: crypto.randomUUID(), lastImportedId: undefined })), dupeNames: game.dupeNames, dupeScale: game.dupeScale }),
+    }
+    onCreate(next)
+    choose(next.id)
+  }
+  // The game's name, colour, art and wiki are shared by its accounts.
+  const saveGame = (patch: Partial<GachaGame>) => {
+    onUpdate(game.id, patch)
+    const shared: Partial<GachaGame> = {}
+    for (const k of ['title', 'color', 'cover', 'wiki'] as const) if (k in patch) (shared as Record<string, unknown>)[k] = patch[k]
+    for (const a of accounts) if (a.id !== game.id && Object.keys(shared).length) onUpdate(a.id, shared)
   }
 
   const tops = states
@@ -166,7 +235,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const avgTop = tops.length > 0 ? Math.round(tops.reduce((n, x) => n + x.at, 0) / tops.length) : undefined
   const portraitOf = new Map(roster.map((e) => [e.key, e.unit?.portrait ? assetSrc(e.unit.portrait) : e.unit?.info?.portrait ? assetSrc(e.unit.info.portrait) : undefined]))
   const shownTops = allTops ? tops : tops.slice(0, TOPS_SHOWN)
-  const presetTitle = GACHA_PRESETS.find((p) => p.id === game.preset)?.title
+  const presetTitle = presetOf(game)?.title
   const tabLabel: Record<Tab, string> = { banners: t('Banners'), roster: t('Roster'), planner: t('Planner'), calendar: t('Calendar'), stats: t('Stats') }
   const tabIcon: Record<Tab, ReactNode> = { banners: <GachaIcon />, roster: <GridIcon size={15} />, planner: <StarIcon size={15} />, calendar: <CalendarIcon size={15} />, stats: <InsightsIcon /> }
 
@@ -180,7 +249,16 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
             : <span className="gacha-hero-mono" aria-hidden>{game.title.slice(0, 1).toUpperCase()}</span>}
           <div className="gacha-hero-text">
             {presetTitle && presetTitle !== game.title && <span className="gacha-hero-kicker">{presetTitle}</span>}
-            <h2>{game.title}</h2>
+            <GachaGamePicker groups={groups} current={group?.key ?? ''} title={game.title} onChoose={(g) => choose((g.accounts.find((a) => a.id === selectedId) ?? g.accounts[0]).id)} onNew={() => setNewOpen(true)} />
+            <div className="gacha-accounts" role="tablist" aria-label={t('Accounts')}>
+              {accounts.map((a) => (
+                <button key={a.id} type="button" role="tab" aria-selected={a.id === game.id} className={a.id === game.id ? 'pill active' : 'pill'} onClick={() => choose(a.id)}>
+                  {accountLabel(a)}
+                </button>
+              ))}
+              <button type="button" className="icon-btn" onClick={() => setAccountOpen('edit')} title={t('Edit this account')} aria-label={t('Edit this account')}><PencilIcon size={12} /></button>
+              <button type="button" className="gacha-link" onClick={() => setAccountOpen('add')}><PlusIcon size={12} />{t('Add an account')}</button>
+            </div>
             <div className="gacha-hero-stats">
               <span className="gacha-stat"><strong>{totalPulls}</strong><span>{t('pulls')}</span></span>
               <span className="gacha-stat"><strong>{tops.length}</strong><span>{t('top pulls')}</span></span>
@@ -194,9 +272,18 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
               <button type="button" className="secondary-btn compact" onClick={() => setImportOpen(true)}><DownloadIcon size={13} />{t('Import history')}</button>
             )}
             <button type="button" className="secondary-btn compact" onClick={() => setEditOpen(true)}><PencilIcon size={13} />{t('Edit game')}</button>
-            <button type="button" className="icon-btn" aria-label={t('Delete game')} title={t('Delete game')} onClick={() => {
-              if (window.confirm(t('Delete "{title}" and everything logged in it?', { title: game.title }))) onDelete(game.id)
-            }}><TrashIcon /></button>
+            {accounts.length > 1 ? (
+              <button type="button" className="icon-btn" aria-label={t('Delete this account')} title={t('Delete this account')} onClick={() => {
+                if (window.confirm(t('Delete the account "{account}" of {title} and everything logged in it?', { account: accountLabel(game), title: game.title }))) {
+                  onDelete(game.id)
+                  choose(accounts.find((a) => a.id !== game.id)!.id)
+                }
+              }}><TrashIcon /></button>
+            ) : (
+              <button type="button" className="icon-btn" aria-label={t('Delete game')} title={t('Delete game')} onClick={() => {
+                if (window.confirm(t('Delete "{title}" and everything logged in it?', { title: game.title }))) onDelete(game.id)
+              }}><TrashIcon /></button>
+            )}
           </div>
         </div>
         <nav className="gacha-hero-tabs" role="tablist">
@@ -216,7 +303,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
         <>
           <div className="gacha-banners">
             {states.map(({ banner, state }) => (
-              <GachaBannerCard key={banner.id} banner={banner} state={state} names={names} onLog={(p) => log(banner.id, p)} />
+              <GachaBannerCard key={banner.id} game={game} banner={banner} state={state} names={names} onLog={(p) => log(banner.id, p)} />
             ))}
           </div>
 
@@ -277,9 +364,10 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
         </>
       )}
 
-      {newOpen && <NewGameModal onCreate={(g) => { onCreate(g); choose(g.id) }} onClose={() => setNewOpen(false)} />}
+      {newOpen && <NewGameModal taken={taken} onCreate={(g) => { onCreate(g); choose(g.id) }} onClose={() => setNewOpen(false)} />}
+      {accountOpen && <GachaAccountModal game={game} adding={accountOpen === 'add'} accounts={accounts} onSave={saveAccount} onClose={() => setAccountOpen(null)} />}
       {importOpen && <GachaImportModal game={game} onApply={(fn) => onUpdate(game.id, fn)} onClose={() => setImportOpen(false)} />}
-      {editOpen && <GachaEditModal game={game} onSave={(patch) => onUpdate(game.id, patch)} onClose={() => setEditOpen(false)} />}
+      {editOpen && <GachaEditModal game={game} onSave={saveGame} onClose={() => setEditOpen(false)} />}
     </div>
   )
 }

@@ -77,6 +77,7 @@ pub fn kind_folder(kind: &str, lang: Lang) -> &'static str {
         "portrait" => ("Portraits", "Retratos"),
         "skills" => ("Skills", "Habilidades"),
         "pulls" => ("Pulls", "Tiradas"),
+        "events" => ("Events", "Eventos"),
         _ => ("Other", "Otros"),
     };
     if lang == Lang::Es { es } else { en }

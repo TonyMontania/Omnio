@@ -2015,7 +2015,7 @@ function App() {
           arcadeEnabled={settings.arcadeEnabled}
           arcadeCount={arcadeGames.length}
           gachaEnabled={settings.gachaEnabled}
-          gachaCount={gachaGames.length}
+          gachaCount={new Set(gachaGames.map((g) => g.preset ?? `custom:${g.title.trim().toLowerCase()}`)).size /* games, not accounts: as gacha/accounts.ts groups them */}
           active={
             specialView === 'home' ? { kind: 'home' } :
             specialView === 'calendar' ? { kind: 'special', id: 'calendar' } :

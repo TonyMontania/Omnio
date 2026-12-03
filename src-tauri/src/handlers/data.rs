@@ -546,7 +546,8 @@ async fn rename_arcade_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: 
 // Gacha/<game>/Portadas for the game's image, Gacha/<game>/Retratos for
 // each character or weapon's portrait, named after it,
 // Gacha/<game>/Habilidades for the skill, duplicate and material icons of
-// its page, and Gacha/<game>/Tiradas for screenshots kept with pulls.
+// its page, Gacha/<game>/Tiradas for screenshots kept with pulls, and
+// Gacha/<game>/Eventos for the art of calendar entries added by hand.
 async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
     let title = sanitize_asset_name(g.get("title").and_then(|v| v.as_str()).unwrap_or(""));
     if title.is_empty() {
@@ -561,6 +562,14 @@ async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &
             let what = sanitize_asset_name(p.get("name").and_then(|v| v.as_str()).unwrap_or("pull"));
             let date = p.get("date").and_then(|v| v.as_str()).unwrap_or("").to_string();
             place_scalar(p, "image", shots.clone(), &format!("{date} {what}"), rewrites).await;
+        }
+    }
+    if let Some(events) = g.get_mut("events").and_then(|v| v.as_array_mut()) {
+        let art = owner.dir("events");
+        for e in events {
+            let Some(e) = e.as_object_mut() else { continue };
+            let what = sanitize_asset_name(e.get("title").and_then(|v| v.as_str()).unwrap_or("event"));
+            place_scalar(e, "image", art.clone(), &format!("{what} event"), rewrites).await;
         }
     }
     let dir = owner.dir("portrait");

@@ -184,7 +184,7 @@ Building from source? See [CONTRIBUTING.md → Running locally](CONTRIBUTING.md#
 **Extras**
 
 - **Arcade** — score and 1cc tracker for shmups and arcade games, with chart sheets like the ones players share, Touhou boards ready to add, a legend, run conditions and the chart as an image
-- **Gacha** — pity per banner with the 50/50 and the spark, a roster with copies and duplicate levels, character and weapon pages with skills and stories, a wishlist, a pull planner, a calendar of banners, events and birthdays, luck stats with a timeline of top pulls, and the pull history of Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Wuthering Waves imported from the game's link or a UIGF file. Presets for Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights and Endfield
+- **Gacha** — pity per banner with the 50/50 and the spark, accounts per server with their UID, a roster with copies and duplicate levels, character and weapon pages with tabs for skills, duplicates, materials and stories, a wishlist, a pull planner, a calendar of banners, events and birthdays, luck stats with a timeline of top pulls, and the pull history of Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Wuthering Waves imported from the game's link or a UIGF file. Presets for Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights and Endfield
 - **Achievements** — the full list from Steam with icons and rarity, your unlock dates from Steam and RetroAchievements, split by DLC
 - **Play time** — link a game to its executable and Omnio counts the time while it runs
 - **Android app** — phone screens built for touch, Wi-Fi sync with your PC record by record, and updates from each release

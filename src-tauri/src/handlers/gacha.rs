@@ -631,30 +631,59 @@ async fn ak_table(client: &reqwest::Client, name: &str) -> Result<Value, String>
     serde_json::from_slice(&bytes).map_err(|e| e.to_string())
 }
 
-/// One operator by name: its character entry, its skills and its archive.
+/// The game tables, loaded once per session.
+async fn ak_tables(state: &State<'_, AppState>) -> Result<std::sync::Arc<AkTables>, String> {
+    let mut guard = AK.lock().await;
+    if guard.is_none() {
+        let client = get_http_client(state);
+        let mut loaded = Vec::new();
+        for t in AK_TABLES {
+            loaded.push(ak_table(&client, t).await?);
+        }
+        let mut it = loaded.into_iter();
+        let mut next = || it.next().unwrap_or(Value::Null);
+        let (chars, skills, handbook, equip, teams) = (next(), next(), next(), next(), next());
+        *guard = Some(std::sync::Arc::new(AkTables { chars, skills, handbook, equip, teams }));
+    }
+    Ok(guard.clone().expect("loaded above"))
+}
+
+/// Whether a character table entry is an operator you can have (not a
+/// token, trap or story-only unit).
+fn ak_is_operator(id: &str, c: &Value) -> bool {
+    id.starts_with("char_") && !c.get("isNotObtainable").and_then(|v| v.as_bool()).unwrap_or(false)
+}
+
+/// Every operator: id, name, rarity (1–6) and class, for picking one by
+/// name when several share it (the three Amiyas).
+#[command]
+pub async fn arknights_operators(state: State<'_, AppState>) -> Result<Value, ()> {
+    let tables = match ak_tables(&state).await {
+        Ok(t) => t,
+        Err(e) => return Ok(serde_json::json!({ "ok": false, "error": e })),
+    };
+    let list: Vec<Value> = tables.chars.as_object().map(|m| {
+        m.iter().filter(|(id, c)| ak_is_operator(id, c)).map(|(id, c)| {
+            let rarity = c.get("rarity").and_then(|r| r.as_str()).and_then(|r| r.strip_prefix("TIER_")).and_then(|r| r.parse::<u8>().ok())
+                .or_else(|| c.get("rarity").and_then(|r| r.as_u64()).map(|r| r as u8 + 1))
+                .unwrap_or(0);
+            serde_json::json!({ "id": id, "name": c.get("name"), "rarity": rarity, "profession": c.get("profession") })
+        }).collect()
+    }).unwrap_or_default();
+    Ok(serde_json::json!({ "ok": true, "data": list }))
+}
+
+/// One operator by id or by name: its character entry, its skills and its archive.
 #[command]
 pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Result<Value, ()> {
-    let tables = {
-        let mut guard = AK.lock().await;
-        if guard.is_none() {
-            let client = get_http_client(&state);
-            let mut loaded = Vec::new();
-            for t in AK_TABLES {
-                match ak_table(&client, t).await {
-                    Ok(v) => loaded.push(v),
-                    Err(e) => return Ok(serde_json::json!({ "ok": false, "error": e })),
-                }
-            }
-            let mut it = loaded.into_iter();
-            let mut next = || it.next().unwrap_or(Value::Null);
-            let (chars, skills, handbook, equip, teams) = (next(), next(), next(), next(), next());
-            *guard = Some(std::sync::Arc::new(AkTables { chars, skills, handbook, equip, teams }));
-        }
-        guard.clone().expect("loaded above")
+    let tables = match ak_tables(&state).await {
+        Ok(t) => t,
+        Err(e) => return Ok(serde_json::json!({ "ok": false, "error": e })),
     };
     let wanted = name.trim().to_lowercase();
     let found = tables.chars.as_object().and_then(|m| {
-        m.iter().find(|(id, c)| id.starts_with("char_") && c.get("name").and_then(|n| n.as_str()).is_some_and(|n| n.to_lowercase() == wanted))
+        m.get_key_value(name.trim()).filter(|(id, c)| ak_is_operator(id, c))
+            .or_else(|| m.iter().find(|(id, c)| ak_is_operator(id, c) && c.get("name").and_then(|n| n.as_str()).is_some_and(|n| n.to_lowercase() == wanted)))
     });
     let Some((id, ch)) = found else {
         return Ok(serde_json::json!({ "ok": false, "error": format!("No operator called \"{}\"", name.trim()) }));

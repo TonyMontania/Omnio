@@ -169,9 +169,9 @@ function giMaterials(d: Json): GachaMaterial[] | undefined {
   return t.list()
 }
 
-async function genshin(name: string): Promise<GachaUnitInfo> {
+async function genshin(name: string, sourceId?: string): Promise<GachaUnitInfo> {
   const list = await cachedList('gi', async () => Object.values(obj(obj((await fetchJson('https://gi.yatta.moe/api/v2/en/avatar')).data).items)).map(obj))
-  const hit = list.find((c) => sameName(c.name, name) || sameName(c.route, name))
+  const hit = list.find((c) => (sourceId ? str(c.id) === sourceId : sameName(c.name, name) || sameName(c.route, name)))
   if (!hit) throw new Error(`No character called "${name}"`)
   const id = str(hit.id)
   const d = obj((await fetchJson(`https://gi.yatta.moe/api/v2/en/avatar/${id}`)).data)
@@ -231,9 +231,9 @@ async function srMaterials(upgrade: unknown): Promise<GachaMaterial[] | undefine
   return t.list()
 }
 
-async function starRail(name: string): Promise<GachaUnitInfo> {
+async function starRail(name: string, id?: string): Promise<GachaUnitInfo> {
   const list = await cachedList('sr', async () => Object.values(obj(obj((await fetchJson('https://sr.yatta.moe/api/v2/en/avatar')).data).items)).map(obj))
-  const hit = list.find((c) => sameName(c.name, name) || sameName(c.route, name))
+  const hit = list.find((c) => (id ? str(c.id) === id : sameName(c.name, name) || sameName(c.route, name)))
   if (!hit) throw new Error(`No character called "${name}"`)
   const d = obj((await fetchJson(`https://sr.yatta.moe/api/v2/en/avatar/${str(hit.id)}`)).data)
   const types = obj(d.types)
@@ -292,9 +292,9 @@ async function wwMaterials(breaches: unknown): Promise<GachaMaterial[] | undefin
   return t.list()
 }
 
-async function wutheringWaves(name: string): Promise<GachaUnitInfo> {
+async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo> {
   const list = await cachedList('ww', async () => arr((await fetchJson('https://api.encore.moe/en/character')).roleList).map(obj))
-  const hit = list.find((c) => sameName(c.Name, name))
+  const hit = list.find((c) => (id ? str(c.Id) === id : sameName(c.Name, name)))
   if (!hit) throw new Error(`No resonator called "${name}"`)
   const d = await fetchJson(`https://api.encore.moe/en/character/${str(hit.Id)}`)
   const skills = arr(d.Skills).map(obj).filter((s) => str(s.SkillName)).map((s) => ({
@@ -325,8 +325,8 @@ async function wutheringWaves(name: string): Promise<GachaUnitInfo> {
 const AK_CLASS: Record<string, string> = { PIONEER: 'Vanguard', WARRIOR: 'Guard', TANK: 'Defender', SNIPER: 'Sniper', CASTER: 'Caster', MEDIC: 'Medic', SUPPORT: 'Supporter', SPECIAL: 'Specialist' }
 const akImg = (path: string) => `https://raw.githubusercontent.com/Aceship/Arknight-Images/main/${path}`
 
-async function arknights(name: string): Promise<GachaUnitInfo> {
-  const r = await window.ipcRenderer.invoke('arknights:operator', name) as { ok: boolean; data?: Json; error?: string }
+async function arknights(name: string, id?: string): Promise<GachaUnitInfo> {
+  const r = await window.ipcRenderer.invoke('arknights:operator', id ?? name) as { ok: boolean; data?: Json; error?: string }
   if (!r?.ok || !r.data) throw new Error(r?.error ?? 'No answer')
   const ch = obj(r.data.char)
   const skills: GachaInfoEntry[] = arr(r.data.skills).map(obj).map((s, i) => {
@@ -453,7 +453,7 @@ const ZZZ_SPECIALTIES = ['Attack', 'Stun', 'Anomaly', 'Support', 'Defense', 'Rup
 const ZZZ = 'zenless-zone-zero.fandom.com'
 
 /** Image addresses of wiki files, by file name (one request for all). */
-async function fileUrls(host: string, files: string[]): Promise<Map<string, string>> {
+export async function fileUrls(host: string, files: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>()
   const names = Array.from(new Set(files.filter(Boolean)))
   for (let i = 0; i < names.length; i += 40) {
@@ -607,9 +607,9 @@ const GI_PROP: Record<string, string> = {
 const refinements = (name: string, texts: string[]) =>
   texts.map((d, i) => ({ level: i + 1, name, description: d })).filter((d) => d.description)
 
-async function genshinWeapon(name: string): Promise<GachaUnitInfo> {
+async function genshinWeapon(name: string, id?: string): Promise<GachaUnitInfo> {
   const list = await cachedList('gi-w', async () => Object.values(obj(obj((await fetchJson('https://gi.yatta.moe/api/v2/en/weapon')).data).items)).map(obj))
-  const hit = list.find((c) => sameName(c.name, name) || sameName(c.route, name))
+  const hit = list.find((c) => (id ? str(c.id) === id : sameName(c.name, name) || sameName(c.route, name)))
   if (!hit) throw new Error(`No weapon called "${name}"`)
   const d = obj((await fetchJson(`https://gi.yatta.moe/api/v2/en/weapon/${str(hit.id)}`)).data)
   const affix = obj(Object.values(obj(d.affix))[0])
@@ -634,9 +634,9 @@ async function genshinWeapon(name: string): Promise<GachaUnitInfo> {
   }
 }
 
-async function starRailWeapon(name: string): Promise<GachaUnitInfo> {
+async function starRailWeapon(name: string, id?: string): Promise<GachaUnitInfo> {
   const list = await cachedList('sr-w', async () => Object.values(obj(obj((await fetchJson('https://sr.yatta.moe/api/v2/en/equipment')).data).items)).map(obj))
-  const hit = list.find((c) => sameName(c.name, name) || sameName(c.route, name))
+  const hit = list.find((c) => (id ? str(c.id) === id : sameName(c.name, name) || sameName(c.route, name)))
   if (!hit) throw new Error(`No light cone called "${name}"`)
   const d = obj((await fetchJson(`https://sr.yatta.moe/api/v2/en/equipment/${str(hit.id)}`)).data)
   const sk = obj(d.skill)
@@ -652,9 +652,9 @@ async function starRailWeapon(name: string): Promise<GachaUnitInfo> {
   }
 }
 
-async function wutheringWavesWeapon(name: string): Promise<GachaUnitInfo> {
+async function wutheringWavesWeapon(name: string, id?: string): Promise<GachaUnitInfo> {
   const list = await cachedList('ww-w', async () => arr((await fetchJson('https://api.encore.moe/en/weapon')).weapons).map(obj))
-  const hit = list.find((c) => sameName(c.Name, name))
+  const hit = list.find((c) => (id ? str(c.Id) === id : sameName(c.Name, name)))
   if (!hit) throw new Error(`No weapon called "${name}"`)
   const d = await fetchJson(`https://api.encore.moe/en/weapon/${str(hit.Id)}`)
   const desc = cleanText(str(d.Desc))
@@ -723,7 +723,7 @@ async function endfieldWeapon(name: string): Promise<GachaUnitInfo> {
 
 // -- Entry point ----------------------------------------------------------
 
-type Loader = (name: string) => Promise<GachaUnitInfo>
+type Loader = (name: string, id?: string) => Promise<GachaUnitInfo>
 const SOURCES: Record<GachaUnitKind, Record<string, Loader>> = {
   character: { genshin, hsr: starRail, wuwa: wutheringWaves, arknights, zzz: zenless, endfield },
   weapon: { genshin: genshinWeapon, hsr: starRailWeapon, wuwa: wutheringWavesWeapon, zzz: zenlessWeapon, endfield: endfieldWeapon },
@@ -733,9 +733,14 @@ const SOURCES: Record<GachaUnitKind, Record<string, Loader>> = {
 /** Whether data can be loaded for this kind of entry in this game. */
 export const hasUnitInfo = (preset: string | undefined, kind: GachaUnitKind = 'character') => !!preset && preset in SOURCES[kind]
 
-/** Data for one entry; throws with a readable message when it can't. */
-export async function loadUnitInfo(preset: string | undefined, name: string, kind: GachaUnitKind = 'character'): Promise<GachaUnitInfo> {
+/**
+ * Data for one entry; throws with a readable message when it can't. `id`
+ * is the source's own id (catalog.ts), for names more than one unit
+ * shares; on the wikis it's the page title.
+ */
+export async function loadUnitInfo(preset: string | undefined, name: string, kind: GachaUnitKind = 'character', id?: string): Promise<GachaUnitInfo> {
   const load = SOURCES[kind][preset ?? '']
   if (!load) throw new Error('This game has no data source yet')
-  return load(name)
+  if (preset === 'zzz' || preset === 'endfield') return load(id ?? name)
+  return load(name, id)
 }

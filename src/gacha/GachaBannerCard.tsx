@@ -1,15 +1,20 @@
 // One banner of a gacha game: the pity as a ring filling toward hard
 // pity, with the soft pity mark, the 50/50 state, the pity for the rarity below,
 // and the ways to log pulls: plain pulls (1, 10 or any number), a top
-// or second-tier pull, or a starting point for pulls made before.
+// or second-tier pull, or a starting point for pulls made before. Names
+// come from the game's own list, with its versions to pick from, and
+// rarities read the game's way (S and A in Zenless Zone Zero).
 
 import { useState } from 'react'
-import type { GachaBanner, GachaPull } from '../types/gacha'
+import type { GachaBanner, GachaGame, GachaPull } from '../types/gacha'
 import type { PityState } from './pity'
 import { averagePity, pullsLeft, sparkLeft } from './pity'
 import { plural, t } from '../i18n'
+import { bannerGives, kindLabel, kindsOf, rarityLabel } from './roster'
+import GachaNameInput from './GachaNameInput'
 
 interface Props {
+  game: GachaGame
   banner: GachaBanner
   state: PityState
   /** Names logged before on this game, offered as suggestions. */
@@ -45,7 +50,7 @@ function PityRing({ pity, hard, soft }: { pity: number; hard: number; soft?: num
 }
 type Form = null | 'top' | 'minor' | 'count' | 'baseline'
 
-export default function GachaBannerCard({ banner, state, names, onLog }: Props) {
+export default function GachaBannerCard({ game, banner, state, names, onLog }: Props) {
   const [form, setForm] = useState<Form>(null)
   const [name, setName] = useState('')
   const [lost, setLost] = useState(false)
@@ -79,9 +84,12 @@ export default function GachaBannerCard({ banner, state, names, onLog }: Props) 
   // Banners that restart per run (a spark, or pity that doesn't carry) get a button for it.
   const runs = banner.spark != null || banner.pityCarries === false
   const minorLeft = banner.minorPity ? Math.max(0, banner.minorPity - state.minorPity) : undefined
-  const top = `${banner.topRarity}★`
-  const minor = `${banner.topRarity - 1}★`
-  const listId = `gacha-names-${banner.id}`
+  const top = rarityLabel(game, banner.topRarity)
+  const minor = rarityLabel(game, banner.topRarity - 1)
+  const gives = bannerGives(banner)
+  const kinds = [gives, ...kindsOf(game).filter((k) => k !== gives)]
+  // Focused Selection (Arknights): after this many pulls on one run, the next top pull is the featured one.
+  const focusLeft = banner.focus != null ? Math.max(0, banner.focus - state.sinceStart) : undefined
 
   return (
     <article className={`gacha-banner${inSoft ? ' in-soft' : ''}`}>
@@ -97,6 +105,11 @@ export default function GachaBannerCard({ banner, state, names, onLog }: Props) 
             {banner.guarantee && (
               <span className={state.guaranteed ? 'gacha-chip on' : 'gacha-chip'}>
                 {state.guaranteed ? t('Next {top} is the featured one', { top }) : t('Next {top}: 50/50', { top })}
+              </span>
+            )}
+            {focusLeft != null && !(banner.guarantee && state.guaranteed) && (
+              <span className={focusLeft === 0 ? 'gacha-chip on' : 'gacha-chip'} title={t('Pulls on this run of the banner: {n}', { n: state.sinceStart })}>
+                {focusLeft === 0 ? t('Next {top} is the featured one', { top }) : t('{n} until the next {top} is the featured one', { n: focusLeft, top })}
               </span>
             )}
             {inSoft && <span className="gacha-chip soft">{t('Soft pity')}</span>}
@@ -123,8 +136,7 @@ export default function GachaBannerCard({ banner, state, names, onLog }: Props) 
         <div className="gacha-form">
           {(form === 'top' || form === 'minor') && (
             <>
-              <input value={name} onChange={(e) => setName(e.target.value)} list={listId} placeholder={t('Character or weapon (optional)')} autoFocus />
-              <datalist id={listId}>{names.map((n) => <option key={n} value={n} />)}</datalist>
+              <GachaNameInput game={game} kinds={kinds} value={name} onChange={setName} known={names} placeholder={t('{kind} (optional)', { kind: kindLabel(gives, game) })} autoFocus />
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={t('Date')} />
               {form === 'top' && banner.guarantee && (
                 <label className="arcade-check">

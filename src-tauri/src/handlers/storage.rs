@@ -374,10 +374,13 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
                 }
             }
             // Gacha games: each roster entry's portrait, the art and icons
-            // saved with its page, and the screenshots kept with pulls.
-            for p in obj.get("pulls").and_then(|v| v.as_array()).into_iter().flatten() {
-                if let Some(v) = p.get("image") {
-                    push_ref(v, &mut refs);
+            // saved with its page, the screenshots kept with pulls and the
+            // art of calendar entries added by hand.
+            for list in ["pulls", "events"] {
+                for p in obj.get(list).and_then(|v| v.as_array()).into_iter().flatten() {
+                    if let Some(v) = p.get("image") {
+                        push_ref(v, &mut refs);
+                    }
                 }
             }
             if let Some(units) = obj.get("units").and_then(|v| v.as_array()) {

@@ -2,12 +2,13 @@
 // their dates. Genshin Impact, Honkai: Star Rail and Zenless Zone Zero
 // come from api.ennead.cc, a community calendar built from the games'
 // own announcements; Arknights (Global server) and Arknights: Endfield
-// from their wiki.gg wikis. Any game can have entries added by hand.
+// from their wiki.gg wikis, Endfield's in the account's server time
+// (Asia or Americas / Europe). Any game can have entries added by hand.
 // Banners fetched before are kept after they end, so a character's past
 // banners can be counted.
 
 import type { GachaEvent, GachaGame } from '../types/gacha'
-import { templates } from './unitInfo'
+import { fileUrls, templates } from './unitInfo'
 
 type Json = Record<string, unknown>
 const obj = (v: unknown): Json => (v && typeof v === 'object' ? (v as Json) : {})
@@ -35,39 +36,93 @@ export function wikiTime(s: string | undefined, offsetHours: number): number | u
 
 const names = (s: string | undefined) => (s ?? '').split(',').map((x) => x.replace(/\[\[|\]\]/g, '').trim()).filter(Boolean)
 
+const AK_FILES = 'https://arknights.wiki.gg/images/'
+const fileKey = (s: string) => s.replace(/_/g, ' ').trim().toLowerCase()
+
 /**
- * Banners and events from the Arknights wiki: "Banners cell" entries of
- * a year's banner page and "Onup events cell" entries of the events page,
- * with Global dates (UTC-7).
+ * The Arknights wiki's banner art for an entry: files named "EN_<name>_banner.png"
+ * (or "CN_…" before the Global art is up), with "Rerun" or the pool number
+ * added for reruns and standard pools, as the wiki's templates do.
  */
-export function readArknightsWiki(banners: string, events: string): GachaEvent[] {
-  const out: GachaEvent[] = []
-  for (const c of templates(banners, 'Banners cell')) {
-    const startAt = wikiTime(c.globalstart, -7)
-    if (!startAt || !c.name) continue
-    out.push({ id: `ak-banner-${c.name}-${startAt}`, title: c.name.trim(), kind: 'banner', startAt, endAt: wikiTime(c.globalend, -7), featured: names(c.operators) })
+function akArt(c: Record<string, string>, files: Map<string, string>): string | undefined {
+  if (c.image?.trim() === 'none') return undefined
+  const base = (c.image || c.imgtitle || c.name || '').trim()
+  const type = (c.type ?? '').trim()
+  const no = (c.no ?? '').trim()
+  const tries = [
+    type === 'standard' ? `Standard Pool ${no}` : type === 'kernel' ? `Kernel ${no}` : type === 'kernel locating' ? `Kernel Locating ${no}` : '',
+    /rerun/.test(type) ? `${base} Rerun` : '',
+    base,
+  ].filter(Boolean)
+  for (const k of tries) {
+    const file = files.get(fileKey(k))
+    if (file) return AK_FILES + encodeURIComponent(file.replace(/ /g, '_'))
   }
-  for (const c of templates(events, 'Onup events cell')) {
-    const startAt = wikiTime(c.globalstart, -7)
-    if (!startAt || !c.name) continue
-    out.push({ id: `ak-event-${c.name}-${startAt}`, title: c.name.trim(), kind: 'event', startAt, endAt: wikiTime(c.globalend, -7) })
+  return undefined
+}
+
+/** Banner art files on a wiki page, by name without the server prefix; the Global (EN) art wins. */
+function akFiles(list: string[]): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const f of list) {
+    const m = /^(EN|CN)[_ ](.+)[_ ]banner\.png$/i.exec(f)
+    if (!m) continue
+    const k = fileKey(m[2])
+    if (m[1].toUpperCase() === 'EN' || !out.has(k)) out.set(k, f)
   }
   return out
 }
 
-/** Endfield banners from a year's banner page (UTC+8) and events from the wiki's event table (UTC). */
-export function readEndfieldWiki(banners: string, events: Json[]): GachaEvent[] {
+/**
+ * Banners and events from the Arknights wiki: "Banners cell" entries of
+ * a year's banner page and "Onup events cell" entries of the events page,
+ * with Global dates (UTC-7) and the art among the pages' files.
+ */
+export function readArknightsWiki(banners: string, events: string, images: string[] = []): GachaEvent[] {
   const out: GachaEvent[] = []
+  const files = akFiles(images)
   for (const c of templates(banners, 'Banners cell')) {
-    const startAt = wikiTime(c.start, 8)
+    const startAt = wikiTime(c.globalstart, -7)
     if (!startAt || !c.name) continue
-    const featured = names(c.rateup)
-    out.push({ id: `ef-banner-${c.name}-${startAt}`, title: c.name.trim(), kind: 'banner', startAt, endAt: wikiTime(c.end, 8), featured: featured.length ? featured : names(c.operators).slice(0, 1) })
+    out.push({ id: `ak-banner-${c.name}-${startAt}`, title: c.name.trim(), kind: 'banner', startAt, endAt: wikiTime(c.globalend, -7), featured: names(c.operators), image: akArt(c, files) })
+  }
+  for (const c of templates(events, 'Onup events cell')) {
+    const startAt = wikiTime(c.globalstart, -7)
+    if (!startAt || !c.name) continue
+    out.push({ id: `ak-event-${c.name}-${startAt}`, title: c.name.trim(), kind: 'event', startAt, endAt: wikiTime(c.globalend, -7), image: akArt(c, files) })
+  }
+  return out
+}
+
+/** Endfield servers in the wiki's tables: their column prefix and UTC offset. */
+const EF_SERVERS: Record<string, { col: 'Asia' | 'Ameu'; offset: number }> = { asia: { col: 'Asia', offset: 8 }, ameu: { col: 'Ameu', offset: -5 } }
+
+/**
+ * Endfield's operator banners and weapon issues from the wiki's tables,
+ * in the given server's times, and events from its event table (UTC).
+ * `art` turns a row's image file into its address.
+ */
+export function readEndfieldWiki(banners: Json[], issues: Json[], events: Json[], server = 'asia', art: (file: string) => string | undefined = () => undefined): GachaEvent[] {
+  const { col, offset } = EF_SERVERS[server] ?? EF_SERVERS.asia
+  const out: GachaEvent[] = []
+  const split = (s: unknown) => str(s).split(/[;,]/).map((x) => x.trim()).filter(Boolean)
+  for (const b of banners.map((x) => obj(x.title))) {
+    const startAt = wikiTime(str(b[`${col}StartTime`]), offset)
+    const name = str(b.Banner).trim()
+    if (!startAt || !name) continue
+    const featured = split(b.RateUpOperator)
+    out.push({ id: `ef-banner-${name}-${startAt}`, title: name, kind: 'banner', startAt, endAt: wikiTime(str(b[`${col}EndTime`]), offset), featured: featured.length ? featured : split(b.LimitedOperators).slice(0, 1), image: art(str(b.Image).trim()) })
+  }
+  for (const b of issues.map((x) => obj(x.title))) {
+    const startAt = wikiTime(str(b[`${col}StartTime`]), offset)
+    const name = str(b.Issue).trim()
+    if (!startAt || !name || str(b.IsPermanent) === '1') continue
+    out.push({ id: `ef-issue-${name}-${startAt}`, title: name, kind: 'banner', startAt, endAt: wikiTime(str(b[`${col}EndTime`]), offset), featured: split(b.RateUpWeapon), image: art(str(b.Image).trim()) })
   }
   for (const e of events.map((x) => obj(x.title))) {
     const startAt = wikiTime(str(e.AsiaStartTime), 0)
     if (!startAt || !str(e.Event)) continue
-    out.push({ id: `ef-event-${str(e.Event)}-${startAt}`, title: str(e.Event), kind: /challenge/i.test(str(e.Type)) ? 'challenge' : 'event', startAt, endAt: wikiTime(str(e.AsiaEndTime), 0) })
+    out.push({ id: `ef-event-${str(e.Event)}-${startAt}`, title: str(e.Event), kind: /challenge/i.test(str(e.Type)) ? 'challenge' : 'event', startAt, endAt: wikiTime(str(e.AsiaEndTime), 0), image: art(str(e.Image).trim()) })
   }
   return out
 }
@@ -78,9 +133,11 @@ async function fetchData(url: string): Promise<Json> {
   return obj(r.data)
 }
 
-async function wikiText(host: string, page: string): Promise<string> {
-  const q = new URLSearchParams({ action: 'parse', page, prop: 'wikitext', format: 'json', formatversion: '2' })
-  return str(obj((await fetchData(`https://${host}/api.php?${q}`)).parse).wikitext)
+/** A wiki page's source and the files it shows. */
+async function wikiPage(host: string, page: string): Promise<{ text: string; images: string[] }> {
+  const q = new URLSearchParams({ action: 'parse', page, prop: 'wikitext|images', format: 'json', formatversion: '2' })
+  const p = obj((await fetchData(`https://${host}/api.php?${q}`)).parse)
+  return { text: str(p.wikitext), images: arr(p.images).map(str) }
 }
 
 /** Top-rarity names of a list of characters or weapons (5, or rank S). */
@@ -117,17 +174,31 @@ export function readCalendar(preset: string, data: Json): GachaEvent[] {
   return out
 }
 
-export async function fetchCalendar(preset: string): Promise<GachaEvent[]> {
+const cargoRows = async (table: string, fields: string, where: string, order: string) => {
+  const q = new URLSearchParams({ action: 'cargoquery', tables: table, fields, where, order_by: order, limit: '200', format: 'json' })
+  return arr((await fetchData(`https://${WIKIS.endfield}/api.php?${q}`)).cargoquery).map(obj)
+}
+
+/** The game's calendar; `server` picks the times where the source has one per server (Endfield). */
+export async function fetchCalendar(preset: string, server?: string): Promise<GachaEvent[]> {
   const year = new Date().getFullYear()
   if (preset === 'arknights') {
-    const [banners, events] = await Promise.all([wikiText(WIKIS.arknights, `Headhunting/Banners/${year}`), wikiText(WIKIS.arknights, 'Event')])
-    return readArknightsWiki(banners, events)
+    const [banners, events] = await Promise.all([wikiPage(WIKIS.arknights, `Headhunting/Banners/${year}`), wikiPage(WIKIS.arknights, 'Event')])
+    return readArknightsWiki(banners.text, events.text, [...banners.images, ...events.images])
   }
   if (preset === 'endfield') {
     const since = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10)
-    const q = new URLSearchParams({ action: 'cargoquery', tables: 'Events', fields: 'Event,Type,AsiaStartTime,AsiaEndTime', where: `AsiaEndTime > "${since}"`, order_by: 'AsiaStartTime', limit: '100', format: 'json' })
-    const [banners, events] = await Promise.all([wikiText(WIKIS.endfield, `Headhunting/Banners/${year}`), fetchData(`https://${WIKIS.endfield}/api.php?${q}`)])
-    return readEndfieldWiki(banners, arr(events.cargoquery).map(obj))
+    const times = 'AsiaStartTime,AsiaEndTime,AmeuStartTime,AmeuEndTime'
+    const [banners, issues, events] = await Promise.all([
+      cargoRows('Banners', `Banner,Image,RateUpOperator,LimitedOperators,${times}`, `AsiaEndTime > "${since}"`, 'AsiaStartTime'),
+      cargoRows('Issues', `Issue,Image,RateUpWeapon,IsPermanent,${times}`, `AsiaEndTime > "${since}"`, 'AsiaStartTime'),
+      cargoRows('Events', 'Event,Type,Image,AsiaStartTime,AsiaEndTime', `AsiaEndTime > "${since}"`, 'AsiaStartTime'),
+    ])
+    // Only files that exist on the wiki get an address.
+    const files = [...banners, ...issues, ...events].map((r) => str(obj(r.title).Image).trim()).filter(Boolean)
+    const urls = await fileUrls(WIKIS.endfield, files)
+    const art = (f: string) => (f ? urls.get(f) ?? urls.get(f.charAt(0).toUpperCase() + f.slice(1).replace(/_/g, ' ')) : undefined)
+    return readEndfieldWiki(banners, issues, events, server, art)
   }
   const game = CALENDARS[preset]
   if (!game) throw new Error('This game has no calendar source')

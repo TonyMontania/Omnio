@@ -11,6 +11,7 @@ import { locale, plural, t } from '../i18n'
 import { useFolderPicker } from '../components/FolderPickerHost'
 import { applyHistory, HISTORY_SOURCES, importedSince, manualOnFirstImport, sourceTypes, type HistoryRecord } from './historyImport'
 import { hasUigf, readUigf, writeUigf } from './uigf'
+import { presetOf } from './presets'
 import { APP_VERSION } from '../app/updates'
 
 interface Props {
@@ -65,12 +66,17 @@ export default function GachaImportModal({ game, onApply, onClose }: Props) {
 
   const apply = (records: HistoryRecord[], uid?: string) => {
     if (!source) return
+    // Each account keeps its own log: a history from another UID asks first.
+    const theirs = uid && uid !== '0' ? uid : undefined
+    if (theirs && game.uid && theirs !== game.uid
+      && !window.confirm(t('This history is from UID {theirs}, and this account is UID {mine}. Import it into this account anyway?', { theirs, mine: game.uid }))) return
     const manual = manualOnFirstImport(game, source, records)
     const replace = manual > 0 && window.confirm(plural(manual,
       'The game\'s history covers what you logged by hand on these banners. Replace the {n} entry you logged with the history?',
       'The game\'s history covers what you logged by hand on these banners. Replace the {n} entries you logged with the history?'))
     const { summary } = applyHistory(game, records, replace)
-    onApply((g) => ({ ...applyHistory(g, records, replace).patch, ...(uid && uid !== '0' ? { uid } : {}) }))
+    const server = !game.server && theirs ? presetOf(game)?.uid.serverOf?.(theirs) : undefined
+    onApply((g) => ({ ...applyHistory(g, records, replace).patch, ...(theirs && !g.uid ? { uid: theirs } : {}), ...(server ? { server } : {}) }))
     setDone(summary.pulls === 0
       ? t('Nothing new since the last import.')
       : t('Imported {pulls}: {tops} top and {minors} second-tier pulls.', {

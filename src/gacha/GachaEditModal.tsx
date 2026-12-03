@@ -3,9 +3,8 @@
 
 import { useState } from 'react'
 import type { GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
-import { bannerGives } from './roster'
+import { bannerGives, dupeScaleOf, kindsLabel, kindsOf, rarityLabel } from './roster'
 import { parseWiki, wikiHost, wikiOf } from './wikiImages'
-import { dupeScaleOf } from './roster'
 import GachaImagePicker from './GachaImagePicker'
 import { plural, t } from '../i18n'
 import { XIcon } from '../icons'
@@ -105,13 +104,12 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
                   <input type="number" min={1} value={b.hardPity} onChange={(e) => patch(b.id, { hardPity: num(e.target.value) ?? b.hardPity })} aria-label={t('Hard pity')} />
                   <input type="number" min={1} value={b.softPity ?? ''} onChange={(e) => patch(b.id, { softPity: num(e.target.value) })} placeholder="—" aria-label={t('Soft pity')} />
                   <select value={b.topRarity} onChange={(e) => patch(b.id, { topRarity: Number(e.target.value) })} aria-label={t('Top rarity')}>
-                    {[4, 5, 6].map((r) => <option key={r} value={r}>{r}★</option>)}
+                    {[4, 5, 6].map((r) => <option key={r} value={r}>{rarityLabel(game, r)}</option>)}
                   </select>
                   <input type="number" min={1} value={b.minorPity ?? ''} onChange={(e) => patch(b.id, { minorPity: num(e.target.value) })} placeholder="—" aria-label={t('Second-tier pity')} />
                   <select value={bannerGives(b)} onChange={(e) => patch(b.id, { gives: e.target.value as GachaUnitKind })} aria-label={t('Gives')}>
-                    <option value="character">{t('Characters')}</option>
-                    <option value="weapon">{t('Weapons')}</option>
-                    {(game.preset === 'zzz' || bannerGives(b) === 'bangboo') && <option value="bangboo">{t('Bangboo')}</option>}
+                    {/* Only what the game has: Arknights has no weapons. */}
+                    {[...new Set([...kindsOf(game), bannerGives(b)])].map((k) => <option key={k} value={k}>{kindsLabel(k, game)}</option>)}
                   </select>
                   <input type="number" min={1} value={b.spark ?? ''} onChange={(e) => patch(b.id, { spark: num(e.target.value) })} placeholder="—" aria-label={t('Spark')} />
                   <input type="checkbox" checked={b.pityCarries === false} onChange={(e) => patch(b.id, { pityCarries: e.target.checked ? false : undefined })} aria-label={t('Per run')} title={t('Each new run of the banner starts the pity from zero')} />
