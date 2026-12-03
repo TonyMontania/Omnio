@@ -9,6 +9,8 @@ import { CATEGORIES } from '../categories'
 import { CalendarIcon } from '../icons'
 import { registerHomeWidget, type WidgetSize } from './registry'
 import { RUN_FLAG_OPTIONS } from '../types/arcade'
+import { buildRoster } from '../gacha/roster'
+import { upcomingBirthdays } from '../gacha/calendar'
 import FillGrid from './FillGrid'
 import { locale, plural, t } from '../i18n'
 
@@ -545,6 +547,55 @@ registerHomeWidget({
           ))}
         </ul>
       </div>
+    )
+  },
+})
+
+// Birthdays of the characters on the gacha rosters, coming up in the next
+// month. Birthdays come with each character's game data.
+registerHomeWidget({
+  id: 'gacha-birthdays',
+  label: t('Gacha birthdays'),
+  description: t('Birthdays coming up for the characters on your gacha rosters.'),
+  defaultSize: 'medium',
+  sizesSupported: ['small', 'medium', 'large'],
+  libraryFilter: false,
+  render: (ctx, size) => {
+    const list = (ctx.gachaGames ?? []).flatMap((g) => {
+      const roster = buildRoster(g)
+      return upcomingBirthdays(roster.map((e) => ({ name: e.name, key: `${g.id}:${e.key}`, birthday: e.unit?.info?.birthday })), 30)
+        .map((b) => {
+          const e = roster.find((x) => `${g.id}:${x.key}` === b.key)
+          const art = e?.unit?.portrait ?? e?.unit?.info?.portrait
+          return { ...b, game: g.title, color: g.color, art: art ? assetSrc(art) : undefined }
+        })
+    }).sort((a, b) => a.inDays - b.inDays || a.name.localeCompare(b.name))
+    if (list.length === 0) {
+      return <p className="hint">{t('Load game data for characters in Gacha and their birthdays show up here.')}</p>
+    }
+    const cap = size === 'small' ? 3 : size === 'medium' ? 5 : 10
+    return (
+      <ul className="home-1cc-list home-birthdays">
+        {list.slice(0, cap).map((b) => {
+          const [m, d] = b.date.split('-').map(Number)
+          return (
+            <li key={b.key}>
+              <button type="button" onClick={ctx.onOpenGacha}>
+                <span className="home-1cc-logo home-birthday-art" style={{ borderColor: b.color }}>
+                  {b.art ? <img src={b.art} alt="" /> : <span>{b.name.slice(0, 2).toUpperCase()}</span>}
+                </span>
+                <span className="home-1cc-body">
+                  <span className="home-1cc-title">{b.name}</span>
+                  <span className="home-1cc-meta">{b.game} · {new Date(2000, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}</span>
+                </span>
+                <span className={b.inDays === 0 ? 'home-1cc-date home-birthday-today' : 'home-1cc-date'}>
+                  {b.inDays === 0 ? t('Today') : b.inDays === 1 ? t('Tomorrow') : plural(b.inDays, 'In {n} day', 'In {n} days')}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     )
   },
 })

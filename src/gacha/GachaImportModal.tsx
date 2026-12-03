@@ -2,12 +2,16 @@
 // files (open the history in the game first) or is pasted; it's used for
 // this import only and never saved. Wuthering Waves keeps its link in the
 // game folder, so that folder is remembered once found or picked.
+// The HoYoverse games can also bring a UIGF / SRGF file from another
+// tracker, and save their log as one.
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { GachaGame } from '../types/gacha'
 import { locale, plural, t } from '../i18n'
 import { useFolderPicker } from '../components/FolderPickerHost'
 import { applyHistory, HISTORY_SOURCES, importedSince, manualOnFirstImport, sourceTypes, type HistoryRecord } from './historyImport'
+import { hasUigf, readUigf, writeUigf } from './uigf'
+import { APP_VERSION } from '../app/updates'
 
 interface Props {
   game: GachaGame
@@ -59,6 +63,21 @@ export default function GachaImportModal({ game, onApply, onClose }: Props) {
     if (dir) await find(dir)
   }
 
+  const apply = (records: HistoryRecord[], uid?: string) => {
+    if (!source) return
+    const manual = manualOnFirstImport(game, source, records)
+    const replace = manual > 0 && window.confirm(plural(manual,
+      'The game\'s history covers what you logged by hand on these banners. Replace the {n} entry you logged with the history?',
+      'The game\'s history covers what you logged by hand on these banners. Replace the {n} entries you logged with the history?'))
+    const { summary } = applyHistory(game, records, replace)
+    onApply((g) => ({ ...applyHistory(g, records, replace).patch, ...(uid && uid !== '0' ? { uid } : {}) }))
+    setDone(summary.pulls === 0
+      ? t('Nothing new since the last import.')
+      : t('Imported {pulls}: {tops} top and {minors} second-tier pulls.', {
+        pulls: plural(summary.pulls, '{n} pull', '{n} pulls'), tops: summary.tops, minors: summary.minors,
+      }))
+  }
+
   const run = async () => {
     const link = url.trim()
     if (!link || !source) return
@@ -66,18 +85,30 @@ export default function GachaImportModal({ game, onApply, onClose }: Props) {
     const r = await window.ipcRenderer.invoke('gacha:fetch-history', preset, link, sourceTypes(source), importedSince(game, source)) as FetchRes
     setBusy('')
     if (!r.ok) { setError(r.error); return }
-    const manual = manualOnFirstImport(game, source, r.records)
-    const replace = manual > 0 && window.confirm(plural(manual,
-      'The game\'s history covers what you logged by hand on these banners. Replace the {n} entry you logged with the history?',
-      'The game\'s history covers what you logged by hand on these banners. Replace the {n} entries you logged with the history?'))
-    const { summary } = applyHistory(game, r.records, replace)
-    onApply((g) => applyHistory(g, r.records, replace).patch)
     setUrl('')
-    setDone(summary.pulls === 0
-      ? t('Nothing new since the last import.')
-      : t('Imported {pulls}: {tops} top and {minors} second-tier pulls.', {
-        pulls: plural(summary.pulls, '{n} pull', '{n} pulls'), tops: summary.tops, minors: summary.minors,
-      }))
+    apply(r.records, r.uid)
+  }
+
+  // UIGF / SRGF files.
+  const fileInput = useRef<HTMLInputElement>(null)
+  const readFile = async (file: File | undefined) => {
+    if (!file) return
+    setError('')
+    let data: unknown
+    try { data = JSON.parse(await file.text()) } catch { setError(t('That file isn\'t a UIGF or SRGF file.')); return }
+    const r = readUigf(preset, data)
+    if ('error' in r) { setError(t(r.error)); return }
+    apply(r.records, r.uid)
+  }
+  const exportFile = () => {
+    const blob = new Blob([JSON.stringify(writeUigf(game, APP_VERSION), null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `${game.title.replace(/[\\/:*?"<>|]/g, '')} UIGF ${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
 
   return (
@@ -114,6 +145,18 @@ export default function GachaImportModal({ game, onApply, onClose }: Props) {
               )}
               {error && <p className="gacha-import-error">{error}</p>}
               <p className="hint">{t('The link only works for about a day and gives access to your pull history, so it is used for this import and not saved.')}</p>
+              {hasUigf(preset) && (
+                <div className="gacha-import-file">
+                  <strong>{t('From another tracker')}</strong>
+                  <p className="hint">{t('A UIGF or SRGF file, the format most pull trackers export.')}</p>
+                  <div className="gacha-import-find">
+                    <button type="button" className="secondary-btn" disabled={!!busy} onClick={() => fileInput.current?.click()}>{t('Choose a file')}</button>
+                    <button type="button" className="ghost-btn" disabled={!!busy || game.pulls.length === 0} onClick={exportFile}>{t('Save as UIGF')}</button>
+                  </div>
+                  <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = '' }} />
+                  <p className="hint">{t('Pulls logged only as a count go out unnamed.')}</p>
+                </div>
+              )}
             </>
           )}
         </div>

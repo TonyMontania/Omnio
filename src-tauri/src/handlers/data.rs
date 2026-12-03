@@ -544,8 +544,9 @@ async fn rename_arcade_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: 
 }
 
 // Gacha/<game>/Portadas for the game's image, Gacha/<game>/Retratos for
-// each character or weapon's portrait, named after it, and
-// Gacha/<game>/Habilidades for the skill and duplicate icons of its page.
+// each character or weapon's portrait, named after it,
+// Gacha/<game>/Habilidades for the skill, duplicate and material icons of
+// its page, and Gacha/<game>/Tiradas for screenshots kept with pulls.
 async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
     let title = sanitize_asset_name(g.get("title").and_then(|v| v.as_str()).unwrap_or(""));
     if title.is_empty() {
@@ -553,6 +554,15 @@ async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &
     }
     let owner = Owner { cat: "gacha", name: &title, lang };
     place_scalar(g, "cover", owner.dir("cover"), &format!("{title} cover"), rewrites).await;
+    if let Some(pulls) = g.get_mut("pulls").and_then(|v| v.as_array_mut()) {
+        let shots = owner.dir("pulls");
+        for p in pulls {
+            let Some(p) = p.as_object_mut() else { continue };
+            let what = sanitize_asset_name(p.get("name").and_then(|v| v.as_str()).unwrap_or("pull"));
+            let date = p.get("date").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            place_scalar(p, "image", shots.clone(), &format!("{date} {what}"), rewrites).await;
+        }
+    }
     let dir = owner.dir("portrait");
     if let Some(units) = g.get_mut("units").and_then(|v| v.as_array_mut()) {
         for u in units {
@@ -565,7 +575,7 @@ async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &
             let Some(info) = obj.get_mut("info").and_then(|v| v.as_object_mut()) else { continue };
             place_scalar(info, "portrait", dir.clone(), &format!("{name} art"), rewrites).await;
             let skills = owner.dir("skills");
-            for list in ["skills", "dupes"] {
+            for list in ["skills", "dupes", "materials"] {
                 let Some(entries) = info.get_mut(list).and_then(|v| v.as_array_mut()) else { continue };
                 for e in entries {
                     let Some(e) = e.as_object_mut() else { continue };

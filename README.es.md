@@ -184,7 +184,7 @@ Los datos se guardan en `~/.local/share/com.omnio.app/`.
 **Extras**
 
 - **Arcade**: registro de puntajes y 1cc para shmups y juegos arcade, con planillas como las que comparten los jugadores, tableros de Touhou listos para agregar, leyenda, condiciones de partida y la tabla como imagen
-- **Gacha**: pity por banner con el 50/50 y el spark, fichas con copias y nivel de duplicado, páginas de personajes y armas con habilidades e historias, un planificador de tiradas, un calendario de banners y eventos, e importación del historial de tiradas de Genshin Impact, Honkai: Star Rail, Zenless Zone Zero y Wuthering Waves desde el enlace del juego. Perfiles listos para Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights y Endfield
+- **Gacha**: pity por banner con el 50/50 y el spark, fichas con copias y nivel de duplicado, páginas de personajes y armas con habilidades e historias, deseados, un planificador de tiradas, un calendario de banners, eventos y cumpleaños, estadísticas de suerte con una línea de tiempo de tiradas top, e importación del historial de tiradas de Genshin Impact, Honkai: Star Rail, Zenless Zone Zero y Wuthering Waves desde el enlace del juego o un archivo UIGF. Perfiles listos para Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights y Endfield
 - **Logros**: la lista completa de Steam con íconos y rareza, tus fechas de desbloqueo desde Steam y RetroAchievements, separadas por DLC
 - **Tiempo de juego**: vincula un juego a su ejecutable y Omnio cuenta el tiempo mientras está abierto
 - **App de Android**: pantallas pensadas para el tacto, sincronización por Wi-Fi con tu PC registro por registro y actualizaciones con cada versión

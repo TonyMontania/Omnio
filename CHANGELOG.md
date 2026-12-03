@@ -11,17 +11,24 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 - **Omnio on Android.** The phone app has a bottom bar, a Libraries tab, a Home made of swipeable rows, full-screen editors with thumb-sized fields, settings as their own screens and bottom sheets for menus and dialogs. Android's back gesture closes what's on top before leaving. The app updates itself from each release.
 - **Sync between your PC and your phone over Wi-Fi.** Settings → Sync on the PC lets the phone find it on your network, checks a 6-digit code and merges both libraries record by record: the latest edit wins and a deletion wins over older edits. Images either side is missing are copied over. A fresh phone can bring the whole library over from the welcome screen.
 - **Gacha.** A new extra for gacha games, with presets for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights and Arknights: Endfield:
-  - Each game opens with a header in its own colour and art, with your total pulls, top pulls, average pity and 50/50 record, and four tabs: Banners, Roster, Planner and Calendar.
+  - Each game opens with a header in its own colour and art, with your total pulls, top pulls, average pity and 50/50 record, and five tabs: Banners, Roster, Planner, Calendar and Stats.
   - A pity counter for every banner, drawn as a ring with the soft pity mark, with the 50/50 guarantee, the spark and banners whose pity restarts each run.
   - A log of your top pulls and your 50/50 record.
+  - A Stats tab: total pulls and what they come to in the game's currency, where your top pulls landed on the pity scale, how many came before soft pity and pulls per month. A timeline of every top pull, where each one can keep a note and a screenshot.
+  - Save the summary as an image, or copy it to the clipboard.
   - A roster of every character and weapon with its art, copies and duplicate level, filled in from your pulls. Zenless Zone Zero's Bangboo have their own tab and their own channel.
   - Portraits from each game's wiki, for the whole roster at once or as you log pulls.
-  - Character pages with the game's own element, class, weapon and faction, skills with their icons, what each duplicate unlocks (marked up to the level you have) and the character's stories. Zenless Zone Zero agents include their skills and Agent Intel, and Endfield operators their potentials. The roster can be filtered by element and class.
+  - Character pages with the game's own element, class, weapon and faction, skills with their icons, what each duplicate unlocks (marked up to the level you have) and the character's stories. Zenless Zone Zero agents include their skills and Agent Intel, and Endfield operators their potentials. The roster can be filtered by element and class, and sorted by rarity, copies, most recent, name or element.
+  - Mark the characters and weapons you want, even before you have them. Their banners come first among the planner's dates and stand out on the calendar.
+  - Ascension materials on character and weapon pages, added up across every level, and the character's birthday.
+  - Character pages list the banners on the calendar that featured them, with the last one and the next one.
+  - Birthdays of your roster's characters on the calendar, and on Home with the Gacha birthdays widget.
   - Weapon pages too: light cones, W-Engines and weapons with their type, passive, what each refinement level gives and their story.
   - The art and icons of these pages are saved with your library, so they show offline.
   - A pull planner: enter your currency and tickets, and optionally what you earn a day up to a date, to see how many pulls you have against each banner's pulls to a sure top pull and to the featured one.
-  - A calendar of banners, events and challenges with how long each one has left. Genshin Impact, Honkai: Star Rail and Zenless Zone Zero fill it in by themselves; any game can have entries added by hand.
+  - A calendar of banners, events and challenges with how long each one has left. Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Arknights and Arknights: Endfield fill it in by themselves; any game can have entries added by hand.
   - Import your whole pull history in Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Wuthering Waves from the link the game opens. Omnio finds the link on your PC by itself, and for Wuthering Waves you can point it to the game folder if it is somewhere unusual. Later imports only add the new pulls.
+  - Genshin Impact, Honkai: Star Rail and Zenless Zone Zero can also import a UIGF or SRGF file from another pull tracker, and save their log as a UIGF file.
 - **Achievements from Steam and RetroAchievements.** Import a game's full achievement list from Steam, with names in your language, icons and how rare each one is. With your Steam or RetroAchievements account linked in Settings → Data → Integrations, unlocks come in with their exact date and time. Achievements split into the base game and each DLC, and the game page shows them as a list, a grid of icons or compact lines. Hidden achievements stay covered until you unlock or tap them.
 - **Play time from a game's executable.** Link a game to its `.exe` and Omnio counts the time while it's running. Omnio never launches the game.
 - **Game editions and extra covers.** A game can have several editions, each with its own cover, keep extra covers besides the main one, and its DLC and expansions show with covers in a grid or a list.

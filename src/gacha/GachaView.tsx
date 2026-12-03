@@ -7,13 +7,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { PluginPageMeta } from '../plugins/registry'
 import type { GachaGame, GachaPull } from '../types/gacha'
-import { CalendarIcon, DownloadIcon, GachaIcon, GridIcon, PencilIcon, StarIcon, TrashIcon, XIcon } from '../icons'
+import { CalendarIcon, DownloadIcon, GachaIcon, GridIcon, InsightsIcon, PencilIcon, StarIcon, TrashIcon, XIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import GachaBannerCard from './GachaBannerCard'
 import GachaEditModal from './GachaEditModal'
 import GachaRoster from './GachaRoster'
 import GachaPlanner from './GachaPlanner'
 import GachaCalendar from './GachaCalendar'
+import GachaStats from './GachaStats'
+import { fiftyFifty } from './stats'
 import { buildRoster, unitKey } from './roster'
 import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
 import GachaImportModal from './GachaImportModal'
@@ -33,8 +35,8 @@ interface Props {
 
 const SELECTED_KEY = 'omnio.gachaGame'
 const TAB_KEY = 'omnio.gachaTab'
-type Tab = 'banners' | 'roster' | 'planner' | 'calendar'
-const TABS: Tab[] = ['banners', 'roster', 'planner', 'calendar']
+type Tab = 'banners' | 'roster' | 'planner' | 'calendar' | 'stats'
+const TABS: Tab[] = ['banners', 'roster', 'planner', 'calendar', 'stats']
 const TOPS_SHOWN = 12
 
 function NewGameModal({ onCreate, onClose }: { onCreate: (g: GachaGame) => void; onClose: () => void }) {
@@ -159,25 +161,14 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const entries = [...game.pulls].sort((a, b) => b.createdAt - a.createdAt)
   // 50/50s decided: top pulls on banners that have one, except those the
   // guarantee already decided (the pull right after a lost one).
-  const fifty = (() => {
-    let won = 0, total = 0
-    for (const { banner, state } of states) {
-      if (!banner.guarantee) continue
-      let guaranteed = false
-      for (const x of state.tops) {
-        if (!guaranteed) { total++; if (!x.pull.lostFiftyFifty) won++ }
-        guaranteed = !!x.pull.lostFiftyFifty
-      }
-    }
-    return { won, total }
-  })()
+  const fifty = fiftyFifty(game)
   const totalPulls = states.reduce((n, s) => n + s.state.total, 0)
   const avgTop = tops.length > 0 ? Math.round(tops.reduce((n, x) => n + x.at, 0) / tops.length) : undefined
   const portraitOf = new Map(roster.map((e) => [e.key, e.unit?.portrait ? assetSrc(e.unit.portrait) : e.unit?.info?.portrait ? assetSrc(e.unit.info.portrait) : undefined]))
   const shownTops = allTops ? tops : tops.slice(0, TOPS_SHOWN)
   const presetTitle = GACHA_PRESETS.find((p) => p.id === game.preset)?.title
-  const tabLabel: Record<Tab, string> = { banners: t('Banners'), roster: t('Roster'), planner: t('Planner'), calendar: t('Calendar') }
-  const tabIcon: Record<Tab, ReactNode> = { banners: <GachaIcon />, roster: <GridIcon size={15} />, planner: <StarIcon size={15} />, calendar: <CalendarIcon size={15} /> }
+  const tabLabel: Record<Tab, string> = { banners: t('Banners'), roster: t('Roster'), planner: t('Planner'), calendar: t('Calendar'), stats: t('Stats') }
+  const tabIcon: Record<Tab, ReactNode> = { banners: <GachaIcon />, roster: <GridIcon size={15} />, planner: <StarIcon size={15} />, calendar: <CalendarIcon size={15} />, stats: <InsightsIcon /> }
 
   return (
     <div className="content-scroll gacha-view" style={{ ['--game' as string]: game.color ?? 'var(--accent)' }}>
@@ -220,6 +211,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
       {tab === 'roster' && <GachaRoster game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
       {tab === 'planner' && <GachaPlanner game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
       {tab === 'calendar' && <GachaCalendar game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
+      {tab === 'stats' && <GachaStats game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
       {tab === 'banners' && (
         <>
           <div className="gacha-banners">
@@ -246,6 +238,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
                         <span className="gacha-top-text">
                           <strong title={pull.name}>{pull.name || t('Unnamed')}</strong>
                           <small>{t(banner.name)} · {new Date(pull.date + 'T00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}</small>
+                          {pull.note && <small className="gacha-top-note" title={pull.note}>{pull.note}</small>}
                         </span>
                         <span className="gacha-top-tags">
                           <span className={early ? 'gacha-pity-tag early' : 'gacha-pity-tag'} title={t('Pity')}>{at}</span>

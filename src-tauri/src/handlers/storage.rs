@@ -373,8 +373,13 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
                     push_ref(v, &mut refs);
                 }
             }
-            // Gacha games: each roster entry's portrait, and the art and
-            // icons saved with its page.
+            // Gacha games: each roster entry's portrait, the art and icons
+            // saved with its page, and the screenshots kept with pulls.
+            for p in obj.get("pulls").and_then(|v| v.as_array()).into_iter().flatten() {
+                if let Some(v) = p.get("image") {
+                    push_ref(v, &mut refs);
+                }
+            }
             if let Some(units) = obj.get("units").and_then(|v| v.as_array()) {
                 for u in units {
                     if let Some(v) = u.get("portrait") {
@@ -384,7 +389,7 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
                     if let Some(v) = info.get("portrait") {
                         push_ref(v, &mut refs);
                     }
-                    for list in ["skills", "dupes"] {
+                    for list in ["skills", "dupes", "materials"] {
                         for e in info.get(list).and_then(|v| v.as_array()).into_iter().flatten() {
                             if let Some(v) = e.get("icon") {
                                 push_ref(v, &mut refs);

@@ -17,6 +17,8 @@ export interface RosterEntry {
   pulled: number
   /** First time it came out in the log. */
   firstDate?: string
+  /** Last time it came out in the log. */
+  lastDate?: string
   unit?: GachaUnit
 }
 
@@ -70,6 +72,7 @@ export function buildRoster(game: GachaGame): RosterEntry[] {
     e.copies += 1
     e.pulled += 1
     if (!e.firstDate) e.firstDate = p.date
+    if (!e.lastDate || p.date > e.lastDate) e.lastDate = p.date
     if (!e.unit) e.rarity = Math.max(e.rarity, p.rarity)
   }
   return [...byKey.values()].filter((e) => e.copies > 0 || e.unit)
@@ -95,7 +98,25 @@ export function dupeLevel(game: GachaGame, e: RosterEntry): DupeLevel {
   return { label: `${names[e.kind]}${shown}`, extra: Math.max(0, level - max), maxed: level >= max }
 }
 
-/** Sort: higher rarity first, then most copies, then name. */
-export function sortRoster(list: RosterEntry[]): RosterEntry[] {
-  return [...list].sort((a, b) => b.rarity - a.rarity || b.copies - a.copies || a.name.localeCompare(b.name))
+export type RosterSort = 'rarity' | 'copies' | 'recent' | 'name' | 'element'
+export const ROSTER_SORTS: RosterSort[] = ['rarity', 'copies', 'recent', 'name', 'element']
+
+const elementOf = (e: RosterEntry) => e.unit?.info?.attributes.find((a) => a.kind === 'element')?.value ?? ''
+const recentOf = (e: RosterEntry) => e.lastDate ?? (e.unit ? new Date(e.unit.createdAt).toISOString().slice(0, 10) : '')
+
+/**
+ * Sort: by default higher rarity first, then most copies, then name.
+ * Other orders fall back to that one for ties.
+ */
+export function sortRoster(list: RosterEntry[], by: RosterSort = 'rarity'): RosterEntry[] {
+  const base = (a: RosterEntry, b: RosterEntry) => b.rarity - a.rarity || b.copies - a.copies || a.name.localeCompare(b.name)
+  const first: Record<RosterSort, (a: RosterEntry, b: RosterEntry) => number> = {
+    rarity: () => 0,
+    copies: (a, b) => b.copies - a.copies,
+    recent: (a, b) => recentOf(b).localeCompare(recentOf(a)),
+    name: (a, b) => a.name.localeCompare(b.name),
+    // Entries without an element go last.
+    element: (a, b) => (!elementOf(a) ? 1 : 0) - (!elementOf(b) ? 1 : 0) || elementOf(a).localeCompare(elementOf(b)),
+  }
+  return [...list].sort((a, b) => first[by](a, b) || base(a, b))
 }

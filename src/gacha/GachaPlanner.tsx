@@ -4,7 +4,8 @@
 // what fits; whether to pull is the player's call.
 
 import { useMemo } from 'react'
-import type { GachaGame, GachaPlan } from '../types/gacha'
+import type { GachaEvent, GachaGame, GachaPlan } from '../types/gacha'
+import { StarIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import { availablePulls, bannerNeed, currencyOf, emptyPlan } from './planner'
 import { pityOf } from './pity'
@@ -43,10 +44,13 @@ export default function GachaPlanner({ game, onUpdate }: Props) {
   const avail = availablePulls(plan)
   const have = plan.until && avail.days > 0 ? avail.later : avail.now
   const states = useMemo(() => game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })), [game])
-  // Quick dates: when the banners on the calendar end.
+  // Quick dates: when the banners on the calendar end, the ones that
+  // feature a unit marked as wanted first.
+  const wanted = new Set((game.units ?? []).filter((u) => u.wanted).map((u) => u.name.trim().toLowerCase()))
+  const wantedIn = (e: GachaEvent) => e.featured?.find((f) => wanted.has(f.trim().toLowerCase()))
   const ends = (game.events ?? [])
     .filter((e) => e.kind === 'banner' && e.endAt && phaseOf(e) !== 'ended')
-    .sort((a, b) => (a.endAt ?? 0) - (b.endAt ?? 0))
+    .sort((a, b) => (wantedIn(a) ? 0 : 1) - (wantedIn(b) ? 0 : 1) || (a.endAt ?? 0) - (b.endAt ?? 0))
     .filter((e, i, list) => list.findIndex((x) => isoDay(x.endAt!) === isoDay(e.endAt!)) === i)
     .slice(0, 4)
 
@@ -79,11 +83,15 @@ export default function GachaPlanner({ game, onUpdate }: Props) {
         {ends.length > 0 && (
           <div className="gacha-plan-quick">
             <span className="gacha-attr-filter-label">{t('Until')}</span>
-            {ends.map((e) => (
-              <button key={e.id} type="button" className={plan.until === isoDay(e.endAt!) ? 'pill active' : 'pill'} onClick={() => set({ until: isoDay(e.endAt!) })}>
-                {t('{title} ends', { title: e.featured?.[0] ?? t(e.title) })} · {new Date(e.endAt!).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}
-              </button>
-            ))}
+            {ends.map((e) => {
+              const w = wantedIn(e)
+              return (
+                <button key={e.id} type="button" className={`${plan.until === isoDay(e.endAt!) ? 'pill active' : 'pill'}${w ? ' wanted' : ''}`} onClick={() => set({ until: isoDay(e.endAt!) })} title={w ? t('Features {name}, marked as wanted', { name: w }) : undefined}>
+                  {w && <StarIcon size={11} />}
+                  {t('{title} ends', { title: w ?? e.featured?.[0] ?? t(e.title) })} · {new Date(e.endAt!).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}
+                </button>
+              )
+            })}
           </div>
         )}
       </section>

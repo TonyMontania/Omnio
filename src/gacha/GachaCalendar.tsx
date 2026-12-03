@@ -1,13 +1,15 @@
 // Calendar tab: the game's banners, events and challenges, running ones
 // first with how far along they are, then upcoming ones. Fetched where
 // the game has a calendar source (refreshed when older than a few
-// hours); entries can always be added by hand.
+// hours); entries can always be added by hand. Units marked as wanted
+// stand out on their banners, and birthdays of the roster's characters
+// coming up in the next weeks are listed.
 
 import { useEffect, useMemo, useState } from 'react'
 import type { GachaEvent, GachaGame } from '../types/gacha'
-import { CalendarIcon, SyncIcon, TrashIcon } from '../icons'
+import { CalendarIcon, StarIcon, SyncIcon, TrashIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
-import { CALENDAR_SOURCE, daysTo, fetchCalendar, hasCalendar, mergeCalendar, phaseOf, sortEvents } from './calendar'
+import { calendarSource, daysTo, fetchCalendar, hasCalendar, mergeCalendar, phaseOf, sortEvents, upcomingBirthdays } from './calendar'
 import { buildRoster, unitKey } from './roster'
 import { assetSrc } from '../types'
 
@@ -50,15 +52,19 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.id])
 
-  // Portraits of featured names already on the roster.
+  // Portraits of featured names already on the roster, and the wanted ones.
+  const roster = useMemo(() => buildRoster(game), [game])
   const portraits = useMemo(() => {
     const m = new Map<string, string>()
-    for (const e of buildRoster(game)) {
+    for (const e of roster) {
       const p = e.unit?.portrait ? assetSrc(e.unit.portrait) : e.unit?.info?.portrait ? assetSrc(e.unit.info.portrait) : undefined
       if (p) m.set(e.key, p)
     }
     return m
-  }, [game])
+  }, [roster])
+  const wanted = new Set(roster.filter((e) => e.unit?.wanted).map((e) => e.key))
+  const birthdays = upcomingBirthdays(roster.map((e) => ({ name: e.name, key: e.key, birthday: e.unit?.info?.birthday })), 30)
+  const source = calendarSource(game.preset)
 
   const now = Date.now()
   const all = sortEvents(game.events ?? [], now)
@@ -99,10 +105,12 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
             <div className="gacha-event-featured">
               {e.featured.map((n) => {
                 const p = portraits.get(unitKey(n))
+                const w = wanted.has(unitKey(n))
                 return (
-                  <span key={n} className="gacha-event-unit">
+                  <span key={n} className={w ? 'gacha-event-unit wanted' : 'gacha-event-unit'} title={w ? t('Marked as wanted') : undefined}>
                     <span className="gacha-unit-avatar tiny" aria-hidden>{p ? <img src={p} alt="" /> : n.slice(0, 1)}</span>
                     {n}
+                    {w && <StarIcon size={11} />}
                   </span>
                 )
               })}
@@ -126,7 +134,7 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
       <div className="gacha-roster-bar">
         <p className="hint gacha-calendar-source">
           {canFetch
-            ? (game.eventsFetchedAt ? t('From {source}, updated {date}', { source: CALENDAR_SOURCE, date: new Date(game.eventsFetchedAt).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : t('From {source}', { source: CALENDAR_SOURCE }))
+            ? (game.eventsFetchedAt ? t('From {source}, updated {date}', { source, date: new Date(game.eventsFetchedAt).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : t('From {source}', { source }))
             : t('This game has no calendar source yet; add its banners and events by hand.')}
         </p>
         <div className="gacha-roster-tools">
@@ -175,6 +183,26 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
         <section className="gacha-section">
           <h3 className="arcade-block-title">{t('Coming up')}<span className="arcade-block-count">{soon.length}</span></h3>
           <div className="gacha-events">{soon.map(card)}</div>
+        </section>
+      )}
+      {birthdays.length > 0 && (
+        <section className="gacha-section">
+          <h3 className="arcade-block-title">{t('Birthdays')}<span className="arcade-block-count">{birthdays.length}</span></h3>
+          <div className="gacha-birthdays">
+            {birthdays.map((b) => {
+              const p = portraits.get(b.key)
+              const [m, d] = b.date.split('-').map(Number)
+              return (
+                <span key={b.key} className={b.inDays === 0 ? 'gacha-birthday today' : 'gacha-birthday'}>
+                  <span className="gacha-unit-avatar" aria-hidden>{p ? <img src={p} alt="" /> : b.name.slice(0, 2).toUpperCase()}</span>
+                  <span className="gacha-birthday-text">
+                    <strong>{b.name}</strong>
+                    <small>{new Date(2000, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })} · {b.inDays === 0 ? t('Today') : b.inDays === 1 ? t('Tomorrow') : plural(b.inDays, 'In {n} day', 'In {n} days')}</small>
+                  </span>
+                </span>
+              )
+            })}
+          </div>
         </section>
       )}
       {ended.length > 0 && (

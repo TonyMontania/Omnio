@@ -1151,3 +1151,8 @@
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; padding: 0 6px;
 }
 .home-1cc-date { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
+
+/* Gacha birthdays widget: round portraits ringed in the game's colour */
+.home-birthday-art { border-radius: 50%; border: 2px solid var(--accent); }
+.home-birthday-art img { object-fit: cover; object-position: top; }
+.home-birthday-today { color: var(--accent); font-weight: 600; }

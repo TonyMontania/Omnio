@@ -2216,6 +2216,7 @@ function App() {
                 setPageMeta={setPluginPageMeta}
                 items={items}
                 arcadeGames={arcadeGames}
+                gachaGames={gachaGames}
                 enabledCategories={settings.enabledCategories}
                 layout={settings.homeWidgets}
                 onSaveLayout={(next) => setSettings((s) => ({ ...s, homeWidgets: next }))}
@@ -2224,6 +2225,7 @@ function App() {
                 onOpenCalendar={() => { setSpecialView('calendar'); closePanel(); closeAllDetailViews() }}
                 onOpenStats={() => { setSpecialView('stats'); closePanel(); closeAllDetailViews() }}
                 onOpenArcade={() => { setSpecialView('arcade'); closePanel(); closeAllDetailViews() }}
+                onOpenGacha={() => { setSpecialView('gacha'); closePanel(); closeAllDetailViews() }}
                 onOpenSettings={() => { setSpecialView('settings'); closePanel(); closeAllDetailViews() }}
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenRandomizer={() => setRandomizerOpen(true)}

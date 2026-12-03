@@ -9,6 +9,7 @@
 import type { ReactElement } from 'react'
 import type { Item } from '../types'
 import type { ArcadeGame } from '../types/arcade'
+import type { GachaGame } from '../types/gacha'
 import type { CategoryId } from '../types/items'
 
 export type WidgetSize = 'small' | 'medium' | 'large'
@@ -16,12 +17,14 @@ export type WidgetSize = 'small' | 'medium' | 'large'
 export interface HomeContext {
   items: Item[]
   arcadeGames: ArcadeGame[]
+  gachaGames?: GachaGame[]
   enabledCategories: readonly string[]
   onOpenItem: (item: Item) => void
   onOpenCategory: (categoryId: CategoryId) => void
   onOpenCalendar: () => void
   onOpenStats: () => void
   onOpenArcade: () => void
+  onOpenGacha?: () => void
   // Quick-add creates a minimal stub item (title + category) — the
   // widget uses it to skip the full Add panel for fast entry. App.tsx
   // wires this to a lightweight `setItems` push.

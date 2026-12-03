@@ -6,11 +6,12 @@ import type { GachaUnitInfo } from '../types/gacha'
 import { assetBasename } from '../utils/files'
 
 const isRemote = (v?: string) => !!v && /^https?:/i.test(v)
+const lists = (info: GachaUnitInfo) => [info.skills, info.dupes, info.materials ?? []]
 
 /** True while any of the page's images is still only on the web. */
 export function hasRemoteImages(info?: GachaUnitInfo): boolean {
   if (!info) return false
-  return isRemote(info.portrait) || info.skills.some((s) => isRemote(s.icon)) || info.dupes.some((d) => isRemote(d.icon))
+  return isRemote(info.portrait) || lists(info).some((l) => l.some((e) => isRemote(e.icon)))
 }
 
 async function save(url: string, kind: string, name: string): Promise<string> {
@@ -21,9 +22,14 @@ async function save(url: string, kind: string, name: string): Promise<string> {
 /** The info with every web image saved locally, a few at a time. */
 export async function saveInfoImages(info: GachaUnitInfo, unitName: string): Promise<GachaUnitInfo> {
   const jobs: (() => Promise<void>)[] = []
-  const out: GachaUnitInfo = { ...info, skills: info.skills.map((s) => ({ ...s })), dupes: info.dupes.map((d) => ({ ...d })) }
+  const out: GachaUnitInfo = {
+    ...info,
+    skills: info.skills.map((s) => ({ ...s })),
+    dupes: info.dupes.map((d) => ({ ...d })),
+    materials: info.materials?.map((m) => ({ ...m })),
+  }
   if (isRemote(out.portrait)) jobs.push(async () => { out.portrait = await save(out.portrait!, 'portrait', unitName) })
-  for (const list of [out.skills, out.dupes]) {
+  for (const list of lists(out)) {
     for (const e of list) {
       if (isRemote(e.icon)) jobs.push(async () => { e.icon = await save(e.icon!, 'skills', `${unitName} - ${e.name}`) })
     }

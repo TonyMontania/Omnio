@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Item } from '../types'
 import type { ArcadeGame } from '../types/arcade'
+import type { GachaGame } from '../types/gacha'
 import type { CategoryId } from '../types/items'
 import { CATEGORIES } from '../categories'
 import './widgets'         // side-effect: registers built-in widgets
@@ -23,6 +24,7 @@ import { locale, t } from '../i18n'
 interface Props {
   items: Item[]
   arcadeGames: ArcadeGame[]
+  gachaGames?: GachaGame[]
   enabledCategories?: string[]
   layout?: readonly HomeWidgetSlot[]      // undefined = fall back to default
   onSaveLayout: (next: HomeWidgetSlot[]) => void
@@ -31,6 +33,7 @@ interface Props {
   onOpenCalendar: () => void
   onOpenStats: () => void
   onOpenArcade: () => void
+  onOpenGacha?: () => void
   onOpenSettings: () => void
   onOpenSearch: () => void
   onOpenRandomizer?: () => void
@@ -46,8 +49,8 @@ const SIZE_SPAN: Record<WidgetSize, number> = { small: 1, medium: 2, large: 4 }
 
 export default function HomeBoard(props: Props) {
   const {
-    items, arcadeGames, enabledCategories, layout, onSaveLayout,
-    onOpenCategory, onOpenItem, onOpenCalendar, onOpenStats, onOpenArcade,
+    items, arcadeGames, gachaGames, enabledCategories, layout, onSaveLayout,
+    onOpenCategory, onOpenItem, onOpenCalendar, onOpenStats, onOpenArcade, onOpenGacha,
     onQuickAdd, setPageMeta,
   } = props
 
@@ -93,8 +96,8 @@ export default function HomeBoard(props: Props) {
   const cats = enabledCategories ?? CATEGORIES.map((c) => c.id)
 
   const ctx: HomeContext = {
-    items, arcadeGames, enabledCategories: cats,
-    onOpenItem, onOpenCategory, onOpenCalendar, onOpenStats, onOpenArcade,
+    items, arcadeGames, gachaGames, enabledCategories: cats,
+    onOpenItem, onOpenCategory, onOpenCalendar, onOpenStats, onOpenArcade, onOpenGacha,
     onQuickAdd,
   }
   const libraryOptions = CATEGORIES.filter((c) => cats.includes(c.id))

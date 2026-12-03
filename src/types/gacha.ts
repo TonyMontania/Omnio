@@ -57,6 +57,8 @@ export interface GachaUnit {
   portrait?: string
   /** Element, class, skills, duplicate unlocks and lore, from the game's data. */
   info?: GachaUnitInfo
+  /** On the wishlist: one you hope to get. */
+  wanted?: boolean
   createdAt: number
 }
 
@@ -82,6 +84,10 @@ export interface GachaPull {
   imported?: boolean
   /** Marks the start of a new run of the banner (resets the spark). */
   bannerStart?: boolean
+  /** A few words kept with a top pull. */
+  note?: string
+  /** Saved screenshot of the pull. */
+  image?: string
   createdAt: number
 }
 
@@ -97,6 +103,8 @@ export interface GachaGame {
   wiki?: string
   /** Where the game is installed, once found, so the next history import looks there first. */
   installDir?: string
+  /** The account's id, from an imported history, for exports. */
+  uid?: string
   banners: GachaBanner[]
   pulls: GachaPull[]
   units?: GachaUnit[]
@@ -174,4 +182,15 @@ export interface GachaUnitInfo {
   lore: { title: string; text: string }[]
   /** A portrait URL the source offers, used when the unit has none. */
   portrait?: string
+  /** MM-DD, where the game gives one. */
+  birthday?: string
+  /** Everything ascension takes, added up. */
+  materials?: GachaMaterial[]
+}
+
+export interface GachaMaterial {
+  name: string
+  count: number
+  /** Remote URL, saved locally like the skill icons. */
+  icon?: string
 }
