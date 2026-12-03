@@ -13,6 +13,10 @@
 //                                        · skills · mindscapes · agent intel
 //   Arknights: Endfield  wiki.gg         class, element, weapon · skills
 //                                        · potentials · profile
+//   NIKKE              Fandom wiki       class, code, burst, manufacturer
+//                                        · skills · story (nikke.ts)
+//   Make Drama: MAD    mad.altterisk.cc  attribute, role, faction · skills
+//                                        · profile (makeDrama.ts)
 //
 // Weapons (light cones, W-Engines) come from the same places: their type,
 // passive, what each refinement level gives and their story.
@@ -21,6 +25,8 @@
 // them alike. Labels are translation keys.
 
 import type { GachaInfoAttr, GachaInfoEntry, GachaMaterial, GachaUnitInfo, GachaUnitKind } from '../types/gacha'
+import { loadMadCharacter } from './makeDrama'
+import { loadNikke } from './nikke'
 
 type Json = Record<string, unknown>
 const obj = (v: unknown): Json => (v && typeof v === 'object' ? (v as Json) : {})
@@ -725,7 +731,12 @@ async function endfieldWeapon(name: string): Promise<GachaUnitInfo> {
 
 type Loader = (name: string, id?: string) => Promise<GachaUnitInfo>
 const SOURCES: Record<GachaUnitKind, Record<string, Loader>> = {
-  character: { genshin, hsr: starRail, wuwa: wutheringWaves, arknights, zzz: zenless, endfield },
+  character: {
+    genshin, hsr: starRail, wuwa: wutheringWaves, arknights, zzz: zenless, endfield,
+    // Called through arrows: those modules import this one back.
+    nikke: (name) => loadNikke(name),
+    makedrama: (name, id) => loadMadCharacter(name, id),
+  },
   weapon: { genshin: genshinWeapon, hsr: starRailWeapon, wuwa: wutheringWavesWeapon, zzz: zenlessWeapon, endfield: endfieldWeapon },
   bangboo: {},
 }
@@ -741,6 +752,6 @@ export const hasUnitInfo = (preset: string | undefined, kind: GachaUnitKind = 'c
 export async function loadUnitInfo(preset: string | undefined, name: string, kind: GachaUnitKind = 'character', id?: string): Promise<GachaUnitInfo> {
   const load = SOURCES[kind][preset ?? '']
   if (!load) throw new Error('This game has no data source yet')
-  if (preset === 'zzz' || preset === 'endfield') return load(id ?? name)
+  if (preset === 'zzz' || preset === 'endfield' || preset === 'nikke') return load(id ?? name)
   return load(name, id)
 }

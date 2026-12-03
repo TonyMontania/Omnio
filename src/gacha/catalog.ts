@@ -6,6 +6,8 @@
 // page loads the right one.
 
 import type { GachaUnitKind } from '../types/gacha'
+import { loadMadCatalog } from './makeDrama'
+import { loadNikkeCatalog } from './nikke'
 
 export interface CatalogEntry {
   /** The source's id (yatta, encore, game data) or the wiki page title. */
@@ -112,6 +114,8 @@ const LOADERS: Record<string, Partial<Record<GachaUnitKind, Loader>>> = {
       })))
     },
   },
+  nikke: { character: loadNikkeCatalog },
+  makedrama: { character: loadMadCatalog },
   endfield: {
     character: async () => tellApart((await cargo('Operators', 'Operator,Id,Rarity'))
       .map((c) => ({ id: str(c.Operator), name: str(c.Operator), kind: 'character' as const, rarity: Number(c.Rarity) || 4 }))),

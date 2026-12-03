@@ -101,7 +101,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
               {banners.map((b) => (
                 <div key={b.id} className="gacha-banner-row">
                   <input value={t(b.name)} onChange={(e) => patch(b.id, { name: e.target.value })} aria-label={t('Name')} />
-                  <input type="number" min={1} value={b.hardPity} onChange={(e) => patch(b.id, { hardPity: num(e.target.value) ?? b.hardPity })} aria-label={t('Hard pity')} />
+                  <input type="number" min={0} value={b.hardPity} onChange={(e) => patch(b.id, { hardPity: num(e.target.value) ?? b.hardPity })} aria-label={t('Hard pity')} />
                   <input type="number" min={1} value={b.softPity ?? ''} onChange={(e) => patch(b.id, { softPity: num(e.target.value) })} placeholder="—" aria-label={t('Soft pity')} />
                   <select value={b.topRarity} onChange={(e) => patch(b.id, { topRarity: Number(e.target.value) })} aria-label={t('Top rarity')}>
                     {[4, 5, 6].map((r) => <option key={r} value={r}>{rarityLabel(game, r)}</option>)}

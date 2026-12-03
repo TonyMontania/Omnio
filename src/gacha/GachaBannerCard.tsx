@@ -24,14 +24,17 @@ interface Props {
 
 const today = () => new Date().toISOString().slice(0, 10)
 
-/** The pity as a ring filling toward hard pity, with a tick where soft pity starts. */
+/**
+ * The pity as a ring filling toward hard pity, with a tick where soft
+ * pity starts. Without a hard pity (hard 0) it only shows the count.
+ */
 function PityRing({ pity, hard, soft }: { pity: number; hard: number; soft?: number }) {
   const r = 44
   const c = 2 * Math.PI * r
-  const part = Math.min(1, pity / Math.max(1, hard))
+  const part = hard > 0 ? Math.min(1, pity / hard) : 0
   const tick = soft != null ? (soft / hard) * 360 : null
   return (
-    <div className="gacha-ring" role="progressbar" aria-valuemin={0} aria-valuemax={hard} aria-valuenow={pity}>
+    <div className="gacha-ring" role="progressbar" aria-valuemin={0} aria-valuemax={hard || undefined} aria-valuenow={pity}>
       <svg viewBox="0 0 100 100" aria-hidden>
         <circle className="gacha-ring-track" cx="50" cy="50" r={r} />
         {pity > 0 && <circle className="gacha-ring-fill" cx="50" cy="50" r={r} strokeDasharray={`${c * part} ${c}`} transform="rotate(-90 50 50)" />}
@@ -43,7 +46,7 @@ function PityRing({ pity, hard, soft }: { pity: number; hard: number; soft?: num
       </svg>
       <span className="gacha-ring-text">
         <strong>{pity}</strong>
-        <small>/ {hard}</small>
+        {hard > 0 && <small>/ {hard}</small>}
       </span>
     </div>
   )
@@ -81,6 +84,8 @@ export default function GachaBannerCard({ game, banner, state, names, onLog }: P
   const inSoft = soft != null && state.pity >= soft
   const avg = averagePity(state)
   const spark = sparkLeft(banner, state)
+  const left = pullsLeft(banner, state)
+  const mileage = !!banner.mileage
   // Banners that restart per run (a spark, or pity that doesn't carry) get a button for it.
   const runs = banner.spark != null || banner.pityCarries === false
   const minorLeft = banner.minorPity ? Math.max(0, banner.minorPity - state.minorPity) : undefined
@@ -100,7 +105,7 @@ export default function GachaBannerCard({ game, banner, state, names, onLog }: P
             <h3>{t(banner.name)}</h3>
             <span className="gacha-banner-total">{plural(state.total, '{n} pull', '{n} pulls')}</span>
           </header>
-          <span className="gacha-pity-left">{t('{n} to guaranteed {top}', { n: pullsLeft(banner, state), top })}</span>
+          <span className="gacha-pity-left">{left != null ? t('{n} to guaranteed {top}', { n: left, top }) : t('No pity: pulls since the last {top}', { top })}</span>
           <div className="gacha-facts">
             {banner.guarantee && (
               <span className={state.guaranteed ? 'gacha-chip on' : 'gacha-chip'}>
@@ -114,8 +119,10 @@ export default function GachaBannerCard({ game, banner, state, names, onLog }: P
             )}
             {inSoft && <span className="gacha-chip soft">{t('Soft pity')}</span>}
             {spark != null && (
-              <span className={spark === 0 ? 'gacha-chip on' : 'gacha-chip'} title={t('Pulls on this run of the banner: {n}', { n: state.sinceStart })}>
-                {spark === 0 ? t('Featured one is yours') : t('{n} to the featured guarantee', { n: spark })}
+              <span className={spark === 0 ? 'gacha-chip on' : 'gacha-chip'} title={mileage ? t('Mileage: {n}', { n: state.sinceStart }) : t('Pulls on this run of the banner: {n}', { n: state.sinceStart })}>
+                {mileage
+                  ? (spark === 0 ? t('Mileage ready: exchange it for the featured one') : t('{n} to the mileage exchange', { n: spark }))
+                  : (spark === 0 ? t('Featured one is yours') : t('{n} to the featured guarantee', { n: spark }))}
               </span>
             )}
             {minorLeft != null && <span className="gacha-chip muted">{t('{minor} within {n}', { minor, n: minorLeft })}</span>}
@@ -174,10 +181,12 @@ export default function GachaBannerCard({ game, banner, state, names, onLog }: P
           <button type="button" className="gacha-link" onClick={() => open('baseline')}>{t('Set the current pity')}</button>
           {runs && (
             <button type="button" className="gacha-link" onClick={() => {
-              if (window.confirm(banner.pityCarries === false
-                ? t('Start a new run of this banner? The pity and the featured count go back to zero.')
-                : t('Start a new run of this banner? The featured count goes back to zero; the pity carries over.'))) onLog({ date: today(), count: 0, rarity: 0, bannerStart: true })
-            }}>{t('New banner')}</button>
+              if (window.confirm(mileage
+                ? t('Mark the mileage as spent? Its count goes back to zero.')
+                : banner.pityCarries === false
+                  ? t('Start a new run of this banner? The pity and the featured count go back to zero.')
+                  : t('Start a new run of this banner? The featured count goes back to zero; the pity carries over.'))) onLog({ date: today(), count: 0, rarity: 0, bannerStart: true })
+            }}>{mileage ? t('Spent the mileage') : t('New banner')}</button>
           )}
         </div>
       )}

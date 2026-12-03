@@ -6,7 +6,7 @@
 export interface GachaBanner {
   id: string
   name: string
-  /** Pull that always gives the top rarity (90 in most games). */
+  /** Pull that always gives the top rarity (90 in most games); 0 when there's none. */
   hardPity: number
   /** Pull where the odds start climbing, if the game has one. */
   softPity?: number
@@ -30,6 +30,11 @@ export interface GachaBanner {
   spark?: number
   /** False when each new run of the banner starts the pity from zero. */
   pityCarries?: boolean
+  /**
+   * The spark is mileage that carries between banners (NIKKE, Make
+   * Drama): it counts from the last time it was spent, not per run.
+   */
+  mileage?: boolean
   /**
    * Pulls on one run after which the next top pull is the featured one
    * (Arknights' Focused Selection, 150).

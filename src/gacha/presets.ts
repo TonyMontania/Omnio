@@ -20,11 +20,13 @@ export interface GachaPreset {
   color: string
   banners: BannerSpec[]
   dupeNames: DupeNames
-  /** Its wiki: a Fandom subdomain or a wiki.gg host. */
-  wiki: string
+  /** Its wiki, for portraits: a Fandom subdomain or a wiki.gg host. */
+  wiki?: string
   dupeScale?: GachaGame['dupeScale']
   /** What the game calls the character duplicate unlocks. */
   dupeTitle?: string
+  /** How the game writes a duplicate level, when it isn't a letter and a number (NIKKE's LB2, Core 3). */
+  dupeLabel?: (level: number) => string
   /** What the game's banners can give. */
   kinds: GachaUnitKind[]
   /** What the game calls each kind, when it isn't "Character" / "Weapon". */
@@ -61,6 +63,17 @@ const six = (name: string, hardPity: number, softPity: number | undefined, extra
 
 const five = (name: string, hardPity: number, softPity: number | undefined, guarantee: boolean, gives: GachaUnitKind = 'character'): BannerSpec =>
   ({ name, hardPity, softPity, topRarity: 5, guarantee, minorPity: 10, gives })
+
+// SSR, SR and R: the roster sorts them as 3, 2 and 1.
+const LETTER_RANKS = { 3: 'SSR', 2: 'SR', 1: 'R' }
+
+/**
+ * A banner with no hard pity whose featured unit can be bought with the
+ * mileage its pulls earn (`spark`); mileage carries between banners, so
+ * the count starts again when it's spent, not with each banner.
+ */
+const mileage = (name: string, spark: number, extra: Partial<BannerSpec> = {}): BannerSpec =>
+  ({ name, hardPity: 0, topRarity: 3, guarantee: false, gives: 'character', spark, mileage: true, ...extra })
 
 export const GACHA_PRESETS: GachaPreset[] = [
   {
@@ -177,6 +190,49 @@ export const GACHA_PRESETS: GachaPreset[] = [
       six('RE-Factor headhunting', 80, 65, { spark: 120 }),
       six('Basic headhunting', 80, 65, { aliases: ['Standard headhunting'] }),
       six('Arsenal issue', 40, undefined, { gives: 'weapon', spark: 80, pityCarries: false }),
+    ],
+  },
+  {
+    // SSR at 4% (2% the featured one on Pick Up), no pity; each Pick Up
+    // pull earns a Gold Mileage ticket and 200 buy the featured Nikke.
+    // Ten pulls give at least one SR. A copy past the first raises the
+    // limit break (LB1–LB3), then the Core (1–7): ten in all.
+    id: 'nikke', title: 'Goddess of Victory: NIKKE', color: '#e8524a', dupeTitle: 'Limit Break',
+    dupeNames: { character: 'LB', weapon: 'R' }, wiki: 'nikke-goddess-of-victory-international',
+    dupeScale: { character: { from: 0, max: 10 }, weapon: { from: 1, max: 5 } },
+    dupeLabel: (n) => (n <= 3 ? `LB${n}` : `Core ${n - 3}`),
+    kinds: ['character'],
+    names: { character: { one: 'Nikke', many: 'Nikkes' } },
+    rarities: { character: [3, 2, 1] },
+    ranks: LETTER_RANKS,
+    servers: [
+      { id: 'global', name: 'Global' }, { id: 'na', name: 'North America' }, { id: 'jp', name: 'Japan' },
+      { id: 'kr', name: 'Korea' }, { id: 'sea', name: 'SEA' }, { id: 'hmt', name: 'HK, MO, TW' },
+    ],
+    uid: { hint: 'Only digits.', digits: [6, 12] },
+    tabs: { skills: 'Skills', story: 'Story' },
+    banners: [
+      mileage('Pick Up recruit', 200, { minorPity: 10 }),
+      { name: 'Ordinary recruit', hardPity: 0, topRarity: 3, guarantee: false, gives: 'character', minorPity: 10 },
+    ],
+  },
+  {
+    // 3★ at 3%; on the rate-up summon 2% is the featured one, with no
+    // pity: 200 pulls of mileage buy it, and the mileage carries over.
+    // The standard summon gives a 3★ by the 200th pull. Copies turn into
+    // the character's Memories, which raise its stars up to 5★.
+    id: 'makedrama', title: 'Make Drama: MAD', color: '#d94f9b', dupeTitle: 'Duplicates',
+    dupeNames: { character: '+', weapon: 'R' },
+    dupeScale: { character: { from: 0, max: 99 }, weapon: { from: 1, max: 5 } },
+    kinds: ['character'],
+    names: { character: { one: 'Partner', many: 'Partners' } },
+    rarities: { character: [3, 2, 1] },
+    servers: [{ id: 'global', name: 'Global' }],
+    uid: { hint: 'Only digits.', digits: [4, 16] },
+    tabs: { skills: 'Skills', story: 'Profile' },
+    banners: [
+      mileage('Rate-up summon', 200),
+      { name: 'Standard summon', hardPity: 200, topRarity: 3, guarantee: false, gives: 'character' },
     ],
   },
 ]

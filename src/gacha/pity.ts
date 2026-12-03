@@ -68,8 +68,8 @@ export function pityOf(game: GachaGame, banner: GachaBanner): PityState {
 /** Pulls left to the banner's spark, or undefined without one. */
 export const sparkLeft = (banner: GachaBanner, state: PityState) => (banner.spark ? Math.max(0, banner.spark - state.sinceStart) : undefined)
 
-/** Pulls until hard pity, never below zero. */
-export const pullsLeft = (banner: GachaBanner, state: PityState) => Math.max(0, banner.hardPity - state.pity)
+/** Pulls until hard pity, never below zero; undefined when the banner has none. */
+export const pullsLeft = (banner: GachaBanner, state: PityState) => (banner.hardPity > 0 ? Math.max(0, banner.hardPity - state.pity) : undefined)
 
 /** Average pity of the top pulls, or undefined with none yet. */
 export function averagePity(state: PityState): number | undefined {

@@ -569,7 +569,8 @@ mod tests {
 // operator at a time.
 
 // api.ennead.cc: the current banners and events of the HoYoverse games.
-const INFO_HOSTS: &[&str] = &["gi.yatta.moe", "sr.yatta.moe", "api.encore.moe", "api-v2.encore.moe", "api.ennead.cc", "enka.network"];
+// mad.altterisk.cc: Make Drama's characters and events.
+const INFO_HOSTS: &[&str] = &["gi.yatta.moe", "sr.yatta.moe", "api.encore.moe", "api-v2.encore.moe", "api.ennead.cc", "enka.network", "mad.altterisk.cc"];
 /// Enka.Network's name tables for Zenless Zone Zero profiles, and nothing else on that host.
 const INFO_PREFIXES: &[&str] = &["https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/"];
 const INFO_UA: &str = concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)");

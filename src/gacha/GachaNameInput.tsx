@@ -1,8 +1,8 @@
 // A name field that suggests the game's own characters and weapons
 // (catalog.ts) besides the ones already on the roster. When more than one
 // unit goes by the typed name (Ch'en and Ch'en the Holungday, the three
-// Amiyas, the Traveler of each element), their versions show under the
-// field to pick from.
+// Amiyas, the Traveler of each element, NIKKE's "Anis: Sparkling Summer"),
+// their versions show under the field to pick from.
 
 import { useEffect, useId, useMemo, useState } from 'react'
 import type { GachaGame, GachaUnitKind } from '../types/gacha'
@@ -47,7 +47,7 @@ export default function GachaNameInput({ game, kinds, value, onChange, onPick, k
     const base = n.replace(/\s*\(.*\)$/, '')
     const list = catalog.filter((e) => {
       const m = e.name.toLowerCase()
-      return m === base || m.startsWith(`${base} (`) || m.startsWith(`${base} the `) || m.startsWith(`${base} • `)
+      return m === base || m.startsWith(`${base} (`) || m.startsWith(`${base} the `) || m.startsWith(`${base} • `) || m.startsWith(`${base}: `)
     })
     return list.length > 1 ? list : []
   }, [catalog, value])

@@ -23,6 +23,8 @@ export const PULL_CURRENCY: Record<string, PullCurrency> = {
   wuwa: { cost: 160, currency: 'Astrite', tickets: 'Tides' },
   arknights: { cost: 600, currency: 'Orundum', tickets: 'Headhunting Permits' },
   endfield: { cost: 500, currency: 'Oroberyl', tickets: 'Headhunting Permits' },
+  nikke: { cost: 300, currency: 'Gems', tickets: 'Advanced Recruit Vouchers' },
+  makedrama: { cost: 120, currency: 'Gems', tickets: 'Summon Tickets' },
 }
 
 const GENERIC: PullCurrency = { cost: 160, currency: 'Currency', tickets: 'Tickets' }
@@ -54,8 +56,8 @@ export function availablePulls(plan: GachaPlan, now = new Date()): Available {
 }
 
 export interface BannerNeed {
-  /** Pulls to a sure top-rarity pull (hard pity). */
-  toTop: number
+  /** Pulls to a sure top-rarity pull (hard pity); null when the banner has none. */
+  toTop: number | null
   /**
    * Pulls to the featured one for sure: hard pity twice with a 50/50 not
    * yet lost, once when it's guaranteed, or the spark if that's sooner.
@@ -65,13 +67,13 @@ export interface BannerNeed {
 }
 
 export function bannerNeed(banner: GachaBanner, state: PityState): BannerNeed {
-  const toTop = pullsLeft(banner, state)
-  let toFeatured: number | null = banner.guarantee ? (state.guaranteed ? toTop : toTop + banner.hardPity) : null
+  const toTop = pullsLeft(banner, state) ?? null
+  let toFeatured: number | null = banner.guarantee && toTop != null ? (state.guaranteed ? toTop : toTop + banner.hardPity) : null
   const spark = sparkLeft(banner, state)
   if (spark != null) toFeatured = toFeatured == null ? spark : Math.min(toFeatured, spark)
   // Focused Selection: the first top pull past `focus` pulls on the run
   // is a featured one, so at worst the pulls to get there plus a full pity.
-  if (banner.focus) {
+  if (banner.focus && toTop != null) {
     const focus = state.sinceStart >= banner.focus ? toTop : banner.focus - state.sinceStart + banner.hardPity
     toFeatured = toFeatured == null ? focus : Math.min(toFeatured, focus)
   }

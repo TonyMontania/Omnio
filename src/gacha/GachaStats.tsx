@@ -8,7 +8,7 @@ import type { GachaGame, GachaPull } from '../types/gacha'
 import { PencilIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import { assetSrc } from '../types'
-import { buildRoster, unitKey } from './roster'
+import { buildRoster, rarityClass, unitKey } from './roster'
 import { beforeSoft, pityHistogram, pullsByMonth, topsOf, totalPulls } from './stats'
 import { currencyOf } from './planner'
 import GachaImagePicker from './GachaImagePicker'
@@ -104,7 +104,7 @@ export default function GachaStats({ game, onUpdate }: Props) {
               {list.map(({ pull, at, banner }) => {
                 const img = pull.name ? portraitOf.get(unitKey(pull.name)) : undefined
                 return (
-                  <article key={pull.id} className={`gacha-timeline-item r${Math.min(pull.rarity, 6)}`}>
+                  <article key={pull.id} className={`gacha-timeline-item ${rarityClass(game, pull.rarity)}`}>
                     <span className="gacha-unit-avatar" aria-hidden>{img ? <img src={img} alt="" /> : (pull.name || '?').slice(0, 2).toUpperCase()}</span>
                     <div className="gacha-timeline-body">
                       <div className="gacha-timeline-top">

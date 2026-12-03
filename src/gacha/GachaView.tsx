@@ -18,7 +18,7 @@ import GachaPlanner from './GachaPlanner'
 import GachaCalendar from './GachaCalendar'
 import GachaStats from './GachaStats'
 import { fiftyFifty } from './stats'
-import { buildRoster, unitKey } from './roster'
+import { buildRoster, rarityClass, rarityLabel, unitKey } from './roster'
 import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
 import GachaImportModal from './GachaImportModal'
 import { HISTORY_SOURCES } from './historyImport'
@@ -114,11 +114,13 @@ function NewGameModal({ taken, onCreate, onClose }: { taken: Set<string>; onCrea
   )
 }
 
-function describe(p: GachaPull, top: number): string {
-  if (p.bannerStart) return t('New run of the banner')
+function describe(p: GachaPull, game: GachaGame): string {
+  const banner = game.banners.find((b) => b.id === p.bannerId)
+  const top = banner?.topRarity ?? 5
+  if (p.bannerStart) return banner?.mileage ? t('Mileage spent') : t('New run of the banner')
   if (p.baseline) return p.guaranteed ? t('Starting point: pity {n}, next one guaranteed', { n: p.count }) : t('Starting point: pity {n}', { n: p.count })
   if (p.rarity > 0) {
-    const r = `${p.rarity}★`
+    const r = rarityLabel(game, p.rarity)
     const what = p.name ? `${r} ${p.name}` : r
     return p.rarity >= top && p.lostFiftyFifty ? `${what} · ${t('lost the 50/50')}` : what
   }
@@ -323,7 +325,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
                     const img = pull.name ? portraitOf.get(unitKey(pull.name)) : undefined
                     const early = banner.softPity != null && at < banner.softPity
                     return (
-                      <div key={pull.id} className={`gacha-top r${Math.min(pull.rarity, 6)}`}>
+                      <div key={pull.id} className={`gacha-top ${rarityClass(game, pull.rarity)}`}>
                         <span className="gacha-unit-avatar" aria-hidden>{img ? <img src={img} alt="" /> : (pull.name || '?').slice(0, 2).toUpperCase()}</span>
                         <span className="gacha-top-text">
                           <strong title={pull.name}>{pull.name || t('Unnamed')}</strong>
@@ -357,7 +359,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
                   <li key={p.id}>
                     <span className="gacha-log-date">{new Date(p.date + 'T00:00').toLocaleDateString(locale())}</span>
                     <span className="gacha-log-banner">{bannerName(p.bannerId)}</span>
-                    <span className={p.rarity >= topOf(p.bannerId) ? 'gacha-log-what top' : 'gacha-log-what'}>{describe(p, topOf(p.bannerId))}</span>
+                    <span className={p.rarity >= topOf(p.bannerId) ? 'gacha-log-what top' : 'gacha-log-what'}>{describe(p, game)}</span>
                     <button type="button" className="icon-btn" aria-label={t('Remove')} title={t('Remove')} onClick={() => removePull(p.id)}><XIcon size={13} /></button>
                   </li>
                 ))}

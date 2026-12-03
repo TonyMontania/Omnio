@@ -3,12 +3,16 @@
 // come from api.ennead.cc, a community calendar built from the games'
 // own announcements; Arknights (Global server) and Arknights: Endfield
 // from their wiki.gg wikis, Endfield's in the account's server time
-// (Asia or Americas / Europe). Any game can have entries added by hand.
+// (Asia or Americas / Europe); NIKKE's events from its Fandom wiki and
+// Make Drama's events and rate-up summons from mad.altterisk.cc, both in
+// UTC+9. Any game can have entries added by hand.
 // Banners fetched before are kept after they end, so a character's past
 // banners can be counted.
 
 import type { GachaEvent, GachaGame } from '../types/gacha'
 import { fileUrls, templates } from './unitInfo'
+import { fetchNikkeCalendar, NIKKE_WIKI } from './nikke'
+import { fetchMadCalendar, MAD_SOURCE } from './makeDrama'
 
 type Json = Record<string, unknown>
 const obj = (v: unknown): Json => (v && typeof v === 'object' ? (v as Json) : {})
@@ -20,7 +24,7 @@ const ms = (seconds: unknown): number | undefined => {
 }
 
 const CALENDARS: Record<string, string> = { genshin: 'genshin', hsr: 'starrail', zzz: 'zenless' }
-const WIKIS: Record<string, string> = { arknights: 'arknights.wiki.gg', endfield: 'endfield.wiki.gg' }
+const WIKIS: Record<string, string> = { arknights: 'arknights.wiki.gg', endfield: 'endfield.wiki.gg', nikke: NIKKE_WIKI, makedrama: MAD_SOURCE }
 export const CALENDAR_SOURCE = 'api.ennead.cc'
 export const calendarSource = (preset: string | undefined) => WIKIS[preset ?? ''] ?? CALENDAR_SOURCE
 
@@ -214,6 +218,8 @@ export async function fetchCalendar(preset: string, server?: string): Promise<Ga
     const [banners, events] = await Promise.all([wikiPage(WIKIS.arknights, `Headhunting/Banners/${year}`), wikiPage(WIKIS.arknights, 'Event')])
     return readArknightsWiki(banners.text, events.text, [...banners.images, ...events.images])
   }
+  if (preset === 'nikke') return fetchNikkeCalendar()
+  if (preset === 'makedrama') return fetchMadCalendar()
   if (preset === 'endfield') {
     const since = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10)
     const times = 'AsiaStartTime,AsiaEndTime,AmeuStartTime,AmeuEndTime'

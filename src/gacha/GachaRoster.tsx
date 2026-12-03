@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react'
 import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { PencilIcon, StarIcon, TrashIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
-import { buildRoster, dupeLevel, dupeNamesOf, kindLabel, kindsLabel, kindsOf, raritiesOf, rarityLabel, ROSTER_SORTS, sortRoster, unitKey, type RosterEntry, type RosterSort } from './roster'
+import { buildRoster, dupeLevel, dupeNamesOf, kindLabel, kindsLabel, kindsOf, raritiesOf, rarityClass, rarityLabel, ROSTER_SORTS, sortRoster, unitKey, type RosterEntry, type RosterSort } from './roster'
 import GachaNameInput from './GachaNameInput'
 import GachaImagePicker from './GachaImagePicker'
 import { fetchPortraits, wikiHost, wikiOf, withPortraits } from './wikiImages'
@@ -47,7 +47,8 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
   // New entries start at the game's top rarity (6★ in Arknights).
-  const topRarity = Math.max(5, ...game.banners.map((b) => b.topRarity))
+  // The game's own top rarity (NIKKE's SSR is 3); 5 at least for games set up by hand.
+  const topRarity = raritiesOf(game, 'character')[0] ?? Math.max(5, ...game.banners.map((b) => b.topRarity))
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(topRarity))
   const [sort, setSort] = useState<RosterSort>(() => { try { const v = localStorage.getItem(SORT_KEY) as RosterSort; return ROSTER_SORTS.includes(v) ? v : 'rarity' } catch { return 'rarity' } })
   const chooseSort = (s: RosterSort) => { setSort(s); try { localStorage.setItem(SORT_KEY, s) } catch { /* not remembered */ } }
@@ -338,7 +339,11 @@ export default function GachaRoster({ game, onUpdate }: Props) {
       {roster.length === 0 && !adding ? (
         <div className="gacha-empty-card">
           <span className="gacha-hero-mono" aria-hidden>{game.title.slice(0, 1).toUpperCase()}</span>
-          <p className="hint">{t('Characters and weapons show up here as you log 4★ and 5★ pulls with their name. You can also add the ones you got another way.')}</p>
+          <p className="hint">{t('{kinds} show up here as you log {minor} and {top} pulls with their name. You can also add the ones you got another way.', {
+            kinds: kindsOf(game).map((k) => kindsLabel(k, game)).join(' / '),
+            top: rarityLabel(game, raritiesOf(game, 'character')[0]),
+            minor: rarityLabel(game, raritiesOf(game, 'character')[1] ?? raritiesOf(game, 'character')[0]),
+          })}</p>
         </div>
       ) : (
         <div className="gacha-units">
@@ -359,7 +364,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
               )
             }
             return (
-              <div key={e.key} className={`gacha-card gacha-unit r${Math.min(e.rarity, 6)}${e.copies === 0 ? ' none' : ''}`}>
+              <div key={e.key} className={`gacha-card gacha-unit ${rarityClass(game, e.rarity)}${e.copies === 0 ? ' none' : ''}`}>
                 <button type="button" className="gacha-unit-top" onClick={() => open(e)} title={t('Open')}>
                   <span className="gacha-unit-art" aria-hidden>
                     {art ? <img src={art} alt="" loading="lazy" /> : <span className="gacha-unit-initials">{initials(e.name)}</span>}

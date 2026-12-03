@@ -84,6 +84,15 @@ export function raritiesOf(game: GachaGame, kind: GachaUnitKind): number[] {
   return top >= 6 ? [6, 5, 4, 3] : [5, 4, 3]
 }
 
+/**
+ * The colour class of a rarity: r5 or r6 for the top, r4 for the one
+ * below. Games whose top is lower (NIKKE's SSR is 3) are moved up to match.
+ */
+export function rarityClass(game: Pick<GachaGame, 'preset'> | undefined, rarity: number): string {
+  const top = Math.max(...(presetOf(game)?.rarities.character ?? [5]))
+  return `r${Math.min(6, Math.max(1, rarity + (top < 5 ? 5 - top : 0)))}`
+}
+
 /** "5★", or the game's letter for it (Zenless Zone Zero's S, A, B). */
 export const rarityLabel = (game: Pick<GachaGame, 'preset'> | undefined, rarity: number) => presetOf(game)?.ranks?.[rarity] ?? `${rarity}★`
 
@@ -121,14 +130,19 @@ export interface DupeLevel {
 
 export function dupeLevel(game: GachaGame, e: RosterEntry): DupeLevel {
   if (e.copies <= 0) return { label: '', extra: 0, maxed: false }
-  const names = dupeNamesOf(game)
   // By default characters count from 0 (the first copy is C0) up to 6,
   // weapons from 1 (R1) up to 5; games can set their own range.
   const scale = dupeScaleOf(game)[e.kind]
   const max = scale.max
   const level = e.copies - 1 + scale.from
   const shown = Math.min(level, max)
-  return { label: `${names[e.kind]}${shown}`, extra: Math.max(0, level - max), maxed: level >= max }
+  return { label: dupeText(game, e.kind, shown), extra: Math.max(0, level - max), maxed: level >= max }
+}
+
+/** One duplicate level the game's way: "C2", "R1", NIKKE's "LB3" or "Core 2". */
+export function dupeText(game: GachaGame, kind: GachaUnitKind, level: number): string {
+  const own = kind === 'character' ? presetOf(game)?.dupeLabel : undefined
+  return own ? own(level) : `${dupeNamesOf(game)[kind]}${level}`
 }
 
 export type RosterSort = 'rarity' | 'copies' | 'recent' | 'name' | 'element'

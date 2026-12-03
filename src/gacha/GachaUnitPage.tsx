@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GachaGame, GachaInfoEntry, GachaUnitInfo } from '../types/gacha'
 import type { RosterEntry } from './roster'
-import { dupeLevel, dupeNamesOf, dupeScaleOf, kindLabel, kindsLabel, rarityLabel, unitKey } from './roster'
+import { dupeLevel, dupeScaleOf, dupeText, kindLabel, kindsLabel, rarityClass, rarityLabel, unitKey } from './roster'
 import { presetOf } from './presets'
 import { hasUnitInfo } from './unitInfo'
 import { bannersOf } from './calendar'
@@ -71,7 +71,6 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
     ? (preset?.id === 'endfield' ? 'Potential' : preset?.id === 'hsr' ? 'Superimpositions' : preset?.id === 'zzz' ? 'Phases' : 'Refinements')
     : preset?.dupeTitle ?? 'Duplicates'
   const canLoad = hasUnitInfo(game.preset, entry.kind)
-  const prefix = dupeNamesOf(game)[entry.kind]
   // Talents get their own tab where the game keeps them apart (Arknights, Endfield).
   const apart = !weapon && !!preset?.tabs.talents
   const skills = info ? info.skills.filter((s) => !apart || !isTalent(s)) : []
@@ -111,7 +110,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
   const next = featured.filter((e) => (e.startAt ?? 0) > now).at(-1)
 
   return (
-    <div className={`gacha-unit-page r${Math.min(entry.rarity, 6)}`} ref={top}>
+    <div className={`gacha-unit-page ${rarityClass(game, entry.rarity)}`} ref={top}>
       <div className="gacha-unit-page-bar">
         <button type="button" className="ghost-btn compact" onClick={onBack}><ArrowLeftIcon size={14} />{kindsLabel(entry.kind, game)}</button>
         <span className="gacha-unit-spacer" />
@@ -231,9 +230,9 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
               const unlocked = d.level <= current
               return (
                 <li key={d.level} className={unlocked ? 'gacha-skill unlocked' : 'gacha-skill locked'}>
-                  <span className="gacha-skill-icon">{d.icon ? <img src={assetSrc(d.icon)} alt="" loading="lazy" /> : <b>{prefix}{d.level}</b>}</span>
+                  <span className="gacha-skill-icon">{d.icon ? <img src={assetSrc(d.icon)} alt="" loading="lazy" /> : <b>{dupeText(game, entry.kind, d.level)}</b>}</span>
                   <div>
-                    <small>{prefix}{d.level}{unlocked ? ` · ${t('Unlocked')}` : ''}</small>
+                    <small>{dupeText(game, entry.kind, d.level)}{unlocked ? ` · ${t('Unlocked')}` : ''}</small>
                     <strong>{d.name}</strong>
                     {d.description && <p>{d.description}</p>}
                   </div>
@@ -260,7 +259,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
           <div className="gacha-lore">
             {info.lore.map((l, i) => (
               <section key={i} className={openLore === i ? 'open' : ''}>
-                <button type="button" className="gacha-lore-head" aria-expanded={openLore === i} onClick={() => setOpenLore(openLore === i ? -1 : i)}>{l.title || t('Story')}</button>
+                <button type="button" className="gacha-lore-head" aria-expanded={openLore === i} onClick={() => setOpenLore(openLore === i ? -1 : i)}>{l.title ? t(l.title) : t('Story')}</button>
                 {openLore === i && <p>{l.text}</p>}
               </section>
             ))}

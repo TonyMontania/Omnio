@@ -5,6 +5,7 @@
 
 import { useMemo } from 'react'
 import type { GachaEvent, GachaGame, GachaPlan } from '../types/gacha'
+import { rarityLabel } from './roster'
 import { StarIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import { availablePulls, bannerNeed, currencyOf, emptyPlan } from './planner'
@@ -113,14 +114,14 @@ export default function GachaPlanner({ game, onUpdate }: Props) {
       <div className="gacha-plan-banners">
         {states.map(({ banner, state }) => {
           const need = bannerNeed(banner, state)
-          const top = `${banner.topRarity}★`
+          const top = rarityLabel(game, banner.topRarity)
           return (
             <article key={banner.id} className="gacha-card gacha-plan-banner">
               <header>
                 <h4>{t(banner.name)}</h4>
                 <span className="gacha-chip muted">{t('Pity {n}', { n: state.pity })}{banner.guarantee && state.guaranteed ? ` · ${t('guaranteed')}` : ''}</span>
               </header>
-              <Meter have={have} need={need.toTop} label={t('Sure {top}', { top })} />
+              {need.toTop != null && <Meter have={have} need={need.toTop} label={t('Sure {top}', { top })} />}
               {need.toFeatured != null && <Meter have={have} need={need.toFeatured} label={t('Sure featured')} />}
             </article>
           )
