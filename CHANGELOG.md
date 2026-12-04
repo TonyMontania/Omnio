@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **PDF catalog.** Settings > Data can save your collection as a PDF: everything, what you own or only physical copies, for one library or list. Inventory layout lists the cover, format, condition, purchase date and price of each copy with totals at the end (handy for insurance); gallery layout shows the covers. Choose "Save as PDF" in the print dialog.
 - **Share an image.** Make a ready-to-post picture of a single title (cover, rating, status and the start of your review), a collage of everything you finished in a month, or your top 10 by library and year. Save it as a PNG or copy it to the clipboard. Right-click a title and choose Share an image, or find it in Settings > Data and the Ctrl+K palette.
 - **Markdown and Obsidian export.** Settings > Data can now save your library as Markdown notes: one per title, in a folder per library, with its properties (status, rating, dates, people, tags), cover, review, notes and links to related titles. Open the folder in Obsidian and it works as a vault.
 - **RSS feed of what you finish.** Exporting as an HTML site now also saves feed.xml with your 50 latest finished titles (library, rating and the start of your review), so any feed reader can follow them.

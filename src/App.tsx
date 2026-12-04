@@ -102,6 +102,7 @@ const DiscogsImporter   = lazy(() => import('./DiscogsImporter'))
 const YearlyWrapped     = lazy(() => import('./YearlyWrapped'))
 const CoverWallExporter = lazy(() => import('./CoverWallExporter'))
 const ShareImageModal = lazy(() => import('./components/ShareImageModal'))
+const CatalogPdfModal = lazy(() => import('./components/CatalogPdfModal'))
 const CrossLibraryFranchiseModal = lazy(() => import('./components/CrossLibraryFranchiseModal'))
 const DiscographyChecker = lazy(() => import('./DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('./LocalInstallScanner'))
@@ -550,6 +551,7 @@ function App() {
   const [moveMenuOpen, setMoveMenuOpen] = useState(false)
   const [wrappedOpen, setWrappedOpen] = useState(false)
   const [coverWallOpen, setCoverWallOpen] = useState(false)
+  const [catalogPdfOpen, setCatalogPdfOpen] = useState(false)
   const [shareImageFor, setShareImageFor] = useState<{ item: AnyItem | null } | null>(null)
   const [franchiseTimelineOpen, setFranchiseTimelineOpen] = useState<string | null>(null)
   const [discographyCheckerOpen, setDiscographyCheckerOpen] = useState(false)
@@ -1697,6 +1699,7 @@ function App() {
       backloggd: setBackloggdOpen,
       brokenAssets: setBrokenAssetsOpen,
       coverWall: setCoverWallOpen,
+      catalogPdf: setCatalogPdfOpen,
       shareImage: (open) => setShareImageFor(open ? { item: null } : null),
       discographyChecker: setDiscographyCheckerOpen,
       discogsImport: setDiscogsImportOpen,
@@ -3151,6 +3154,11 @@ function App() {
         />
       )}
 
+      {catalogPdfOpen && (
+        <Suspense fallback={null}>
+          <CatalogPdfModal items={items} collections={collections} onClose={() => setCatalogPdfOpen(false)} />
+        </Suspense>
+      )}
       {shareImageFor && (
         <Suspense fallback={null}>
           <ShareImageModal

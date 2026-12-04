@@ -4,6 +4,7 @@ export type ToolId =
   | 'audit'
   | 'backloggd'
   | 'brokenAssets'
+  | 'catalogPdf'
   | 'coverWall'
   | 'discographyChecker'
   | 'discogsImport'

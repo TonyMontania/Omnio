@@ -906,3 +906,12 @@
 .share-image-preview canvas { display: block; width: min(100%, calc(56vh * 0.8)); height: auto; border-radius: var(--radius-md); border: 1px solid var(--border-soft); }
 .share-image-preview .hint { padding: 40px 0; }
 @media (max-width: 700px) { .share-image-body { flex-direction: column; } .share-image-options { flex: none; width: 100%; } }
+
+/* PDF catalog */
+.catalog-pdf-modal { width: min(560px, 94vw); }
+.catalog-pdf-body { display: flex; flex-direction: column; gap: 14px; }
+.catalog-pdf-body label, .catalog-pdf-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-dim); }
+.catalog-pdf-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.catalog-pdf-row label { flex: 1 1 180px; }
+.catalog-pdf-body .hint { margin: 0; }
+.catalog-pdf-count { margin: 0; font-weight: 600; }
