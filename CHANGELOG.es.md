@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Copias de seguridad cifradas.** En Ajustes > Datos puedes exportar tu copia protegida con contraseña (AES-256), segura para guardar en Dropbox, Drive o un pendrive. Importar copia de seguridad la reconoce y te pide la contraseña. Sin la contraseña no hay forma de abrirla, así que guárdala en un lugar seguro.
 - **Catálogo en PDF.** En Ajustes > Datos puedes guardar tu colección como PDF: todo, lo que tienes o solo las copias físicas, de una biblioteca o una lista. El diseño de inventario muestra portada, formato, estado, fecha y precio de compra de cada copia con los totales al final (útil para el seguro); el de galería muestra las portadas. En la ventana de impresión elige "Guardar como PDF".
 - **Compartir una imagen.** Crea una imagen lista para publicar de un título (portada, puntuación, estado y el comienzo de tu reseña), un collage de todo lo que terminaste en un mes o tu top 10 por biblioteca y año. Guárdala como PNG o cópiala al portapapeles. Haz clic derecho en un título y elige Compartir una imagen, o búscalo en Ajustes > Datos y en la paleta Ctrl+K.
 - **Exportar a Markdown y Obsidian.** En Ajustes > Datos ahora puedes guardar tu biblioteca como notas Markdown: una por título, en una carpeta por biblioteca, con sus propiedades (estado, puntuación, fechas, personas, etiquetas), portada, reseña, notas y enlaces a títulos relacionados. Abre la carpeta en Obsidian y funciona como bóveda.

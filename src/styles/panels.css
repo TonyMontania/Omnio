@@ -915,3 +915,11 @@
 .catalog-pdf-row label { flex: 1 1 180px; }
 .catalog-pdf-body .hint { margin: 0; }
 .catalog-pdf-count { margin: 0; font-weight: 600; }
+
+/* Encrypted backup password */
+.backup-password-modal { width: min(440px, 94vw); }
+.backup-password-body { display: flex; flex-direction: column; gap: 12px; }
+.backup-password-body .hint { margin: 0; }
+.backup-password-body label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-dim); }
+.backup-password-body label.backup-password-show { flex-direction: row; align-items: center; gap: 8px; }
+.backup-password-error { margin: 0; color: var(--danger, #e5484d); font-size: 12.5px; }

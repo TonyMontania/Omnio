@@ -28,6 +28,7 @@ interface Props {
   includeKeysInExport: boolean
   setIncludeKeysInExport: (include: boolean) => void
   handleExport: () => void
+  handleExportEncrypted: () => void
   handleImportBackup: () => Promise<void>
   handleImportFile: (e: ChangeEvent<HTMLInputElement>) => void
   importInputRef: RefObject<HTMLInputElement>
@@ -36,7 +37,7 @@ interface Props {
   openTool: (id: ToolId) => void
 }
 
-export default function DataSettings({ pickFolder, settings, setSettings, items, musicArtists, smartLists, setSmartLists, setToast, askConfirm, exportScope, setExportScope, exporting, setExporting, includeKeysInExport, setIncludeKeysInExport, handleExport, handleImportBackup, handleImportFile, importInputRef, settingsFileInputRef, saveExportInApp, openTool }: Props) {
+export default function DataSettings({ pickFolder, settings, setSettings, items, musicArtists, smartLists, setSmartLists, setToast, askConfirm, exportScope, setExportScope, exporting, setExporting, includeKeysInExport, setIncludeKeysInExport, handleExport, handleExportEncrypted, handleImportBackup, handleImportFile, importInputRef, settingsFileInputRef, saveExportInApp, openTool }: Props) {
   return (
     <>
       <div className="settings-section-title">{t('Backup & restore')}</div>
@@ -44,6 +45,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
         <label>{t('Manual backup')}</label>
         <div className="settings-actions">
           <button type="button" className="secondary-btn" onClick={handleExport}>{t('⬇ Export backup')}</button>
+          <button type="button" className="secondary-btn" onClick={handleExportEncrypted}>{t('Export encrypted backup')}</button>
           <button type="button" className="secondary-btn" onClick={handleImportBackup}>{t('⬆ Import backup')}</button>
           <button type="button" className="secondary-btn" onClick={async () => {
             const dir = await pickFolder(t('Pick the assets folder from your other Omnio install'))
@@ -54,7 +56,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
           }}>{t('⬆ Import assets folder…')}</button>
           <input type="file" accept="application/json" ref={importInputRef} style={{ display: 'none' }} onChange={handleImportFile} />
         </div>
-        <p className="hint">{t('Save your library as a single JSON file, or restore one you exported earlier. When migrating between installs (portable ↔ NSIS, dev ↔ portable) also use')}{' '}<strong>{t('Import assets folder')}</strong>{' '}{t('to copy the images so covers keep resolving.')}</p>
+        <p className="hint">{t('Save your library as a single JSON file, or restore one you exported earlier. When migrating between installs (portable ↔ NSIS, dev ↔ portable) also use')}{' '}<strong>{t('Import assets folder')}</strong>{' '}{t('to copy the images so covers keep resolving.')}{' '}{t('The encrypted backup is the same file locked with a password, safe to keep in the cloud; Import backup asks for the password when it opens one.')}</p>
       </div>
       <div className="field-group">
         <label>{t('Scheduled auto-backup')}</label>

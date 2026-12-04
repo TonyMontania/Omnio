@@ -103,6 +103,7 @@ const YearlyWrapped     = lazy(() => import('./YearlyWrapped'))
 const CoverWallExporter = lazy(() => import('./CoverWallExporter'))
 const ShareImageModal = lazy(() => import('./components/ShareImageModal'))
 const CatalogPdfModal = lazy(() => import('./components/CatalogPdfModal'))
+const BackupPasswordModal = lazy(() => import('./components/BackupPasswordModal'))
 const CrossLibraryFranchiseModal = lazy(() => import('./components/CrossLibraryFranchiseModal'))
 const DiscographyChecker = lazy(() => import('./DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('./LocalInstallScanner'))
@@ -552,6 +553,7 @@ function App() {
   const [wrappedOpen, setWrappedOpen] = useState(false)
   const [coverWallOpen, setCoverWallOpen] = useState(false)
   const [catalogPdfOpen, setCatalogPdfOpen] = useState(false)
+  const [backupPassword, setBackupPassword] = useState<{ mode: 'set' | 'enter'; onSubmit: (password: string) => Promise<string | null> } | null>(null)
   const [shareImageFor, setShareImageFor] = useState<{ item: AnyItem | null } | null>(null)
   const [franchiseTimelineOpen, setFranchiseTimelineOpen] = useState<string | null>(null)
   const [discographyCheckerOpen, setDiscographyCheckerOpen] = useState(false)
@@ -1640,8 +1642,52 @@ function App() {
     setDraggedId(null)
   }
 
+  const backupJson = () => JSON.stringify({ items, collections, settings, artists: musicArtists, customOrders }, null, 2)
+  const handleExportEncrypted = () => {
+    setBackupPassword({
+      mode: 'set',
+      onSubmit: async (password) => {
+        setBackupPassword(null)
+        const { encryptBackup } = await import('./utils/backupCrypto')
+        const sealed = await encryptBackup(backupJson(), password)
+        await saveExportInApp(sealed, `omnio-backup-${new Date().toISOString().slice(0, 10)}.encrypted`, 'json', t('Encrypted backup'))
+        return null
+      },
+    })
+  }
+  // Asks before replacing everything with a backup's contents.
+  const applyBackup = (parsed: { items?: AnyItem[]; collections?: Collection[]; settings?: typeof settings; artists?: MusicArtist[]; customOrders?: typeof customOrders }) => {
+    askConfirm(t('This replaces all current data with the imported file. Continue?'), () => {
+      if (parsed.items) setItems(parsed.items)
+      if (parsed.collections) setCollections(parsed.collections)
+      if (parsed.settings) setSettings(parsed.settings)
+      if (parsed.artists) setMusicArtists(parsed.artists)
+      if (parsed.customOrders) setCustomOrders(parsed.customOrders)
+    })
+  }
+  // Plain backups go straight to the confirmation; encrypted ones ask for their password first.
+  const restoreBackupText = async (text: string) => {
+    let parsed: unknown
+    try { parsed = JSON.parse(text) } catch { setAlertMsg(t('That file is not a valid Omnio backup.')); return }
+    const { isEncryptedBackup, decryptBackup, WrongPasswordError } = await import('./utils/backupCrypto')
+    if (!isEncryptedBackup(parsed)) { applyBackup(parsed as Parameters<typeof applyBackup>[0]); return }
+    setBackupPassword({
+      mode: 'enter',
+      onSubmit: async (password) => {
+        try {
+          const inner = JSON.parse(await decryptBackup(parsed, password))
+          setBackupPassword(null)
+          applyBackup(inner)
+          return null
+        } catch (e) {
+          return e instanceof WrongPasswordError ? t('That password doesn\'t open this backup.') : t('That file is not a valid Omnio backup.')
+        }
+      },
+    })
+  }
+
   const handleExport = () => {
-    const data = JSON.stringify({ items, collections, settings, artists: musicArtists, customOrders }, null, 2)
+    const data = backupJson()
     const blob = new Blob([data], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -1656,38 +1702,14 @@ function App() {
     if (!path) return
     const r = await invoke('fs:read-text-file', path)
     if (!r.ok) { setAlertMsg(t('Could not read that file — {error}', { error: r.error })); return }
-    try {
-      const parsed = JSON.parse(r.text)
-      askConfirm(t('This replaces all current data with the imported file. Continue?'), () => {
-        if (parsed.items) setItems(parsed.items)
-        if (parsed.collections) setCollections(parsed.collections)
-        if (parsed.settings) setSettings(parsed.settings)
-        if (parsed.artists) setMusicArtists(parsed.artists)
-        if (parsed.customOrders) setCustomOrders(parsed.customOrders)
-      })
-    } catch {
-      setAlertMsg(t('That file is not a valid Omnio backup.'))
-    }
+    await restoreBackupText(r.text)
   }
   const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
     // Legacy OS-input fallback for the hidden <input>; new callers use handleImportBackup.
     const file = e.target.files?.[0]
     if (!file) return
     const reader = new FileReader()
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(reader.result as string)
-        askConfirm(t('This replaces all current data with the imported file. Continue?'), () => {
-          if (parsed.items) setItems(parsed.items)
-          if (parsed.collections) setCollections(parsed.collections)
-          if (parsed.settings) setSettings(parsed.settings)
-          if (parsed.artists) setMusicArtists(parsed.artists)
-          if (parsed.customOrders) setCustomOrders(parsed.customOrders)
-        })
-      } catch {
-        setAlertMsg(t('That file is not a valid Omnio backup.'))
-      }
-    }
+    reader.onload = () => { void restoreBackupText(reader.result as string) }
     reader.readAsText(file)
     e.target.value = ''
   }
@@ -2393,7 +2415,7 @@ function App() {
 
                 {settingsTab === 'shortcuts' && <ShortcutsSettings settings={settings} setSettings={setSettings} />}
 
-                {settingsTab === 'data' && <DataSettings pickFolder={pickFolder} settings={settings} setSettings={setSettings} items={items} musicArtists={musicArtists} smartLists={smartLists} setSmartLists={setSmartLists} setToast={setToast} askConfirm={askConfirm} exportScope={exportScope} setExportScope={setExportScope} exporting={exporting} setExporting={setExporting} includeKeysInExport={includeKeysInExport} setIncludeKeysInExport={setIncludeKeysInExport} handleExport={handleExport} handleImportBackup={handleImportBackup} handleImportFile={handleImportFile} importInputRef={importInputRef} settingsFileInputRef={settingsFileInputRef} saveExportInApp={saveExportInApp} openTool={openTool} />}
+                {settingsTab === 'data' && <DataSettings pickFolder={pickFolder} settings={settings} setSettings={setSettings} items={items} musicArtists={musicArtists} smartLists={smartLists} setSmartLists={setSmartLists} setToast={setToast} askConfirm={askConfirm} exportScope={exportScope} setExportScope={setExportScope} exporting={exporting} setExporting={setExporting} includeKeysInExport={includeKeysInExport} setIncludeKeysInExport={setIncludeKeysInExport} handleExport={handleExport} handleExportEncrypted={handleExportEncrypted} handleImportBackup={handleImportBackup} handleImportFile={handleImportFile} importInputRef={importInputRef} settingsFileInputRef={settingsFileInputRef} saveExportInApp={saveExportInApp} openTool={openTool} />}
 
                 {settingsTab === 'sync' && <SyncSettings settings={settings} setSettings={setSettings} setToast={setToast} serverInfo={syncServerInfo} reloadLibrary={() => loadFromDisk({ applySettings: false })} />}
 
@@ -3154,6 +3176,11 @@ function App() {
         />
       )}
 
+      {backupPassword && (
+        <Suspense fallback={null}>
+          <BackupPasswordModal mode={backupPassword.mode} onSubmit={backupPassword.onSubmit} onClose={() => setBackupPassword(null)} />
+        </Suspense>
+      )}
       {catalogPdfOpen && (
         <Suspense fallback={null}>
           <CatalogPdfModal items={items} collections={collections} onClose={() => setCatalogPdfOpen(false)} />
