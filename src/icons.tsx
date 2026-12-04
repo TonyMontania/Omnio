@@ -510,3 +510,13 @@ export function XIcon({ size = 16 }: { size?: number }) {
     </Icon>
   )
 }
+
+/** A figure: an animated model with no picture of its own. */
+export function FigureIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <circle cx="12" cy="5.5" r="2.5" />
+      <path d="M7 21l2-7-3-3.5 3.5-2h5L18 10.5 15 14l2 7M9 14h6" />
+    </Icon>
+  )
+}

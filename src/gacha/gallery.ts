@@ -12,6 +12,7 @@ import type { GachaGame, GachaUnitKind } from '../types/gacha'
 import { presetOf } from './presets'
 import { wikiHost } from './wikiImages'
 import { madImage, MAD_SOURCE, madTables } from './makeDrama'
+import { loadArkModels, loadNikkeModels } from './models'
 
 export interface GalleryItem {
   /** The picture or clip at full size. */
@@ -24,8 +25,11 @@ export interface GalleryItem {
   spine?: { key: string; versions: SpineVersion[]; background: boolean }
 }
 
-/** One store's copy of an animated model: the folder its files are in. */
-export interface SpineVersion { store: string; base: string }
+/**
+ * One copy of an animated model: the folder its files are in, described
+ * by its "spine.json" (Make Drama's, one a store), or its files by name.
+ */
+export interface SpineVersion { store: string; base: string; skel?: string; atlas?: string }
 
 export interface GallerySection { title: string; items: GalleryItem[] }
 
@@ -46,28 +50,40 @@ export function readSpineInfo(data: Json, base: string, background: boolean): Sp
   return {
     skel: at(skel),
     atlas: at(str(data.atlas)),
-    // Mouth shapes only move the lips for voice lines.
-    animations: anims.filter((a) => !/^mouth\//.test(a)),
+    animations: playableAnimations(anims),
     background: background && skel ? at(skel.replace(/\.skel$/i, '_bg.png')) : undefined,
   }
 }
 
 /**
- * The animation a skin rests on: its plain idle ("basic/idle",
- * "00_idle_normal"), any idle, or the first.
+ * The animation a model rests on: its plain idle ("basic/idle",
+ * "00_idle_normal", "Idle"), an Arknights chibi's "Relax", any idle, or
+ * the first.
  */
 export function restingAnimation(list: string[]): string | undefined {
   return list.find((a) => a === 'basic/idle')
     ?? list.find((a) => /(^|\/)(\d+_)?idle(_normal)?$/i.test(a))
+    // Arknights chibis stand around in "Relax".
+    ?? list.find((a) => /^relax$/i.test(a))
     ?? list.find((a) => /idle/i.test(a))
     ?? list[0]
 }
 
-/** Its reaction to being touched ("basic/touch", standing skins' "00_active"), when it has one. */
+/**
+ * Its reaction to being touched, when it has one: "basic/touch", Make
+ * Drama's standing skins' "00_active", Arknights chibis' "Interact",
+ * NIKKE's "action".
+ */
 export const touchAnimation = (list: string[]) =>
-  list.find((a) => a === 'basic/touch') ?? list.find((a) => /(^|\/)touch$/i.test(a)) ?? list.find((a) => /(^|\/)(\d+_)?active$/i.test(a))
+  list.find((a) => a === 'basic/touch') ?? list.find((a) => /(^|\/)touch$/i.test(a))
+    ?? list.find((a) => /(^|\/)(\d+_)?active$/i.test(a)) ?? list.find((a) => /^(interact|action)$/i.test(a))
+
+/** Animations worth picking: mouth shapes only move the lips for voice lines. */
+export const playableAnimations = (list: string[]) => list.filter((a) => !/^mouth\//.test(a))
 
 export async function loadSpineInfo(version: SpineVersion, background: boolean): Promise<SpineInfo> {
+  // Named files: the animations are read off the model once it loads.
+  if (version.skel && version.atlas) return { skel: version.skel, atlas: version.atlas, animations: [] }
   const r = await fetch(`${version.base}/spine.json`)
   if (!r.ok) throw new Error(`The model isn't there (${r.status})`)
   return readSpineInfo(obj(await r.json()), version.base, background)
@@ -287,6 +303,29 @@ export function hasGallery(game: Pick<GachaGame, 'preset'>, kind: GachaUnitKind)
   return !!preset && (preset.id === 'makedrama' || !!preset.wiki)
 }
 
+/**
+ * The models first, then the wiki's art. Either is enough: without the
+ * wiki the models still show, and the other way round. A model shows the
+ * wiki's picture with its caption ("Default", a skin's name) where there's
+ * one.
+ */
+export function withModels(wiki: Gallery | null, models: GallerySection[], page: string): Gallery {
+  const pics = new Map<string, string>()
+  for (const s of wiki?.sections ?? []) for (const i of s.items) {
+    const key = i.caption?.trim().toLowerCase()
+    if (key && !i.video && !pics.has(key)) pics.set(key, i.thumb ?? i.url)
+  }
+  const shown = models.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, thumb: i.thumb ?? pics.get(i.caption?.trim().toLowerCase() ?? '') })) }))
+  return { sections: [...shown, ...(wiki?.sections ?? [])], page: wiki?.page ?? page }
+}
+
+async function galleryWithModels(wiki: Promise<Gallery>, models: Promise<GallerySection[]>, page: string): Promise<Gallery> {
+  const [w, m] = await Promise.allSettled([wiki, models])
+  const sections = m.status === 'fulfilled' ? m.value : []
+  if (w.status === 'rejected' && !sections.length) throw w.reason
+  return withModels(w.status === 'fulfilled' ? w.value : null, sections, page)
+}
+
 const cache = new Map<string, Promise<Gallery>>()
 
 /** A character's gallery, once a session. */
@@ -295,11 +334,16 @@ export function loadGallery(game: Pick<GachaGame, 'preset'>, name: string, id?: 
   const key = `${preset?.id}:${id ?? name}`
   let p = cache.get(key)
   if (!p) {
+    const wiki = () => preset?.wiki
+      ? wikiGallery(wikiHost(preset.wiki), galleryTitles(preset.id, preset.id === 'zzz' || preset.id === 'endfield' || preset.id === 'nikke' ? id ?? name : name))
+      : Promise.reject(new Error('This game has no gallery source yet'))
     p = preset?.id === 'makedrama'
       ? madGallery(name, id)
-      : preset?.wiki
-        ? wikiGallery(wikiHost(preset.wiki), galleryTitles(preset.id, preset.id === 'zzz' || preset.id === 'endfield' || preset.id === 'nikke' ? id ?? name : name))
-        : Promise.reject(new Error('This game has no gallery source yet'))
+      : preset?.id === 'nikke'
+        ? galleryWithModels(wiki(), loadNikkeModels(name).then((items) => (items.length ? [{ title: 'Animated', items }] : [])), 'https://nikke-db.github.io/')
+        : preset?.id === 'arknights'
+          ? galleryWithModels(wiki(), loadArkModels(name), 'https://github.com/isHarryh/Ark-Models')
+          : wiki()
     cache.set(key, p)
     p.catch(() => cache.delete(key))
   }

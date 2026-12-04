@@ -24,7 +24,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
   - Marca los personajes y armas que deseas, aunque todavía no los tengas. Sus banners aparecen primero entre las fechas del planificador y se destacan en el calendario.
   - Materiales de ascensión en las páginas de personajes y armas, sumados en todos los niveles, y el cumpleaños del personaje.
   - Las páginas de personaje muestran los banners del calendario que lo destacaron, con el último y el próximo.
-  - Pestaña Galería en las páginas de personaje con el arte del personaje que guarda la wiki del juego, en las mismas secciones de la wiki: arte principal, atuendos y skins, arte de élite y de ascenso, hojas de personaje, sprites animados y animaciones de reposo, arte promocional y de festividades. Las imágenes se abren en grande y las animadas se reproducen ahí. Las compañeras de Make Drama muestran cada skin por categoría, y cada uno reproduce su modelo animado: queda en reposo, reacciona al tocarlo y puede pasar por cualquiera de sus animaciones, en la versión de Google Play o la de ONE store.
+  - Pestaña Galería en las páginas de personaje con el arte del personaje que guarda la wiki del juego, en las mismas secciones de la wiki: arte principal, atuendos y skins, arte de élite y de ascenso, hojas de personaje, sprites animados y animaciones de reposo, arte promocional y de festividades. Las imágenes se abren en grande y las animadas se reproducen ahí. Las compañeras de Make Drama muestran cada skin por categoría, y cada uno reproduce su modelo animado: queda en reposo, reacciona al tocarlo y puede pasar por cualquiera de sus animaciones, en la versión de Google Play o la de ONE store. Las Nikkes de NIKKE reproducen su modelo animado y el de cada skin, y los operadores de Arknights sus chibis y sus ilustraciones dinámicas, base y skins. Los modelos se acercan con la rueda o los botones y se pueden arrastrar.
   - Cumpleaños de los personajes de tus fichas en el calendario, y en Inicio con el widget Cumpleaños de gacha.
   - También páginas de armas: conos de luz, W-Engines y armas con su tipo, su pasiva, lo que da cada nivel de refinamiento y su historia.
   - El arte y los íconos de estas páginas se guardan con tu biblioteca, así se ven sin conexión.
@@ -49,6 +49,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Cambios
 
+- **Las imágenes se acercan en el visor a pantalla completa**: con la rueda, un doble clic o los botones, y se arrastran una vez ampliadas.
 - **Una carpeta por elemento.** Las portadas, DLC, ediciones, partidas guardadas y demás archivos de cada elemento están juntos en una carpeta con su nombre, en el idioma de la interfaz.
 - **Las bibliotecas grandes abren mucho más rápido.** Las tarjetas se dibujan de a una página mientras bajas; una biblioteca de 1.500 juegos abre unas diez veces más rápido.
 - **Las pestañas del editor llevan el nombre de lo que contienen:** Canciones, Episodios, Capítulos, Juego y logros, etc.

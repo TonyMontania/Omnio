@@ -184,7 +184,7 @@ Building from source? See [CONTRIBUTING.md → Running locally](CONTRIBUTING.md#
 **Extras**
 
 - **Arcade** — score and 1cc tracker for shmups and arcade games, with chart sheets like the ones players share, Touhou boards ready to add, a legend, run conditions and the chart as an image
-- **Gacha** — pity per banner with the 50/50 and the spark, accounts per server with their id and friend code, a roster with copies and duplicate levels, character and weapon pages with tabs for skills, duplicates, materials, stories and a gallery of art, skins and animated sprites, a wishlist, a pull planner, a calendar of banners, events and birthdays, luck stats with a timeline of top pulls, and the pull history of Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Wuthering Waves imported from the game's link or a UIGF file. Presets for Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights, Endfield, NIKKE and Make Drama
+- **Gacha** — pity per banner with the 50/50 and the spark, accounts per server with their id and friend code, a roster with copies and duplicate levels, character and weapon pages with tabs for skills, duplicates, materials, stories and a gallery of art, skins and animated models you can play and zoom, a wishlist, a pull planner, a calendar of banners, events and birthdays, luck stats with a timeline of top pulls, and the pull history of Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Wuthering Waves imported from the game's link or a UIGF file. Presets for Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights, Endfield, NIKKE and Make Drama
 - **Achievements** — the full list from Steam with icons and rarity, your unlock dates from Steam and RetroAchievements, split by DLC
 - **Play time** — link a game to its executable and Omnio counts the time while it runs
 - **Android app** — phone screens built for touch, Wi-Fi sync with your PC record by record, and updates from each release
@@ -293,6 +293,7 @@ Every shortcut can be changed or turned off in **Settings → Keyboard shortcuts
 ## Credits
 
 - **Arcade → Grid mode** is a reimplementation of [doopu/1ccTracker](https://github.com/doopu/1ccTracker) — same visual language and per-cell flag vocabulary (1cc / no-miss / no-bomb / pacifist / all-clear / extra-clear), integrated into Omnio's data model.
+- **Gacha → animated models** come from the fan projects that keep them: [Make Drama: MAD database](https://mad.altterisk.cc/), [Nikke-db](https://github.com/Nikke-db/Nikke-db.github.io) and [Ark-Models](https://github.com/isHarryh/Ark-Models), with Arknights' English skin names from [ArknightsGameData_YoStar](https://github.com/Kengxxiao/ArknightsGameData_YoStar). They play in the [Spine Runtimes](https://github.com/EsotericSoftware/spine-runtimes) under the [Spine Runtimes License](http://esotericsoftware.com/spine-runtimes-license).
 
 ## License
 

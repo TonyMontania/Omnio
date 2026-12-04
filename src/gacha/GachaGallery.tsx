@@ -1,13 +1,15 @@
 // The Gallery tab of a character's page: its art in the source's own
 // sections, each folding open, a grid of thumbnails that open full size
-// (animated ones play there; Make Drama's skins play their animated
-// model), and a link to the gallery's page.
+// (animated ones play there; animated models play in their own viewer,
+// shown by the wiki's picture of that outfit where there's one), and a
+// link to the gallery's page.
 
 import { useEffect, useState } from 'react'
 import type { GachaGame } from '../types/gacha'
 import { loadGallery, type Gallery, type GalleryItem } from './gallery'
 import ImageLightbox from '../components/ImageLightbox'
 import GachaSpineViewer from './GachaSpineViewer'
+import { FigureIcon } from '../icons'
 import { plural, t } from '../i18n'
 
 interface Props {
@@ -67,13 +69,15 @@ export default function GachaGallery({ game, name, id }: Props) {
             <ul className="gacha-gallery-grid">
               {s.items.map((item, j) => (
                 <li key={`${item.spine?.key ?? item.url}-${j}`}>
-                  <button type="button" className="gacha-gallery-item" onClick={() => (item.spine ? setModel({ item, title: t(s.title) }) : setViewing({ section: i, index: j }))} title={item.caption}>
+                  <button type="button" className="gacha-gallery-item" onClick={() => (item.spine ? setModel({ item, title: item.caption ? `${t(s.title)} · ${t(item.caption)}` : t(s.title) }) : setViewing({ section: i, index: j }))} title={item.caption}>
                     {item.video && !item.thumb
                       ? <video src={item.url} muted preload="metadata" playsInline />
-                      : <img src={item.thumb ?? item.url} alt={item.caption ?? ''} loading="lazy" referrerPolicy="no-referrer" />}
+                      : item.thumb || item.url
+                        ? <img src={item.thumb ?? item.url} alt={item.caption ?? ''} loading="lazy" referrerPolicy="no-referrer" />
+                        : <span className="gacha-gallery-model"><FigureIcon size={40} /></span>}
                     {item.video && <span className="gacha-gallery-clip">{t('Clip')}</span>}
                     {item.spine && <span className="gacha-gallery-clip">{item.spine.versions.length > 1 ? t('Animated · {n} versions', { n: item.spine.versions.length }) : t('Animated')}</span>}
-                    {item.caption && <span className="gacha-gallery-caption">{item.caption}</span>}
+                    {item.caption && <span className="gacha-gallery-caption">{t(item.caption)}</span>}
                   </button>
                 </li>
               ))}

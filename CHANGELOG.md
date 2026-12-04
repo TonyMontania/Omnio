@@ -26,7 +26,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
   - Mark the characters and weapons you want, even before you have them. Their banners come first among the planner's dates and stand out on the calendar.
   - Ascension materials on character and weapon pages, added up across every level, and the character's birthday.
   - Character pages list the banners on the calendar that featured them, with the last one and the next one.
-  - A Gallery tab on character pages with the character's art from the game's wiki, in the wiki's own sections: splash art, outfits and skins, elite and promotion art, character sheets, animated sprites and idle animations, promotional and holiday art. Pictures open full size and animated ones play there. Make Drama's partners show every skin by kind, and each one plays its animated model: it idles, reacts when touched and can play any of its animations, in the Google Play or the ONE store version.
+  - A Gallery tab on character pages with the character's art from the game's wiki, in the wiki's own sections: splash art, outfits and skins, elite and promotion art, character sheets, animated sprites and idle animations, promotional and holiday art. Pictures open full size and animated ones play there. Make Drama's partners show every skin by kind, and each one plays its animated model: it idles, reacts when touched and can play any of its animations, in the Google Play or the ONE store version. NIKKE's Nikkes play their animated model and each skin's, and Arknights operators their chibis and dynamic illustrations, base and skins. Models zoom in with the wheel or the buttons and can be dragged around.
   - Birthdays of your roster's characters on the calendar, and on Home with the Gacha birthdays widget.
   - Weapon pages too: light cones, W-Engines and weapons with their type, passive, what each refinement level gives and their story.
   - The art and icons of these pages are saved with your library, so they show offline.
@@ -51,6 +51,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Changed
 
+- **Pictures zoom in the full-size viewer**: with the wheel, a double click or the buttons, and drag around once zoomed.
 - **One folder per item.** Each item's covers, DLC, editions, saves and other files live together in a folder named after it, in the interface language.
 - **Large libraries open much faster.** Cards are drawn a page at a time as you scroll; a library of 1,500 games opens about ten times faster.
 - **Editor tabs are named after what they hold:** Songs, Episodes, Chapters, Play & achievements and so on.

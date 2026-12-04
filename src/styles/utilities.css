@@ -2303,6 +2303,53 @@ img.zoomable:hover { filter: brightness(1.05); }
 }
 .lightbox-close:hover { background: var(--danger); }
 
+/* Zoom: the picture grows inside its own frame; once zoomed it drags. */
+.lightbox-zoom {
+  display: flex;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  cursor: zoom-in;
+  touch-action: none;
+}
+.lightbox-zoom.zoomed { cursor: grab; }
+.lightbox-zoom.zoomed:active { cursor: grabbing; }
+.lightbox-figure .lightbox-zoom img {
+  box-shadow: none;
+  border-radius: 0;
+  transform-origin: 0 0;
+  user-select: none;
+}
+.zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.zoom-controls .icon-btn { font-size: 16px; color: var(--text); }
+.zoom-controls .icon-btn:disabled { opacity: 0.4; cursor: default; }
+.zoom-level {
+  min-width: 48px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font: 11px var(--font-mono);
+  cursor: pointer;
+}
+.zoom-level:disabled { cursor: default; }
+.zoom-level:hover:not(:disabled) { color: var(--accent); }
+.lightbox-zoom-controls {
+  position: absolute;
+  top: 20px;
+  right: 68px;
+  height: 36px;
+}
+
 /* -------------------------------------------------------------------------
    Band member editor extensions — deceased mark (†) + extra stints for
    members who switched instruments over time.
