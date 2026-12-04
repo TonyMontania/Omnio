@@ -1,7 +1,8 @@
-// A character's gallery: every picture and clip its wiki keeps for it
-// (splash art, outfits and skins, elite and promotion art, expressions,
-// sprites, animations, promotional art…), grouped as the wiki groups
-// them. Wikis are read from their gallery page as the wiki shows it, so
+// A character's art gallery: the pictures its wiki keeps for it (splash
+// art, outfits and skins, elite and promotion art, character sheets,
+// animated sprites and wallpapers, promotional and holiday art), grouped
+// as the wiki groups them. Battle animations, videos, screenshots and
+// the like are left out: it's the art. Wikis are read from their gallery page as the wiki shows it, so
 // pictures that templates add are there too; Make Drama's come from its
 // fan database. Galleries are big, so they're loaded when the tab opens
 // and kept for the session, not saved with the entry.
@@ -44,6 +45,14 @@ async function fetchJson(url: string): Promise<Json> {
 // pages, navigation boxes, the table of contents, edit links.
 const NOT_GALLERY = '.custom-tabs, .navtab, .navtable, .navbox, #toc, .toc, .mw-editsection, .portable-infobox, .reference, .references'
 const SKIP_SECTION = /^(contents|navigation|references|notes|see also|external links)$/i
+// Sections that aren't art: battle animations and skill previews, videos,
+// screenshots and story stills, comics, stickers, other items.
+const NOT_ART = /\b(talents?|normal attack|charged attack|plunging|elemental (skill|burst)|skills?|ultimates?|forte|mechanics?|guides?|preview|videos?|shorts?|trailers?|screenshots?|stills?|cutscenes?|cameos?|comics?|stickers?|emotes?|web events?|tcg|genius invokation|paimon|namecards?|light cones?|phone case|album covers?|reforged)\b/i
+// Animation sections are battle ones unless they're the character idling.
+const ART_ANIMATION = /character screen|idle|lobby|dynamic|wallpaper|sprites?/i
+/** Whether a section of the wiki's gallery is the character's art. */
+export const isArtSection = (title: string) =>
+  !NOT_ART.test(title) && (!/animation|gif/i.test(title) || ART_ANIMATION.test(title))
 // Icons in the text (element, rarity, potential pips) aren't gallery pictures.
 const MIN_SIZE = 48
 
@@ -119,7 +128,11 @@ export function readWikiGallery(html: string, host: string): GallerySection[] {
     const alt = el.getAttribute('alt') ?? ''
     add(title, { url: fullSize(thumb), thumb, caption: caption || (alt && !/\.(png|jpe?g|gif|webp)$/i.test(alt) ? alt : undefined) })
   }
-  return sections.filter((s) => s.items.length > 0)
+  return sections
+    .filter((s) => isArtSection(s.title))
+    // Clips stay where they're the art moving (sprites, animated wallpapers).
+    .map((s) => (ART_ANIMATION.test(s.title) ? s : { ...s, items: s.items.filter((i) => !i.video) }))
+    .filter((s) => s.items.length > 0)
 }
 
 /** Gallery pages to try for a character: "Name/Gallery", "Name/Media", and Arknights' "Name/Form/Gallery". */

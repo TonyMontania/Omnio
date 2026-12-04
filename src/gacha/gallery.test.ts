@@ -1,23 +1,25 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { fullSize, galleryTitles, hasGallery, readMadGallery, readWikiGallery } from './gallery'
+import { fullSize, galleryTitles, hasGallery, isArtSection, readMadGallery, readWikiGallery } from './gallery'
 
 const FANDOM = 'https://static.wikia.nocookie.net/x/images/a/ab'
 
 describe('wiki galleries', () => {
-  it('reads a Fandom gallery in its sections, tabs included', () => {
+  it('reads the art of a Fandom gallery in its sections, tabs included', () => {
     const html = `
       <div class="custom-tabs"><a href="/wiki/Rapi"><img src="${FANDOM}/Tab.png/revision/latest/scale-to-width-down/185" width="185" height="185"></a></div>
       <h2><span class="mw-headline">Animations</span><span class="mw-editsection">[edit]</span></h2>
-      <h3><span class="mw-headline">Normal Attack</span></h3>
+      <h3><span class="mw-headline">Character Screen Animations</span></h3>
       <div class="wikia-gallery-item">
-        <img src="data:image/gif;base64,R0l" data-src="${FANDOM}/Attack.gif/revision/latest/scale-to-width-down/185?cb=1" width="185" height="104" data-caption="Attack">
-        <noscript><img src="${FANDOM}/Attack.gif/revision/latest/scale-to-width-down/185?cb=1" width="185" height="104"></noscript>
-        <div class="lightbox-caption">Normal Attack 1</div>
+        <img src="data:image/gif;base64,R0l" data-src="${FANDOM}/Idle.gif/revision/latest/scale-to-width-down/185?cb=1" width="185" height="104" data-caption="Idle">
+        <noscript><img src="${FANDOM}/Idle.gif/revision/latest/scale-to-width-down/185?cb=1" width="185" height="104"></noscript>
+        <div class="lightbox-caption">Idle 1</div>
       </div>
+      <h3><span class="mw-headline">Normal Attack</span></h3>
+      <img src="${FANDOM}/Attack.gif/revision/latest/scale-to-width-down/185" width="185" height="104">
+      <h2><span class="mw-headline">Artwork</span></h2>
       <img src="${FANDOM}/Pyro.png/revision/latest/scale-to-width-down/20" width="20" height="20">
-      <h2><span class="mw-headline">Videos</span></h2>
-      <video data-src="${FANDOM}/Wallpaper.mp4/revision/latest?cb=2" width="270" height="152"></video>
+      <video data-src="${FANDOM}/Trailer.mp4/revision/latest?cb=3" width="270" height="152"></video>
       <div class="tabber wds-tabber">
         <div class="wds-tabs__wrapper"><ul class="wds-tabs">
           <li class="wds-tabs__tab"><div class="wds-tabs__tab-label"><a href="#">Outfits</a></div></li>
@@ -26,19 +28,27 @@ describe('wiki galleries', () => {
         <div class="wds-tab__content"><img src="${FANDOM}/Rapi_FB.png/revision/latest/scale-to-width-down/85" width="185" height="185" alt="Default"></div>
         <div class="wds-tab__content"><img src="${FANDOM}/Scene.png/revision/latest/scale-to-width-down/185" width="185" height="185"></div>
       </div>
+      <h2><span class="mw-headline">Wallpapers</span></h2>
+      <video data-src="${FANDOM}/Wallpaper.mp4/revision/latest?cb=2" width="270" height="152"></video>
       <h2><span class="mw-headline">Navigation</span></h2>
       <img src="${FANDOM}/Nav.png/revision/latest/scale-to-width-down/185" width="185" height="185">`
     const sections = readWikiGallery(html, 'x.fandom.com')
+    // Battle animations, cutscenes and a clip among the art are left out.
     expect(sections.map((s) => [s.title, s.items.length])).toEqual([
-      ['Animations · Normal Attack', 1], ['Videos', 1], ['Videos · Outfits', 1], ['Videos · Cutscenes', 1],
+      ['Animations · Character Screen Animations', 1], ['Artwork · Outfits', 1], ['Wallpapers', 1],
     ])
     expect(sections[0].items[0]).toEqual({
-      url: `${FANDOM}/Attack.gif/revision/latest?cb=1`,
-      thumb: `${FANDOM}/Attack.gif/revision/latest/scale-to-width-down/185?cb=1`,
-      caption: 'Normal Attack 1',
+      url: `${FANDOM}/Idle.gif/revision/latest?cb=1`,
+      thumb: `${FANDOM}/Idle.gif/revision/latest/scale-to-width-down/185?cb=1`,
+      caption: 'Idle 1',
     })
-    expect(sections[1].items[0]).toMatchObject({ url: `${FANDOM}/Wallpaper.mp4/revision/latest?cb=2`, video: true })
-    expect(sections[2].items[0].caption).toBe('Default')
+    expect(sections[1].items[0].caption).toBe('Default')
+    expect(sections[2].items[0]).toMatchObject({ url: `${FANDOM}/Wallpaper.mp4/revision/latest?cb=2`, video: true })
+  })
+
+  it('tells art sections from the rest', () => {
+    expect(['Skins', 'Artwork · Promotions', 'In-Game Assets · Eidolons', 'Animations · Character Screen GIFs'].every(isArtSection)).toBe(true)
+    expect(['Animations', 'Talent GIFs', 'Videos', 'Screenshots · Expressions', 'Artwork · Quest Stills', 'Stickers', 'Preview Details'].some(isArtSection)).toBe(false)
   })
 
   it('reads a wiki.gg gallery, its clips and full-size files', () => {
