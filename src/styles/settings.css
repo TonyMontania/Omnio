@@ -453,3 +453,18 @@
   margin-left: 8px; font-size: 11px; font-weight: 500; text-transform: none; letter-spacing: 0;
   padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim);
 }
+
+/* Sort and view per library. */
+.library-defaults { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.library-defaults-row {
+  display: grid;
+  grid-template-columns: 22px minmax(110px, 1fr) minmax(140px, 180px) minmax(120px, 160px);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+.library-defaults-name { font-weight: 600; font-size: 13px; }
+.library-defaults-row select { width: 100%; }

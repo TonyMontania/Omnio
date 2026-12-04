@@ -3,6 +3,13 @@ import { type Settings } from '../app/settings'
 import { CATEGORIES } from '../categories'
 import { t } from '../i18n'
 import { CategoryIcon } from '../icons'
+import { sortOptionsFor, type Layout, type SortBy } from '../app/library'
+import type { LibraryDefaults } from '../app/libraryDefaults'
+
+const LAYOUTS: { value: Layout; label: string }[] = [
+  { value: 'grid', label: 'Grid' }, { value: 'list', label: 'List' }, { value: 'compact', label: 'Compact' },
+  { value: 'kanban', label: 'Kanban' }, { value: 'timeline', label: 'Timeline' }, { value: 'diary', label: 'Diary' },
+]
 
 interface Props {
   settings: Settings
@@ -71,6 +78,39 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
           <button type="button" className={!settings.rememberCategorySort ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, rememberCategorySort: false, categorySortModes: {} }))}>{t('No')}</button>
         </div>
         <p className="hint">{t('When on, each library keeps whichever sort you left it in ("Rating" in Games, "Alphabetical" in Music…). When off, every library opens sorted by "Most recent".')}</p>
+      </div>
+      <div className="field-group">
+        <label>{t('Sort and view per library')}</label>
+        <p className="hint">{t('What each library opens with. "Default" sorts by most recent and keeps the view you were using.')}{settings.rememberCategorySort ? <>{' '}{t('A sort you pick by hand in a library is remembered over this one.')}</> : null}</p>
+        <div className="library-defaults">
+          {CATEGORIES.map((c) => {
+            const own = settings.libraryDefaults?.[c.id] ?? {}
+            const set = (patch: LibraryDefaults) => setSettings((s) => {
+              const next = { ...(s.libraryDefaults?.[c.id] ?? {}), ...patch }
+              const all = { ...(s.libraryDefaults ?? {}) }
+              if (!next.sort && !next.layout) delete all[c.id]
+              else all[c.id] = { ...(next.sort && { sort: next.sort }), ...(next.layout && { layout: next.layout }) }
+              // A remembered sort would hide the one just chosen.
+              const modes = { ...(s.categorySortModes ?? {}) }
+              if ('sort' in patch) delete modes[c.id]
+              return { ...s, libraryDefaults: all, categorySortModes: modes }
+            })
+            return (
+              <div key={c.id} className="library-defaults-row">
+                <span className="library-toggle-icon"><CategoryIcon id={c.id} /></span>
+                <span className="library-defaults-name">{c.label}</span>
+                <select value={own.sort ?? ''} onChange={(e) => set({ sort: (e.target.value || undefined) as SortBy | undefined })} aria-label={t('Sort for {library}', { library: c.label })}>
+                  <option value="">{t('Default sort')}</option>
+                  {sortOptionsFor(c.id, false).map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
+                </select>
+                <select value={own.layout ?? ''} onChange={(e) => set({ layout: (e.target.value || undefined) as Layout | undefined })} aria-label={t('View for {library}', { library: c.label })}>
+                  <option value="">{t('Default view')}</option>
+                  {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{t(l.label)}</option>)}
+                </select>
+              </div>
+            )
+          })}
+        </div>
       </div>
       <div className="field-group">
         <label>{t('On startup, open')}</label>

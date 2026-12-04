@@ -1,5 +1,6 @@
 // The app-wide Settings shape, its defaults and the theme / accent options.
 
+import type { LibraryDefaults } from './libraryDefaults'
 import type {
   AnimeStatus, BookStatus, FranchiseGraph, FranchiseSection, GameField, GameSource, GameStatus,
   MangaStatus, Ownership, Platform, SeriesStatus, VisualNovelStatus,
@@ -69,6 +70,8 @@ export interface Settings {
   // "Rating" stays as your preference in Games without leaking into Music.
   categorySortModes?: Record<string, string>
   rememberCategorySort?: boolean
+  /** Sort and view each library opens with, by category id. */
+  libraryDefaults?: Record<string, LibraryDefaults>
   // PC side of phone sync: whether this PC accepts syncs, and the code
   // the phone has to send. Never synced itself (settings stay per device).
   syncServer?: { enabled: boolean; code: string }

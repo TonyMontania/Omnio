@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy, Fragment } from 'react'
+import { layoutForLibrary, sortForLibrary } from './app/libraryDefaults'
 import { SpoilerContext } from './app/spoilerContext'
 import { posterUrl } from './utils/tmdbCollection'
 
@@ -213,11 +214,9 @@ function App() {
       setLayout(merged.defaultLayout)
       if (merged.startupCategory === 'last' && merged.lastCategory && isCategoryId(merged.lastCategory)) {
         setActiveCategory(merged.lastCategory)
-        // Same per-library sort restore as switching categories by hand.
-        if (merged.rememberCategorySort) {
-          const saved = merged.categorySortModes?.[merged.lastCategory] as SortBy | undefined
-          if (saved) setSortBy(saved)
-        }
+        // Same per-library sort and view as switching categories by hand.
+        setSortBy(sortForLibrary(merged, merged.lastCategory))
+        setLayout(layoutForLibrary(merged, merged.lastCategory, merged.defaultLayout))
       }
       if (merged.startupCategory === 'home') setSpecialView('home')
     },
@@ -841,9 +840,8 @@ function App() {
   }
 
   const switchCategory = (id: CategoryId) => {
-    const nextSort = settings.rememberCategorySort
-      ? ((settings.categorySortModes?.[id] as SortBy | undefined) ?? 'recent')
-      : 'recent'
+    const nextSort = sortForLibrary(settings, id)
+    setLayout((current) => layoutForLibrary(settings, id, current, activeCategory))
     setActiveCategory(id); setSpecialView('none'); setSubView('items'); setActiveCollectionId(null); resetListControls(); setSortBy(nextSort); closePanel()
     closeAllDetailViews()
     setSettings((s) => ({ ...s, lastCategory: id }))
