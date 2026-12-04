@@ -77,6 +77,7 @@ const SteamGridDbPicker = lazy(() => import('./SteamGridDbPicker'))
 // Metadata fetchers (AniList, TMDb, IGDB, …) are lazy-loaded from
 // `fetchers/registrations.tsx`, not here — the registry owns them now.
 const MalImporter       = lazy(() => import('./MalImporter'))
+const AppsImporter      = lazy(() => import('./AppsImporter'))
 const GenericImporter   = lazy(() => import('./GenericImporter'))
 const SteamImporter     = lazy(() => import('./SteamImporter'))
 const LetterboxdImporter = lazy(() => import('./LetterboxdImporter'))
@@ -513,6 +514,7 @@ function App() {
   // id (`'tmdb'` / `'igdb'` / …) of the modal currently on screen.
   const [activeFetcher, setActiveFetcher] = useState<string | null>(null)
   const [malOpen, setMalOpen] = useState(false)
+  const [appsImportOpen, setAppsImportOpen] = useState(false)
   const [genericImportOpen, setGenericImportOpen] = useState(false)
   const [steamOpen, setSteamOpen] = useState(false)
   const [letterboxdOpen, setLetterboxdOpen] = useState(false)
@@ -1700,6 +1702,7 @@ function App() {
       storyGraph: setStoryGraphOpen,
       tagHierarchy: setTagHierarchyOpen,
       traktImport: setTraktImportOpen,
+      appsImport: setAppsImportOpen,
       vndbImport: setVndbImportOpen,
       wrapped: setWrappedOpen,
     }
@@ -2843,6 +2846,17 @@ function App() {
             setToast(t('Imported {newItems} items', { newItems: newItems.length }))
           }}
           onClose={() => setMalOpen(false)}
+        />
+      )}
+
+      {appsImportOpen && (
+        <AppsImporter
+          existingItems={items}
+          onImport={(newItems) => {
+            setItems((all) => [...all, ...newItems])
+            setToast(t('Imported {newItems} items', { newItems: newItems.length }))
+          }}
+          onClose={() => setAppsImportOpen(false)}
         />
       )}
 

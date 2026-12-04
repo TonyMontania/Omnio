@@ -138,6 +138,8 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('rym')}><ServiceLogo service="rym" /><span>{t('RateYourMusic')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('discographyChecker')}><ServiceLogo service="musicbrainz" /><span>{t('Music discography check')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('installScan')}><ServiceLogo service="steam" /><span>{t('Installed games (Steam / GOG / Epic)')}</span></button>
+          <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('appsImport')}><ServiceLogo service="yamtrack" /><span>{t('Yamtrack')}</span></button>
+          <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('appsImport')}><ServiceLogo service="tonkatsu" /><span>{t('Tonkatsu Box')}</span></button>
         </div>
         <p className="hint">{t('Steam import reads a public profile via the community XML endpoint — no API key. Letterboxd accepts the CSVs from your account export (Settings → Data → Export on letterboxd.com). Kindle highlights import parses')}{' '}<code>{t('My Clippings.txt')}</code>{' '}{t('from your Kindle\'s')}{' '}<code>documents/</code>{' '}{t('folder and attaches each highlight to a matching book (or creates one). Playtime and status pre-fill; open each item afterwards to fetch cover + metadata via IGDB or SteamGridDB / TMDb.')}</p>
       </div>
