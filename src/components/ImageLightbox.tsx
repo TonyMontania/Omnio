@@ -1,14 +1,15 @@
 // Full-screen image viewer. Click any image thumbnail to open — screenshots
 // gallery (Games) and volume-covers gallery (Manga family) both use it so
-// the small thumb view isn't the only way to see them. Esc / click-outside
-// / ← → arrows to navigate when passed a list.
+// the small thumb view isn't the only way to see them, and the Gacha
+// character gallery, whose clips play here. Esc / click-outside / ← →
+// arrows to navigate when passed a list.
 
 import { useEffect, useCallback } from 'react'
 import { assetSrc } from '../types'
 import { t } from '../i18n'
 
 type Props = {
-  images: { src: string; caption?: string; label?: string }[]
+  images: { src: string; caption?: string; label?: string; video?: boolean }[]
   index: number
   onIndex: (i: number) => void
   onClose: () => void
@@ -38,7 +39,9 @@ export default function ImageLightbox({ images, index, onIndex, onClose }: Props
         <button type="button" className="lightbox-nav prev" onClick={(e) => { e.stopPropagation(); prev() }} title={t('Previous (←)')}>‹</button>
       )}
       <figure className="lightbox-figure" onClick={(e) => e.stopPropagation()}>
-        <img src={resolved} alt={cur.caption ?? cur.label ?? ''} />
+        {cur.video
+          ? <video key={resolved} src={resolved} controls autoPlay loop playsInline />
+          : <img src={resolved} alt={cur.caption ?? cur.label ?? ''} />}
         {(cur.caption || cur.label) && (
           <figcaption className="lightbox-caption">
             {cur.label && <span className="lightbox-label">{cur.label}</span>}

@@ -2233,7 +2233,8 @@ img.zoomable:hover { filter: brightness(1.05); }
   align-items: center;
   gap: 10px;
 }
-.lightbox-figure img {
+.lightbox-figure img,
+.lightbox-figure video {
   max-width: 100%;
   max-height: calc(100vh - 140px);
   object-fit: contain;

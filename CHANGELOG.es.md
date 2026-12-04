@@ -24,6 +24,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
   - Marca los personajes y armas que deseas, aunque todavía no los tengas. Sus banners aparecen primero entre las fechas del planificador y se destacan en el calendario.
   - Materiales de ascensión en las páginas de personajes y armas, sumados en todos los niveles, y el cumpleaños del personaje.
   - Las páginas de personaje muestran los banners del calendario que lo destacaron, con el último y el próximo.
+  - Pestaña Galería en las páginas de personaje con cada imagen y video que la wiki del juego guarda de ellos, en las mismas secciones de la wiki: arte principal, atuendos y skins, arte de élite y de ascenso, expresiones, sprites, animaciones de ataque y de reposo, arte promocional y más. Las imágenes se abren en grande y los videos se reproducen ahí. Las compañeras de Make Drama muestran su retrato, sus atuendos y su cut-in, con un enlace al visor del sitio de fans para ver sus modelos animados.
   - Cumpleaños de los personajes de tus fichas en el calendario, y en Inicio con el widget Cumpleaños de gacha.
   - También páginas de armas: conos de luz, W-Engines y armas con su tipo, su pasiva, lo que da cada nivel de refinamiento y su historia.
   - El arte y los íconos de estas páginas se guardan con tu biblioteca, así se ven sin conexión.

@@ -545,3 +545,17 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 .gacha-unit-pulls { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 6px; }
 .gacha-unit-pulls li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; }
 .gacha-unit-source { margin-top: 4px; }
+
+/* ==== Character gallery ==== */
+.gacha-gallery { display: flex; flex-direction: column; gap: 6px; }
+.gacha-gallery-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 4px; }
+.gacha-gallery-head a { color: var(--accent); text-decoration: none; }
+.gacha-gallery-head a:hover { text-decoration: underline; }
+.gacha-gallery-section { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+.gacha-gallery-section .gacha-lore-head { display: flex; align-items: center; gap: 8px; }
+.gacha-gallery-grid { list-style: none; margin: 0; padding: 0 12px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.gacha-gallery-item { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; cursor: zoom-in; }
+.gacha-gallery-item:hover { border-color: var(--accent); }
+.gacha-gallery-item img, .gacha-gallery-item video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.gacha-gallery-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 4px; font-size: 10.5px; line-height: 1.3; color: var(--text); text-align: left; background: linear-gradient(transparent, color-mix(in srgb, var(--surface) 92%, transparent)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gacha-gallery-clip { position: absolute; top: 6px; left: 6px; padding: 1px 6px; border-radius: 999px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--text); background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--border-soft); }

@@ -3,8 +3,9 @@
 // the game's attributes (element, class, faction…), the birthday, every
 // time you pulled it and the banners that featured it; then skills (and
 // talents, where the game keeps them apart), what each duplicate level
-// unlocks (marked up to the level you have), ascension materials and its
-// stories. Tab names follow the game (Talents, Traces, Forte; Potential,
+// unlocks (marked up to the level you have), ascension materials, its
+// stories and, for characters, the gallery of its art, outfits and
+// animations from the game's wiki (loaded when opened). Tab names follow the game (Talents, Traces, Forte; Potential,
 // Eidolons…). Data comes from the game's files (unitInfo.ts) and is kept
 // with the entry, its images saved locally.
 
@@ -14,6 +15,8 @@ import type { RosterEntry } from './roster'
 import { dupeLevel, dupeScaleOf, dupeText, kindLabel, kindsLabel, rarityClass, rarityLabel, unitKey } from './roster'
 import { presetOf } from './presets'
 import { hasUnitInfo } from './unitInfo'
+import { hasGallery } from './gallery'
+import GachaGallery from './GachaGallery'
 import { bannersOf } from './calendar'
 import { topsOf } from './stats'
 import { ArrowLeftIcon, PencilIcon, StarIcon, SyncIcon } from '../icons'
@@ -31,7 +34,7 @@ interface Props {
   onBack: () => void
 }
 
-type Tab = 'summary' | 'skills' | 'talents' | 'dupes' | 'materials' | 'lore'
+type Tab = 'summary' | 'skills' | 'talents' | 'dupes' | 'materials' | 'lore' | 'gallery'
 
 const birthdayLabel = (mmdd: string) => {
   const [m, d] = mmdd.split('-').map(Number)
@@ -85,6 +88,8 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
       { id: 'materials' as Tab, label: t('Materials'), n: info.materials?.length ?? 0 },
       { id: 'lore' as Tab, label: t(weapon ? 'Story' : preset?.tabs.story ?? 'Story'), n: info.lore.length },
     ].filter((x) => x.n > 0) : []),
+    // No count: the gallery loads when the tab opens.
+    ...(hasGallery(game, entry.kind) ? [{ id: 'gallery' as Tab, label: t('Gallery') }] : []),
   ]
   const [tab, setTab] = useState<Tab>('summary')
   const active = tabs.some((x) => x.id === tab) ? tab : 'summary'
@@ -254,6 +259,8 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
             <li className="hint gacha-materials-note">{t('All levels added up, from the first to the last.')}</li>
           </ul>
         )}
+
+        {active === 'gallery' && <GachaGallery game={game} name={entry.name} id={entry.unit?.sourceId} />}
 
         {active === 'lore' && info && (
           <div className="gacha-lore">
