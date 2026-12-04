@@ -77,7 +77,7 @@ export function isYamtrackCsv(text: string): boolean {
 }
 
 export function readYamtrack(text: string): AppImport {
-  const rows = parseCsv(text.replace(/^\uFEFF/, ''))
+  const rows = parseCsv(text)
   const [header, ...body] = rows
   if (!header) return { items: [], unnamed: 0, skipped: 0 }
   const col = (name: string) => header.findIndex((h) => h.trim().toLowerCase() === name)

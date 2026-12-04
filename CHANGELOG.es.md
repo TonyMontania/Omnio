@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Importador propio de Goodreads.** La exportación de la biblioteca trae cada libro con su estado, puntaje, fechas de lectura y de alta, reseña, notas privadas, editorial, formato, páginas y año; tus estantes pasan a ser etiquetas (un estante como "dnf" u "on-hold" marca el estado) y la serie del título pasa a ser la saga y el número del libro.
 - **Importar desde Yamtrack y Tonkatsu Box.** La exportación en CSV de Yamtrack y las colecciones completas de Tonkatsu Box (.xcollx) traen cada título a su biblioteca con estado, puntaje, notas, fechas, avance y portada; los episodios cuentan para su serie y los cómics de Corea y China van a Manhwa y Manhua.
 - **Importar una lista de MyAnimeList o AniList con el nombre de usuario.** Escribes el nombre de un perfil público y se traen sus listas de anime y manga, con estado, puntaje, avance, notas y portadas (y las fechas, desde AniList). Los manga de Corea y China van a Manhwa y Manhua.
 - **Omnio en Android.** La app del teléfono tiene barra inferior, una pestaña de Bibliotecas, un Inicio con filas que se deslizan, editores a pantalla completa con campos cómodos para el pulgar, ajustes en pantallas propias y menús y diálogos que suben desde abajo. El gesto de volver de Android cierra lo que está encima antes de salir. La app se actualiza sola con cada versión.

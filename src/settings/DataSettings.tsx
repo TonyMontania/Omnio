@@ -133,6 +133,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('traktImport')}><ServiceLogo service="trakt" /><span>{t('Trakt.tv')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('vndbImport')}><ServiceLogo service="vndb" /><span>{t('VNDB list')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('discogsImport')}><ServiceLogo service="discogs" /><span>{t('Discogs collection')}</span></button>
+          <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('storyGraph')}><ServiceLogo service="goodreads" /><span>{t('Goodreads')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('storyGraph')}><ServiceLogo service="storygraph" /><span>{t('StoryGraph')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('imdb')}><ServiceLogo service="imdb" /><span>{t('IMDb')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('rym')}><ServiceLogo service="rym" /><span>{t('RateYourMusic')}</span></button>

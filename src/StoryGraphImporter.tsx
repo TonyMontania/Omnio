@@ -1,4 +1,6 @@
-// StoryGraph CSV importer → Books library.
+// Goodreads and StoryGraph CSV importer → Books library. The file's
+// columns tell which one it is; Goodreads' is read in utils/goodreads
+// (shelves, series, edition, review, notes), StoryGraph's here.
 //
 // StoryGraph's account export (Profile → Manage account → Manage your
 // data → Export data) drops a single CSV with every book you have on
@@ -19,6 +21,7 @@
 import { useMemo, useState } from 'react'
 import type { Item, BookStatus } from './types'
 import { parseCsv, colIndex } from './utils/csv'
+import { isGoodreadsCsv, readGoodreads, type GoodreadsBook } from './utils/goodreads'
 import { plural, t } from './i18n'
 
 interface Props {
@@ -36,6 +39,8 @@ type Row = {
   finishedAt?: string
   isbn?: string
   readCount?: number
+  /** Goodreads brings the rest of the book too. */
+  extra?: Omit<GoodreadsBook, 'title' | 'authors' | 'status' | 'rating' | 'finishedAt' | 'isbn' | 'readCount'>
 }
 
 const STATUS_MAP: Record<string, BookStatus> = {
@@ -72,8 +77,17 @@ function toIsoDate(raw?: string): string | undefined {
   return `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`
 }
 
-async function parseFile(file: File): Promise<Row[]> {
+async function parseFile(file: File): Promise<{ rows: Row[]; goodreads: boolean }> {
   const text = await file.text()
+  if (isGoodreadsCsv(text)) {
+    const rows = readGoodreads(text).map(({ title, authors, status, rating, finishedAt, isbn, readCount, ...extra }): Row =>
+      ({ key: keyOf(title, authors), title, authors, status, rating, finishedAt, isbn, readCount, extra }))
+    return { rows, goodreads: true }
+  }
+  return { rows: parseStoryGraph(text), goodreads: false }
+}
+
+function parseStoryGraph(text: string): Row[] {
   const table = parseCsv(text)
   if (table.length === 0) return []
   const headers = table[0]
@@ -110,6 +124,7 @@ export default function StoryGraphImporter({ existingItems, onImport, onClose }:
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [source, setSource] = useState<'goodreads' | 'storygraph' | null>(null)
 
   const handleFiles = async (files: FileList | File[]) => {
     setError(null); setBusy(true)
@@ -119,9 +134,11 @@ export default function StoryGraphImporter({ existingItems, onImport, onClose }:
       for (const f of Array.from(files)) {
         if (!f.name.toLowerCase().endsWith('.csv')) continue
         names.push(f.name)
-        parsed.push(...(await parseFile(f)))
+        const read = await parseFile(f)
+        parsed.push(...read.rows)
+        setSource(read.goodreads ? 'goodreads' : 'storygraph')
       }
-      if (parsed.length === 0) { setError(t('No rows found. Expected the StoryGraph CSV export.')); setBusy(false); return }
+      if (parsed.length === 0) { setError(t('No rows found. Expected the Goodreads or StoryGraph CSV export.')); setBusy(false); return }
       const map = new Map<string, Row>()
       for (const r of parsed) if (!map.has(r.key)) map.set(r.key, r)
       const merged = Array.from(map.values()).sort((a, b) => a.title.localeCompare(b.title))
@@ -150,11 +167,23 @@ export default function StoryGraphImporter({ existingItems, onImport, onClose }:
     const newItems: Item[] = []
     for (const r of rows) {
       if (!selected.has(r.key)) continue
+      const x = r.extra
       newItems.push({
+        ...(x && {
+          publisher: x.publisher,
+          bookFormat: x.format,
+          totalPages: x.pages,
+          releaseYear: x.year,
+          saga: x.saga,
+          sagaIndex: x.sagaIndex,
+          tags: x.shelves.length ? x.shelves : undefined,
+          bookReview: x.review,
+          notes: x.notes,
+        }),
         id: crypto.randomUUID(),
         categoryId: 'libros',
         title: r.title,
-        createdAt: now,
+        createdAt: x?.addedAt ? Date.parse(x.addedAt) || now : now,
         consumed: r.status === 'completed',
         rating: r.rating,
         bookStatus: r.status,
@@ -171,11 +200,12 @@ export default function StoryGraphImporter({ existingItems, onImport, onClose }:
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 780, width: '94vw', maxHeight: '85vh' }}>
         <div className="modal-header">
-          <h2>{t('Import from StoryGraph')}</h2>
+          <h2>{source === 'goodreads' ? t('Import from Goodreads') : source === 'storygraph' ? t('Import from StoryGraph') : t('Import from Goodreads or StoryGraph')}</h2>
           <button type="button" className="panel-close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>
+            {t('Goodreads: My Books → Import and export → Export library. Its shelves become tags, series in the title become the saga, and the review, private notes, edition and pages come along.')}{' '}
             {t('Grab the CSV from StoryGraph → Profile → Manage account → Manage your data → Export. Ratings snap to 0.5 increments to match Omnio\'s scale; status maps to Omnio\'s book status enum.')}
           </p>
           <div className="importer-dropzone">
