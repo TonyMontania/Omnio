@@ -341,6 +341,8 @@ const es: Record<string, string> = {
   'While Omnio is open, it lets you know when a new episode of an anime, donghua or series you\'re': 'Mientras Omnio está abierto, te avisa cuando sale un episodio nuevo de un anime, donghua o serie que estés',
   'comes out. Air times come from AniList, and from TMDb for series (needs your TMDb key in Integrations).': '. Los horarios de emisión vienen de AniList y, para las series, de TMDb (necesita tu clave de TMDb en Integraciones).',
   'Remember sort per library': 'Recordar el orden en cada biblioteca',
+  'Import from': 'Importar de',
+  'Add your first {singular}, or bring your list from where you kept it.': 'Agrega tu primer elemento ({singular}) o trae tu lista desde donde la tenías.',
   'Card size': 'Tamaño de tarjeta',
   'Double-click to reset': 'Doble clic para restablecer',
   'A library': 'Una biblioteca',

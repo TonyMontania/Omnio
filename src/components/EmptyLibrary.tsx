@@ -1,0 +1,68 @@
+// What an empty library shows: add the first item by hand, or bring a
+// list from the services that fit this library.
+
+import type { CategoryId } from '../types'
+import type { ToolId } from '../app/tools'
+import { t } from '../i18n'
+import { CategoryIcon } from '../icons'
+import ServiceLogo, { type ServiceName } from './ServiceLogo'
+
+interface Importer { tool: ToolId; service: ServiceName; label: string }
+
+const CSV: Importer = { tool: 'genericImport', service: 'csv', label: 'Excel / CSV / Notion / TXT' }
+const MAL: Importer = { tool: 'mal', service: 'mal', label: 'MyAnimeList / AniList' }
+const TRAKT: Importer = { tool: 'traktImport', service: 'trakt', label: 'Trakt.tv' }
+const IMDB: Importer = { tool: 'imdb', service: 'imdb', label: 'IMDb' }
+
+const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
+  videojuegos: [
+    { tool: 'steam', service: 'steam', label: 'Steam profile' },
+    { tool: 'installScan', service: 'steam', label: 'Installed games (Steam / GOG / Epic)' },
+    { tool: 'backloggd', service: 'backloggd', label: 'Backloggd' },
+  ],
+  peliculas: [{ tool: 'letterboxd', service: 'letterboxd', label: 'Letterboxd' }, IMDB, TRAKT],
+  series: [{ tool: 'serializd', service: 'serializd', label: 'Serializd' }, TRAKT, IMDB],
+  anime: [MAL, { tool: 'appsImport', service: 'yamtrack', label: 'Yamtrack' }],
+  donghua: [MAL],
+  manga: [MAL],
+  manhwa: [MAL],
+  manhua: [MAL],
+  comics_west: [],
+  libros: [
+    { tool: 'storyGraph', service: 'goodreads', label: 'Goodreads' },
+    { tool: 'storyGraph', service: 'storygraph', label: 'StoryGraph' },
+  ],
+  visual_novels: [{ tool: 'vndbImport', service: 'vndb', label: 'VNDB list' }],
+  musica: [
+    { tool: 'spotify', service: 'spotify', label: 'Spotify library' },
+    { tool: 'lastFm', service: 'lastfm', label: 'Last.fm sync (API)' },
+    { tool: 'musicScan', service: 'musicbrainz', label: 'Local music folder' },
+    { tool: 'discogsImport', service: 'discogs', label: 'Discogs collection' },
+  ],
+}
+
+export default function EmptyLibrary({ categoryId, label, singular, onAdd, onOpenTool }: {
+  categoryId: CategoryId
+  label: string
+  singular: string
+  onAdd: () => void
+  onOpenTool: (tool: ToolId) => void
+}) {
+  const importers = [...(IMPORTERS_FOR[categoryId] ?? []), CSV]
+  return (
+    <div className="empty-state">
+      <div className="empty-state-icon"><CategoryIcon id={categoryId} /></div>
+      <h3>{t('Your {label} library is empty', { label: label.toLowerCase() })}</h3>
+      <p>{t('Add your first {singular}, or bring your list from where you kept it.', { singular })}</p>
+      <button type="button" className="add-btn" onClick={onAdd}>{t('+ Add {singular}', { singular })}</button>
+      <div className="empty-state-imports">
+        <span className="empty-state-imports-label">{t('Import from')}</span>
+        {importers.map((i) => (
+          <button key={`${i.tool}-${i.service}`} type="button" className="secondary-btn importer-btn" onClick={() => onOpenTool(i.tool)}>
+            <ServiceLogo service={i.service} /><span>{t(i.label)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Empty libraries point the way.** An empty library shows, besides the add button, the importers that fit it (Steam and Backloggd for Games, Letterboxd and IMDb for Movies, Spotify and Discogs for Music…).
 - **Card size slider.** Grid cards resize smoothly with a slider in Appearance or in the library's view options, instead of four fixed sizes.
 - **Start page of your choice.** Besides Home, the last library or the first one, Omnio can open on a specific library or on the Calendar, Stats, Playlists, Arcade or Gacha.
 - **Sort and view per library.** Behavior settings let each library open with its own sort and view (Games in Kanban by time played, Music as a list…).

@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Las bibliotecas vacías muestran por dónde empezar.** Una biblioteca vacía muestra, además del botón para agregar, los importadores que le sirven (Steam y Backloggd para Juegos, Letterboxd e IMDb para Películas, Spotify y Discogs para Música…).
 - **Tamaño de tarjeta deslizable.** Las tarjetas de la grilla cambian de tamaño con un deslizador en Apariencia o en las opciones de vista de la biblioteca, en lugar de cuatro tamaños fijos.
 - **Página de inicio a elección.** Además del Inicio, la última biblioteca o la primera, Omnio puede abrir en una biblioteca concreta o en el Calendario, Estadísticas, Playlists, Arcade o Gacha.
 - **Orden y vista por biblioteca.** En los ajustes de Comportamiento, cada biblioteca puede abrir con su propio orden y vista (Juegos en Kanban por tiempo jugado, Música como lista…).

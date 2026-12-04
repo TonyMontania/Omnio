@@ -1,11 +1,13 @@
 import type { Dispatch, SetStateAction } from 'react'
+import EmptyLibrary from '../components/EmptyLibrary'
+import type { ToolId } from '../app/tools'
 import ItemCard from '../ItemCard'
 import { markSquareCover } from '../app/groupCovers'
 import { groupItems, sortFolders, type FolderSort, type GroupBy, type Layout, type SortBy } from '../app/library'
 import { type Settings } from '../app/settings'
 import { type Category } from '../categories'
 import { plural, t } from '../i18n'
-import { CategoryIcon, FolderIcon } from '../icons'
+import { FolderIcon } from '../icons'
 import { thumbSrc, type AnyItem, type Collection, type MusicArtist } from '../types'
 import { type CategoryId } from '../types/items'
 import { getUniversalStatusOptions, patchItemStatus } from '../utils/statusUniversal'
@@ -39,6 +41,7 @@ interface Props {
   selectedIds: Set<string>
   progressiveList: ProgressiveList
   openAddPanel: () => void
+  openTool: (tool: ToolId) => void
   openEditPanel: (item: AnyItem) => void
   resetListControls: () => void
   handleDelete: (item: AnyItem) => void
@@ -55,7 +58,7 @@ interface Props {
 }
 
 // A library's main area: groups, artists, or the item cards in the chosen layout.
-export default function LibraryView({ activeCategory, current, settings, setItems, itemsInCategory, visibleItems, musicArtists, musicList, categoryCollections, activeCollection, setActiveCollectionId, showFolderListing, subView, layout, classicLayout, groupBy, sortBy, setSortBy, folderSort, search, deleteMode, selectedIds, progressiveList, openAddPanel, openEditPanel, resetListControls, handleDelete, toggleItemFavorite, toggleSelect, setDraggedId, handleReorder, handleReorderCategory, setCtxMenu, handleDeleteCollection, openCollectionEditModal, setViewingArtist, handleDeleteArtist }: Props) {
+export default function LibraryView({ activeCategory, current, settings, setItems, itemsInCategory, visibleItems, musicArtists, musicList, categoryCollections, activeCollection, setActiveCollectionId, showFolderListing, subView, layout, classicLayout, groupBy, sortBy, setSortBy, folderSort, search, deleteMode, selectedIds, progressiveList, openAddPanel, openTool, openEditPanel, resetListControls, handleDelete, toggleItemFavorite, toggleSelect, setDraggedId, handleReorder, handleReorderCategory, setCtxMenu, handleDeleteCollection, openCollectionEditModal, setViewingArtist, handleDeleteArtist }: Props) {
   return (
     <>
       {subView === 'artists' ? (
@@ -140,12 +143,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                 <div className={`${layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}${deleteMode ? ' delete-mode' : ''}`}>
                   {visibleItems.length === 0 && (
                     itemsInCategory.length === 0 ? (
-                      <div className="empty-state">
-                        <div className="empty-state-icon"><CategoryIcon id={activeCategory} /></div>
-                        <h3>{t('Your {label} library is empty', { label: current?.label.toLowerCase() })}</h3>
-                        <p>{t('Add your first {singular} to start tracking.', { singular: current?.singular ?? 'item' })}</p>
-                        <button className="add-btn" onClick={openAddPanel}>{t('+ Add {singular}', { singular: current?.singular ?? 'item' })}</button>
-                      </div>
+                      <EmptyLibrary categoryId={activeCategory} label={current?.label ?? ''} singular={current?.singular ?? 'item'} onAdd={openAddPanel} onOpenTool={openTool} />
                     ) : (
                       <div className="empty-state small">
                         <p>{t('No items match your filters.')}</p>

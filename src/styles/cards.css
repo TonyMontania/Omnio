@@ -393,3 +393,8 @@
 
 /* Marks the end of the cards drawn so far; reaching it draws the next page. */
 .list-sentinel { grid-column: 1 / -1; height: 1px; }
+
+/* Empty library: importers that fit it, under the add button. */
+.empty-state-imports { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; max-width: 640px; }
+.empty-state-imports-label { width: 100%; color: var(--text-faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.empty-state .empty-state-imports button { margin-top: 0; }
