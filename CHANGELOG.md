@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Whole TMDb collections.** A movie's Related tab shows every film in its TMDb collection, how many you have, and adds the missing ones with a click (with your TMDb key set).
 - **IMDb, Rotten Tomatoes and Metacritic scores.** With a free OMDb key in Integrations, movies and series show their critics' scores in the detail view, refreshed once a month.
 - **New chapters from MangaUpdates.** Manga, manhwa and manhua you're reading show how many chapters are out past the one you're on, the detail view shows the latest chapter with a link to its releases, and the new-episode notification setting now covers new chapters too.
 - **Goodreads import of its own.** The library export brings each book with its status, rating, dates read and added, review, private notes, publisher, format, pages and year; your shelves become tags (a shelf like "dnf" or "on-hold" sets the status) and the series in a title becomes the book's saga and number.

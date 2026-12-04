@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy, Fragment } from 'react'
+import { posterUrl } from './utils/tmdbCollection'
 
 import {
   CATEGORIES,
@@ -2115,6 +2116,27 @@ function App() {
                 franchiseSections={settings.franchiseSections}
                 franchiseViewMode={settings.franchiseViewMode}
                 franchiseGraphs={settings.franchiseGraphs}
+                tmdbApiKey={settings.tmdbApiKey}
+                onAddFromCollection={async (part, collection) => {
+                  const year = part.releaseDate?.slice(0, 4) || undefined
+                  const poster = posterUrl(part.posterPath, 'w780')
+                  const cover = poster ? await downloadImageAsset(poster, 'peliculas', 'cover', assetBasename(part.title, 'cover')) : null
+                  const movie = {
+                    id: crypto.randomUUID(),
+                    categoryId: 'peliculas',
+                    title: part.title,
+                    createdAt: Date.now(),
+                    cover: cover ?? undefined,
+                    releaseYear: year,
+                    releaseDate: part.releaseDate || undefined,
+                    franchise: viewing.franchise ?? collection.name,
+                    movieDescription: part.overview || undefined,
+                    consumed: false,
+                    tags: [],
+                  } as AnyItem
+                  setItems((prev) => [...prev, movie])
+                  setToast(t('Added "{title}"', { title: part.title }))
+                }}
                 onSaveTrackLyrics={(item, trackId, lyrics) => {
                   const updated: AnyItem = { ...item, tracks: (item.tracks ?? []).map((t) => t.id === trackId ? { ...t, lyrics: lyrics.trim() || undefined } : t) }
                   setItems((prev) => prev.map((i) => i.id === item.id ? updated : i))

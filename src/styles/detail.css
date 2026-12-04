@@ -194,6 +194,32 @@
   white-space: nowrap;
 }
 
+/* TMDb collection: movies you don't have yet are dimmed with an add mark. */
+.collection-count { margin-left: 6px; color: var(--text-dim); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.collection-missing img,
+.collection-missing .cover-strip-placeholder { opacity: 0.45; filter: grayscale(0.6); }
+.collection-missing:hover img,
+.collection-missing:hover .cover-strip-placeholder { opacity: 0.8; filter: none; }
+.collection-missing:disabled { cursor: progress; }
+.collection-add {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -70%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--accent-contrast, #fff);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.collection-missing:hover .collection-add { opacity: 1; }
+
 .franchise-timeline { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; }
 /* Header row above the scoped franchise strip. Holds the existing
    "Franchise — Name" label plus a "See full franchise ↗" button that

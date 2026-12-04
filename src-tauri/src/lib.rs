@@ -170,6 +170,7 @@ pub fn run() {
             handlers::fetchers::mangaupdates_search,
             handlers::fetchers::mangaupdates_series,
             handlers::fetchers::omdb_ratings,
+            handlers::fetchers::tmdb_collection,
             handlers::notify::notify_desktop,
             handlers::playtime::playtime_watch,
             handlers::sync::sync_server_set,

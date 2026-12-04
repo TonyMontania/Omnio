@@ -11,6 +11,8 @@ import DetailReview from './components/detail/DetailReview'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { ratingsLine } from './utils/ratingsSync'
+import type { CollectionPart, TmdbCollection } from './utils/tmdbCollection'
+import DetailTmdbCollection from './components/detail/DetailTmdbCollection'
 import { t } from './i18n'
 
 interface Props {
@@ -28,11 +30,14 @@ interface Props {
   franchiseSections?: FranchiseSection[]
   franchiseViewMode?: 'year' | 'sections' | 'graph'
   franchiseGraph?: FranchiseGraph
+  /** Set when a TMDb key is: the related tab then shows the franchise's whole TMDb collection. */
+  tmdbApiKey?: string
+  onAddFromCollection?: (part: CollectionPart, collection: TmdbCollection) => Promise<void>
 }
 
 const yearOf = (i: Item) => i.releaseYear || ''
 
-export default function MovieDetailModal({ item, groups, allMovies, allItems, onEdit, onDuplicate, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
+export default function MovieDetailModal({ item, groups, allMovies, allItems, onEdit, onDuplicate, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph, tmdbApiKey, onAddFromCollection }: Props) {
   const banner = item.bannerImage2
   const franchiseItems = item.franchise
     ? allMovies.filter((a) => a.franchise === item.franchise).sort((a, b) => yearOf(a).localeCompare(yearOf(b)))
@@ -47,6 +52,7 @@ export default function MovieDetailModal({ item, groups, allMovies, allItems, on
     .map((it) => ({ item: it }))
 
   const relatedCount = relatedEntries.length + recommendedEntries.length + Math.max(0, franchiseItems.length - 1)
+  const showCollection = !!(item.franchise && tmdbApiKey?.trim() && onAddFromCollection)
   const runtime = formatDurationMinutes(item.duration)
 
   return (
@@ -106,10 +112,11 @@ export default function MovieDetailModal({ item, groups, allMovies, allItems, on
           id: 'related',
           label: t('Related'),
           count: relatedCount,
-          hidden: relatedCount === 0,
+          hidden: relatedCount === 0 && !showCollection,
           content: (
             <>
               <DetailCoverStrip label={t('Related')} entries={relatedEntries} onNavigate={onNavigate} />
+              {showCollection && <DetailTmdbCollection name={item.franchise!} apiKey={tmdbApiKey!.trim()} movies={allMovies} onNavigate={onNavigate} onAdd={onAddFromCollection!} />}
               <DetailFranchiseTimeline items={franchiseItems} currentId={item.id} franchise={item.franchise} yearOf={yearOf} onNavigate={onNavigate} onOpenCrossLibrary={onOpenCrossLibraryFranchise} sections={franchiseSections} viewMode={franchiseViewMode} graph={franchiseGraph} />
               <DetailCoverStrip label={t('Recommendations')} entries={recommendedEntries} onNavigate={onNavigate} />
             </>

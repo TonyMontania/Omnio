@@ -1,6 +1,7 @@
 import type { AniListMedia } from '../utils/anilist'
 import type { MuHit, MuSeries } from '../utils/chapterSync'
 import type { OmdbAnswer } from '../utils/ratingsSync'
+import type { TmdbCollection } from '../utils/tmdbCollection'
 // Single source of truth for every IPC channel's args and return shape.
 // Adding a channel needs an entry here plus a row in ipc-tauri-map.ts,
 // a #[tauri::command] under src-tauri/src/handlers/, and a line in
@@ -275,6 +276,8 @@ export type IpcContract = {
     { args: [id: number]; result: Envelope<MuSeries> }
   'omdb:ratings':
     { args: [apiKey: string, imdbId: string | undefined, title: string, year: string | undefined, kind: 'movie' | 'series']; result: Envelope<OmdbAnswer | null> }
+  'tmdb:collection':
+    { args: [apiKey: string, name: string]; result: Envelope<TmdbCollection | null> }
   'mal:user-list':
     { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
   'vndb:user-list':

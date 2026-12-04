@@ -2461,3 +2461,44 @@ pub async fn omdb_ratings(
         Err(e) => Ok(err(e)),
     }
 }
+
+// A TMDb collection ("The Lord of the Rings Collection") by name, with
+// every movie in it. The name usually comes from a movie's franchise,
+// which the TMDb fetcher fills from the same collection.
+#[command]
+pub async fn tmdb_collection(apiKey: String, name: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let term = name.trim().to_string();
+    if apiKey.is_empty() || term.is_empty() {
+        return Ok(err("Missing API key or name"));
+    }
+    let result = cached_search(&state, "tmdb:collection", &term, || async {
+        let client = get_http_client(&state);
+        let url = format!("{TMDB_BASE}/search/collection?api_key={}&query={}", url_encode(&apiKey), url_encode(&term));
+        let found = match proxy_json(&client, &url, ProxyJsonOptions::default()).await {
+            Ok(v) => v,
+            Err(e) => return err(e),
+        };
+        let results = found.get("results").and_then(|r| r.as_array()).cloned().unwrap_or_default();
+        let wanted = term.to_lowercase();
+        let pick = results.iter()
+            .find(|r| r.get("name").and_then(|n| n.as_str()).map(|n| n.to_lowercase() == wanted).unwrap_or(false))
+            .or_else(|| results.first());
+        let Some(id) = pick.and_then(|p| p.get("id")).and_then(|i| i.as_i64()) else { return ok(Value::Null) };
+        let url = format!("{TMDB_BASE}/collection/{id}?api_key={}", url_encode(&apiKey));
+        match proxy_json(&client, &url, ProxyJsonOptions::default()).await {
+            Ok(v) => {
+                let parts: Vec<Value> = v.get("parts").and_then(|p| p.as_array()).map(|list| list.iter().map(|p| json!({
+                    "id": p.get("id").cloned().unwrap_or(Value::Null),
+                    "title": p.get("title").cloned().unwrap_or(Value::Null),
+                    "releaseDate": p.get("release_date").cloned().unwrap_or(Value::Null),
+                    "posterPath": p.get("poster_path").cloned().unwrap_or(Value::Null),
+                    "overview": p.get("overview").cloned().unwrap_or(Value::Null),
+                })).collect()).unwrap_or_default();
+                ok(json!({ "id": id, "name": v.get("name").cloned().unwrap_or(Value::Null), "parts": parts }))
+            }
+            Err(e) => err(e),
+        }
+    })
+    .await;
+    Ok(result)
+}
