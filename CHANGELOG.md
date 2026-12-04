@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Export to Letterboxd and Goodreads.** Settings → Data writes your watched movies as a Letterboxd import CSV and your books as a Goodreads import CSV, with ratings, dates, tags and reviews.
 - **Commands in Ctrl+K.** The search palette also runs commands by name, in English or Spanish: any importer, the maintenance tools, every view and library, adding an item, and quick settings like hiding spoilers. Type `>` to list them all.
 - **Empty libraries point the way.** An empty library shows, besides the add button, the importers that fit it (Steam and Backloggd for Games, Letterboxd and IMDb for Movies, Spotify and Discogs for Music…).
 - **Card size slider.** Grid cards resize smoothly with a slider in Appearance or in the library's view options, instead of four fixed sizes.

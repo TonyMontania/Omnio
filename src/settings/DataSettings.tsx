@@ -155,7 +155,20 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
             const { buildMangaMalXml, downloadBlob } = await import('../MalExporter')
             downloadBlob('omnio-manga.xml', 'application/xml', buildMangaMalXml(items))
           }}><ServiceLogo service="mal" /><span>{t('Export Manga (MAL XML)')}</span></button>
+          <button type="button" className="secondary-btn importer-btn" onClick={async () => {
+            const { letterboxdCsv } = await import('../utils/trackerExports')
+            const { csv, count } = letterboxdCsv(items)
+            if (count === 0) { setToast(t('No watched or rated movies to export.')); return }
+            await saveExportInApp(csv, 'omnio-letterboxd', 'csv', 'CSV')
+          }}><ServiceLogo service="letterboxd" /><span>{t('Export Movies (Letterboxd CSV)')}</span></button>
+          <button type="button" className="secondary-btn importer-btn" onClick={async () => {
+            const { goodreadsCsv } = await import('../utils/trackerExports')
+            const { csv, count } = goodreadsCsv(items)
+            if (count === 0) { setToast(t('No books to export.')); return }
+            await saveExportInApp(csv, 'omnio-goodreads', 'csv', 'CSV')
+          }}><ServiceLogo service="goodreads" /><span>{t('Export Books (Goodreads CSV)')}</span></button>
         </div>
+        <p className="hint">{t('Letterboxd: Settings → Import & Export → Import your data, takes the watched movies with rating, date, tags and review. Goodreads: My Books → Import and export → Import, takes every book on its shelf with rating, dates and review.')}</p>
         <p className="hint">{t('Bulk-load titles from other places. MAL/AniList uses the XML export; the generic importer takes an .xlsx, .csv (including Notion database exports), .tsv or .txt file with one title per line.')}</p>
       </div>
       <div className="field-group">

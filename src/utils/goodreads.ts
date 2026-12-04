@@ -83,7 +83,9 @@ export function readGoodreads(text: string): GoodreadsBook[] {
     const exclusive = at(row, 'Exclusive Shelf')?.toLowerCase() ?? 'to-read'
     const shelves = (at(row, 'Bookshelves')?.split(/,\s*/) ?? []).map((s) => s.trim()).filter(Boolean)
     // Your own exclusive shelf tells the status when its name does; it stays a tag either way.
-    const status = SHELF_STATUS[exclusive] ?? shelves.map((s) => SHELF_STATUS[s.toLowerCase()]).find(Boolean) ?? 'plan_to_read'
+    // A book on "read" that is also on a shelf like "dnf" was dropped, not finished.
+    const fromShelves = shelves.map((s) => SHELF_STATUS[s.toLowerCase()]).find(Boolean)
+    const status = (exclusive === 'read' && (fromShelves === 'dropped' || fromShelves === 'paused') ? fromShelves : SHELF_STATUS[exclusive]) ?? fromShelves ?? 'plan_to_read'
     const rating = Number(at(row, 'My Rating'))
     const count = Number(at(row, 'Read Count'))
     const pages = at(row, 'Number of Pages')
