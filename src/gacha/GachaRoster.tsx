@@ -14,7 +14,7 @@ import { buildRoster, dupeLevel, dupeNamesOf, kindLabel, kindsLabel, kindsOf, ra
 import GachaNameInput from './GachaNameInput'
 import GachaImagePicker from './GachaImagePicker'
 import { fetchPortraits, wikiHost, wikiOf, withPortraits } from './wikiImages'
-import { assetSrc } from '../types'
+import { thumbSrc } from '../types'
 import GachaUnitPage from './GachaUnitPage'
 import { hasUnitInfo, loadUnitInfo } from './unitInfo'
 import type { GachaUnitInfo } from '../types/gacha'
@@ -351,7 +351,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
           {shown.map((e) => {
             const lv = dupeLevel(game, e)
             const base = e.unit?.baseCopies ?? 0
-            const art = e.unit?.portrait ? assetSrc(e.unit.portrait) : e.unit?.info?.portrait ? assetSrc(e.unit.info.portrait) : undefined
+            const art = e.unit?.portrait ? thumbSrc(e.unit.portrait) : e.unit?.info?.portrait ? thumbSrc(e.unit.info.portrait) : undefined
             if (editing === e.key) {
               return (
                 <div key={e.key} className="gacha-card gacha-unit editing">

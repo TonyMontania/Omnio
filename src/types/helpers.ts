@@ -58,6 +58,19 @@ export function assetSrc(value?: string | null): string | undefined {
   return value
 }
 
+/**
+ * A small copy of a stored picture, for grids and lists: about `width`
+ * pixels wide, made once and kept in the cache (omnio-thumb, thumbs.rs).
+ * Pictures from the web and anything outside the app's protocol come
+ * back as `assetSrc` gives them.
+ */
+export function thumbSrc(value?: string | null, width = 480): string | undefined {
+  if (!value) return undefined
+  if (/^(data:|https?:|file:|blob:|omnio-asset:)/i.test(value) || !getTauriAssetsRoot()) return assetSrc(value)
+  const url = convertFileSrc(value.replace(/\\/g, '/'), 'omnio-thumb')
+  return url ? `${url}?w=${Math.round(width * (globalThis.devicePixelRatio || 1))}` : assetSrc(value)
+}
+
 // ---- Relation ----
 
 export function getRelationLabel(v: RelationKind): string {

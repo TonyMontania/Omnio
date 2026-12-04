@@ -7,7 +7,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnyItem } from '../types/entities'
 import type { CategoryId } from '../types/items'
-import { assetSrc } from '../types'
+import { thumbSrc } from '../types'
 import { getUniversalStatusOptions, getUniversalStatusValue } from '../utils/statusUniversal'
 import { statusTone } from '../utils/statusUniversal'
 import { t } from '../i18n'
@@ -173,7 +173,7 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
                 >
                   <div className="kanban-card-cover">
                     {it.cover
-                      ? <img src={assetSrc(it.cover)} alt="" loading="lazy" draggable={false} />
+                      ? <img src={thumbSrc(it.cover, 160)} alt="" loading="lazy" draggable={false} />
                       : <span>{it.title.charAt(0).toUpperCase()}</span>}
                   </div>
                   <div className="kanban-card-body">
@@ -194,7 +194,7 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
         >
           <div className="kanban-card-cover">
             {ghost.cover
-              ? <img src={assetSrc(ghost.cover)} alt="" draggable={false} />
+              ? <img src={thumbSrc(ghost.cover, 160)} alt="" draggable={false} />
               : <span>{ghost.label.charAt(0).toUpperCase()}</span>}
           </div>
           <div className="kanban-card-body">

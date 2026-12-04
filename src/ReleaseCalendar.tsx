@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { Item } from './types'
-import { assetSrc } from './types'
+import { thumbSrc } from './types'
 import { CATEGORIES } from './categories'
 import { CalendarIcon, GridIcon, ListIcon } from './icons'
 import type { PluginPageMeta } from './plugins/registry'
@@ -345,7 +345,7 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
               // Same click target as the list rows so tap-to-open still works.
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 12 }}>
                 {upcoming.map((e, i) => {
-                  const cover = assetSrc(e.item.cover)
+                  const cover = thumbSrc(e.item.cover)
                   const category = CATEGORIES.find((c) => c.id === e.item.categoryId)
                   return (
                     <button
@@ -371,7 +371,7 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {upcoming.map((e, i) => {
-                  const cover = assetSrc(e.item.cover)
+                  const cover = thumbSrc(e.item.cover)
                   const category = CATEGORIES.find((c) => c.id === e.item.categoryId)
                   return (
                     <button

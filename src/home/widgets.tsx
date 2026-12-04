@@ -3,7 +3,7 @@
 
 import React from 'react'
 import type { Item, Weekday } from '../types'
-import { assetSrc, WEEKDAY_OPTIONS } from '../types'
+import { thumbSrc, WEEKDAY_OPTIONS } from '../types'
 import { airingWeekday, isCurrentlyAiring } from '../utils/airing'
 import { CATEGORIES } from '../categories'
 import { CalendarIcon } from '../icons'
@@ -75,7 +75,7 @@ registerHomeWidget({
             <button key={item.id} type="button" className="home-current-card" onClick={() => ctx.onOpenItem(item)} title={t('{title} — {label}', { title: item.title, label: label })}>
               <div className="home-current-cover">
                 {item.cover
-                  ? <img src={assetSrc(item.cover)} alt="" loading="lazy" />
+                  ? <img src={thumbSrc(item.cover)} alt="" loading="lazy" />
                   : <span>{item.title.charAt(0).toUpperCase()}</span>}
                 <span className="home-current-badge">{label}</span>
               </div>
@@ -96,12 +96,12 @@ registerHomeWidget({
           className="home-currently-hero"
           onClick={() => ctx.onOpenItem(hero.item)}
           title={t('{title} — {label}', { title: hero.item.title, label: hero.label })}
-          style={hero.item.cover ? { '--hero-cover': `url(${assetSrc(hero.item.cover)})` } as React.CSSProperties : undefined}
+          style={hero.item.cover ? { '--hero-cover': `url(${thumbSrc(hero.item.cover, 1080)})` } as React.CSSProperties : undefined}
         >
           <div className="home-currently-hero-bg" aria-hidden />
           <div className="home-currently-hero-cover">
             {hero.item.cover
-              ? <img src={assetSrc(hero.item.cover)} alt="" loading="lazy" />
+              ? <img src={thumbSrc(hero.item.cover)} alt="" loading="lazy" />
               : <span>{hero.item.title.charAt(0).toUpperCase()}</span>}
           </div>
           <div className="home-currently-hero-body">
@@ -119,7 +119,7 @@ registerHomeWidget({
               <button key={item.id} type="button" className="home-current-card" onClick={() => ctx.onOpenItem(item)} title={t('{title} — {label}', { title: item.title, label: label })}>
                 <div className="home-current-cover">
                   {item.cover
-                    ? <img src={assetSrc(item.cover)} alt="" loading="lazy" />
+                    ? <img src={thumbSrc(item.cover)} alt="" loading="lazy" />
                     : <span>{item.title.charAt(0).toUpperCase()}</span>}
                   <span className="home-current-badge">{label}</span>
                 </div>
@@ -161,7 +161,7 @@ registerHomeWidget({
             <button key={`${e.item.id}-${i}`} type="button" className="home-upcoming-row" onClick={() => ctx.onOpenItem(e.item)}>
               <div className="home-upcoming-cover">
                 {e.item.cover
-                  ? <img src={assetSrc(e.item.cover)} alt="" loading="lazy" />
+                  ? <img src={thumbSrc(e.item.cover)} alt="" loading="lazy" />
                   : <span>{e.item.title.charAt(0).toUpperCase()}</span>}
               </div>
               <div className="home-upcoming-body">
@@ -203,7 +203,7 @@ registerHomeWidget({
           <button key={it.id} type="button" className="home-current-card" onClick={() => ctx.onOpenItem(it)} title={t('{title} — ★{rating}', { title: it.title, rating: it.rating })}>
             <div className="home-current-cover">
               {it.cover
-                ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                ? <img src={thumbSrc(it.cover)} alt="" loading="lazy" />
                 : <span>{it.title.charAt(0).toUpperCase()}</span>}
               <span className="home-current-badge">★ {it.rating}</span>
             </div>
@@ -279,7 +279,7 @@ const BacklogPickWidget = ({ ctx, size }: { ctx: import('./registry').HomeContex
             >
               <div className="home-backlog-cover">
                 {it.cover
-                  ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                  ? <img src={thumbSrc(it.cover)} alt="" loading="lazy" />
                   : <span>{it.title.charAt(0).toUpperCase()}</span>}
               </div>
               <div className="home-backlog-body">
@@ -349,7 +349,7 @@ registerHomeWidget({
                     >
                       <div className="home-weekly-cover">
                         {it.cover
-                          ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                          ? <img src={thumbSrc(it.cover)} alt="" loading="lazy" />
                           : <span>{it.title.charAt(0).toUpperCase()}</span>}
                       </div>
                       <div className="home-weekly-title">{it.title}</div>
@@ -429,7 +429,7 @@ registerHomeWidget({
             >
               <div className="home-continue-cover">
                 {item.cover
-                  ? <img src={assetSrc(item.cover)} alt="" loading="lazy" />
+                  ? <img src={thumbSrc(item.cover)} alt="" loading="lazy" />
                   : <span>{item.title.charAt(0).toUpperCase()}</span>}
               </div>
               <div className="home-continue-body">
@@ -459,7 +459,7 @@ function CoverCard({ item, badge, onOpen }: { item: Item; badge?: string; onOpen
     <button type="button" className="home-current-card" onClick={() => onOpen(item)} title={item.title}>
       <div className="home-current-cover">
         {item.cover
-          ? <img src={assetSrc(item.cover)} alt="" loading="lazy" />
+          ? <img src={thumbSrc(item.cover)} alt="" loading="lazy" />
           : <span>{item.title.charAt(0).toUpperCase()}</span>}
         {badge && <span className="home-current-badge">{badge}</span>}
       </div>
@@ -567,7 +567,7 @@ registerHomeWidget({
         .map((b) => {
           const e = roster.find((x) => `${g.id}:${x.key}` === b.key)
           const art = e?.unit?.portrait ?? e?.unit?.info?.portrait
-          return { ...b, game: g.title, color: g.color, art: art ? assetSrc(art) : undefined }
+          return { ...b, game: g.title, color: g.color, art: art ? thumbSrc(art) : undefined }
         })
     }).sort((a, b) => a.inDays - b.inDays || a.name.localeCompare(b.name))
     if (list.length === 0) {
@@ -689,7 +689,7 @@ registerHomeWidget({
           <button key={`${e.item.id}-${i}`} type="button" className="home-upcoming-row" onClick={() => ctx.onOpenItem(e.item)}>
             <div className="home-upcoming-cover">
               {e.item.cover
-                ? <img src={assetSrc(e.item.cover)} alt="" loading="lazy" />
+                ? <img src={thumbSrc(e.item.cover)} alt="" loading="lazy" />
                 : <span>{e.item.title.charAt(0).toUpperCase()}</span>}
             </div>
             <div className="home-upcoming-body">
@@ -735,7 +735,7 @@ registerHomeWidget({
           <button key={it.id} type="button" className="home-current-card" onClick={() => ctx.onOpenItem(it)} title={it.title}>
             <div className="home-current-cover">
               {it.cover
-                ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                ? <img src={thumbSrc(it.cover)} alt="" loading="lazy" />
                 : <span>{it.title.charAt(0).toUpperCase()}</span>}
               <span className="home-current-badge">{t('Airing')}</span>
             </div>
@@ -776,7 +776,7 @@ registerHomeWidget({
               onClick={() => ctx.onOpenItem(it)}
               title={it.title}
             >
-              <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+              <img src={thumbSrc(it.cover)} alt="" loading="lazy" />
             </button>
           ))}
         </div>
@@ -861,7 +861,7 @@ registerHomeWidget({
                   >
                     <div className="home-on-this-day-cover">
                       {h.item.cover
-                        ? <img src={assetSrc(h.item.cover)} alt="" loading="lazy" />
+                        ? <img src={thumbSrc(h.item.cover)} alt="" loading="lazy" />
                         : <span>{h.item.title.charAt(0).toUpperCase()}</span>}
                     </div>
                     <div className="home-on-this-day-body">
@@ -958,7 +958,7 @@ registerHomeWidget({
             <button key={item.id} type="button" className="home-current-card" onClick={() => ctx.onOpenItem(item)} title={t('{title} — {d}', { title: item.title, d: d.toLocaleDateString(locale()) })}>
               <div className="home-current-cover">
                 {item.cover
-                  ? <img src={assetSrc(item.cover)} alt="" loading="lazy" />
+                  ? <img src={thumbSrc(item.cover)} alt="" loading="lazy" />
                   : <span>{item.title.charAt(0).toUpperCase()}</span>}
                 <span className="home-current-badge">{rel}</span>
               </div>
@@ -995,7 +995,7 @@ registerHomeWidget({
           <button key={it.id} type="button" className="home-current-card" onClick={() => ctx.onOpenItem(it)} title={t('{title} — ★{rating}', { title: it.title, rating: it.rating })}>
             <div className="home-current-cover">
               {it.cover
-                ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                ? <img src={thumbSrc(it.cover)} alt="" loading="lazy" />
                 : <span>{it.title.charAt(0).toUpperCase()}</span>}
               <span className="home-current-badge">★ {it.rating}</span>
             </div>
@@ -1050,7 +1050,7 @@ const FavoritesShuffleWidget = ({ ctx, size }: { ctx: import('./registry').HomeC
             >
               <div className="home-backlog-cover">
                 {it.cover
-                  ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                  ? <img src={thumbSrc(it.cover)} alt="" loading="lazy" />
                   : <span>{it.title.charAt(0).toUpperCase()}</span>}
               </div>
               <div className="home-backlog-body">
@@ -1118,7 +1118,7 @@ registerHomeWidget({
                     title={it.title}
                   >
                     {it.cover
-                      ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                      ? <img src={thumbSrc(it.cover)} alt="" loading="lazy" />
                       : <span>{it.title.charAt(0).toUpperCase()}</span>}
                   </button>
                 ))}

@@ -13,7 +13,7 @@ import type { AnyItem } from '../types/entities'
 import type { Playlist } from '../types/playlists'
 import { playlistAdd, playlistRemove, playlistReorder } from '../types/playlists'
 import { CATEGORIES } from '../categories'
-import { assetSrc } from '../types'
+import { thumbSrc } from '../types'
 import type { PluginPageMeta } from '../plugins/registry'
 import PageControls from '../components/PageControls'
 import { t } from '../i18n'
@@ -42,7 +42,7 @@ function Collage({ covers }: { covers: (AnyItem | undefined)[] }) {
       {shown.length === 0 && <span className="playlist-collage-empty"><MusicNoteIcon size={34} /></span>}
       {shown.map((it, i) => (
         <div key={i}>
-          {it?.cover ? <img src={assetSrc(it.cover)} alt="" loading="lazy" /> : <span>{(it?.title ?? '?').charAt(0).toUpperCase()}</span>}
+          {it?.cover ? <img src={thumbSrc(it.cover, 160)} alt="" loading="lazy" /> : <span>{(it?.title ?? '?').charAt(0).toUpperCase()}</span>}
         </div>
       ))}
     </div>
@@ -175,7 +175,7 @@ export default function PlaylistsView({ playlists, items, onChange, onOpenItem, 
                   <span className="playlists-entry-pos">{i + 1}</span>
                   <button className="playlists-entry-cover" onClick={() => it && onOpenItem(it)}>
                     {it?.cover
-                      ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                      ? <img src={thumbSrc(it.cover, 160)} alt="" loading="lazy" />
                       : <span>{(it?.title ?? '?').charAt(0).toUpperCase()}</span>}
                   </button>
                   <div className="playlists-entry-body">
@@ -305,7 +305,7 @@ function PlaylistItemPicker({ items, existing, onClose, onPick }: PickerProps) {
               >
                 <div className="playlists-picker-cover">
                   {it.cover
-                    ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                    ? <img src={thumbSrc(it.cover, 160)} alt="" loading="lazy" />
                     : <span>{it.title.charAt(0).toUpperCase()}</span>}
                 </div>
                 <div className="playlists-picker-body">

@@ -51,6 +51,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Changed
 
+- **Grids load and scroll faster with big covers.** Cards, Home widgets and lists show a small copy of each picture, made the first time it's shown and kept in the cache folder; the full picture still opens in the detail and the viewer.
 - **Downloads Omnio keeps to save time** (AniDB's title list, recent searches, game tables) live in a cache folder of their own, out of the library's data folder, so restoring a backup no longer copies them.
 - **Pictures zoom in the full-size viewer**: with the wheel, a double click or the buttons, and drag around once zoomed.
 - **One folder per item.** Each item's covers, DLC, editions, saves and other files live together in a folder named after it, in the interface language.

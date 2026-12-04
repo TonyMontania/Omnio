@@ -19,10 +19,11 @@ export function getTauriAssetsRoot(): string | null {
   return tauriAssetsRoot
 }
 
-let convertFileSrcFn: ((p: string) => string) | null = null
+let convertFileSrcFn: ((p: string, protocol?: string) => string) | null = null
 
-export function convertFileSrc(absolutePath: string): string | null {
-  return convertFileSrcFn ? convertFileSrcFn(absolutePath) : null
+/** A webview URL for a path through one of the app's protocols (Tauri's file protocol by default). */
+export function convertFileSrc(path: string, protocol?: string): string | null {
+  return convertFileSrcFn ? convertFileSrcFn(path, protocol) : null
 }
 
 // Dynamic import so the Electron build never bundles Tauri packages.

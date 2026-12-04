@@ -8,7 +8,7 @@
 // missing year field.
 
 import type { AnyItem } from '../types/entities'
-import { assetSrc } from '../types'
+import { thumbSrc } from '../types'
 import { plural, t } from '../i18n'
 
 interface Props {
@@ -67,7 +67,7 @@ export default function TimelineView({ items, onOpen }: Props) {
                     title={t('{title} ({year})', { title: it.title, year: year })}
                   >
                     {it.cover
-                      ? <img src={assetSrc(it.cover)} alt="" loading="lazy" />
+                      ? <img src={thumbSrc(it.cover, 160)} alt="" loading="lazy" />
                       : <span>{it.title.charAt(0).toUpperCase()}</span>}
                   </button>
                 ))}

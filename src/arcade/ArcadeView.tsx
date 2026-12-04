@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ArcadeGame, Run } from '../types/arcade'
 import type { PluginPageMeta } from '../plugins/registry'
 import { ArcadeIcon, DownloadIcon, GridIcon, ListIcon } from '../icons'
-import { assetSrc } from '../types'
+import { thumbSrc } from '../types'
 import ArcadeGameDetail from './ArcadeGameDetail'
 import ArcadeMiniGrid from './ArcadeMiniGrid'
 import { boardProgress, sortGames, type ArcadeSort } from './cells'
@@ -253,7 +253,7 @@ export default function ArcadeView(props: Props) {
               return (
                 <button key={g.id} type="button" className="arcade-card" onClick={() => setSelectedId(g.id)}>
                   <div className={g.cover ? 'arcade-card-art' : 'arcade-card-art no-cover'}>
-                    {art ? <img src={assetSrc(art)} alt="" loading="lazy" /> : <span>{(g.abbreviation || g.title).slice(0, 4)}</span>}
+                    {art ? <img src={thumbSrc(art)} alt="" loading="lazy" /> : <span>{(g.abbreviation || g.title).slice(0, 4)}</span>}
                     <span className="arcade-card-badges">
                       {has1cc && <span className="arcade-badge">1cc</span>}
                       {g.section === 'extra' && <span className="arcade-badge muted">{t('Extra')}</span>}
@@ -295,7 +295,7 @@ export default function ArcadeView(props: Props) {
               return (
                 <button key={g.id} type="button" className="arcade-score-card" onClick={() => setSelectedId(g.id)}>
                   <div className="arcade-score-art">
-                    {g.logo ? <img src={assetSrc(g.logo)} alt="" /> : <span>{(g.abbreviation || g.title).slice(0, 3)}</span>}
+                    {g.logo ? <img src={thumbSrc(g.logo)} alt="" /> : <span>{(g.abbreviation || g.title).slice(0, 3)}</span>}
                     {has1cc && <span className="arcade-badge">1cc</span>}
                   </div>
                   <div className="arcade-score-title">{g.title || t('(untitled)')}</div>

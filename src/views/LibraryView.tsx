@@ -6,7 +6,7 @@ import { type Settings } from '../app/settings'
 import { type Category } from '../categories'
 import { plural, t } from '../i18n'
 import { CategoryIcon, FolderIcon } from '../icons'
-import { assetSrc, type AnyItem, type Collection, type MusicArtist } from '../types'
+import { thumbSrc, type AnyItem, type Collection, type MusicArtist } from '../types'
 import { type CategoryId } from '../types/items'
 import { getUniversalStatusOptions, patchItemStatus } from '../utils/statusUniversal'
 import { limitGroups, type ProgressiveList } from '../utils/useProgressiveList'
@@ -74,7 +74,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                   <button className="delete" onClick={(e) => { e.stopPropagation(); handleDeleteArtist(a.id) }}>✕</button>
                   <div className="folder-art circle">
                     {a.photo
-                      ? <img className="folder-photo" src={assetSrc(a.photo)} alt={a.name} loading="lazy" />
+                      ? <img className="folder-photo" src={thumbSrc(a.photo)} alt={a.name} loading="lazy" />
                       : <div className="folder-photo placeholder">{a.name.slice(0, 1).toUpperCase()}</div>}
                   </div>
                   <h3 title={a.name}>{a.name}</h3>
@@ -97,9 +97,9 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                 <button className="folder-edit" onClick={(e) => { e.stopPropagation(); openCollectionEditModal(c) }} title={t('Edit group')}>✎</button>
                 <button className="delete" onClick={(e) => { e.stopPropagation(); handleDeleteCollection(c.id) }}>✕</button>
                 <div className={c.cover ? 'folder-art logo' : 'folder-art'}>
-                  {c.cover && <img className="folder-backdrop" src={assetSrc(c.cover)} alt="" aria-hidden loading="lazy" />}
+                  {c.cover && <img className="folder-backdrop" src={thumbSrc(c.cover)} alt="" aria-hidden loading="lazy" />}
                   {c.cover
-                    ? <img className="folder-photo" src={assetSrc(c.cover)} alt={c.name} loading="lazy" onLoad={markSquareCover} />
+                    ? <img className="folder-photo" src={thumbSrc(c.cover)} alt={c.name} loading="lazy" onLoad={markSquareCover} />
                     : <span className="folder-icon"><FolderIcon /></span>}
                 </div>
                 <h3 title={c.name}>{c.name}</h3>

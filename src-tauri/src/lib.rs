@@ -13,6 +13,7 @@
 // Electron just captured it.
 
 mod asset_protocol;
+mod thumbs;
 mod handlers;
 mod net;
 mod asset_layout;
@@ -36,6 +37,10 @@ pub fn run() {
         // Renderer `<img src="omnio-asset://...">` tags Just Work under
         // Tauri after this line lands.
         .register_uri_scheme_protocol("omnio-asset", asset_protocol::handle)
+        // Scaling a big picture takes a moment: off the webview's thread.
+        .register_asynchronous_uri_scheme_protocol("omnio-thumb", |_ctx, req, responder| {
+            tauri::async_runtime::spawn_blocking(move || responder.respond(thumbs::handle(req)));
+        })
         .setup(|app| {
             // Storage-root + on-disk layout has to wait until the
             // AppHandle exists (only then can we ask Tauri for

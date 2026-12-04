@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Item, MusicArtist } from './types'
-import { assetSrc } from './types'
+import { thumbSrc } from './types'
 import { CATEGORIES } from './categories'
 import { getUniversalStatusOptions, getUniversalStatusValue, statusTone } from './utils/statusUniversal'
 import { t } from './i18n'
@@ -348,7 +348,7 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
                     : ac?.kind === 'open-view' ? t('Navigate')
                     : ac?.kind === 'franchise' ? t('Franchise')
                     : t('Open library'))
-                const cover = assetSrc(it?.cover ?? ar?.photo)
+                const cover = thumbSrc(it?.cover ?? ar?.photo, 160)
                 const key = `${h.kind}-${it?.id ?? ar?.id ?? idx}`
                 return (
                   <button

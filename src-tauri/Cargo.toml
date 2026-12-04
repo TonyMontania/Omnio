@@ -79,6 +79,10 @@ futures-util = { version = "0.3", default-features = false }
 # webview renders covers correctly.
 mime_guess = "2"
 
+# Small copies of stored pictures for grids (thumbs.rs): reads the usual
+# formats, writes JPEG and lossless WebP.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp", "ico", "tiff"] }
+
 # Percent-decoding for asset paths that contain spaces / accents —
 # `omnio-asset://games/cover/Metro%202033.jpg` → `games/cover/Metro 2033.jpg`.
 urlencoding = "2"
