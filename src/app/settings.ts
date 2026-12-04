@@ -85,6 +85,8 @@ export interface Settings {
   // Card-grid zoom. sm = denser, md = default, lg / xl = bigger covers.
   // Applies globally so every library respects the same preference.
   cardZoom?: 'sm' | 'md' | 'lg' | 'xl'
+  /** Grid card size in pixels (see app/cardSize); replaces cardZoom once set. */
+  cardSize?: number
   sgdbApiKey?: string
   // Achievement progress from the player's own accounts: Steam Web API
   // key + profile (URL, id or custom name), RetroAchievements username +

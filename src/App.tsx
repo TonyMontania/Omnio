@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy, Fragment } from 'react'
+import { cardSizeOf, cardSizeStyle, cardZoomStep } from './app/cardSize'
+import type { CardSizeControl } from './components/CardSizeSlider'
 import { layoutForLibrary, sortForLibrary } from './app/libraryDefaults'
 import { SpoilerContext } from './app/spoilerContext'
 import { posterUrl } from './utils/tmdbCollection'
@@ -251,6 +253,8 @@ function App() {
     },
   })
   const [layout, setLayout] = useState<Layout>('grid')
+  // Card size while the slider is being dragged; saved on release.
+  const [cardSizeDraft, setCardSizeDraft] = useState<number | null>(null)
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
   // ItemCard only supports the three classic layouts; degrade for special views.
   const classicLayout: 'list' | 'grid' | 'compact' =
@@ -1734,6 +1738,11 @@ function App() {
     { value: 'timeline', icon: <TimelineIcon />, label: t('Timeline'), extended: true },
     { value: 'diary',    icon: <PencilIcon />, label: t('Diary'),    extended: true },
   ]
+  const cardSizeControl: CardSizeControl = {
+    value: cardSizeDraft ?? cardSizeOf(settings),
+    preview: setCardSizeDraft,
+    commit: (px) => { setCardSizeDraft(null); if (px !== settings.cardSize) setSettings((s) => ({ ...s, cardSize: px })) },
+  }
   const availableViews = VIEW_OPTIONS.filter((o) => !o.extended || supportsExtendedViews)
   const exportShown = (kind: 'csv' | 'json') => {
     if (visibleItems.length === 0) return
@@ -1889,6 +1898,7 @@ function App() {
         layout={layout}
         layoutOptions={availableViews.map((o) => ({ value: o.value, label: o.label, icon: o.icon }))}
         onLayout={setLayout}
+        cardSize={layout === 'grid' ? cardSizeControl : undefined}
         smartLists={smartLists.filter((l) => l.categoryId === 'all' || l.categoryId === activeCategory)}
         activeSmartListId={activeSmartListId}
         onSmartList={setActiveSmartListId}
@@ -1996,7 +2006,8 @@ function App() {
       data-blur-adult={settings.blurAdultCovers ? '' : undefined}
       data-layout={isMobile ? 'mobile' : 'sidebar'}
       data-sidebar={settings.sidebarCollapsed ? 'collapsed' : 'expanded'}
-      data-card-zoom={settings.cardZoom ?? 'md'}
+      data-card-zoom={cardZoomStep(cardSizeControl.value)}
+      style={cardSizeStyle(cardSizeControl.value)}
       data-titlebar={customTitleBar ? 'custom' : undefined}
     >
       {updateInfo && !updateBannerDismissed && (
@@ -2361,7 +2372,7 @@ function App() {
               </aside>
               <div className="settings-main">
               <div className="settings-form">
-                {settingsTab === 'appearance' && <AppearanceSettings settings={settings} setSettings={setSettings} setLayout={setLayout} switchLanguage={switchLanguage} />}
+                {settingsTab === 'appearance' && <AppearanceSettings settings={settings} setSettings={setSettings} setLayout={setLayout} switchLanguage={switchLanguage} cardSize={cardSizeControl} />}
 
                 {settingsTab === 'behavior' && <BehaviorSettings settings={settings} setSettings={setSettings} setToast={setToast} />}
 

@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react'
+import CardSizeSlider, { type CardSizeControl } from '../components/CardSizeSlider'
 import { type Layout } from '../app/library'
 import { ACCENT_OPTIONS, type Settings, THEME_OPTIONS } from '../app/settings'
 import { LANGUAGES, type Language, t } from '../i18n'
@@ -7,10 +8,11 @@ interface Props {
   settings: Settings
   setSettings: Dispatch<SetStateAction<Settings>>
   setLayout: Dispatch<SetStateAction<Layout>>
+  cardSize: CardSizeControl
   switchLanguage: (language: Language) => void
 }
 
-export default function AppearanceSettings({ settings, setSettings, setLayout, switchLanguage }: Props) {
+export default function AppearanceSettings({ settings, setSettings, setLayout, switchLanguage, cardSize }: Props) {
   return (
     <>
       <div className="field-group">
@@ -64,12 +66,8 @@ export default function AppearanceSettings({ settings, setSettings, setLayout, s
         </div>
       </div>
       <div className="field-group">
-        <label>{t('Card zoom')}</label>
-        <div className="yesno">
-          {(['sm','md','lg','xl'] as const).map((z) => (
-            <button key={z} type="button" className={(settings.cardZoom ?? 'md') === z ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, cardZoom: z }))}>{z === 'sm' ? t('Small') : z === 'md' ? t('Medium') : z === 'lg' ? t('Large') : t('Extra large')}</button>
-          ))}
-        </div>
+        <label>{t('Card size')}</label>
+        <CardSizeSlider {...cardSize} />
         <p className="hint">{t('Controls how big the covers show in Grid layout. Smaller fits more per row; larger makes each cover more prominent.')}</p>
       </div>
       <div className="field-group">

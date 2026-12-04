@@ -4,6 +4,7 @@
 // Same look as the plugin library controls (styles/controls.css).
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import CardSizeSlider, { type CardSizeControl } from './CardSizeSlider'
 import { t } from '../i18n'
 import { DownloadIcon, MoreIcon, SettingsIcon, TrashIcon } from '../icons'
 
@@ -27,6 +28,8 @@ interface Props<S extends string, G extends string, L extends string> {
   layout: L
   layoutOptions: Choice<L>[]
   onLayout: (v: L) => void
+  /** Shown under the layouts while the grid is on. */
+  cardSize?: CardSizeControl
   smartLists: { id: string; name: string }[]
   activeSmartListId: string | null
   onSmartList: (id: string | null) => void
@@ -96,6 +99,12 @@ export default function LibraryControls<S extends string, G extends string, L ex
                 </button>
               ))}
             </div>
+            {p.cardSize && (
+              <>
+                <div className="pop-label">{t('Card size')}</div>
+                <CardSizeSlider {...p.cardSize} />
+              </>
+            )}
             <div className="pop-label">{t('Smart list')}</div>
             <div className="pop-list">
               <button type="button" className={!p.activeSmartListId ? 'on' : ''} onClick={() => p.onSmartList(null)}>{t('All items')}</button>

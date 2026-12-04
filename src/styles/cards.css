@@ -2,15 +2,34 @@
 
 .list.grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 22px;
+  /* Card size slider: --card-min / --card-gap are set on .app (app/cardSize). */
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 150px), 1fr));
+  gap: var(--card-gap, 22px);
 }
-/* Per-user card zoom on the grid layout. The min-column width scales up
-   for bigger covers or down for a denser view. Applied via data-card-zoom
-   on .app so both sidebar and top-nav layouts pick it up. */
-.app[data-card-zoom="sm"] .list.grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; }
-.app[data-card-zoom="lg"] .list.grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 26px; }
-.app[data-card-zoom="xl"] .list.grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+
+/* Card size slider (Appearance, and the library's view options). */
+.card-size-slider { display: flex; align-items: center; gap: 10px; max-width: 360px; }
+.pop .card-size-slider { padding: 4px 8px 8px; }
+.card-size-icon { display: inline-flex; color: var(--text-dim); }
+.card-size-slider input[type="range"] {
+  flex: 1;
+  height: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 50%), var(--surface-3, var(--border)) var(--fill, 50%));
+  cursor: pointer;
+}
+.card-size-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.card-size-slider input[type="range"]:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
 
 .empty { color: var(--text-faint); font-size: 14px; padding: 24px 0; }
 
