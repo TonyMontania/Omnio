@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { fullSize, galleryTitles, hasGallery, isArtSection, readMadGallery, readWikiGallery } from './gallery'
+import { fullSize, galleryTitles, hasGallery, isArtSection, madSkinBases, readMadGallery, readSpineInfo, readWikiGallery, restingAnimation, touchAnimation } from './gallery'
 
 const FANDOM = 'https://static.wikia.nocookie.net/x/images/a/ab'
 
@@ -85,15 +85,64 @@ describe('wiki galleries', () => {
 })
 
 describe('Make Drama gallery', () => {
-  it('collects one character\'s portrait, outfits, cut-in and items', () => {
-    const groups = {
-      char: ['Icon_CH0001', 'Icon_CH0010', 'Icon_Boss_Manageress'],
-      skin: ['Thumbnail_AF_CH0003', 'Thumbnail_DS_CH0003', 'Thumbnail_AF_CH0031'],
-      cutin: ['Cut_CH0003', 'CUT_NP0104'],
-      item: ['Icon_Character_Piece_CH0003'],
-    }
-    const sections = readMadGallery(groups, 'CH0003')
-    expect(sections.map((s) => [s.title, s.items.length])).toEqual([['Outfits', 2], ['Cut-in', 1], ['Items', 1]])
-    expect(sections[0].items[0]).toEqual({ url: 'https://mad.altterisk.cc/icons/skin/Thumbnail_AF_CH0003.webp' })
+  const cdn = {
+    base: 'https://cdn.jsdelivr.net/gh', owner: 'anyabot',
+    families: { skins: {
+      dir: 'skins',
+      buckets: { 1: { repo: 'MAD-assets-1', ref: 'master' }, 3: { repo: 'MAD-assets-3', ref: 'v2', owner: 'Altterisk-Sites' } },
+      units: { af_ch0003__google: '1', af_ch0003__onestore: '1', st_ch0003: '3' },
+    } },
+  }
+  const skins = [
+    { key: 'af_ch0003', kind: 'affection', character: 'CH0003', stores: ['google', 'onestore'], hasBg: true },
+    { key: 'st_ch0003', kind: 'standing', character: 'CH0003', stores: ['onestore'] },
+    { key: 'st_ch0009', kind: 'standing', character: 'CH0009', stores: ['onestore'] },
+    { key: 'dm_ch0003', kind: 'drama', character: 'CH0003', stores: ['google'] },
+  ]
+  const groups = {
+    char: ['Icon_CH0001', 'Icon_CH0003', 'Icon_Boss_Manageress'],
+    skin: ['Thumbnail_AF_CH0003', 'Thumbnail_AF_CH0031'],
+    cutin: ['Cut_CH0003', 'CUT_NP0104'],
+    item: ['Icon_Character_Piece_CH0003'],
+  }
+
+  it('finds each store\'s copy of a skin, or the one both share', () => {
+    expect(madSkinBases(cdn, 'af_ch0003', ['google', 'onestore'])).toEqual([
+      { store: 'google', base: 'https://cdn.jsdelivr.net/gh/anyabot/MAD-assets-1@master/skins/af_ch0003__google' },
+      { store: 'onestore', base: 'https://cdn.jsdelivr.net/gh/anyabot/MAD-assets-1@master/skins/af_ch0003__onestore' },
+    ])
+    expect(madSkinBases(cdn, 'st_ch0003', ['onestore'])).toEqual([
+      { store: 'onestore', base: 'https://cdn.jsdelivr.net/gh/Altterisk-Sites/MAD-assets-3@v2/skins/st_ch0003' },
+    ])
+    expect(madSkinBases(cdn, 'dm_ch0003', ['google'])).toEqual([])
+  })
+
+  it('lists one character\'s skins by kind, then portrait, cut-in and items', () => {
+    const sections = readMadGallery(groups, 'CH0003', skins, cdn)
+    expect(sections.map((s) => [s.title, s.items.length])).toEqual([['Standing', 1], ['Affection', 1], ['Portrait', 1], ['Cut-in', 1], ['Items', 1]])
+    // Without its own thumbnail, a skin shows the portrait.
+    expect(sections[0].items[0].url).toBe('https://mad.altterisk.cc/icons/char/Icon_CH0003.webp')
+    expect(sections[1].items[0]).toMatchObject({
+      url: 'https://mad.altterisk.cc/icons/skin/Thumbnail_AF_CH0003.webp',
+      spine: { key: 'af_ch0003', background: true },
+    })
+    expect(sections[1].items[0].spine?.versions.map((v) => v.store)).toEqual(['google', 'onestore'])
+  })
+
+  it('reads a model folder\'s files and animations', () => {
+    const base = 'https://cdn/skins/af_ch0003__google'
+    const info = readSpineInfo({ skel: 'AF_CH0003.skel', atlas: 'AF_CH0003.atlas', animations: ['basic/enter', 'basic/idle', 'basic/touch', 'mouth/mouth_A', 'asmr/loop_01'] }, base, true)
+    expect(info).toEqual({
+      skel: `${base}/AF_CH0003.skel`, atlas: `${base}/AF_CH0003.atlas`,
+      animations: ['basic/enter', 'basic/idle', 'basic/touch', 'asmr/loop_01'],
+      background: `${base}/AF_CH0003_bg.png`,
+    })
+    expect(restingAnimation(info.animations)).toBe('basic/idle')
+    expect(touchAnimation(info.animations)).toBe('basic/touch')
+    expect(restingAnimation(['00_idle', '00_run'])).toBe('00_idle')
+    // Standing skins: the normal idle, not the bored one; "active" is the touch.
+    const standing = ['00_active', '00_idle_boring', '00_idle_normal', '01_happy']
+    expect(restingAnimation(standing)).toBe('00_idle_normal')
+    expect(touchAnimation(standing)).toBe('00_active')
   })
 })

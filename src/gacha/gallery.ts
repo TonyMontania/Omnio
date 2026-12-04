@@ -2,9 +2,10 @@
 // art, outfits and skins, elite and promotion art, character sheets,
 // animated sprites and wallpapers, promotional and holiday art), grouped
 // as the wiki groups them. Battle animations, videos, screenshots and
-// the like are left out: it's the art. Wikis are read from their gallery page as the wiki shows it, so
-// pictures that templates add are there too; Make Drama's come from its
-// fan database. Galleries are big, so they're loaded when the tab opens
+// the like are left out: it's the art. Wikis are read from their gallery
+// page as the wiki shows it, so pictures that templates add are there
+// too. Make Drama's come from its fan database, with each skin's animated
+// model to play. Galleries are big, so they're loaded when the tab opens
 // and kept for the session, not saved with the entry.
 
 import type { GachaGame, GachaUnitKind } from '../types/gacha'
@@ -19,7 +20,12 @@ export interface GalleryItem {
   thumb?: string
   caption?: string
   video?: boolean
+  /** An animated model (Spine) to play instead of the picture. */
+  spine?: { key: string; versions: SpineVersion[]; background: boolean }
 }
+
+/** One store's copy of an animated model: the folder its files are in. */
+export interface SpineVersion { store: string; base: string }
 
 export interface GallerySection { title: string; items: GalleryItem[] }
 
@@ -27,8 +33,44 @@ export interface Gallery {
   sections: GallerySection[]
   /** Where it comes from, to see it there. */
   page: string
-  /** Where the character's animations can be played, when the source has a viewer. */
-  viewer?: string
+}
+
+/** What a skin's model folder says about it: its files and animations ("spine.json"). */
+export interface SpineInfo { skel: string; atlas: string; animations: string[]; background?: string }
+
+/** A model folder's description, its files resolved against the folder. */
+export function readSpineInfo(data: Json, base: string, background: boolean): SpineInfo {
+  const at = (f: string) => `${base}/${f}`
+  const skel = str(data.skel)
+  const anims = (Array.isArray(data.animations) ? data.animations : []).map(str).filter(Boolean)
+  return {
+    skel: at(skel),
+    atlas: at(str(data.atlas)),
+    // Mouth shapes only move the lips for voice lines.
+    animations: anims.filter((a) => !/^mouth\//.test(a)),
+    background: background && skel ? at(skel.replace(/\.skel$/i, '_bg.png')) : undefined,
+  }
+}
+
+/**
+ * The animation a skin rests on: its plain idle ("basic/idle",
+ * "00_idle_normal"), any idle, or the first.
+ */
+export function restingAnimation(list: string[]): string | undefined {
+  return list.find((a) => a === 'basic/idle')
+    ?? list.find((a) => /(^|\/)(\d+_)?idle(_normal)?$/i.test(a))
+    ?? list.find((a) => /idle/i.test(a))
+    ?? list[0]
+}
+
+/** Its reaction to being touched ("basic/touch", standing skins' "00_active"), when it has one. */
+export const touchAnimation = (list: string[]) =>
+  list.find((a) => a === 'basic/touch') ?? list.find((a) => /(^|\/)touch$/i.test(a)) ?? list.find((a) => /(^|\/)(\d+_)?active$/i.test(a))
+
+export async function loadSpineInfo(version: SpineVersion, background: boolean): Promise<SpineInfo> {
+  const r = await fetch(`${version.base}/spine.json`)
+  if (!r.ok) throw new Error(`The model isn't there (${r.status})`)
+  return readSpineInfo(obj(await r.json()), version.base, background)
 }
 
 type Json = Record<string, unknown>
@@ -162,21 +204,70 @@ async function wikiGallery(host: string, titles: string[]): Promise<Gallery> {
   throw new Error(lastError || 'No gallery on the wiki')
 }
 
-/** Make Drama's art for one character: portrait, outfits, cut-in and memory piece. */
-export function readMadGallery(groups: Record<string, string[]>, code: string): GallerySection[] {
+/** Make Drama's skin kinds, in the order the game shows them. */
+const MAD_KINDS: [string, string][] = [['standing', 'Standing'], ['drama', 'Drama'], ['affection', 'Affection'], ['desire', 'Desire'], ['pleasure', 'Pleasure']]
+/** The game's stores: Google Play's files are censored, ONE store's aren't. */
+export const MAD_STORES: Record<string, string> = { google: 'Google Play', onestore: 'ONE store' }
+
+/**
+ * Where each skin's animated model lives: the fan database keeps them in
+ * GitHub repositories served by a CDN, one folder a skin and store
+ * ("af_ch0003__google"), or one for both when they're the same.
+ */
+export function madSkinBases(cdn: Json, key: string, stores: string[]): SpineVersion[] {
+  const family = obj(obj(cdn.families).skins)
+  const units = obj(family.units)
+  const buckets = obj(family.buckets)
+  const out: SpineVersion[] = []
+  for (const store of stores) {
+    const unit = units[`${key}__${store}`] != null ? `${key}__${store}` : units[key] != null ? key : ''
+    const bucket = obj(buckets[str(units[unit])])
+    if (!unit || !str(bucket.repo)) continue
+    const owner = str(bucket.owner) || str(cdn.owner)
+    const base = (str(cdn.base) || 'https://cdn.jsdelivr.net/gh').replace(/\/$/, '')
+    out.push({ store, base: `${base}/${owner}/${str(bucket.repo)}@${str(bucket.ref) || 'master'}/${str(family.dir) || 'skins'}/${unit}` })
+  }
+  return out
+}
+
+/**
+ * Make Drama's art for one character: each skin (it animates when opened),
+ * by kind and with both stores' versions, then portrait, cut-in and
+ * memory piece.
+ */
+export function readMadGallery(groups: Record<string, string[]>, code: string, skins: Json[] = [], cdn: Json = {}): GallerySection[] {
   const mine = (group: string) => (groups[group] ?? []).filter((n) => n.split('_').includes(code) || n.toUpperCase().endsWith(`_${code}`))
   // The files are named by internal codes (AF, DS…), nothing to caption them with.
   const pics = (group: string, names: string[]) => names.map((n) => ({ url: madImage(group, n)! }))
+  const thumbs = new Set(groups.skin ?? [])
+  const portrait = madImage('char', mine('char')[0])
+  const kinds = MAD_KINDS.map(([kind, title]) => ({
+    title,
+    items: skins.filter((s) => str(s.character) === code && str(s.kind) === kind).flatMap((s): GalleryItem[] => {
+      const key = str(s.key)
+      const upper = key.toUpperCase()
+      const versions = madSkinBases(cdn, key, (Array.isArray(s.stores) ? s.stores : []).map(str))
+      if (!versions.length) return []
+      const thumb = [`Thumbnail_${upper}`, `Thumbnail_Icon_${upper}`].find((n) => thumbs.has(n))
+      return [{ url: thumb ? madImage('skin', thumb)! : portrait ?? '', spine: { key, versions, background: s.hasBg === true } }]
+    }),
+  }))
   return [
+    ...kinds,
     { title: 'Portrait', items: pics('char', mine('char')) },
-    { title: 'Outfits', items: pics('skin', mine('skin')) },
     { title: 'Cut-in', items: pics('cutin', mine('cutin')) },
     { title: 'Items', items: pics('item', mine('item')) },
   ].filter((s) => s.items.length > 0)
 }
 
 async function madGallery(name: string, code?: string): Promise<Gallery> {
-  const [icons, data] = await Promise.all([fetchJson(`https://${MAD_SOURCE}/data/icons.json`), code ? Promise.resolve(null) : madTables()])
+  const [icons, data, skinList, cdn] = await Promise.all([
+    fetchJson(`https://${MAD_SOURCE}/data/icons.json`),
+    code ? Promise.resolve(null) : madTables(),
+    // Without the models the pictures still show.
+    fetchJson(`https://${MAD_SOURCE}/data/skin_list.json`).catch(() => ({} as Json)),
+    fetchJson(`https://${MAD_SOURCE}/data/cdn.json`).catch(() => ({} as Json)),
+  ])
   let id = code
   if (!id && data) {
     const key = name.trim().toLowerCase()
@@ -184,9 +275,10 @@ async function madGallery(name: string, code?: string): Promise<Gallery> {
     id = str(c?.code)
   }
   if (!id) throw new Error(`No character called "${name}"`)
-  const sections = readMadGallery(obj(icons.groups) as Record<string, string[]>, id)
+  const skins = (Array.isArray(skinList.skins) ? skinList.skins : []).map(obj)
+  const sections = readMadGallery(obj(icons.groups) as Record<string, string[]>, id, skins, cdn)
   if (!sections.length) throw new Error('No pictures of this character yet')
-  return { sections, page: `https://${MAD_SOURCE}/characters/`, viewer: `https://${MAD_SOURCE}/viewer/` }
+  return { sections, page: `https://${MAD_SOURCE}/characters/` }
 }
 
 export function hasGallery(game: Pick<GachaGame, 'preset'>, kind: GachaUnitKind): boolean {

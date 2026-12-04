@@ -1,12 +1,13 @@
-// The Gallery tab of a character's page: its wiki's pictures and clips in
-// the wiki's own sections, each folding open, a grid of thumbnails that
-// open full size (clips play there), and links to the gallery's page and,
-// where the source has one, to its animation viewer.
+// The Gallery tab of a character's page: its art in the source's own
+// sections, each folding open, a grid of thumbnails that open full size
+// (animated ones play there; Make Drama's skins play their animated
+// model), and a link to the gallery's page.
 
 import { useEffect, useState } from 'react'
 import type { GachaGame } from '../types/gacha'
-import { loadGallery, type Gallery } from './gallery'
+import { loadGallery, type Gallery, type GalleryItem } from './gallery'
 import ImageLightbox from '../components/ImageLightbox'
+import GachaSpineViewer from './GachaSpineViewer'
 import { plural, t } from '../i18n'
 
 interface Props {
@@ -24,6 +25,7 @@ export default function GachaGallery({ game, name, id }: Props) {
   const [attempt, setAttempt] = useState(0)
   const [open, setOpen] = useState<Set<number>>(new Set(Array.from({ length: OPEN_FIRST }, (_, i) => i)))
   const [viewing, setViewing] = useState<{ section: number; index: number } | null>(null)
+  const [model, setModel] = useState<{ item: GalleryItem; title: string } | null>(null)
 
   useEffect(() => {
     let live = true
@@ -55,7 +57,6 @@ export default function GachaGallery({ game, name, id }: Props) {
       <p className="gacha-gallery-head hint">
         <span>{plural(total, '{n} picture or clip', '{n} pictures and clips')}</span>
         <a href={gallery.page} target="_blank" rel="noopener noreferrer">{t('See it on {site} ↗', { site: host(gallery.page) })}</a>
-        {gallery.viewer && <a href={gallery.viewer} target="_blank" rel="noopener noreferrer">{t('Animated models on {site} ↗', { site: host(gallery.viewer) })}</a>}
       </p>
       {gallery.sections.map((s, i) => (
         <section key={`${s.title}-${i}`} className={open.has(i) ? 'gacha-gallery-section open' : 'gacha-gallery-section'}>
@@ -65,12 +66,13 @@ export default function GachaGallery({ game, name, id }: Props) {
           {open.has(i) && (
             <ul className="gacha-gallery-grid">
               {s.items.map((item, j) => (
-                <li key={item.url}>
-                  <button type="button" className="gacha-gallery-item" onClick={() => setViewing({ section: i, index: j })} title={item.caption}>
+                <li key={`${item.spine?.key ?? item.url}-${j}`}>
+                  <button type="button" className="gacha-gallery-item" onClick={() => (item.spine ? setModel({ item, title: t(s.title) }) : setViewing({ section: i, index: j }))} title={item.caption}>
                     {item.video && !item.thumb
                       ? <video src={item.url} muted preload="metadata" playsInline />
                       : <img src={item.thumb ?? item.url} alt={item.caption ?? ''} loading="lazy" referrerPolicy="no-referrer" />}
                     {item.video && <span className="gacha-gallery-clip">{t('Clip')}</span>}
+                    {item.spine && <span className="gacha-gallery-clip">{item.spine.versions.length > 1 ? t('Animated · {n} versions', { n: item.spine.versions.length }) : t('Animated')}</span>}
                     {item.caption && <span className="gacha-gallery-caption">{item.caption}</span>}
                   </button>
                 </li>
@@ -79,6 +81,7 @@ export default function GachaGallery({ game, name, id }: Props) {
           )}
         </section>
       ))}
+      {model?.item.spine && <GachaSpineViewer spine={model.item.spine} title={model.title} onClose={() => setModel(null)} />}
       {shown && viewing && (
         <ImageLightbox
           images={shown.items.map((x) => ({ src: x.url, caption: x.caption, label: t(shown.title), video: x.video }))}

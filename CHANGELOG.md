@@ -26,7 +26,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
   - Mark the characters and weapons you want, even before you have them. Their banners come first among the planner's dates and stand out on the calendar.
   - Ascension materials on character and weapon pages, added up across every level, and the character's birthday.
   - Character pages list the banners on the calendar that featured them, with the last one and the next one.
-  - A Gallery tab on character pages with the character's art from the game's wiki, in the wiki's own sections: splash art, outfits and skins, elite and promotion art, character sheets, animated sprites and idle animations, promotional and holiday art. Pictures open full size and animated ones play there. Make Drama's partners show their portrait, outfits and cut-in, with a link to the fan site's viewer for their animated models.
+  - A Gallery tab on character pages with the character's art from the game's wiki, in the wiki's own sections: splash art, outfits and skins, elite and promotion art, character sheets, animated sprites and idle animations, promotional and holiday art. Pictures open full size and animated ones play there. Make Drama's partners show every skin by kind, and each one plays its animated model: it idles, reacts when touched and can play any of its animations, in the Google Play or the ONE store version.
   - Birthdays of your roster's characters on the calendar, and on Home with the Gacha birthdays widget.
   - Weapon pages too: light cones, W-Engines and weapons with their type, passive, what each refinement level gives and their story.
   - The art and icons of these pages are saved with your library, so they show offline.
