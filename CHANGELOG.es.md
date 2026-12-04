@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Página de inicio a elección.** Además del Inicio, la última biblioteca o la primera, Omnio puede abrir en una biblioteca concreta o en el Calendario, Estadísticas, Playlists, Arcade o Gacha.
 - **Orden y vista por biblioteca.** En los ajustes de Comportamiento, cada biblioteca puede abrir con su propio orden y vista (Juegos en Kanban por tiempo jugado, Música como lista…).
 - **Desenfocar portadas de contenido adulto.** Un ajuste en Comportamiento mantiene desenfocadas en toda la app las portadas y banners de los títulos marcados como 18+, Solo adultos o NC-17 hasta que pasas el mouse por encima.
 - **Ocultar spoilers.** Un ajuste en Comportamiento difumina los títulos de los episodios de anime y series y de los capítulos de manga a los que todavía no llegaste; haz clic en uno para mostrarlo.

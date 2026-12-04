@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Start page of your choice.** Besides Home, the last library or the first one, Omnio can open on a specific library or on the Calendar, Stats, Playlists, Arcade or Gacha.
 - **Sort and view per library.** Behavior settings let each library open with its own sort and view (Games in Kanban by time played, Music as a list…).
 - **Blur adult covers.** A setting in Behavior keeps the covers and banners of titles marked 18+, rated Adults Only or NC-17 blurred everywhere until you hover them.
 - **Hide spoilers.** A setting in Behavior blurs the titles of anime and series episodes and manga chapters you haven't reached yet; click one to show it.

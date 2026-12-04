@@ -155,7 +155,7 @@ import {
   GROUP_OPTIONS, FOLDER_SORTS, ARTIST_SORTS, FOLDER_LAYOUTS,
 } from './app/library'
 import {
-  type ItemTemplate, 
+  type ItemTemplate, STARTUP_VIEWS, type StartupView,
 } from './app/settings'
 import CardFieldsSettings from './settings/CardFieldsSettings'
 import LibraryFieldsSettings from './settings/LibraryFieldsSettings'
@@ -219,6 +219,15 @@ function App() {
         setLayout(layoutForLibrary(merged, merged.lastCategory, merged.defaultLayout))
       }
       if (merged.startupCategory === 'home') setSpecialView('home')
+      const target = merged.startupTarget
+      if (merged.startupCategory === 'library' && target && isCategoryId(target)) {
+        setActiveCategory(target)
+        setSortBy(sortForLibrary(merged, target))
+        setLayout(layoutForLibrary(merged, target, merged.defaultLayout))
+      }
+      if (merged.startupCategory === 'view' && (STARTUP_VIEWS as readonly string[]).includes(target ?? '')) {
+        setSpecialView(target as StartupView)
+      }
     },
     onAssetsRenamed: (swap) => {
       setCover((v) => swap(v))

@@ -43,7 +43,10 @@ export const ACCENT_OPTIONS: { value: AccentName; label: string; swatch: string 
 ]
 
 export type DensityName = 'comfortable' | 'compact'
-export type StartupCategoryMode = 'last' | 'first' | 'home'
+export type StartupCategoryMode = 'last' | 'first' | 'home' | 'library' | 'view'
+/** Views the app can open on startup besides a library. */
+export const STARTUP_VIEWS = ['calendar', 'stats', 'playlists', 'arcade', 'gacha'] as const
+export type StartupView = typeof STARTUP_VIEWS[number]
 export type MotionMode = 'auto' | 'reduced'
 
 export interface Settings {
@@ -55,6 +58,8 @@ export interface Settings {
   density: DensityName
   motion: MotionMode
   startupCategory: StartupCategoryMode
+  /** The library ('library') or view ('view') to open on startup. */
+  startupTarget?: string
   lastCategory?: string
   welcomeShown?: boolean
   enabledCategories?: string[]

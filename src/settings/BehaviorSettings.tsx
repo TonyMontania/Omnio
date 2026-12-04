@@ -1,10 +1,12 @@
 import type { Dispatch, SetStateAction } from 'react'
-import { type Settings } from '../app/settings'
+import { STARTUP_VIEWS, type Settings, type StartupCategoryMode, type StartupView } from '../app/settings'
 import { CATEGORIES } from '../categories'
 import { t } from '../i18n'
 import { CategoryIcon } from '../icons'
 import { sortOptionsFor, type Layout, type SortBy } from '../app/library'
 import type { LibraryDefaults } from '../app/libraryDefaults'
+
+const VIEW_LABELS: Record<StartupView, string> = { calendar: 'Calendar', stats: 'Stats', playlists: 'Playlists', arcade: 'Arcade', gacha: 'Gacha' }
 
 const LAYOUTS: { value: Layout; label: string }[] = [
   { value: 'grid', label: 'Grid' }, { value: 'list', label: 'List' }, { value: 'compact', label: 'Compact' },
@@ -114,11 +116,24 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
       </div>
       <div className="field-group">
         <label>{t('On startup, open')}</label>
-        <div className="yesno">
-          <button type="button" className={settings.startupCategory === 'home' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, startupCategory: 'home' }))}>{t('Home dashboard')}</button>
-          <button type="button" className={settings.startupCategory === 'last' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, startupCategory: 'last' }))}>{t('Last used category')}</button>
-          <button type="button" className={settings.startupCategory === 'first' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, startupCategory: 'first' }))}>{t('First category')}</button>
-        </div>
+        <select
+          value={settings.startupCategory === 'library' || settings.startupCategory === 'view' ? `${settings.startupCategory}:${settings.startupTarget ?? ''}` : settings.startupCategory}
+          onChange={(e) => {
+            const [mode, target] = e.target.value.split(':') as [StartupCategoryMode, string | undefined]
+            setSettings((s) => ({ ...s, startupCategory: mode, startupTarget: target }))
+          }}
+        >
+          <option value="home">{t('Home dashboard')}</option>
+          <option value="last">{t('Last used category')}</option>
+          <option value="first">{t('First category')}</option>
+          <optgroup label={t('A library')}>
+            {CATEGORIES.map((c) => <option key={c.id} value={`library:${c.id}`}>{c.label}</option>)}
+          </optgroup>
+          <optgroup label={t('A view')}>
+            {STARTUP_VIEWS.filter((v) => (v !== 'arcade' || settings.arcadeEnabled !== false) && (v !== 'gacha' || settings.gachaEnabled !== false))
+              .map((v) => <option key={v} value={`view:${v}`}>{t(VIEW_LABELS[v])}</option>)}
+          </optgroup>
+        </select>
       </div>
       <div className="field-group">
         <label>{t('Item templates')}</label>
