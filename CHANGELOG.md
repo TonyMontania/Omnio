@@ -8,7 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
-- **Import a MyAnimeList or AniList list by username.** Type a public profile's name and both its anime and manga lists come in, with status, score, progress, rewatches, notes and covers (and dates from AniList). Manga from Korea and China land in Manhwa and Manhua.
+- **Import a MyAnimeList or AniList list by username.** Type a public profile's name and both its anime and manga lists come in, with status, score, progress, notes and covers (and dates from AniList). Manga from Korea and China land in Manhwa and Manhua.
 - **Omnio on Android.** The phone app has a bottom bar, a Libraries tab, a Home made of swipeable rows, full-screen editors with thumb-sized fields, settings as their own screens and bottom sheets for menus and dialogs. Android's back gesture closes what's on top before leaving. The app updates itself from each release.
 - **Sync between your PC and your phone over Wi-Fi.** Settings → Sync on the PC lets the phone find it on your network, checks a 6-digit code and merges both libraries record by record: the latest edit wins and a deletion wins over older edits. Images either side is missing are copied over. A fresh phone can bring the whole library over from the welcome screen.
 - **Gacha.** A new extra for gacha games, with presets for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights, Arknights: Endfield, Goddess of Victory: NIKKE and Make Drama: MAD:
