@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { GachaGame } from '../types/gacha'
-import { accountLabel, clashes, groupGames, uidProblem } from './accounts'
+import { accountIds, accountLabel, clashes, friendProblem, groupGames, idIsNumber, uidProblem } from './accounts'
 import { tellApart } from './catalog'
 import { bannerNeed } from './planner'
 import { pityOf } from './pity'
-import { PRESET_REV, newGachaGame, presetUpdate } from './presets'
+import { PRESET_REV, newGachaGame, presetOf, presetUpdate } from './presets'
 import { kindsOf, rarityLabel, raritiesOf } from './roster'
 
 const at = (g: GachaGame, createdAt: number, extra: Partial<GachaGame> = {}) => ({ ...g, createdAt, ...extra })
@@ -28,6 +28,27 @@ describe('accounts', () => {
     expect(uidProblem({ preset: 'genshin' }, '81234a678')).toMatch(/digits/)
     expect(uidProblem({ preset: 'hsr' }, '81234567')).toMatch(/9 digits/)
     expect(uidProblem({ preset: undefined }, 'anything')).toBeNull()
+  })
+
+  it('reads the server from the first digits of a ZZZ UID', () => {
+    const serverOf = presetOf({ preset: 'zzz' })!.uid.serverOf!
+    expect(['1012345678', '1312345678', '1512345678', '1712345678', '12345678'].map(serverOf)).toEqual(['america', 'asia', 'europe', 'tw', 'cn'])
+    expect(serverOf('123456789')).toBeUndefined()
+  })
+
+  it('takes ids that aren\'t only digits where the game writes them so', () => {
+    expect(idIsNumber({ preset: 'makedrama' })).toBe(false)
+    expect(uidProblem({ preset: 'makedrama' }, 'AB12CD34')).toBeNull()
+    expect(uidProblem({ preset: 'makedrama' }, 'a b')).toMatch(/look like/)
+  })
+
+  it('checks friend codes only in games that have them apart from the id', () => {
+    expect(friendProblem({ preset: 'arknights' }, 'Doctor#1234')).toBeNull()
+    expect(friendProblem({ preset: 'arknights' }, '#1234')).toMatch(/Friend ID/)
+    expect(friendProblem({ preset: 'arknights' }, 'Doctor')).toMatch(/Friend ID/)
+    expect(presetOf({ preset: 'genshin' })!.friend).toBeUndefined()
+    const ak = newGachaGame('arknights', '', { uid: '12345678', friendCode: 'Doctor#1234' })
+    expect(accountIds(ak)).toBe('UID 12345678 · Friend ID Doctor#1234')
   })
 
   it('reads the server from a Genshin UID', () => {

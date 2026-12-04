@@ -20,6 +20,7 @@ import { hasUnitInfo, loadUnitInfo } from './unitInfo'
 import type { GachaUnitInfo } from '../types/gacha'
 import { hasRemoteImages, saveInfoImages } from './offlineIcons'
 import { applyProfile, fetchProfile, hasProfile, PROFILE_SOURCE } from './profile'
+import { idLabel } from './accounts'
 import { SyncIcon } from '../icons'
 
 // Pages whose web images were already sent to be saved this session.
@@ -144,7 +145,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   // Levels and duplicates from the account's profile (its in-game showcase).
   const [profiling, setProfiling] = useState(false)
   const loadProfile = async () => {
-    if (!game.uid) { setLookupNote(t('Add this account\'s UID first, with the pencil next to the account.')); return }
+    if (!game.uid) { setLookupNote(t('Add this account\'s {id} first, with the pencil next to the account.', { id: idLabel(game) })); return }
     setProfiling(true)
     setLookupNote('')
     try {

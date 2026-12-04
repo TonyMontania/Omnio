@@ -36,14 +36,25 @@ export interface GachaPreset {
   /** Letters the game shows instead of stars (Zenless Zone Zero's S, A, B). */
   ranks?: Record<number, string>
   servers: GachaServer[]
+  /** The account's id: what the game calls it and how it's written. */
   uid: {
+    /** Its name in the game, when it isn't "UID". */
+    label?: string
     /** Shown under the field. */
     hint: string
-    /** Digits it can have. */
-    digits: [number, number]
-    /** The server a UID belongs to, where its first digit says so. */
+    /** Digits it can have, when it's only digits. */
+    digits?: [number, number]
+    /** Its shape, when it isn't only digits. */
+    pattern?: RegExp
+    /** The server an id belongs to, where its first digits say so. */
     serverOf?: (uid: string) => string | undefined
   }
+  /**
+   * The code other players add you with, for games where it isn't the
+   * id itself (Arknights' "Name#1234"). Left out when friends are added
+   * by the id.
+   */
+  friend?: { label: string; hint: string; pattern: RegExp }
   /** Titles of the character page tabs. */
   tabs: { skills: string; talents?: string; story: string }
 }
@@ -52,6 +63,12 @@ export interface GachaPreset {
 const hoyoServer = (uid: string) => {
   if (!/^\d{9}$/.test(uid)) return undefined
   return ({ 6: 'america', 7: 'europe', 8: 'asia', 9: 'tw', 1: 'cn', 2: 'cn', 3: 'cn', 4: 'cn', 5: 'bilibili' } as Record<string, string>)[uid[0]]
+}
+// Zenless Zone Zero's 10-digit UIDs start with two digits for the server; China's have 8.
+const zzzServer = (uid: string) => {
+  if (/^\d{8}$/.test(uid)) return 'cn'
+  if (!/^\d{10}$/.test(uid)) return undefined
+  return ({ 10: 'america', 13: 'asia', 15: 'europe', 17: 'tw' } as Record<string, string>)[uid.slice(0, 2)]
 }
 const HOYO_SERVERS: GachaServer[] = [
   { id: 'america', name: 'America' }, { id: 'europe', name: 'Europe' }, { id: 'asia', name: 'Asia' },
@@ -82,7 +99,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     kinds: ['character', 'weapon'],
     rarities: { character: [5, 4], weapon: [5, 4, 3] },
     servers: [...HOYO_SERVERS, { id: 'bilibili', name: 'China (Bilibili)' }],
-    uid: { hint: '9 digits; the first one says the server.', digits: [9, 10], serverOf: hoyoServer },
+    uid: { hint: '9 or 10 digits, on the bottom right of the screen; friends add you with it.', digits: [9, 10], serverOf: hoyoServer },
     tabs: { skills: 'Talents', story: 'Story' },
     banners: [
       { ...five('Character event', 90, 74, true), sourceType: '301' },
@@ -98,7 +115,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     names: { weapon: { one: 'Light Cone', many: 'Light Cones' } },
     rarities: { character: [5, 4], weapon: [5, 4, 3] },
     servers: [...HOYO_SERVERS, { id: 'bilibili', name: 'China (Bilibili)' }],
-    uid: { hint: '9 digits; the first one says the server.', digits: [9, 9], serverOf: hoyoServer },
+    uid: { hint: '9 digits; the first one says the server. Friends add you with it.', digits: [9, 9], serverOf: hoyoServer },
     tabs: { skills: 'Traces', story: 'Story' },
     banners: [
       { ...five('Character event', 90, 74, true), sourceType: '11' },
@@ -114,7 +131,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     rarities: { character: [5, 4], weapon: [5, 4, 3], bangboo: [5, 4] },
     ranks: { 5: 'S', 4: 'A', 3: 'B' },
     servers: HOYO_SERVERS,
-    uid: { hint: 'Only digits.', digits: [8, 10] },
+    uid: { hint: '10 digits (8 in China), on your profile; the first two say the server. Friends add you with it.', digits: [8, 10], serverOf: zzzServer },
     tabs: { skills: 'Skills', story: 'Agent Intel' },
     banners: [
       { ...five('Exclusive channel', 90, 74, true), sourceType: '2' },
@@ -133,7 +150,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
       { id: 'america', name: 'America' }, { id: 'europe', name: 'Europe' }, { id: 'asia', name: 'Asia' },
       { id: 'sea', name: 'SEA' }, { id: 'hmt', name: 'HK, MO, TW' }, { id: 'cn', name: 'China' },
     ],
-    uid: { hint: '9 digits.', digits: [9, 9] },
+    uid: { hint: '9 digits; friends add you with it.', digits: [9, 9] },
     tabs: { skills: 'Forte', story: 'Story' },
     banners: [
       { ...five('Featured resonator', 80, 66, true), sourceType: '1' },
@@ -159,7 +176,8 @@ export const GACHA_PRESETS: GachaPreset[] = [
       { id: 'global', name: 'Global' }, { id: 'jp', name: 'Japan' }, { id: 'kr', name: 'Korea' },
       { id: 'tw', name: 'Taiwan' }, { id: 'cn', name: 'China' }, { id: 'bilibili', name: 'China (Bilibili)' },
     ],
-    uid: { hint: 'Only digits.', digits: [6, 12] },
+    uid: { hint: 'The number under your name in the lobby.', digits: [6, 12] },
+    friend: { label: 'Friend ID', hint: 'Your nickname, # and its number, as Doctor#1234: friends search you with it.', pattern: /^[^#\s][^#]*#\d{1,8}$/ },
     tabs: { skills: 'Skills', talents: 'Talents', story: 'Archive' },
     banners: [
       six('Standard headhunting', 99, 51, { focus: 150 }),
@@ -183,7 +201,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     names: { character: { one: 'Operator', many: 'Operators' } },
     rarities: { character: [6, 5, 4], weapon: [6, 5, 4, 3] },
     servers: [{ id: 'asia', name: 'Asia' }, { id: 'ameu', name: 'Americas / Europe' }, { id: 'cn', name: 'China' }],
-    uid: { hint: 'Only digits.', digits: [6, 12] },
+    uid: { hint: '10 digits, on your profile; friends add you with it.', digits: [8, 12] },
     tabs: { skills: 'Skills', talents: 'Talents', story: 'Profile' },
     banners: [
       six('Chartered headhunting', 80, 65, { spark: 120 }),
@@ -209,7 +227,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
       { id: 'global', name: 'Global' }, { id: 'na', name: 'North America' }, { id: 'jp', name: 'Japan' },
       { id: 'kr', name: 'Korea' }, { id: 'sea', name: 'SEA' }, { id: 'hmt', name: 'HK, MO, TW' },
     ],
-    uid: { hint: 'Only digits.', digits: [6, 12] },
+    uid: { hint: 'On your profile, under your nickname.', digits: [6, 20] },
     tabs: { skills: 'Skills', story: 'Story' },
     banners: [
       mileage('Pick Up recruit', 200, { minorPity: 10 }),
@@ -228,7 +246,7 @@ export const GACHA_PRESETS: GachaPreset[] = [
     names: { character: { one: 'Partner', many: 'Partners' } },
     rarities: { character: [3, 2, 1] },
     servers: [{ id: 'global', name: 'Global' }],
-    uid: { hint: 'Only digits.', digits: [4, 16] },
+    uid: { hint: 'On your profile.', pattern: /^[A-Za-z0-9-]{4,24}$/ },
     tabs: { skills: 'Skills', story: 'Profile' },
     banners: [
       mileage('Rate-up summon', 200),
@@ -279,12 +297,13 @@ export function presetUpdate(game: GachaGame): Partial<GachaGame> | null {
 }
 
 /** A new game from a preset, or a blank one with a single banner. */
-export function newGachaGame(presetId: string | null, title: string, account: { server?: string; uid?: string } = {}): GachaGame {
+export function newGachaGame(presetId: string | null, title: string, account: { server?: string; uid?: string; friendCode?: string } = {}): GachaGame {
   const preset = GACHA_PRESETS.find((p) => p.id === presetId)
   const banners: BannerSpec[] = preset?.banners ?? [five('Main banner', 90, undefined, true)]
   return {
     ...(account.server ? { server: account.server } : {}),
     ...(account.uid ? { uid: account.uid } : {}),
+    ...(account.friendCode ? { friendCode: account.friendCode } : {}),
     id: crypto.randomUUID(),
     title: title.trim() || preset?.title || 'Gacha',
     preset: preset?.id,

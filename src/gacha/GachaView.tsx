@@ -23,7 +23,7 @@ import { fetchPortraits, wikiOf, withPortraits } from './wikiImages'
 import GachaImportModal from './GachaImportModal'
 import { HISTORY_SOURCES } from './historyImport'
 import { GACHA_PRESETS, newGachaGame, presetOf, presetUpdate } from './presets'
-import { accountLabel, groupGames, groupKey, uidProblem } from './accounts'
+import { accountIds, accountLabel, friendProblem, groupGames, groupKey, idIsNumber, idLabel, uidProblem } from './accounts'
 import GachaGamePicker from './GachaGamePicker'
 import GachaAccountModal, { type AccountFields } from './GachaAccountModal'
 import { pityOf } from './pity'
@@ -50,9 +50,10 @@ function NewGameModal({ taken, onCreate, onClose }: { taken: Set<string>; onCrea
   const [title, setTitle] = useState('')
   const [server, setServer] = useState('')
   const [uid, setUid] = useState('')
+  const [friendCode, setFriendCode] = useState('')
   const chosen = GACHA_PRESETS.find((p) => p.id === preset)
   const titleTaken = !preset && !!title.trim() && taken.has(groupKey({ title, preset: undefined }))
-  const problem = uidProblem({ preset: preset ?? undefined }, uid)
+  const problem = uidProblem({ preset: preset ?? undefined }, uid) ?? friendProblem({ preset: preset ?? undefined }, friendCode)
   const typeUid = (v: string) => { setUid(v); const sv = chosen?.uid.serverOf?.(v.trim()); if (sv) setServer(sv) }
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -66,7 +67,7 @@ function NewGameModal({ taken, onCreate, onClose }: { taken: Set<string>; onCrea
             {GACHA_PRESETS.map((p) => {
               const added = taken.has(p.id)
               return (
-                <button key={p.id} type="button" disabled={added} className={preset === p.id ? 'gacha-preset on' : 'gacha-preset'} style={{ ['--game' as string]: p.color }} onClick={() => { setPreset(p.id); setServer('') }}>
+                <button key={p.id} type="button" disabled={added} className={preset === p.id ? 'gacha-preset on' : 'gacha-preset'} style={{ ['--game' as string]: p.color }} onClick={() => { setPreset(p.id); setServer(''); setFriendCode('') }}>
                   <span className="gacha-dot" style={{ background: p.color }} />
                   <strong>{p.title}</strong>
                   <small>{added ? t('Already added; another server is another account of it.') : p.banners.map((b) => t(b.name)).join(' · ')}</small>
@@ -96,18 +97,24 @@ function NewGameModal({ taken, onCreate, onClose }: { taken: Set<string>; onCrea
                 </select>
               </label>
               <label className="field-group">
-                <span>{t('UID (optional)')}</span>
-                <input value={uid} onChange={(e) => typeUid(e.target.value)} inputMode="numeric" />
+                <span>{t('{id} (optional)', { id: idLabel({ preset: chosen.id }) })}</span>
+                <input value={uid} onChange={(e) => typeUid(e.target.value)} inputMode={idIsNumber({ preset: chosen.id }) ? 'numeric' : undefined} />
               </label>
+              {chosen.friend && (
+                <label className="field-group">
+                  <span>{t('{id} (optional)', { id: t(chosen.friend.label) })}</span>
+                  <input value={friendCode} onChange={(e) => setFriendCode(e.target.value)} />
+                </label>
+              )}
             </div>
           )}
-          {chosen && <p className="hint">{t(chosen.uid.hint)}</p>}
+          {chosen && <p className="hint">{t(chosen.uid.hint)}{chosen.friend && <> {t(chosen.friend.hint)}</>}</p>}
           {problem && <p className="gacha-import-error">{problem}</p>}
           <p className="hint">{t('Pity numbers come from each game\'s published rates and can be changed per banner.')}</p>
         </div>
         <div className="modal-footer">
           <button type="button" className="ghost-btn" onClick={onClose}>{t('Cancel')}</button>
-          <button type="button" className="primary-btn" disabled={(!preset && (!title.trim() || titleTaken)) || !!problem} onClick={() => { onCreate(newGachaGame(preset, title, { server: server || undefined, uid: uid.trim() || undefined })); onClose() }}>{t('Create')}</button>
+          <button type="button" className="primary-btn" disabled={(!preset && (!title.trim() || titleTaken)) || !!problem} onClick={() => { onCreate(newGachaGame(preset, title, { server: server || undefined, uid: uid.trim() || undefined, friendCode: (chosen?.friend && friendCode.trim()) || undefined })); onClose() }}>{t('Create')}</button>
         </div>
       </div>
     </div>
@@ -209,7 +216,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const accounts = group?.accounts ?? [game]
   const saveAccount = (fields: AccountFields) => {
     if (accountOpen === 'edit') {
-      onUpdate(game.id, { server: fields.server, uid: fields.uid, account: fields.account, ...(fields.server !== game.server ? { eventsFetchedAt: undefined } : {}) })
+      onUpdate(game.id, { server: fields.server, uid: fields.uid, friendCode: fields.friendCode, account: fields.account, ...(fields.server !== game.server ? { eventsFetchedAt: undefined } : {}) })
       return
     }
     // A new account: the game's look and wiki, its preset's banners, an empty log.
@@ -257,7 +264,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
             <GachaGamePicker groups={groups} current={group?.key ?? ''} title={game.title} onChoose={(g) => choose((g.accounts.find((a) => a.id === selectedId) ?? g.accounts[0]).id)} onNew={() => setNewOpen(true)} />
             <div className="gacha-accounts" role="tablist" aria-label={t('Accounts')}>
               {accounts.map((a) => (
-                <button key={a.id} type="button" role="tab" aria-selected={a.id === game.id} className={a.id === game.id ? 'pill active' : 'pill'} onClick={() => choose(a.id)}>
+                <button key={a.id} type="button" role="tab" aria-selected={a.id === game.id} className={a.id === game.id ? 'pill active' : 'pill'} title={accountIds(a) || undefined} onClick={() => choose(a.id)}>
                   {accountLabel(a)}
                 </button>
               ))}

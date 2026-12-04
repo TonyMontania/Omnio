@@ -125,6 +125,8 @@ export interface GachaGame {
   server?: string
   /** The account's id (UID), typed in or from an imported history. */
   uid?: string
+  /** The code friends add the account with, in games where it isn't the id. */
+  friendCode?: string
   /** A name for the account, to tell accounts apart. */
   account?: string
   /** The presets' revision the game's banners were last brought up to. */

@@ -1,15 +1,16 @@
 // Adds an account to a game, or edits the current one: its server, its
-// UID (each game writes it its own way; Genshin Impact and Star Rail's
-// first digit says the server, so it's picked from there) and an
-// optional name. Each account keeps its own pulls, roster and plan.
+// id (each game names and writes it its own way; where its first digits
+// say the server, it's picked from there), the friend code in games that
+// have one apart from the id, and an optional name. Each account keeps
+// its own pulls, roster and plan.
 
 import { useState } from 'react'
 import type { GachaGame } from '../types/gacha'
 import { t } from '../i18n'
 import { presetOf } from './presets'
-import { clashes, uidProblem } from './accounts'
+import { clashes, friendProblem, idIsNumber, idLabel, uidProblem } from './accounts'
 
-export interface AccountFields { server?: string; uid?: string; account?: string }
+export interface AccountFields { server?: string; uid?: string; friendCode?: string; account?: string }
 
 interface Props {
   /** The account being edited, or any account of the game when adding. */
@@ -24,15 +25,19 @@ export default function GachaAccountModal({ game, adding, accounts, onSave, onCl
   const preset = presetOf(game)
   const [server, setServer] = useState(adding ? '' : game.server ?? '')
   const [uid, setUid] = useState(adding ? '' : game.uid ?? '')
+  const [friendCode, setFriendCode] = useState(adding ? '' : game.friendCode ?? '')
   const [name, setName] = useState(adding ? '' : game.account ?? '')
   const problem = uidProblem(game, uid)
+  const friendIssue = friendProblem(game, friendCode)
+  // Games of one's own: there's no telling, so both fields stay open.
+  const friend = preset ? preset.friend : { label: 'Friend code', hint: '' }
   const clash = clashes(accounts, adding ? undefined : game.id, server, uid)
   const typeUid = (v: string) => {
     setUid(v)
     const s = preset?.uid.serverOf?.(v.trim())
     if (s) setServer(s)
   }
-  const ok = !problem && !clash && (!adding || !!server || !!uid.trim() || !!name.trim())
+  const ok = !problem && !friendIssue && !clash && (!adding || !!server || !!uid.trim() || !!friendCode.trim() || !!name.trim())
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -55,12 +60,20 @@ export default function GachaAccountModal({ game, adding, accounts, onSave, onCl
             )}
           </div>
           <div className="field-group">
-            <label>{t('UID')}</label>
-            <input value={uid} onChange={(e) => typeUid(e.target.value)} inputMode={preset ? 'numeric' : undefined} placeholder={t('Optional')} />
+            <label>{idLabel(game)}</label>
+            <input value={uid} onChange={(e) => typeUid(e.target.value)} inputMode={idIsNumber(game) ? 'numeric' : undefined} placeholder={t('Optional')} />
             {preset && <p className="hint">{t(preset.uid.hint)}</p>}
             {problem && <p className="gacha-import-error">{problem}</p>}
             {clash && <p className="gacha-import-error">{t('That account is already added.')}</p>}
           </div>
+          {friend && (
+            <div className="field-group">
+              <label>{t(friend.label)}</label>
+              <input value={friendCode} onChange={(e) => setFriendCode(e.target.value)} placeholder={t('Optional')} />
+              {friend.hint && <p className="hint">{t(friend.hint)}</p>}
+              {friendIssue && <p className="gacha-import-error">{friendIssue}</p>}
+            </div>
+          )}
           <div className="field-group">
             <label>{t('Name (optional)')}</label>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Main, Alt')} />
@@ -68,7 +81,7 @@ export default function GachaAccountModal({ game, adding, accounts, onSave, onCl
         </div>
         <div className="modal-footer">
           <button type="button" className="ghost-btn" onClick={onClose}>{t('Cancel')}</button>
-          <button type="button" className="primary-btn" disabled={!ok} onClick={() => { onSave({ server: server || undefined, uid: uid.trim() || undefined, account: name.trim() || undefined }); onClose() }}>
+          <button type="button" className="primary-btn" disabled={!ok} onClick={() => { onSave({ server: server || undefined, uid: uid.trim() || undefined, friendCode: (friend && friendCode.trim()) || undefined, account: name.trim() || undefined }); onClose() }}>
             {adding ? t('Add') : t('Save')}
           </button>
         </div>
