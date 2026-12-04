@@ -9,7 +9,7 @@ import ServiceLogo, { type ServiceName } from './ServiceLogo'
 
 interface Importer { tool: ToolId; service: ServiceName; label: string }
 
-const CSV: Importer = { tool: 'genericImport', service: 'csv', label: 'Excel / CSV / Notion / TXT' }
+const CSV: Importer = { tool: 'genericImport', service: 'csv', label: 'Excel / CSV / Notion / Obsidian / TXT' }
 const MAL: Importer = { tool: 'mal', service: 'mal', label: 'MyAnimeList / AniList' }
 const TRAKT: Importer = { tool: 'traktImport', service: 'trakt', label: 'Trakt.tv' }
 const IMDB: Importer = { tool: 'imdb', service: 'imdb', label: 'IMDb' }

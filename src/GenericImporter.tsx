@@ -19,6 +19,8 @@ import type { Item } from './types'
 import type { CategoryId } from './types/items'
 import { CATEGORIES } from './categories'
 import { parseCsv } from './utils/csv'
+import { notesToTable, type NoteFile } from './utils/markdownNotes'
+import { useFolderPicker } from './components/FolderPickerHost'
 import {
   GAME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS,
   ANIME_STATUS_OPTIONS, SERIES_STATUS_OPTIONS,
@@ -38,6 +40,7 @@ type FieldTarget =
   | 'publishers' | 'platforms' | 'directors' | 'cast'
   | 'chaptersRead' | 'episodesWatched' | 'playTime'
   | 'authors' | 'publisher' | 'saga' | 'sagaIndex' | 'pagesRead' | 'totalPages' | 'isbn'
+  | 'library' | 'cover' | 'finishedAt'
 
 // Auto-detect header -> field mapping. Match on lower-cased, punctuation-
 // stripped column name.
@@ -45,7 +48,7 @@ const HEADER_ALIASES: Record<FieldTarget, string[]> = {
   ignore: [],
   title: ['title', 'name', 'nombre', 'titulo', 'series', 'game', 'movie', 'album'],
   rating: ['rating', 'score', 'stars', 'puntuacion', 'nota', 'my rating', 'my score'],
-  notes: ['notes', 'note', 'comment', 'comments', 'my notes', 'observaciones'],
+  notes: ['notes', 'note', 'comment', 'comments', 'my notes', 'observaciones', 'note text', 'body', 'content'],
   tags: ['tags', 'tag', 'labels', 'etiquetas'],
   genres: ['genre', 'genres', 'genero', 'generos', 'category', 'categorias'],
   status: ['status', 'estado', 'progress', 'state'],
@@ -72,6 +75,9 @@ const HEADER_ALIASES: Record<FieldTarget, string[]> = {
   pagesRead: ['pages read', 'pagina', 'paginas leidas', 'read pages'],
   totalPages: ['pages', 'total pages', 'page count', 'paginas', 'num pages'],
   isbn: ['isbn', 'isbn 10', 'isbn 13', 'isbn10', 'isbn13'],
+  library: ['library', 'biblioteca', 'media type', 'tipo de medio'],
+  cover: ['cover', 'poster', 'image', 'portada', 'cover image'],
+  finishedAt: ['finished', 'finished at', 'date finished', 'completed on', 'date completed', 'date read', 'terminado', 'fecha de fin'],
 }
 
 function normalizeHeader(s: string): string {
@@ -92,7 +98,7 @@ function autoMap(header: string): FieldTarget {
 interface ParsedTable {
   headers: string[]
   rows: string[][]
-  format: 'xlsx' | 'csv' | 'txt'
+  format: 'xlsx' | 'csv' | 'txt' | 'notes'
 }
 
 async function parseFile(file: File): Promise<{ table?: ParsedTable; error?: string }> {
@@ -126,6 +132,32 @@ async function parseFile(file: File): Promise<{ table?: ParsedTable; error?: str
     }
   }
   return { error: t('Unsupported file. Pick a .xlsx, .csv, .tsv or .txt file.') }
+}
+
+// Folders an Obsidian vault or a Notion export keeps beside the notes.
+const SKIP_DIRS = new Set(['.obsidian', '.trash', '.git', 'node_modules', 'assets', 'attachments'])
+const MAX_NOTES = 5000
+
+/** Every .md note under root, a few folders deep. */
+async function readNotesFolder(root: string, onProgress: (n: number) => void): Promise<NoteFile[]> {
+  const notes: NoteFile[] = []
+  const sep = root.includes('\\') ? '\\' : '/'
+  const walk = async (dir: string, depth: number) => {
+    const r = await window.ipcRenderer.invoke('fs:list-dir', dir, false)
+    if (!r?.ok) return
+    for (const e of r.entries) {
+      if (notes.length >= MAX_NOTES) return
+      const path = `${dir.replace(/[\\/]+$/, '')}${sep}${e.name}`
+      if (e.isDir) {
+        if (depth < 5 && !e.name.startsWith('.') && !SKIP_DIRS.has(e.name.toLowerCase())) await walk(path, depth + 1)
+      } else if (/\.md$/i.test(e.name)) {
+        const f = await window.ipcRenderer.invoke('fs:read-text-file', path)
+        if (f?.ok) { notes.push({ name: e.name, text: f.text }); onProgress(notes.length) }
+      }
+    }
+  }
+  await walk(root, 0)
+  return notes
 }
 
 // External-tracker status vocabulary → Omnio's internal enum. Playnite
@@ -164,11 +196,34 @@ function mapStatus(raw: string, categoryId: string): string | undefined {
   return hit?.value
 }
 
-function toItem(row: string[], mapping: FieldTarget[], categoryId: CategoryId): Item | null {
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+
+/** The library a row names (by name or id), if it names one. */
+function libraryNamed(value: string): CategoryId | undefined {
+  const v = fold(value)
+  return v ? CATEGORIES.find((c) => fold(c.label) === v || c.id === v)?.id as CategoryId | undefined : undefined
+}
+
+/** A date in any common form as YYYY-MM-DD. */
+function isoDay(value: string): string | undefined {
+  if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10)
+  const ms = Date.parse(value)
+  if (Number.isNaN(ms)) return undefined
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function toItem(row: string[], mapping: FieldTarget[], targetCategory: CategoryId): Item | null {
+  // Several columns can feed one field ("rating" in some notes, "Score" in
+  // others); the first one with a value wins.
   const get = (target: FieldTarget) => {
-    const idx = mapping.indexOf(target)
-    return idx >= 0 ? (row[idx] ?? '').trim() : ''
+    for (let i = 0; i < mapping.length; i++) {
+      const v = mapping[i] === target ? (row[i] ?? '').trim() : ''
+      if (v) return v
+    }
+    return ''
   }
+  const categoryId = libraryNamed(get('library')) ?? targetCategory
   const title = get('title')
   if (!title) return null
   const rating = parseFloat(get('rating'))
@@ -202,6 +257,8 @@ function toItem(row: string[], mapping: FieldTarget[], categoryId: CategoryId): 
   const pagesRead = get('pagesRead'); if (pagesRead) item.pagesRead = pagesRead
   const totalPages = get('totalPages'); if (totalPages) item.totalPages = totalPages
   const isbn = get('isbn'); if (isbn) item.isbn = isbn
+  const cover = get('cover'); if (/^https?:\/\//i.test(cover)) item.cover = cover
+  const finished = isoDay(get('finishedAt')); if (finished) item.finishedAt = finished
 
   const statusRaw = get('status')
   if (statusRaw) {
@@ -243,6 +300,9 @@ const FIELD_LABELS: Record<FieldTarget, string> = {
   pagesRead: t('Pages read'),
   totalPages: t('Total pages'),
   isbn: 'ISBN',
+  library: t('Library (by name)'),
+  cover: t('Cover (image link)'),
+  finishedAt: t('Date finished'),
 }
 
 export default function GenericImporter({ existingItems, onImport, onClose }: Props) {
@@ -262,6 +322,21 @@ export default function GenericImporter({ existingItems, onImport, onClose }: Pr
     if (r.error || !r.table) { setError(r.error ?? t('Parse failed')); return }
     setTable(r.table)
     setMapping(r.table.headers.map(autoMap))
+  }
+
+  const { pickFolder } = useFolderPicker()
+  const [reading, setReading] = useState<number | null>(null)
+  const handleFolder = async () => {
+    const dir = await pickFolder(t('Choose the folder with your notes'))
+    if (!dir) return
+    setError(null); setTable(null); setReading(0)
+    const notes = await readNotesFolder(dir, setReading)
+    setReading(null)
+    if (notes.length === 0) { setError(t('No Markdown notes (.md) in that folder.')); return }
+    setFilename(dir)
+    const { headers, rows } = notesToTable(notes)
+    setTable({ headers, rows, format: 'notes' })
+    setMapping(headers.map(autoMap))
   }
 
   const preview = useMemo(() => (table ? table.rows.slice(0, 5) : []), [table])
@@ -288,17 +363,24 @@ export default function GenericImporter({ existingItems, onImport, onClose }: Pr
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-panel fetch-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>{t('Import from Excel · CSV · Notion · TXT')}</h2>
+          <h2>{t('Import from Excel · CSV · Notion · Obsidian · TXT')}</h2>
           <button type="button" className="panel-close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>
             {t('Supported formats:')}{' '}<code>.xlsx</code> · <code>.xls</code> · <code>.csv</code> · <code>.tsv</code> · <code>.txt</code>{t('. Notion databases export as CSV (Export → CSV) and work as-is. TXT files should have one title per line — no columns to map.')}
+            {' '}{t('Obsidian vaults and Notion pages exported as Markdown: choose the folder and each note becomes a title, with its properties as columns.')}
           </p>
-          <label className="upload-btn" style={{ alignSelf: 'flex-start', cursor: 'pointer' }}>
-            {filename ? t('Selected: {filename}', { filename: filename }) : t('Choose file…')}
-            <input type="file" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" style={{ display: 'none' }} onChange={handleFile} />
-          </label>
+          <div className="settings-actions">
+            <label className="upload-btn" style={{ cursor: 'pointer' }}>
+              {table && table.format !== 'notes' && filename ? t('Selected: {filename}', { filename: filename }) : t('Choose file…')}
+              <input type="file" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" style={{ display: 'none' }} onChange={handleFile} />
+            </label>
+            <button type="button" className="secondary-btn" disabled={reading !== null} onClick={handleFolder}>
+              {reading !== null ? t('Reading notes… {n}', { n: reading }) : t('Choose a folder of notes…')}
+            </button>
+          </div>
+          {table?.format === 'notes' && <p className="hint">{t('{n} notes from {path}', { n: table.rows.length, path: filename })}</p>}
           {error && <p className="hint" style={{ color: 'var(--danger)' }}>{error}</p>}
           {table && (
             <>

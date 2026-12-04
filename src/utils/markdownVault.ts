@@ -6,6 +6,7 @@
 import type { Item } from '../types'
 import { getRelationLabel } from '../types'
 import { peopleOf, reviewOf, statusOf } from './itemStatus'
+import { INDEX_MARK } from './markdownNotes'
 import { CATEGORIES } from '../categories'
 
 const BAD = /[<>:"/\\|?*#^[\]\p{Cc}]/gu
@@ -90,6 +91,7 @@ export function buildMarkdownVault(items: Item[], title: string): Record<string,
   for (const it of items) files[`${paths.get(it.id)}.md`] = note(it, paths, byId)
   const libraries = CATEGORIES.filter((c) => items.some((i) => i.categoryId === c.id))
   files[`${safeName(title)}.md`] = [
+    '---', `${INDEX_MARK}: true`, '---', '',
     `# ${title}`, '',
     ...libraries.map((c) => `- ${c.label}: ${items.filter((i) => i.categoryId === c.id).length}`),
     '',

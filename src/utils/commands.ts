@@ -32,7 +32,7 @@ const IMPORTS: [ToolId, string][] = [
   ['mal', 'MyAnimeList / AniList'], ['vndbImport', 'VNDB list'], ['storyGraph', 'Goodreads or StoryGraph'],
   ['highlightsImport', 'Kindle highlights'], ['spotify', 'Spotify library'], ['lastFm', 'Last.fm sync (API)'],
   ['lastfmImport', 'Last.fm scrobbles (CSV)'], ['musicScan', 'Local music folder'], ['discogsImport', 'Discogs collection'],
-  ['rym', 'RateYourMusic'], ['appsImport', 'Yamtrack or Tonkatsu Box'], ['genericImport', 'Excel / CSV / Notion / TXT'],
+  ['rym', 'RateYourMusic'], ['appsImport', 'Yamtrack or Tonkatsu Box'], ['genericImport', 'Excel / CSV / Notion / Obsidian / TXT'],
 ]
 
 const TOOLS: [ToolId, string][] = [
