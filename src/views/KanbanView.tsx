@@ -4,6 +4,7 @@
 // reliably from these cards under WebView2 on Windows.
 
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { adultCover } from '../utils/adultContent'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnyItem } from '../types/entities'
 import type { CategoryId } from '../types/items'
@@ -173,7 +174,7 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
                 >
                   <div className="kanban-card-cover">
                     {it.cover
-                      ? <img src={thumbSrc(it.cover, 160)} alt="" loading="lazy" draggable={false} />
+                      ? <img {...adultCover(it)} src={thumbSrc(it.cover, 160)} alt="" loading="lazy" draggable={false} />
                       : <span>{it.title.charAt(0).toUpperCase()}</span>}
                   </div>
                   <div className="kanban-card-body">
@@ -194,7 +195,7 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
         >
           <div className="kanban-card-cover">
             {ghost.cover
-              ? <img src={thumbSrc(ghost.cover, 160)} alt="" draggable={false} />
+              ? <img {...adultCover(ghost)} src={thumbSrc(ghost.cover, 160)} alt="" draggable={false} />
               : <span>{ghost.label.charAt(0).toUpperCase()}</span>}
           </div>
           <div className="kanban-card-body">

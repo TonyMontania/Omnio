@@ -324,6 +324,8 @@ const es: Record<string, string> = {
   'Only affects items that had no finished date when the auto-completion fires — an existing date is never overwritten.': 'Solo afecta a los elementos que no tenían fecha de finalización cuando se completan automáticamente: nunca se reemplaza una fecha existente.',
   'Desktop notifications for new episodes': 'Notificaciones de escritorio para episodios nuevos',
   'Hide spoilers': 'Ocultar spoilers',
+  'Blur adult covers': 'Desenfocar portadas de contenido adulto',
+  'Covers and banners of titles marked 18+, rated Adults Only, or with an adults-only rating like NC-17 stay blurred until you hover them.': 'Las portadas y banners de los títulos marcados como 18+, clasificados como Solo adultos o con una clasificación solo para adultos como NC-17 se ven desenfocados hasta que pasas el mouse por encima.',
   'Blurs the titles of episodes and chapters you haven\'t watched or read yet. Click one to show it.': 'Difumina los títulos de los episodios y capítulos que todavía no viste o leíste. Haz clic en uno para mostrarlo.',
   'Hidden to avoid spoilers. Click to show it.': 'Oculto para evitar spoilers. Haz clic para mostrarlo.',
   'Desktop notifications for new episodes and chapters': 'Notificaciones de escritorio para episodios y capítulos nuevos',

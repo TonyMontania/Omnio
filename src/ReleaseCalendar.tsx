@@ -2,6 +2,7 @@
 // a "Coming up" list plus a paginated month grid. No network calls.
 
 import { useEffect, useMemo, useState } from 'react'
+import { adultCover } from './utils/adultContent'
 import type { Item } from './types'
 import { thumbSrc } from './types'
 import { CATEGORIES } from './categories'
@@ -356,7 +357,7 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
                     >
                       <div style={{ aspectRatio: '2/3', background: 'var(--surface-3)', borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)' }}>
                         {cover
-                          ? <img src={cover} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                          ? <img {...adultCover(e.item)} src={cover} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                           : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-dim)', fontFamily: 'var(--font-display)', fontSize: 32 }}>{e.item.title.charAt(0).toUpperCase()}</div>}
                       </div>
                       <div style={{ fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{e.item.title}</div>
@@ -381,7 +382,7 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
                       style={{ display: 'flex', gap: 12, alignItems: 'center', padding: 10, background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', textAlign: 'left', cursor: 'pointer', color: 'var(--text)' }}
                     >
                       <div style={{ width: 44, height: 60, flex: '0 0 auto', background: 'var(--surface-3)', borderRadius: 4, overflow: 'hidden' }}>
-                        {cover && <img src={cover} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                        {cover && <img {...adultCover(e.item)} src={cover} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.item.title}</div>

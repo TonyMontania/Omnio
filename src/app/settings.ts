@@ -92,6 +92,8 @@ export interface Settings {
   notifyNewEpisodes?: boolean
   /** Blurs titles of episodes and chapters you haven't reached yet. */
   hideSpoilers?: boolean
+  /** Blurs covers of adult titles until hovered. */
+  blurAdultCovers?: boolean
   igdbClientId?: string
   igdbClientSecret?: string
   comicvineApiKey?: string

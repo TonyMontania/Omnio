@@ -4,6 +4,7 @@
 // which facts, stats and tabs it has.
 
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { adultCover } from '../../utils/adultContent'
 import type { AnyItem } from '../../types'
 import { assetSrc } from '../../types'
 import CoverPlaceholder from '../CoverPlaceholder'
@@ -65,7 +66,7 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
 
   return (
     <div className="content-scroll detail-page">
-      <header className="hero item-hero">
+      <header className="hero item-hero" {...adultCover(item)}>
         <div className={`hero-stage${banner ? '' : ' no-banner'}`}>
           {backdrop && <img className="hero-bg" src={assetSrc(backdrop)} alt="" aria-hidden />}
           {banner && <img className="hero-banner zoomable" src={assetSrc(banner)} alt="" data-zoom-label={t('Banner')} />}

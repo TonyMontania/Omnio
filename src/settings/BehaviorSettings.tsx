@@ -37,6 +37,14 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
         <p className="hint">{t('Only affects items that had no finished date when the auto-completion fires — an existing date is never overwritten.')}</p>
       </div>
       <div className="field-group">
+        <label>{t('Blur adult covers')}</label>
+        <div className="yesno">
+          <button type="button" className={settings.blurAdultCovers ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, blurAdultCovers: true }))}>{t('Yes')}</button>
+          <button type="button" className={!settings.blurAdultCovers ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, blurAdultCovers: false }))}>{t('No')}</button>
+        </div>
+        <p className="hint">{t('Covers and banners of titles marked 18+, rated Adults Only, or with an adults-only rating like NC-17 stay blurred until you hover them.')}</p>
+      </div>
+      <div className="field-group">
         <label>{t('Hide spoilers')}</label>
         <div className="yesno">
           <button type="button" className={settings.hideSpoilers ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, hideSpoilers: true }))}>{t('Yes')}</button>

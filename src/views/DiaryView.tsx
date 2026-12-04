@@ -6,6 +6,7 @@
 // only; edits still go through the regular editor.
 
 import type { AnyItem } from '../types/entities'
+import { adultCover } from '../utils/adultContent'
 import { thumbSrc } from '../types'
 import { locale, t } from '../i18n'
 
@@ -76,7 +77,7 @@ export default function DiaryView({ items, onOpen }: Props) {
                   </div>
                   <div className="diary-entry-cover">
                     {e.item.cover
-                      ? <img src={thumbSrc(e.item.cover, 160)} alt="" loading="lazy" />
+                      ? <img {...adultCover(e.item)} src={thumbSrc(e.item.cover, 160)} alt="" loading="lazy" />
                       : <span>{e.item.title.charAt(0).toUpperCase()}</span>}
                   </div>
                   <div className="diary-entry-body">

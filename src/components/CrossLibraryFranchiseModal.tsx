@@ -5,6 +5,7 @@
 // controlled from outside so the detail strip stays in sync.
 
 import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
+import { adultCover } from '../utils/adultContent'
 import type { Item, FranchiseSection, FranchiseGraph } from '../types'
 import { assetSrc } from '../types'
 import { CATEGORIES } from '../categories'
@@ -81,7 +82,7 @@ export default function CrossLibraryFranchiseModal({ franchise, allItems, sectio
         onClick={() => { onNavigate(it.id); onClose() }}
       >
         {it.cover
-          ? <img className="franchise-cross-cover" src={assetSrc(it.cover)} alt={it.title} loading="lazy" />
+          ? <img {...adultCover(it)} className="franchise-cross-cover" src={assetSrc(it.cover)} alt={it.title} loading="lazy" />
           : <div className="franchise-cross-cover placeholder"><span>{it.title.charAt(0)}</span></div>}
         <div className="franchise-cross-body">
           <div className="franchise-cross-year">{Number.isFinite(y) ? y : '—'}</div>

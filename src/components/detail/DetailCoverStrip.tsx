@@ -4,6 +4,7 @@
 // the per-cover badge change.
 
 import type { Item, RelationKind } from '../../types'
+import { adultCover } from '../../utils/adultContent'
 import { getRelationLabel, assetSrc } from '../../types'
 import { t } from '../../i18n'
 
@@ -29,7 +30,7 @@ export default function DetailCoverStrip({ label, entries, onNavigate }: {
           return (
             <button key={item.id} type="button" className="cover-strip-item" onClick={() => onNavigate(item.id)} title={badgeLabel ? t('{title} — {badgeLabel}', { title: item.title, badgeLabel: badgeLabel }) : item.title}>
               {item.cover
-                ? <img src={assetSrc(item.cover)} alt={item.title} />
+                ? <img {...adultCover(item)} src={assetSrc(item.cover)} alt={item.title} />
                 : <div className="cover-strip-placeholder">{item.title.slice(0, 2).toUpperCase()}</div>}
               {badgeLabel && <span className="cover-strip-badge">{badgeLabel}</span>}
               {!badgeLabel && <span className="cover-strip-title">{item.title}</span>}

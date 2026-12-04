@@ -1986,6 +1986,7 @@ function App() {
       data-accent={settings.accent === 'default' ? undefined : settings.accent}
       data-density={settings.density}
       data-motion={settings.motion}
+      data-blur-adult={settings.blurAdultCovers ? '' : undefined}
       data-layout={isMobile ? 'mobile' : 'sidebar'}
       data-sidebar={settings.sidebarCollapsed ? 'collapsed' : 'expanded'}
       data-card-zoom={settings.cardZoom ?? 'md'}

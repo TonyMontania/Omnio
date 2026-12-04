@@ -2504,3 +2504,13 @@ img.zoomable:hover { filter: brightness(1.05); }
 .spoiler-blur > span { filter: blur(5px); user-select: none; transition: filter .15s ease; }
 .spoiler-blur:hover > span { filter: blur(3.5px); }
 .spoiler-blur:focus-visible { outline: 1px solid var(--accent); }
+
+/* "Blur adult covers": images of adult titles stay blurred until hovered. */
+.app[data-blur-adult] img[data-adult],
+.app[data-blur-adult] [data-adult] img:not(.hero-bg) {
+  filter: blur(18px) saturate(0.7);
+  transition: filter .2s ease;
+}
+.app[data-blur-adult] img[data-adult]:hover,
+.app[data-blur-adult] [data-adult] img:not(.hero-bg):hover { filter: none; }
+.app[data-blur-adult] .item-hero[data-adult] .hero-bg { filter: blur(40px) saturate(0.6); }

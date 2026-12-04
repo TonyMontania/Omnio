@@ -1,4 +1,5 @@
 import type { DragEvent } from 'react'
+import { adultCover } from './utils/adultContent'
 import { tracksChapters, unreadChapters } from './utils/chapterSync'
 import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS } from './types'
 import { useLongPress } from './utils/useLongPress'
@@ -141,7 +142,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
       <div className={`item-card compact${selected ? ' selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu} {...longPressProps} {...dragProps}>
         {selected && <span className="card-check" aria-hidden>✓</span>}
         <div className="compact-cover">
-          {item.cover ? <img src={thumbSrc(item.cover)} alt={item.title} loading="lazy" decoding="async" /> : <div className="cover-placeholder small">{item.title.charAt(0).toUpperCase()}</div>}
+          {item.cover ? <img {...adultCover(item)} src={thumbSrc(item.cover)} alt={item.title} loading="lazy" decoding="async" /> : <div className="cover-placeholder small">{item.title.charAt(0).toUpperCase()}</div>}
         </div>
         {showTitle && <span className="compact-title">{item.title}</span>}
         {isMusic && mf!.artist && item.artist && <span className="compact-line">{item.artist}</span>}
@@ -157,7 +158,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
       {selected && <span className="card-check" aria-hidden>✓</span>}
       <div className={isMusic ? 'cover-wrap square' : 'cover-wrap'}>
         {item.cover ? (
-          <img src={thumbSrc(item.cover)} alt={item.title} loading="lazy" decoding="async" />
+          <img {...adultCover(item)} src={thumbSrc(item.cover)} alt={item.title} loading="lazy" decoding="async" />
         ) : (
           <div className="cover-placeholder">{item.title.charAt(0).toUpperCase()}</div>
         )}

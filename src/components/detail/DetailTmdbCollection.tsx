@@ -2,6 +2,7 @@
 // open their page, the rest can be added with one click.
 
 import { useEffect, useState } from 'react'
+import { adultCover } from '../../utils/adultContent'
 import type { AnyItem } from '../../types'
 import { thumbSrc } from '../../types'
 import { t } from '../../i18n'
@@ -47,7 +48,7 @@ export default function DetailTmdbCollection({ name, apiKey, movies, onNavigate,
           if (mine) {
             return (
               <button key={p.id} type="button" className="cover-strip-item" onClick={() => onNavigate(mine.id)} title={label}>
-                {mine.cover ? <img src={thumbSrc(mine.cover, 240)} alt={p.title} /> : <div className="cover-strip-placeholder">{p.title.slice(0, 2).toUpperCase()}</div>}
+                {mine.cover ? <img {...adultCover(mine)} src={thumbSrc(mine.cover, 240)} alt={p.title} /> : <div className="cover-strip-placeholder">{p.title.slice(0, 2).toUpperCase()}</div>}
                 <span className="cover-strip-title">{p.title}</span>
               </button>
             )

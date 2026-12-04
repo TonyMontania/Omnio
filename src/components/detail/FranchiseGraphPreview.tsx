@@ -3,6 +3,7 @@
 // with any edges attached to them so the strip stays legible.
 
 import { useMemo } from 'react'
+import { adultCover } from '../../utils/adultContent'
 import {
   ReactFlow, ReactFlowProvider, Background,
   MarkerType, Handle, Position,
@@ -35,7 +36,7 @@ function ItemNode({ data }: NodeProps<Node<ItemNodeData>>) {
       <Handle type="target" position={Position.Left}   id="l" />
       <Handle type="source" position={Position.Right}  id="r" />
       {item.cover
-        ? <img src={assetSrc(item.cover)} alt="" className="franchise-graph-cover" loading="lazy" />
+        ? <img {...adultCover(item)} src={assetSrc(item.cover)} alt="" className="franchise-graph-cover" loading="lazy" />
         : <div className="franchise-graph-cover placeholder"><span>{item.title.charAt(0)}</span></div>}
       <div className="franchise-graph-node-body">
         <div className="franchise-graph-node-year">{year}</div>

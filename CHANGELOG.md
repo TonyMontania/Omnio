@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Blur adult covers.** A setting in Behavior keeps the covers and banners of titles marked 18+, rated Adults Only or NC-17 blurred everywhere until you hover them.
 - **Hide spoilers.** A setting in Behavior blurs the titles of anime and series episodes and manga chapters you haven't reached yet; click one to show it.
 - **Concerts with the real setlist.** With a free setlist.fm key in Integrations, an artist's concert log finds the show by its date and fills in the venue, city and the songs played, encores included; concerts already logged can get their setlist too.
 - **Whole TMDb collections.** A movie's Related tab shows every film in its TMDb collection, how many you have, and adds the missing ones with a click (with your TMDb key set).

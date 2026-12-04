@@ -5,6 +5,7 @@
 // the same anchors on reload — without them the arrows jump around.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { adultCover } from '../utils/adultContent'
 import {
   ReactFlow, ReactFlowProvider, Background, MiniMap,
   addEdge, applyNodeChanges, applyEdgeChanges,
@@ -51,7 +52,7 @@ function ItemNode({ data, selected }: NodeProps<Node<ItemNodeData>>) {
         <Handle type="target" position={Position.Left}   id="l" />
         <Handle type="source" position={Position.Right}  id="r" />
         {item.cover
-          ? <img src={assetSrc(item.cover)} alt="" className="franchise-graph-cover" loading="lazy" />
+          ? <img {...adultCover(item)} src={assetSrc(item.cover)} alt="" className="franchise-graph-cover" loading="lazy" />
           : <div className="franchise-graph-cover placeholder"><span>{item.title.charAt(0)}</span></div>}
         <div className="franchise-graph-node-body">
           <div className="franchise-graph-node-year">{year}</div>
@@ -842,7 +843,7 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
                     <li key={it.id}>
                       <button type="button" onClick={() => addItemNode(it)}>
                         {it.cover
-                          ? <img src={assetSrc(it.cover)} alt="" />
+                          ? <img {...adultCover(it)} src={assetSrc(it.cover)} alt="" />
                           : <span className="franchise-graph-side-thumb placeholder">{it.title.charAt(0)}</span>}
                         <span>{it.title}</span>
                       </button>

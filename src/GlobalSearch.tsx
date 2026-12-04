@@ -3,6 +3,7 @@
 // by category. Enter opens the highlighted result; arrows navigate.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { adultCover } from './utils/adultContent'
 import type { Item, MusicArtist } from './types'
 import { thumbSrc } from './types'
 import { CATEGORIES } from './categories'
@@ -359,7 +360,7 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
                     onClick={() => activate(h)}
                   >
                     <div className="cmdk-thumb">
-                      {cover ? <img src={cover} alt="" />
+                      {cover ? <img {...adultCover(it)} src={cover} alt="" />
                         : h.kind === 'action' ? <span>›</span>
                         : <span>{label.charAt(0).toUpperCase()}</span>}
                     </div>
