@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Commands in Ctrl+K.** The search palette also runs commands by name, in English or Spanish: any importer, the maintenance tools, every view and library, adding an item, and quick settings like hiding spoilers. Type `>` to list them all.
 - **Empty libraries point the way.** An empty library shows, besides the add button, the importers that fit it (Steam and Backloggd for Games, Letterboxd and IMDb for Movies, Spotify and Discogs for Music…).
 - **Card size slider.** Grid cards resize smoothly with a slider in Appearance or in the library's view options, instead of four fixed sizes.
 - **Start page of your choice.** Besides Home, the last library or the first one, Omnio can open on a specific library or on the Calendar, Stats, Playlists, Arcade or Gacha.

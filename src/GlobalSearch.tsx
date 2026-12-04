@@ -10,15 +10,12 @@ import { CATEGORIES } from './categories'
 import { getUniversalStatusOptions, getUniversalStatusValue, statusTone } from './utils/statusUniversal'
 import { t } from './i18n'
 import { ArrowLeftIcon, SearchIcon } from './icons'
+import { matchCommands, type CmdKAction, type PaletteState, type PaletteView } from './utils/commands'
 
-// Action verbs the palette can execute on Enter. Each maps to a
+// Actions the palette can run on Enter (utils/commands). Each maps to a
 // callback wired at the App level so we don't reach into router
 // or setter internals from here.
-export type CmdKAction =
-  | { kind: 'open-library'; categoryId: string; label: string }
-  | { kind: 'open-view'; view: 'home' | 'calendar' | 'stats' | 'settings' | 'arcade' | 'randomizer'; label: string }
-  | { kind: 'add-item'; categoryId?: string; title: string; label: string }
-  | { kind: 'franchise'; franchise: string; label: string }
+export type { CmdKAction }
 
 interface Props {
   open: boolean
@@ -28,6 +25,8 @@ interface Props {
   onOpenItem: (item: Item) => void
   onOpenArtist: (artist: MusicArtist) => void
   onRunAction?: (action: CmdKAction) => void
+  /** Settings the palette's commands depend on (toggles, enabled views). */
+  paletteState?: PaletteState
 }
 
 // Every distinct non-empty `franchise` value across the library, used
@@ -169,7 +168,7 @@ function parseAction(raw: string, items: Item[] = []): CmdKAction[] {
   const out: CmdKAction[] = []
   // > open <view>
   if (verb === 'open' || verb === 'go' || verb === 'goto') {
-    type ViewKey = 'home' | 'calendar' | 'stats' | 'settings' | 'arcade' | 'randomizer'
+    type ViewKey = PaletteView
     const views: { key: string; view: ViewKey; label: string }[] = [
       { key: 'home', view: 'home', label: t('Open Home') },
       { key: 'calendar', view: 'calendar', label: t('Open Release calendar') },
@@ -221,7 +220,7 @@ function parseAction(raw: string, items: Item[] = []): CmdKAction[] {
   return out
 }
 
-export default function GlobalSearch({ open, items, artists, onClose, onOpenItem, onOpenArtist, onRunAction }: Props) {
+export default function GlobalSearch({ open, items, artists, onClose, onOpenItem, onOpenArtist, onRunAction, paletteState }: Props) {
   const [q, setQ] = useState('')
   const [cursor, setCursor] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -237,6 +236,9 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
 
   const hits: Hit[] = useMemo(() => {
     if (!q.trim()) return []
+    const asAction = (a: CmdKAction): Hit => ({ kind: 'action', action: a, score: 100, matched: 'action' })
+    // ">" lists commands only.
+    if (q.trimStart().startsWith('>')) return matchCommands(q.trimStart().slice(1), paletteState).slice(0, 60).map(asAction)
     // Action verbs win over free-text search — if the palette
     // recognises them, we take over the result list entirely so the
     // user doesn't confuse "open games" (verb) with a search hit
@@ -261,8 +263,10 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
       }
     }
     results.sort((a, b) => b.score - a.score || (a.item?.title || a.artist?.name || '').localeCompare(b.item?.title || b.artist?.name || ''))
-    return results.slice(0, 40)
-  }, [q, items, artists])
+    // Commands named like the query come after what's in the library.
+    const commands = parsed.text.trim().length >= 3 ? matchCommands(parsed.text, paletteState).slice(0, 5).map(asAction) : []
+    return [...results.slice(0, 40), ...commands]
+  }, [q, items, artists, paletteState])
 
   useEffect(() => { setCursor(0) }, [q])
 
@@ -326,6 +330,9 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
               <p style={{ margin: 0, fontSize: 11.5 }}>
                 {t('Actions:')}{' '}<code>{t('open home')}</code>, <code>{t('open calendar')}</code>, <code>{t('open games')}</code>{t(',  ')}<code>{t('library music')}</code>, <code>{t('add game Hollow Knight')}</code>.
               </p>
+              <p style={{ margin: '6px 0 0', fontSize: 11.5 }}>
+                {t('Type')}{' '}<code>&gt;</code>{' '}{t('to list every command: importers, tools, views and quick settings.')}
+              </p>
             </div>
           )}
           {q.trim() && hits.length === 0 && (
@@ -348,6 +355,8 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
                   : (ac?.kind === 'add-item' ? t('Add')
                     : ac?.kind === 'open-view' ? t('Navigate')
                     : ac?.kind === 'franchise' ? t('Franchise')
+                    : ac?.kind === 'tool' ? t('Tool')
+                    : ac?.kind === 'toggle' ? t('Setting')
                     : t('Open library'))
                 const cover = thumbSrc(it?.cover ?? ar?.photo, 160)
                 const key = `${h.kind}-${it?.id ?? ar?.id ?? idx}`

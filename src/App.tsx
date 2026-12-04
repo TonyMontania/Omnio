@@ -2537,6 +2537,7 @@ function App() {
         onClose={() => setSearchOpen(false)}
         onOpenItem={navigateToItem}
         onOpenArtist={navigateToArtist}
+        paletteState={{ hideSpoilers: settings.hideSpoilers, blurAdultCovers: settings.blurAdultCovers, notifyNewEpisodes: settings.notifyNewEpisodes, arcadeEnabled: settings.arcadeEnabled, gachaEnabled: settings.gachaEnabled }}
         onRunAction={(a) => {
           if (a.kind === 'open-library') {
             switchCategory(a.categoryId as CategoryId)
@@ -2548,11 +2549,17 @@ function App() {
             setSpecialView(a.view)
           } else if (a.kind === 'franchise') {
             setFranchiseTimelineOpen(a.franchise)
+          } else if (a.kind === 'tool') {
+            openTool(a.tool)
+          } else if (a.kind === 'toggle') {
+            setSettings((s) => ({ ...s, [a.setting]: a.on }))
+            setToast(a.label)
           } else if (a.kind === 'add-item') {
             if (a.categoryId) switchCategory(a.categoryId as CategoryId)
             setSpecialView('none')
             setActivePluginSlug(null)
             openAddPanel()
+            if (!a.title) return
             // Wait for the panel to mount before prefilling the title.
             setTimeout(() => {
               const el = document.querySelector<HTMLInputElement>('.add-panel input[name="title"], .add-panel input[type="text"]')

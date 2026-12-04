@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Comandos en Ctrl+K.** La paleta de búsqueda también ejecuta comandos por su nombre, en español o en inglés: cualquier importador, las herramientas de mantenimiento, cada vista y biblioteca, agregar un elemento y ajustes rápidos como ocultar spoilers. Escribe `>` para verlos todos.
 - **Las bibliotecas vacías muestran por dónde empezar.** Una biblioteca vacía muestra, además del botón para agregar, los importadores que le sirven (Steam y Backloggd para Juegos, Letterboxd e IMDb para Películas, Spotify y Discogs para Música…).
 - **Tamaño de tarjeta deslizable.** Las tarjetas de la grilla cambian de tamaño con un deslizador en Apariencia o en las opciones de vista de la biblioteca, en lugar de cuatro tamaños fijos.
 - **Página de inicio a elección.** Además del Inicio, la última biblioteca o la primera, Omnio puede abrir en una biblioteca concreta o en el Calendario, Estadísticas, Playlists, Arcade o Gacha.
