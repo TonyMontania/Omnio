@@ -119,7 +119,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
       <div className="field-group">
         <label>{t('Import from other trackers')}</label>
         <div className="settings-actions">
-          <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('mal')}><ServiceLogo service="mal" /><span>{t('MAL / AniList XML')}</span></button>
+          <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('mal')}><ServiceLogo service="mal" /><span>{t('MyAnimeList / AniList')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('genericImport')}><ServiceLogo service="csv" /><span>{t('Excel / CSV / Notion / TXT')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('steam')}><ServiceLogo service="steam" /><span>{t('Steam profile')}</span></button>
           <button type="button" className="secondary-btn importer-btn" onClick={() => openTool('letterboxd')}><ServiceLogo service="letterboxd" /><span>{t('Letterboxd')}</span></button>

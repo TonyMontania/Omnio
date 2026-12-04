@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Importar una lista de MyAnimeList o AniList con el nombre de usuario.** Escribes el nombre de un perfil público y se traen sus listas de anime y manga, con estado, puntaje, avance, notas y portadas (y las fechas, desde AniList). Los manga de Corea y China van a Manhwa y Manhua.
 - **Omnio en Android.** La app del teléfono tiene barra inferior, una pestaña de Bibliotecas, un Inicio con filas que se deslizan, editores a pantalla completa con campos cómodos para el pulgar, ajustes en pantallas propias y menús y diálogos que suben desde abajo. El gesto de volver de Android cierra lo que está encima antes de salir. La app se actualiza sola con cada versión.
 - **Sincronización entre la PC y el teléfono por Wi-Fi.** Configuración → Sincronización en la PC permite que el teléfono la encuentre en tu red, verifica un código de 6 dígitos y combina las dos bibliotecas registro por registro: gana la edición más reciente y un borrado gana sobre ediciones anteriores. Las imágenes que le faltan a cada lado se copian. Un teléfono nuevo puede traer toda la biblioteca desde la pantalla de bienvenida.
 - **Gacha.** Un extra nuevo para juegos gacha, con perfiles listos para Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights, Arknights: Endfield, Goddess of Victory: NIKKE y Make Drama: MAD:

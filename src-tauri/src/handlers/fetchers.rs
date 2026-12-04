@@ -1059,6 +1059,70 @@ fn vndb_headers() -> Vec<(&'static str, &'static str)> {
     ]
 }
 
+// A user's public AniList list of one kind (ANIME or MANGA): every
+// entry with its status, score out of 10, progress, dates and the media.
+#[command]
+pub async fn anilist_user_list(user: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let name = user.trim();
+    if name.is_empty() { return Ok(err("Missing AniList username")); }
+    let kind = if kind.eq_ignore_ascii_case("manga") { "MANGA" } else { "ANIME" };
+    let query = "query ($user: String, $type: MediaType) { MediaListCollection(userName: $user, type: $type) { lists { entries { status score(format: POINT_10_DECIMAL) progress progressVolumes repeat notes startedAt { year month day } completedAt { year month day } media { id idMal format countryOfOrigin episodes chapters volumes synonyms title { romaji english native } coverImage { extraLarge large } } } } } }";
+    let body = json!({ "query": query, "variables": { "user": name, "type": kind } }).to_string();
+    let client = get_http_client(&state);
+    let opts = ProxyJsonOptions {
+        method: Method::POST,
+        headers: vec![("Content-Type", "application/json"), ("Accept", "application/json"), ("User-Agent", OMNIO_UA)],
+        body: Some(body),
+        http_error_prefix: "AniList",
+    };
+    match proxy_json(&client, "https://graphql.anilist.co", opts).await {
+        Ok(v) => {
+            if let Some(msg) = v.pointer("/errors/0/message").and_then(|m| m.as_str()) {
+                return Ok(err(msg));
+            }
+            let entries: Vec<Value> = v.pointer("/data/MediaListCollection/lists").and_then(|l| l.as_array())
+                .map(|lists| lists.iter().filter_map(|l| l.get("entries").and_then(|e| e.as_array())).flatten().cloned().collect())
+                .unwrap_or_default();
+            Ok(ok(Value::Array(entries)))
+        }
+        Err(e) => Ok(err(e)),
+    }
+}
+
+// A user's public MyAnimeList list of one kind ("anime" or "manga"), as
+// the list page loads it: 300 entries a page.
+#[command]
+pub async fn mal_user_list(user: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let name = user.trim();
+    if name.is_empty() || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
+        return Ok(err("That isn't a MyAnimeList username"));
+    }
+    let list = if kind.eq_ignore_ascii_case("manga") { "mangalist" } else { "animelist" };
+    let client = get_http_client(&state);
+    let mut entries: Vec<Value> = Vec::new();
+    for page in 0..60 {
+        let url = format!("https://myanimelist.net/{list}/{name}/load.json?status=7&offset={}", page * 300);
+        let opts = ProxyJsonOptions {
+            method: Method::GET,
+            headers: vec![("Accept", "application/json"), ("User-Agent", ANIDB_TITLES_UA)],
+            body: None,
+            http_error_prefix: "MyAnimeList",
+        };
+        let v = match proxy_json(&client, &url, opts).await {
+            Ok(v) => v,
+            Err(e) if page == 0 && (e.contains("400") || e.contains("404")) => {
+                return Ok(err(format!("No public MyAnimeList list for \"{name}\"")));
+            }
+            Err(e) => return Ok(err(e)),
+        };
+        let Some(chunk) = v.as_array() else { break };
+        let n = chunk.len();
+        entries.extend(chunk.iter().cloned());
+        if n < 300 { break; }
+    }
+    Ok(ok(Value::Array(entries)))
+}
+
 // A user's public VNDB list. Accepts a username or a `u123` id.
 #[command]
 pub async fn vndb_user_list(user: String, state: State<'_, AppState>) -> Result<Value, ()> {

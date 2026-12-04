@@ -87,6 +87,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'anilist:airing': ['ids'],
   'anilist:season': ['season', 'year', 'page'],
   'vndb:user-list': ['user'],
+  'anilist:user-list': ['user', 'kind'],
+  'mal:user-list': ['user', 'kind'],
   'notify:desktop': ['title', 'body'],
   'playtime:watch': ['entries'],
 

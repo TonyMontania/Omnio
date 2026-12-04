@@ -55,7 +55,7 @@ export default function FirstRunWizard({ onImport, onAddFirst, onOpenIntegration
           <button type="button" className="first-run-card" onClick={onImport}>
             <div className="first-run-card-icon"><DownloadIcon size={18} /></div>
             <h3>{t('Import an existing library')}</h3>
-            <p>{t('Steam · Letterboxd · MAL / AniList XML · Discogs · Last.fm · Trakt · Kindle highlights · Excel / CSV / Notion.')}</p>
+            <p>{t('Steam · Letterboxd · MyAnimeList / AniList · Discogs · Last.fm · Trakt · Kindle highlights · Excel / CSV / Notion.')}</p>
           </button>
 
           <button type="button" className="first-run-card" onClick={onOpenIntegrations}>

@@ -761,6 +761,8 @@
 .heatmap-legend .heatmap-cell { width: 10px; height: 10px; }
 
 /* ===== MAL importer ===== */
+.mal-user-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mal-user-row input { flex: 1; min-width: 160px; }
 .mal-import-summary {
   display: flex;
   gap: 20px;

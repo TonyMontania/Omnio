@@ -265,6 +265,10 @@ export type IpcContract = {
     { args: [ids: number[]]; result: Envelope<AniListMedia[]> }
   'notify:desktop':
     { args: [title: string, body: string]; result: boolean }
+  'anilist:user-list':
+    { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
+  'mal:user-list':
+    { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
   'vndb:user-list':
     { args: [user: string]; result: Envelope<{ user: string; entries: import('../utils/vndbList').VndbListEntry[] }> }
   'anilist:season':
