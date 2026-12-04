@@ -7,8 +7,9 @@
 //   t('Add widget')                     → "Add widget" / "Agregar widget"
 //   t('{n} items', { n: 4 })            → "4 items"    / "4 ítems"
 //   plural(n, '{n} item', '{n} items')  → picks the form, then translates it
-
-import es from './es'
+//
+// Each dictionary loads only when its language is used: the app waits for
+// the remembered one before it starts (loadLanguage in main.tsx).
 
 export type Language = 'en' | 'es'
 
@@ -17,7 +18,18 @@ export const LANGUAGES: { value: Language; label: string }[] = [
   { value: 'es', label: 'Español' },
 ]
 
-const DICTIONARIES: Record<Language, Record<string, string>> = { en: {}, es }
+type Dictionary = Record<string, string>
+
+const LOADERS: Record<Language, () => Promise<Dictionary>> = {
+  en: async () => ({}),
+  es: () => import('./es').then((m) => m.default),
+}
+const DICTIONARIES: Partial<Record<Language, Dictionary>> = { en: {} }
+
+/** Loads a language's dictionary (the current one by default), once. */
+export async function loadLanguage(language: Language = current): Promise<void> {
+  if (!DICTIONARIES[language]) DICTIONARIES[language] = await LOADERS[language]()
+}
 
 // Locale used for dates and numbers in each language.
 const LOCALES: Record<Language, string> = { en: 'en-US', es: 'es-AR' }
@@ -39,12 +51,15 @@ let current: Language = storedLanguage()
 const listeners = new Set<() => void>()
 
 export function setLanguage(language: Language): void {
-  const next = DICTIONARIES[language] ? language : 'en'
+  const next = language in LOADERS ? language : 'en'
   if (typeof document !== 'undefined') document.documentElement.lang = next
   try { globalThis.localStorage?.setItem(STORAGE_KEY, next) } catch { /* private mode */ }
   if (next === current) return
   current = next
-  for (const fn of listeners) fn()
+  const notify = () => { for (const fn of listeners) fn() }
+  // Until its dictionary arrives the screen stays in English, then changes.
+  if (DICTIONARIES[next]) notify()
+  else void loadLanguage(next).then(() => { if (current === next) notify() })
 }
 
 /** Runs `fn` whenever the interface language changes. */
@@ -69,7 +84,7 @@ export function locale(): string {
 
 /** Translate an English interface string, filling `{name}` placeholders. */
 export function t(text: string, vars?: Record<string, unknown>): string {
-  const out = DICTIONARIES[current][text] ?? text
+  const out = DICTIONARIES[current]?.[text] ?? text
   if (!vars) return out
   return out.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name] ?? '') : whole))
 }

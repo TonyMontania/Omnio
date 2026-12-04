@@ -1,5 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { getLanguage, locale, plural, setLanguage, t } from './index'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { getLanguage, loadLanguage, locale, plural, setLanguage, t } from './index'
+
+beforeAll(() => loadLanguage('es'))
 
 afterEach(() => setLanguage('en'))
 
