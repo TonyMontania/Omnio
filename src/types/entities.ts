@@ -462,6 +462,11 @@ export interface AnyItem {
   nextAiring?: { episode: number; airingAt: number; checkedAt: number; season?: number; dateOnly?: boolean }
   // Last episode a desktop notification went out for.
   notifiedEpisode?: number
+  // MangaUpdates series for manga / manhwa / manhua, linked like anilistId,
+  // and the latest chapter it lists.
+  mangaupdatesId?: number
+  mangaupdatesCheckedAt?: number
+  latestChapter?: { chapter: number; checkedAt: number; url?: string }
   cover?: string
   bannerImage?: string
   logoImage?: string

@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **New chapters from MangaUpdates.** Manga, manhwa and manhua you're reading show how many chapters are out past the one you're on, the detail view shows the latest chapter with a link to its releases, and the new-episode notification setting now covers new chapters too.
 - **Goodreads import of its own.** The library export brings each book with its status, rating, dates read and added, review, private notes, publisher, format, pages and year; your shelves become tags (a shelf like "dnf" or "on-hold" sets the status) and the series in a title becomes the book's saga and number.
 - **Import from Yamtrack and Tonkatsu Box.** Yamtrack's CSV export and Tonkatsu Box's full collections (.xcollx) bring every title to its library with status, rating, notes, dates, progress and cover; episodes count towards their show and Korean and Chinese comics land in Manhwa and Manhua.
 - **Import a MyAnimeList or AniList list by username.** Type a public profile's name and both its anime and manga lists come in, with status, score, progress, notes and covers (and dates from AniList). Manga from Korea and China land in Manhwa and Manhua.

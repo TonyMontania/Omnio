@@ -2370,3 +2370,57 @@ mod tests {
         assert_eq!(md_soft_error(&json!({ "result": "ok" })), None);
     }
 }
+
+// MangaUpdates: series matching a title, then the latest chapter of one.
+// Their API asks for no key; both answers are trimmed to what the
+// chapter check reads.
+const MANGAUPDATES_API: &str = "https://api.mangaupdates.com/v1";
+
+#[command]
+pub async fn mangaupdates_search(title: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let term = title.trim();
+    if term.is_empty() { return Ok(err("Missing search term")); }
+    let client = get_http_client(&state);
+    let opts = ProxyJsonOptions {
+        method: Method::POST,
+        headers: vec![("Content-Type", "application/json"), ("Accept", "application/json"), ("User-Agent", OMNIO_UA)],
+        body: Some(json!({ "search": term, "perpage": 15 }).to_string()),
+        http_error_prefix: "MangaUpdates",
+    };
+    match proxy_json(&client, &format!("{MANGAUPDATES_API}/series/search"), opts).await {
+        Ok(v) => {
+            let hits: Vec<Value> = v.get("results").and_then(|r| r.as_array()).map(|list| list.iter().filter_map(|r| {
+                let rec = r.get("record")?;
+                Some(json!({
+                    "id": rec.get("series_id")?,
+                    "title": rec.get("title").cloned().unwrap_or(Value::Null),
+                    "hit": r.get("hit_title").cloned().unwrap_or(Value::Null),
+                    "type": rec.get("type").cloned().unwrap_or(Value::Null),
+                    "year": rec.get("year").cloned().unwrap_or(Value::Null),
+                }))
+            }).collect()).unwrap_or_default();
+            Ok(ok(Value::Array(hits)))
+        }
+        Err(e) => Ok(err(e)),
+    }
+}
+
+#[command]
+pub async fn mangaupdates_series(id: i64, state: State<'_, AppState>) -> Result<Value, ()> {
+    let client = get_http_client(&state);
+    let opts = ProxyJsonOptions {
+        method: Method::GET,
+        headers: vec![("Accept", "application/json"), ("User-Agent", OMNIO_UA)],
+        body: None,
+        http_error_prefix: "MangaUpdates",
+    };
+    match proxy_json(&client, &format!("{MANGAUPDATES_API}/series/{id}"), opts).await {
+        Ok(v) => Ok(ok(json!({
+            "id": id,
+            "latestChapter": v.get("latest_chapter").cloned().unwrap_or(Value::Null),
+            "completed": v.get("completed").cloned().unwrap_or(Value::Null),
+            "url": v.get("url").cloned().unwrap_or(Value::Null),
+        }))),
+        Err(e) => Ok(err(e)),
+    }
+}

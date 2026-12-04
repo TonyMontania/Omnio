@@ -37,7 +37,7 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
         <p className="hint">{t('Only affects items that had no finished date when the auto-completion fires — an existing date is never overwritten.')}</p>
       </div>
       <div className="field-group">
-        <label>{t('Desktop notifications for new episodes')}</label>
+        <label>{t('Desktop notifications for new episodes and chapters')}</label>
         <div className="yesno">
           <button type="button" className={settings.notifyNewEpisodes ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, notifyNewEpisodes: true }))}>{t('Yes')}</button>
           <button type="button" className={!settings.notifyNewEpisodes ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, notifyNewEpisodes: false }))}>{t('No')}</button>
@@ -46,7 +46,7 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
           const shown = await window.ipcRenderer.invoke('notify:desktop', 'Omnio', 'Notifications are working.')
           if (!shown) setToast(t('Your system blocked the notification. Check its notification settings for Omnio.'))
         }}>{t('Send a test notification')}</button>
-        <p className="hint">{t('While Omnio is open, it lets you know when a new episode of an anime, donghua or series you\'re')}{' '}<b>watching</b>{' '}{t('comes out. Air times come from AniList, and from TMDb for series (needs your TMDb key in Integrations).')}</p>
+        <p className="hint">{t('While Omnio is open, it lets you know when a new episode of an anime, donghua or series you\'re')}{' '}<b>watching</b>{' '}{t('comes out. Air times come from AniList, and from TMDb for series (needs your TMDb key in Integrations).')}{' '}{t("Manga, manhwa and manhua you're reading get one when MangaUpdates lists a new chapter.")}</p>
       </div>
       <div className="field-group">
         <label>{t('Remember sort per library')}</label>

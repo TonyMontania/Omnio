@@ -89,6 +89,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'vndb:user-list': ['user'],
   'anilist:user-list': ['user', 'kind'],
   'mal:user-list': ['user', 'kind'],
+  'mangaupdates:search': ['title'],
+  'mangaupdates:series': ['id'],
   'notify:desktop': ['title', 'body'],
   'playtime:watch': ['entries'],
 

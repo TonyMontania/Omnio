@@ -83,6 +83,9 @@ export default function MangaDetailModal({ item, groups, allManga, onEdit, onDup
               {item.mangadexId && (
                 <a className="pill static pcgw-link" style={{ alignSelf: 'flex-start' }} href={`https://mangadex.org/title/${item.mangadexId}`} target="_blank" rel="noopener noreferrer" title={t('Follow this title on MangaDex to get chapter notifications in your reader')}>{t('New chapters on MangaDex ↗')}</a>
               )}
+              {item.latestChapter?.url && (
+                <a className="pill static pcgw-link" style={{ alignSelf: 'flex-start' }} href={item.latestChapter.url} target="_blank" rel="noopener noreferrer">{t('Releases on MangaUpdates ↗')}</a>
+              )}
               <DetailFacts facts={[
                 [t('Authors'), item.authors?.join(', ')],
                 [t('Artists'), item.mangaArtists?.join(', ')],
@@ -93,6 +96,7 @@ export default function MangaDetailModal({ item, groups, allManga, onEdit, onDup
                 [t('Age rating'), item.ageRating ? getAgeRatingLabel(item.ageRating) : null],
                 [t('Owned as'), ownership],
                 [t('Started'), item.startDate ? formatDay(item.startDate) : null],
+                [t('Latest chapter out'), item.latestChapter ? t('Ch. {number}', { number: item.latestChapter.chapter }) : null],
                 [t('Next chapter'), nextCh ? t('Ch. {number}{value}', { number: nextCh.number, value: nextCh.title ? ` ${t('— {title}', { title: nextCh.title })}` : '' }) : null],
                 [t('Groups'), groups.length > 0 ? groups.map((g) => g.name).join(', ') : null],
               ]} />

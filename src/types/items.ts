@@ -200,6 +200,9 @@ export interface MangaFields {
   chapters?: Chapter[]
   mediaOwnership?: MediaOwnership
   mangadexId?: string
+  mangaupdatesId?: number
+  mangaupdatesCheckedAt?: number
+  latestChapter?: { chapter: number; checkedAt: number; url?: string }
   mangaDescription?: string
   mangaReview?: string
   publisher?: string

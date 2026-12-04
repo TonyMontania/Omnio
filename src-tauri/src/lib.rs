@@ -167,6 +167,8 @@ pub fn run() {
             handlers::fetchers::vndb_user_list,
             handlers::fetchers::anilist_user_list,
             handlers::fetchers::mal_user_list,
+            handlers::fetchers::mangaupdates_search,
+            handlers::fetchers::mangaupdates_series,
             handlers::notify::notify_desktop,
             handlers::playtime::playtime_watch,
             handlers::sync::sync_server_set,

@@ -1,4 +1,5 @@
 import type { DragEvent } from 'react'
+import { tracksChapters, unreadChapters } from './utils/chapterSync'
 import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS } from './types'
 import { useLongPress } from './utils/useLongPress'
 import type { AnyItem, GameField, MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField } from './types'
@@ -225,6 +226,16 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
           const total = Number.isFinite(explicit) ? Math.max(explicit, logged) : logged
           if (total <= 1) return null
           return <p className="movie-times-chip" title={t('{total} viewings', { total: total })}>{t('× {total} watched', { total: total })}</p>
+        })()}
+        {isManga && tracksChapters(item) && (() => {
+          const unread = unreadChapters(item)
+          if (unread === 0) return null
+          return (
+            <p className="airing-chip" title={t('Latest chapter: {chapter} (MangaUpdates)', { chapter: item.latestChapter!.chapter })}>
+              <span className="airing-dot" aria-hidden />
+              {unread === 1 ? t('1 new chapter') : t('{n} new chapters', { n: unread })}
+            </p>
+          )
         })()}
         {isManga && item.bookmarkChapter && (
           <p className="manga-bookmark-chip" title={item.bookmarkNote || t('Bookmark at {bookmarkChapter}', { bookmarkChapter: item.bookmarkChapter })}>

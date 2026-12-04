@@ -4,6 +4,8 @@ import type { Settings } from '../app/settings'
 import { newEpisodes, noticeMessages } from '../utils/episodeNotices'
 import { syncAiring, syncSeriesAiring, type AiringApi, type SeriesApi, type TmdbShow } from '../utils/airingSync'
 import type { AniListMedia } from '../utils/anilist'
+import { syncChapters, type ChapterApi, type ChapterNotice } from '../utils/chapterSync'
+import { t } from '../i18n'
 
 interface Options {
   loaded: boolean
@@ -15,9 +17,10 @@ interface Options {
 
 /**
  * Every 15 minutes while Omnio is open: refreshes the next episode of
- * airing anime (AniList) and series (TMDb, when a key is set), and sends
- * desktop notifications for new episodes if they're turned on. These
- * updates don't become undo steps.
+ * airing anime (AniList) and series (TMDb, when a key is set) and the
+ * latest chapter of manga you're reading (MangaUpdates), and sends
+ * desktop notifications for new episodes and chapters if they're turned
+ * on. These updates don't become undo steps.
  */
 export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRef }: Options) {
   const itemsRef = useRef(items)
@@ -41,6 +44,11 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
       details: (id) => window.ipcRenderer.invoke('tmdb:details', key, 'tv', id) as Promise<{ ok: true; data: TmdbShow } | { ok: false; error: string }>,
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     })
+    const chapterApi: ChapterApi = {
+      search: (title) => window.ipcRenderer.invoke('mangaupdates:search', title),
+      series: (id) => window.ipcRenderer.invoke('mangaupdates:series', id),
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    }
     const run = async () => {
       if (running) return
       running = true
@@ -57,6 +65,9 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
         const patches = await syncAiring(itemsRef.current, api)
         const key = tmdbKeyRef.current?.trim()
         if (key) patches.push(...await syncSeriesAiring(itemsRef.current, seriesApi(key)))
+        const chapters = await syncChapters(itemsRef.current, chapterApi)
+        patches.push(...chapters.patches)
+        if (!cancelled && notifyRef.current) for (const m of chapterMessages(chapters.notices)) void window.ipcRenderer.invoke('notify:desktop', m.title, m.body)
         if (cancelled || patches.length === 0) return
         const byId = new Map(patches.map((p) => [p.id, p.patch]))
         skipHistoryRef.current = true
@@ -73,4 +84,9 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
     // setItems / skipHistoryRef are stable; the refs carry the latest values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded])
+}
+
+function chapterMessages(notices: ChapterNotice[]): { title: string; body: string }[] {
+  if (notices.length <= 3) return notices.map((n) => ({ title: n.title, body: t('Chapter {chapter} is out.', { chapter: n.chapter }) }))
+  return [{ title: t('{n} new chapters', { n: notices.length }), body: notices.map((n) => n.title).join(', ') }]
 }

@@ -1,4 +1,5 @@
 import type { AniListMedia } from '../utils/anilist'
+import type { MuHit, MuSeries } from '../utils/chapterSync'
 // Single source of truth for every IPC channel's args and return shape.
 // Adding a channel needs an entry here plus a row in ipc-tauri-map.ts,
 // a #[tauri::command] under src-tauri/src/handlers/, and a line in
@@ -267,6 +268,10 @@ export type IpcContract = {
     { args: [title: string, body: string]; result: boolean }
   'anilist:user-list':
     { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
+  'mangaupdates:search':
+    { args: [title: string]; result: Envelope<MuHit[]> }
+  'mangaupdates:series':
+    { args: [id: number]; result: Envelope<MuSeries> }
   'mal:user-list':
     { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
   'vndb:user-list':
