@@ -45,6 +45,7 @@ export interface FormSnapshot {
   tags: string[]
   rating: number
   finishedAt: string
+  customStatus: string
   customFields: CustomField[]
 
   // -- Games --
@@ -227,6 +228,7 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
     tags: f.tags.length > 0 ? f.tags : undefined,
     rating: f.rating || undefined,
     finishedAt: f.finishedAt || undefined,
+    customStatus: f.customStatus || undefined,
     customFields: cleanCustomFields.length > 0 ? cleanCustomFields : undefined,
     createdAt,
   }

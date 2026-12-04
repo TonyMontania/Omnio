@@ -1,3 +1,4 @@
+import { useCustomStatusName } from './app/customStatuses'
 import { useState } from 'react'
 import RatingText from './components/RatingText'
 import Spoiler from './components/Spoiler'
@@ -38,6 +39,7 @@ interface Props {
 export default function MangaDetailModal({ item, groups, allManga, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
   const [volumeLightbox, setVolumeLightbox] = useState<number | null>(null)
   const ms = getMangaStatus(item.mangaStatus)
+  const customStatusName = useCustomStatusName()(item)
   const nextCh = item.hasChapters ? getNextUnreadChapter(item.chapters) : null
   const franchiseItems = item.franchise
     ? allManga.filter((a) => a.franchise === item.franchise).sort((a, b) => timelineSortKey(a).localeCompare(timelineSortKey(b)))
@@ -61,7 +63,7 @@ export default function MangaDetailModal({ item, groups, allManga, onEdit, onDup
   return (
     <DetailShell
       item={item}
-      chips={[ms.label, item.pubStatus ? getPublicationStatusLabel(item.pubStatus) : null, item.magazine]}
+      chips={[(customStatusName ?? ms.label), item.pubStatus ? getPublicationStatusLabel(item.pubStatus) : null, item.magazine]}
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={[item.authors?.join(', '), item.mangaArtists?.join(', ')].filter(Boolean).join(' · ') || undefined}
       stats={[

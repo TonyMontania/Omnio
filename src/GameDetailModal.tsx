@@ -1,3 +1,4 @@
+import { useCustomStatusName } from './app/customStatuses'
 import { useState } from 'react'
 import RatingText from './components/RatingText'
 import { getOwnershipLabel, getGameStatus, getGameSourceLabel, getAgeRatingLabel, assetSrc } from './types'
@@ -50,6 +51,7 @@ const yearOf = (i: Item) => timelineSortKey(i).slice(0, 4)
 export default function GameDetailModal({ item, groups, allGames, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph, onSyncAchievements }: Props) {
   const [screenshotLightbox, setScreenshotLightbox] = useState<number | null>(null)
   const gs = getGameStatus(item.gameStatus)
+  const customStatusName = useCustomStatusName()(item)
   const year = item.releaseDate ? new Date(item.releaseDate).getFullYear() : null
   const franchiseItems = item.franchise
     ? allGames.filter((a) => a.franchise === item.franchise).sort((a, b) => timelineSortKey(a).localeCompare(timelineSortKey(b)))
@@ -86,7 +88,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
     <DetailShell
       item={item}
       altCovers={item.altCovers?.map((c) => c.path)}
-      chips={[gs.label, year ? String(year) : null, item.platforms?.[0]]}
+      chips={[(customStatusName ?? gs.label), year ? String(year) : null, item.platforms?.[0]]}
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={[item.devs?.join(', '), item.publishers?.join(', ')].filter(Boolean).join(' · ') || undefined}
       stats={[

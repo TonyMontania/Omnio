@@ -2,6 +2,7 @@
 // Same extraction pattern as MovieEditorSection / GameEditorSection.
 // All state stays on App.tsx; this component takes value + setter per field.
 
+import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, Chapter, MangaVolume,
   MangaStatus, PublicationStatus, MangaSource, AgeRating, MediaOwnership,
@@ -123,9 +124,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
         </div>
         <div className="field-group">
           <label>{t('Reading status')}</label>
-          <select value={readingStatus} onChange={(e) => setReadingStatus(e.target.value as MangaStatus)}>
-            {MANGA_STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
+          <StatusSelect options={MANGA_STATUS_OPTIONS} value={readingStatus} onChange={(v) => setReadingStatus(v)} />
         </div>
       </div>
       <div className="field-row">

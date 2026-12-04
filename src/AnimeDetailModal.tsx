@@ -1,3 +1,4 @@
+import { useCustomStatusName } from './app/customStatuses'
 import type React from 'react'
 import RatingText from './components/RatingText'
 import Spoiler from './components/Spoiler'
@@ -36,6 +37,7 @@ const yearOf = (i: Item) => timelineSortKey(i).slice(0, 4)
 
 export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
   const ws = getAnimeStatus(item.watchStatus)
+  const customStatusName = useCustomStatusName()(item)
   const totalRuntime = getTotalRuntimeMinutes(item.episodeDuration, item.totalEpisodes, item.episodesWatched)
   const airedRange = item.airedFrom || item.airedTo
     ? [item.airedFrom, item.airedTo].filter(Boolean).join(' → ')
@@ -60,7 +62,7 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
     <DetailShell
       item={item}
       chips={[
-        ws.label,
+        (customStatusName ?? ws.label),
         item.airingStatus ? getAiringStatusLabel(item.airingStatus) : null,
         item.animeFormat ? getAnimeFormatLabel(item.animeFormat) : null,
         item.season ? `${getAnimeSeasonLabel(item.season)} ${item.seasonYear ?? ''}`.trim() : item.seasonYear,

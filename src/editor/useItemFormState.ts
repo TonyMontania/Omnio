@@ -23,6 +23,7 @@ export function useItemFormState() {
   const [tags, setTags] = useState<string[]>([])
   const [rating, setRating] = useState(0)
   const [finishedAt, setFinishedAt] = useState('')
+  const [customStatus, setCustomStatus] = useState('')
   // Auto-tag suggestions from the last fetch; click accepts, ✕ dismisses.
   const [suggestedTags, setSuggestedTags] = useState<string[]>([])
   const [devs, setDevs] = useState<string[]>([])
@@ -196,6 +197,7 @@ export function useItemFormState() {
     tags, setTags,
     rating, setRating,
     finishedAt, setFinishedAt,
+    customStatus, setCustomStatus,
     suggestedTags, setSuggestedTags,
     devs, setDevs,
     publishers, setPublishers,

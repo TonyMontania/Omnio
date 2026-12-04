@@ -110,6 +110,7 @@ const LocalInstallScanner = lazy(() => import('./LocalInstallScanner'))
 import { buildStaticSiteHtml } from './exportSite'
 import { buildRssFeed } from './utils/rssFeed'
 import { RatingScaleContext } from './app/ratingScale'
+import { activeCustomStatus, CustomStatusContext } from './app/customStatuses'
 import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
@@ -436,6 +437,7 @@ function App() {
   const [filterTags, setFilterTags] = useState<string[]>([])
   const [filterStatus, setFilterStatus] = useState<GameStatus[]>([])
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const customStatusMap = useMemo(() => settings.customStatuses ?? {}, [settings.customStatuses])
   const [filterPlatforms, setFilterPlatforms] = useState<Platform[]>([])
   const [filterGenres, setFilterGenres] = useState<string[]>([])
   const [minRating, setMinRating] = useState<number>(0)
@@ -574,7 +576,7 @@ function App() {
   const form = useItemFormState()
   const {
     title, setTitle, cover, setCover, notes, setNotes, libraryCustomValues, setLibraryCustomValues,
-    tags, setTags, rating, setRating, finishedAt, setFinishedAt, setSuggestedTags,
+    tags, setTags, rating, setRating, finishedAt, setFinishedAt, customStatus, setCustomStatus, setSuggestedTags,
     devs, setDevs, publishers, setPublishers, achievementsUnlocked, setAchievementsUnlocked, achievementsTotal, setAchievementsTotal,
     releaseDate, setReleaseDate, bannerImage, setBannerImage, logoImage, setLogoImage, description, setDescription,
     platforms, setPlatforms, ownership, setOwnership, gameStatus, setGameStatus, playTime, setPlayTime,
@@ -725,11 +727,14 @@ function App() {
   const visibleItems = useMemo(
     () => {
       let filtered = filterAndSort(scopedItems, search, filterTags, filterStatus, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree)
-      if (statusFilter) filtered = filtered.filter((it) => getUniversalStatusValue(it) === statusFilter)
+      if (statusFilter) {
+        const own = statusFilter.startsWith('custom:') ? statusFilter.slice(7) : null
+        filtered = filtered.filter((it) => own ? activeCustomStatus(it, customStatusMap)?.id === own : getUniversalStatusValue(it) === statusFilter)
+      }
       if (!activeSmartList) return filtered
       return filtered.filter((it) => matchesSmartList(it, activeSmartList))
     },
-    [scopedItems, search, filterTags, filterStatus, statusFilter, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree, activeSmartList],
+    [scopedItems, search, filterTags, filterStatus, statusFilter, customStatusMap, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree, activeSmartList],
   )
   // Long libraries draw a page of cards at a time; changing the view
   // starts again from the top, editing an item keeps the current depth.
@@ -748,7 +753,7 @@ function App() {
   // avoid rebuilding the literal each render.
   const formSetters: FormSetters = useMemo(() => ({
     setActiveCategory, setEditingId,
-    setTitle, setCover, setNotes, setTags, setRating, setFinishedAt, setCustomFields,
+    setTitle, setCover, setNotes, setTags, setRating, setFinishedAt, setCustomStatus, setCustomFields,
     setDevs, setPublishers, setAchievementsUnlocked, setAchievementsTotal, setReleaseDate, setBannerImage, setLogoImage, setDescription,
     setPlatforms, setOwnership, setGameStatus, setPlayTime,
     setHasDlc, setDlcList, setHasAddons, setAddonsList, setIsBundle, setBundleContents, setSaveFiles, setAchievementsList, setScreenshots, setChapterNotes, setPcgwPage, setExePath,
@@ -1291,8 +1296,11 @@ function App() {
     episodesWatched: episodesWatched || undefined,
     episodesTotal: totalEpisodes || undefined,
     seriesStatus: seriesStatus || undefined,
+    bookStatus: bookStatus || undefined,
+    visualNovelStatus: visualNovelStatus || undefined,
+    customStatus: customStatus || undefined,
   } as Item), [
-    editingId, editingItem, activeCategory, title, cover, description, tags, rating,
+    editingId, editingItem, activeCategory, title, cover, description, tags, rating, customStatus, bookStatus, visualNovelStatus,
     gameStatus, playTime, devs, publishers, platforms, genres, bannerImage, logoImage,
     artist, musicType, releaseYear, releaseDate, consumed, readingStatus,
     chaptersRead, totalChapters, watchStatus, episodesWatched, totalEpisodes, seriesStatus,
@@ -1304,7 +1312,7 @@ function App() {
 
   const buildItemFromForm = (id: string, createdAt: number): AnyItem => buildItemFromFormImpl(id, createdAt, {
     activeCategory,
-    title, cover, notes, tags, rating, finishedAt, customFields,
+    title, cover, notes, tags, rating, finishedAt, customStatus, customFields,
     devs, publishers, achievementsUnlocked, achievementsTotal, releaseDate,
     bannerImage, logoImage, description, platforms, ownership, gameStatus,
     playTime, hasDlc, dlcList, hasAddons, addonsList, isBundle, bundleContents,
@@ -1796,6 +1804,15 @@ function App() {
         active: statusFilter === o.value,
         onClick: () => setStatusFilter(statusFilter === o.value ? null : o.value),
       })),
+      ...(customStatusMap[activeCategory] ?? []).map((c) => {
+        const key = `custom:${c.id}`
+        return {
+          key, label: c.name,
+          count: itemsInCategory.filter((i) => activeCustomStatus(i, customStatusMap)?.id === c.id).length,
+          active: statusFilter === key,
+          onClick: () => setStatusFilter(statusFilter === key ? null : key),
+        }
+      }),
     ]
   }
   type PageCount = { n: number; unit: string }
@@ -2030,6 +2047,7 @@ function App() {
 
   return (
     <RatingScaleContext.Provider value={ratingScales}>
+    <CustomStatusContext.Provider value={customStatusMap}>
     <Suspense fallback={null}>
     <div
       className="app"
@@ -3351,6 +3369,7 @@ function App() {
       )}
     </div>
     </Suspense>
+    </CustomStatusContext.Provider>
     </RatingScaleContext.Provider>
   )
 }

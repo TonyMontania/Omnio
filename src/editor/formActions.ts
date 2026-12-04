@@ -27,7 +27,7 @@ export type FormSetters = {
 }
 
 export function resetForm(s: FormSetters): void {
-  s.setTitle(''); s.setCover(''); s.setNotes(''); s.setTags([]); s.setRating(0); s.setFinishedAt('')
+  s.setTitle(''); s.setCover(''); s.setNotes(''); s.setTags([]); s.setRating(0); s.setFinishedAt(''); s.setCustomStatus('')
   s.setDevs([]); s.setPublishers([]); s.setAchievementsUnlocked(''); s.setAchievementsTotal(''); s.setReleaseDate(''); s.setBannerImage(''); s.setLogoImage(''); s.setDescription('')
   s.setPlatforms([]); s.setOwnership(''); s.setGameStatus('backlog'); s.setPlayTime('')
   s.setHasDlc(false); s.setDlcList([]); s.setHasAddons(false); s.setAddonsList([]); s.setIsBundle(false); s.setBundleContents([]); s.setSaveFiles([]); s.setAchievementsList([]); s.setScreenshots([]); s.setChapterNotes([]); s.setPcgwPage(undefined); s.setExePath('')
@@ -63,6 +63,7 @@ export function loadItemIntoForm(s: FormSetters, item: AnyItem): void {
   s.setTags(item.tags ?? [])
   s.setRating(item.rating ?? 0)
   s.setFinishedAt(item.finishedAt ?? '')
+  s.setCustomStatus(item.customStatus ?? '')
   s.setDevs(item.devs ?? [])
   s.setPublishers(item.publishers ?? [])
   s.setAchievementsUnlocked(item.achievementsUnlocked ?? '')

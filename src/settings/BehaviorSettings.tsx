@@ -1,3 +1,4 @@
+import CustomStatusesEditor from './CustomStatusesEditor'
 import type { Dispatch, SetStateAction } from 'react'
 import { STARTUP_VIEWS, type Settings, type StartupCategoryMode, type StartupView } from '../app/settings'
 import { CATEGORIES } from '../categories'
@@ -118,6 +119,11 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
             )
           })}
         </div>
+      </div>
+      <div className="field-group">
+        <label>{t('Your own statuses')}</label>
+        <p className="hint">{t('Add statuses like "Replaying" or "Waiting for the sequel". Each one counts as one of the library\x27s statuses, so stats, Kanban and progress keep working, and it shows up in the editor, on cards, on detail pages and as a tab above the library.')}</p>
+        <CustomStatusesEditor settings={settings} setSettings={setSettings} />
       </div>
       <div className="field-group">
         <label>{t('On startup, open')}</label>

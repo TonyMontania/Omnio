@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Tus propios estados por biblioteca.** Agrega estados como "Rejugando" o "Esperando la secuela" a cualquier biblioteca salvo Películas y Música (Ajustes > Comportamiento). Cada uno cuenta como uno de los estados de la biblioteca, así que las estadísticas, el Kanban y el progreso siguen funcionando, y el editor, las tarjetas, las fichas y una pestaña arriba de la biblioteca muestran tu nombre.
 - **Escala de puntuación por biblioteca.** Cada biblioteca puede mostrar y cargar las puntuaciones como 5 estrellas con medias, 5 estrellas enteras, del 1 al 10 o del 1 al 100 (Ajustes > Comportamiento). Las tarjetas, las fichas, Inicio, el Diario, el Kanban y las Estadísticas la respetan. Por dentro se guardan igual, así que cambiar de escala no pierde nada.
 - **Importar desde Obsidian y páginas de Notion.** El importador de Excel / CSV ahora lee una carpeta de notas Markdown: una bóveda de Obsidian o páginas de Notion exportadas como Markdown. Cada nota se convierte en un título y sus propiedades en columnas que puedes asignar. Una columna de biblioteca manda cada título a su biblioteca, y también se traen los enlaces de portada y las fechas en que lo terminaste. Una bóveda exportada desde Omnio vuelve a entrar tal como salió.
 - **Copias de seguridad cifradas.** En Ajustes > Datos puedes exportar tu copia protegida con contraseña (AES-256), segura para guardar en Dropbox, Drive o un pendrive. Importar copia de seguridad la reconoce y te pide la contraseña. Sin la contraseña no hay forma de abrirla, así que guárdala en un lugar seguro.
@@ -83,6 +84,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Correcciones
 
+- La vista previa del editor ahora muestra el estado correcto en libros y novelas visuales, en vez de siempre "Para leer".
 - Las bibliotecas largas dejaban de cargar a mitad de camino al bajar.
 - Los campos ocultos contaban como incompletos en la revisión de campos faltantes.
 - Los logos de Arcade guardados desde SteamGridDB no se veían en las tablas.

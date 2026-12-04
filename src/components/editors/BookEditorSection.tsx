@@ -2,6 +2,7 @@
 // MovieEditorSection / GameEditorSection. All state stays on App.tsx;
 // this component takes value + setter per field.
 
+import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, ChapterNote,
   BookStatus, BookFormat, BookSource, PublicationStatus,
@@ -72,9 +73,7 @@ export default function BookEditorSection(props: BookEditorSectionProps) {
       </div>
       <div className="field-group">
         <label>{t('Status')}</label>
-        <select value={bookStatus} onChange={(e) => setBookStatus(e.target.value as BookStatus)}>
-          {BOOK_STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
+        <StatusSelect options={BOOK_STATUS_OPTIONS} value={bookStatus} onChange={(v) => setBookStatus(v)} />
       </div>
 
       <div className="form-section-header" data-belongs-to="identity">

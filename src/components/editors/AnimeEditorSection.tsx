@@ -2,6 +2,7 @@
 // pattern as MovieEditorSection / GameEditorSection — all state stays
 // on App.tsx, this component takes value + setter for every field.
 
+import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, Episode,
   AnimeFormat, AnimeSeason, Demographic, AnimeStatus, AiringStatus,
@@ -146,9 +147,7 @@ export default function AnimeEditorSection(props: AnimeEditorSectionProps) {
       <div className="field-row">
         <div className="field-group">
           <label>{t('Watch status')}</label>
-          <select value={watchStatus} onChange={(e) => setWatchStatus(e.target.value as AnimeStatus)}>
-            {ANIME_STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
+          <StatusSelect options={ANIME_STATUS_OPTIONS} value={watchStatus} onChange={(v) => setWatchStatus(v)} />
         </div>
         <div className="field-group">
           <label>{t('Airing status')}</label>

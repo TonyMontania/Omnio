@@ -1,5 +1,6 @@
 // The app-wide Settings shape, its defaults and the theme / accent options.
 
+import type { CustomStatusMap } from './customStatuses'
 import type { LibraryDefaults } from './libraryDefaults'
 import type {
   AnimeStatus, BookStatus, FranchiseGraph, FranchiseSection, GameField, GameSource, GameStatus,
@@ -77,6 +78,8 @@ export interface Settings {
   rememberCategorySort?: boolean
   /** Sort and view each library opens with, by category id. */
   libraryDefaults?: Record<string, LibraryDefaults>
+  // Your own statuses per library, each counting as one of the library's statuses.
+  customStatuses?: CustomStatusMap
   // PC side of phone sync: whether this PC accepts syncs, and the code
   // the phone has to send. Never synced itself (settings stay per device).
   syncServer?: { enabled: boolean; code: string }

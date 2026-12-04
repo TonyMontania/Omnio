@@ -1,5 +1,6 @@
 import type { DragEvent } from 'react'
 import { useRatingText } from './app/ratingScale'
+import { useCustomStatusName } from './app/customStatuses'
 import { adultCover } from './utils/adultContent'
 import { tracksChapters, unreadChapters } from './utils/chapterSync'
 import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS } from './types'
@@ -44,6 +45,7 @@ interface Props {
 
 export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavorite, onContextMenu, onToggleSelect, selected, selectionActive, draggableEnabled, onDragStartItem, onDropItem, gameFields, musicFields, mangaFields, movieFields, animeFields, seriesFields, bookFields, vnFields, libraryCustomFields, libraryCustomFieldsShown }: Props) {
   const rateText = useRatingText()
+  const customStatusName = useCustomStatusName()
   const handleContextMenu = (e: React.MouseEvent) => {
     if (!onContextMenu) return
     e.preventDefault()
@@ -100,7 +102,8 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   const line = getCategoryLine(item)
 
   // One line under the title: status dot + label, then details, then rating.
-  const statusLabel = gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? vns?.label
+  const builtInStatus = gs ?? ms ?? as ?? ss ?? bs ?? vns
+  const statusLabel = (builtInStatus ? customStatusName(item) : undefined) ?? gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? vns?.label
     ?? (showMovieStatus ? (item.consumed ? t('Watched') : t('Not watched')) : null)
   const tone = statusLabel ? statusTone(getUniversalStatusValue(item)) : null
   const musicYearType = isMusic

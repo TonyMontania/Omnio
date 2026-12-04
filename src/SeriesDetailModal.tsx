@@ -1,3 +1,4 @@
+import { useCustomStatusName } from './app/customStatuses'
 import { useState } from 'react'
 import RatingText from './components/RatingText'
 import Spoiler from './components/Spoiler'
@@ -38,6 +39,7 @@ interface Props {
 export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
   const [openSeason, setOpenSeason] = useState<string | null>(null)
   const ss = getSeriesStatus(item.seriesStatus)
+  const customStatusName = useCustomStatusName()(item)
   const franchiseItems = item.franchise
     ? allSeries.filter((a) => a.franchise === item.franchise).sort((a, b) => timelineSortKey(a).localeCompare(timelineSortKey(b)))
     : []
@@ -60,7 +62,7 @@ export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onD
   return (
     <DetailShell
       item={item}
-      chips={[ss.label, item.seriesFormat ? getSeriesFormatLabel(item.seriesFormat) : null, yearsRange, item.contentRating]}
+      chips={[(customStatusName ?? ss.label), item.seriesFormat ? getSeriesFormatLabel(item.seriesFormat) : null, yearsRange, item.contentRating]}
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={credits || undefined}
       stats={[

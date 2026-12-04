@@ -98,6 +98,8 @@ export interface BaseItem {
   tags?: string[]
   rating?: number
   finishedAt?: string
+  // One of your own statuses for this library (Settings > Behavior); shows while the item is on the status it counts as.
+  customStatus?: string
   // Semi-universal metadata — used by ≥5 categories.
   releaseDate?: string
   releaseYear?: string

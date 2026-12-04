@@ -3,6 +3,7 @@
 // takes value + setter for every field it renders. See that file's
 // header comment for the design rationale.
 
+import StatusSelect from './StatusSelect'
 import type { AgeRating, AlbumEdition, AltCover, DeckCompat, DlcEntry, BundleGame, GameSource, GameStatus, Item, Ownership, Platform, Playthrough, ProtonRating, Purchase, RelatedItem, RewatchEntry, SaveFile, StoreLink, Achievement, Screenshot } from '../../types'
 import { OWNERSHIP_OPTIONS, GAME_STATUS_OPTIONS, GAME_SOURCE_OPTIONS, AGE_RATING_OPTIONS } from '../../types'
 import TagEditor from './TagEditor'
@@ -250,9 +251,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
       </div>
       <div className="field-group">
         <label>{t('Status')}</label>
-        <select value={gameStatus} onChange={(e) => setGameStatus(e.target.value as GameStatus)}>
-          {GAME_STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
+        <StatusSelect options={GAME_STATUS_OPTIONS} value={gameStatus} onChange={(v) => setGameStatus(v)} />
       </div>
       <div className="field-group">
         <label>{t('Time played (hours.minutes)')}</label>

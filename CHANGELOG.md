@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Your own statuses per library.** Add statuses like "Replaying" or "Waiting for the sequel" to any library except Movies and Music (Settings > Behavior). Each one counts as one of the library's statuses, so stats, Kanban and progress keep working, while the editor, cards, detail pages and a tab above the library show your name.
 - **Rating scale per library.** Each library can show and take ratings as 5 stars with halves, 5 whole stars, 1 to 10 or 1 to 100 (Settings > Behavior). Cards, detail pages, Home, Diary, Kanban and Stats follow it. Ratings are stored the same way underneath, so switching scales loses nothing.
 - **Import from Obsidian and Notion pages.** The Excel / CSV importer can now read a folder of Markdown notes: an Obsidian vault, or Notion pages exported as Markdown. Each note becomes a title and its properties become columns you can map. A library column sends each title to its own library, and cover links and finish dates come along too. A vault exported from Omnio comes back in as it left.
 - **Encrypted backups.** Settings > Data can export your backup locked with a password (AES-256), safe to keep in Dropbox, Drive or a USB stick. Import backup recognizes it and asks for the password. There is no way to open it without the password, so keep it somewhere safe.
@@ -85,6 +86,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Fixed
 
+- The live preview in the editor now shows the right status for books and visual novels instead of always "Plan to read".
 - Long libraries stopped loading partway through when scrolling down.
 - Hidden fields counted as incomplete in the missing-fields check.
 - Arcade logos saved from SteamGridDB didn't show in the tables.

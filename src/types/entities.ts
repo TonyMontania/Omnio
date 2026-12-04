@@ -481,6 +481,7 @@ export interface AnyItem {
   tags?: string[]
   rating?: number
   finishedAt?: string
+  customStatus?: string
   devs?: string[]
   publishers?: string[]
   achievementsUnlocked?: string

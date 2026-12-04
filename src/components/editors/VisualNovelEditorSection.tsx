@@ -2,6 +2,7 @@
 // the fetcher fills has a corresponding editor row so the user can tweak
 // what came back before saving.
 
+import StatusSelect from './StatusSelect'
 import { useRef } from 'react'
 import type {
   Item, RelatedItem, RewatchEntry,
@@ -107,9 +108,7 @@ export default function VisualNovelEditorSection(props: VisualNovelEditorSection
       <div className="field-grid two">
         <div className="field-group">
           <label>{t('Status')}</label>
-          <select value={visualNovelStatus} onChange={(e) => setVisualNovelStatus(e.target.value as VisualNovelStatus)}>
-            {VN_STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
+          <StatusSelect options={VN_STATUS_OPTIONS} value={visualNovelStatus} onChange={(v) => setVisualNovelStatus(v)} />
         </div>
         <div className="field-group">
           <label>{t('Development status')}</label>

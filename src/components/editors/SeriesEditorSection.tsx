@@ -1,6 +1,7 @@
 // Series-specific slice of the item editor form. Same extraction
 // pattern as the other *EditorSection components.
 
+import StatusSelect from './StatusSelect'
 import type { Item, RelatedItem, RewatchEntry, Season, SeriesFormat, SeriesStatus, WatchLocation } from '../../types'
 import { SERIES_STATUS_OPTIONS, SERIES_FORMAT_OPTIONS, WATCH_LOCATION_OPTIONS } from '../../types'
 import TagEditor from './TagEditor'
@@ -95,9 +96,7 @@ export default function SeriesEditorSection(props: SeriesEditorSectionProps) {
       <div className="field-row">
         <div className="field-group">
           <label>{t('Watch status')}</label>
-          <select value={seriesStatus} onChange={(e) => setSeriesStatus(e.target.value as SeriesStatus)}>
-            {SERIES_STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
+          <StatusSelect options={SERIES_STATUS_OPTIONS} value={seriesStatus} onChange={(v) => setSeriesStatus(v)} />
         </div>
         <div className="field-group">
           <label>{t('Format')}</label>

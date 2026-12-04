@@ -1,3 +1,4 @@
+import { useCustomStatusName } from './app/customStatuses'
 import { getBookStatus, getBookFormatLabel, getBookSourceLabel, getPublicationStatusLabel, getAgeRatingLabel } from './types'
 import RatingText from './components/RatingText'
 import type { Item, AnyItem, Collection, BookItem, FranchiseSection, FranchiseGraph } from './types'
@@ -33,6 +34,7 @@ interface Props {
 
 export default function BookDetailModal({ item, groups, allBooks, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
   const bs = getBookStatus(item.bookStatus)
+  const customStatusName = useCustomStatusName()(item)
   // Same franchise/related/recommended shape as every other detail view —
   // Books share the code path so behaviour is identical.
   const franchiseItems = item.franchise
@@ -53,7 +55,7 @@ export default function BookDetailModal({ item, groups, allBooks, onEdit, onDupl
   return (
     <DetailShell
       item={item}
-      chips={[bs.label, item.bookFormat ? getBookFormatLabel(item.bookFormat) : null, item.pubStatus ? getPublicationStatusLabel(item.pubStatus) : null]}
+      chips={[(customStatusName ?? bs.label), item.bookFormat ? getBookFormatLabel(item.bookFormat) : null, item.pubStatus ? getPublicationStatusLabel(item.pubStatus) : null]}
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={item.authors && item.authors.length > 0 ? item.authors.join(', ') : undefined}
       stats={[

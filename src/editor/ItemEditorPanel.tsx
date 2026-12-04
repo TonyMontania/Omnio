@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import RatingText from '../components/RatingText'
 import { EditorLibraryContext } from '../app/ratingScale'
+import { EditorCustomStatusContext } from '../app/customStatuses'
 import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from 'react'
 import ItemCard from '../ItemCard'
 import { type ItemTemplate, type Settings } from '../app/settings'
@@ -247,6 +248,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
 
   return (
     <EditorLibraryContext.Provider value={activeCategory}>
+    <EditorCustomStatusContext.Provider value={{ list: settings.customStatuses?.[activeCategory] ?? [], value: form.customStatus, set: form.setCustomStatus }}>
       <div className="panel-backdrop">
       <aside className="detail-panel fullscreen">
         {isMobile ? (
@@ -1191,6 +1193,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
         </>
     </aside>
     </div>
+    </EditorCustomStatusContext.Provider>
     </EditorLibraryContext.Provider>
   )
 }
