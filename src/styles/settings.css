@@ -457,14 +457,14 @@
 /* Sort and view per library. */
 .library-defaults { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .library-defaults-row {
-  display: grid;
-  grid-template-columns: 22px minmax(110px, 1fr) minmax(140px, 180px) minmax(120px, 160px);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   padding: 6px 12px;
   background: var(--surface-2);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
 }
-.library-defaults-name { font-weight: 600; font-size: 13px; }
-.library-defaults-row select { width: 100%; }
+.library-defaults-name { font-weight: 600; font-size: 13px; flex: 1 1 110px; min-width: 0; }
+.library-defaults-row select { flex: 1 1 130px; min-width: 0; max-width: 180px; }

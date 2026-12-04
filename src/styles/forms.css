@@ -461,6 +461,8 @@ select:-webkit-autofill {
 .new-collection button:hover { background: var(--accent-hover); }
 
 .rating-picker { display: flex; flex-wrap: wrap; gap: 4px; }
+.rating-picker-number { align-items: center; gap: 8px; }
+.rating-picker-number input { width: 90px; }
 
 .rating-dot {
   width: 26px; height: 26px;

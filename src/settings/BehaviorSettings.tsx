@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import { CategoryIcon } from '../icons'
 import { sortOptionsFor, type Layout, type SortBy } from '../app/library'
 import type { LibraryDefaults } from '../app/libraryDefaults'
+import { RATING_SCALES, type RatingScale } from '../app/ratingScale'
 
 const VIEW_LABELS: Record<StartupView, string> = { calendar: 'Calendar', stats: 'Stats', playlists: 'Playlists', arcade: 'Arcade', gacha: 'Gacha' }
 
@@ -82,16 +83,16 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
         <p className="hint">{t('When on, each library keeps whichever sort you left it in ("Rating" in Games, "Alphabetical" in Music…). When off, every library opens sorted by "Most recent".')}</p>
       </div>
       <div className="field-group">
-        <label>{t('Sort and view per library')}</label>
-        <p className="hint">{t('What each library opens with. "Default" sorts by most recent and keeps the view you were using.')}{settings.rememberCategorySort ? <>{' '}{t('A sort you pick by hand in a library is remembered over this one.')}</> : null}</p>
+        <label>{t('Sort, view and rating scale per library')}</label>
+        <p className="hint">{t('What each library opens with. "Default" sorts by most recent and keeps the view you were using.')}{' '}{t('The scale only changes how ratings look and are entered; they are kept the same underneath, so switching back and forth loses nothing.')}{settings.rememberCategorySort ? <>{' '}{t('A sort you pick by hand in a library is remembered over this one.')}</> : null}</p>
         <div className="library-defaults">
           {CATEGORIES.map((c) => {
             const own = settings.libraryDefaults?.[c.id] ?? {}
             const set = (patch: LibraryDefaults) => setSettings((s) => {
               const next = { ...(s.libraryDefaults?.[c.id] ?? {}), ...patch }
               const all = { ...(s.libraryDefaults ?? {}) }
-              if (!next.sort && !next.layout) delete all[c.id]
-              else all[c.id] = { ...(next.sort && { sort: next.sort }), ...(next.layout && { layout: next.layout }) }
+              if (!next.sort && !next.layout && !next.rating) delete all[c.id]
+              else all[c.id] = { ...(next.sort && { sort: next.sort }), ...(next.layout && { layout: next.layout }), ...(next.rating && { rating: next.rating }) }
               // A remembered sort would hide the one just chosen.
               const modes = { ...(s.categorySortModes ?? {}) }
               if ('sort' in patch) delete modes[c.id]
@@ -108,6 +109,10 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
                 <select value={own.layout ?? ''} onChange={(e) => set({ layout: (e.target.value || undefined) as Layout | undefined })} aria-label={t('View for {library}', { library: c.label })}>
                   <option value="">{t('Default view')}</option>
                   {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{t(l.label)}</option>)}
+                </select>
+                <select value={own.rating ?? ''} onChange={(e) => set({ rating: (e.target.value || undefined) as RatingScale | undefined })} aria-label={t('Rating scale for {library}', { library: c.label })}>
+                  <option value="">{t('5 stars with halves')}</option>
+                  {RATING_SCALES.filter((r) => r.value !== 'half').map((r) => <option key={r.value} value={r.value}>{t(r.label)}</option>)}
                 </select>
               </div>
             )

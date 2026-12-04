@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RatingText from './components/RatingText'
 import { getMusicTypeLabel, isAlbumLikeMusic, getTotalDuration, getMusicSourceLabel, getVinylConditionLabel, assetSrc } from './types'
 import { StarRatingDisplay } from './StarRating'
 import { CheckIcon } from './icons'
@@ -62,7 +63,7 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
         subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
         meta={[item.artist, albumLike ? item.label : null].filter(Boolean).join(' · ') || undefined}
         stats={[
-          [t('Rating'), item.rating ? <StarRatingDisplay value={item.rating} /> : null],
+          [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} stars /> : null],
           [t('Tracks'), albumLike && item.tracks && item.tracks.length > 0 ? String(item.tracks.length) : null],
           [t('Length'), totalDuration],
           [t('Listened on'), albumLike && item.finishedAt ? formatIsoDate(item.finishedAt) : null],

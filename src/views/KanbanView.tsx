@@ -4,6 +4,7 @@
 // reliably from these cards under WebView2 on Windows.
 
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import RatingText from '../components/RatingText'
 import { adultCover } from '../utils/adultContent'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnyItem } from '../types/entities'
@@ -179,7 +180,7 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
                   </div>
                   <div className="kanban-card-body">
                     <div className="kanban-card-title">{it.title}</div>
-                    {it.rating ? <div className="kanban-card-rating">★ {it.rating}</div> : null}
+                    {it.rating ? <div className="kanban-card-rating"><RatingText value={it.rating} categoryId={it.categoryId} /></div> : null}
                   </div>
                 </div>
               ))}

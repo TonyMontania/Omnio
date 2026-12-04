@@ -1,4 +1,5 @@
 import type { DragEvent } from 'react'
+import { useRatingText } from './app/ratingScale'
 import { adultCover } from './utils/adultContent'
 import { tracksChapters, unreadChapters } from './utils/chapterSync'
 import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS } from './types'
@@ -42,6 +43,7 @@ interface Props {
 }
 
 export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavorite, onContextMenu, onToggleSelect, selected, selectionActive, draggableEnabled, onDragStartItem, onDropItem, gameFields, musicFields, mangaFields, movieFields, animeFields, seriesFields, bookFields, vnFields, libraryCustomFields, libraryCustomFieldsShown }: Props) {
+  const rateText = useRatingText()
   const handleContextMenu = (e: React.MouseEvent) => {
     if (!onContextMenu) return
     e.preventDefault()
@@ -114,7 +116,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
     vnLength ?? '',
     isVn && vf!.year ? item.releaseYear ?? '' : '',
   ].filter(Boolean)
-  const ratingText = showRating && item.rating ? `★ ${item.rating}` : ''
+  const ratingText = showRating && item.rating ? rateText(item.rating, item.categoryId) : ''
 
   // Cards are ALWAYS draggable so a user can drag them onto a
   // sidebar library entry (Sprint H — cross-library move). The
@@ -147,7 +149,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
         {showTitle && <span className="compact-title">{item.title}</span>}
         {isMusic && mf!.artist && item.artist && <span className="compact-line">{item.artist}</span>}
         {!isMusic && showLine && line && <span className="compact-line">{line}</span>}
-        {showRating && item.rating ? <span className="rating-badge">★{item.rating}</span> : null}
+        {showRating && item.rating ? <span className="rating-badge">{rateText(item.rating, item.categoryId)}</span> : null}
         <button className="delete compact-delete" onClick={(e) => { e.stopPropagation(); onDelete(item) }}>✕</button>
       </div>
     )

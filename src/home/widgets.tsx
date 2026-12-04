@@ -2,6 +2,7 @@
 // side effect via `registerHomeWidget`.
 
 import React from 'react'
+import RatingText from '../components/RatingText'
 import { adultCover } from '../utils/adultContent'
 import type { Item, Weekday } from '../types'
 import { thumbSrc, WEEKDAY_OPTIONS } from '../types'
@@ -207,7 +208,7 @@ registerHomeWidget({
               {it.cover
                 ? <img {...adultCover(it)} src={thumbSrc(it.cover)} alt="" loading="lazy" />
                 : <span>{it.title.charAt(0).toUpperCase()}</span>}
-              <span className="home-current-badge">★ {it.rating}</span>
+              <span className="home-current-badge"><RatingText value={it.rating!} categoryId={it.categoryId} /></span>
             </div>
             <div className="home-current-title">{it.title}</div>
           </button>
@@ -871,7 +872,7 @@ registerHomeWidget({
                       <div className="home-on-this-day-sub">
                         {cat?.label ?? h.item.categoryId}
                         {typeof h.item.rating === 'number' && h.item.rating > 0 && (
-                          <>{' · '}<span className="home-on-this-day-rating">★ {h.item.rating.toFixed(1)}</span></>
+                          <>{' · '}<span className="home-on-this-day-rating"><RatingText value={h.item.rating} categoryId={h.item.categoryId} /></span></>
                         )}
                       </div>
                     </div>
@@ -999,7 +1000,7 @@ registerHomeWidget({
               {it.cover
                 ? <img {...adultCover(it)} src={thumbSrc(it.cover)} alt="" loading="lazy" />
                 : <span>{it.title.charAt(0).toUpperCase()}</span>}
-              <span className="home-current-badge">★ {it.rating}</span>
+              <span className="home-current-badge"><RatingText value={it.rating!} categoryId={it.categoryId} /></span>
             </div>
             <div className="home-current-title">{it.title}</div>
           </button>

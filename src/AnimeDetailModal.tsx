@@ -1,4 +1,5 @@
 import type React from 'react'
+import RatingText from './components/RatingText'
 import Spoiler from './components/Spoiler'
 import { getAnimeStatus, getAiringStatusLabel, getAnimeFormatLabel, getAnimeSeasonLabel, getDemographicLabel, getAnimeSourceLabel, getAgeRatingLabel, getTotalRuntimeMinutes, formatDurationMinutes, getNextUnwatchedEpisode } from './types'
 import type { Item, AnyItem, AnimeItem, Collection, FranchiseSection, FranchiseGraph } from './types'
@@ -67,7 +68,7 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={item.studios && item.studios.length > 0 ? item.studios.join(', ') : undefined}
       stats={[
-        [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Episodes'), item.episodesWatched ? t('{episodesWatched}{value}', { episodesWatched: item.episodesWatched, value: item.totalEpisodes ? ` ${t('/ {totalEpisodes}', { totalEpisodes: item.totalEpisodes })}` : '' }) : item.totalEpisodes ? t('{totalEpisodes} total', { totalEpisodes: item.totalEpisodes }) : null],
         [t('Watch time'), totalRuntime !== null ? formatDurationMinutes(String(totalRuntime)) : null],
         [t('Next episode'), nextEp ? t('Ep. {number}', { number: nextEp.number }) : null],

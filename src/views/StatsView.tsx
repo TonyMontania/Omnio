@@ -1,4 +1,5 @@
 import { type Settings } from '../app/settings'
+import RatingText from '../components/RatingText'
 import { CATEGORIES, isAnimeLikeCategory } from '../categories'
 import { locale, t } from '../i18n'
 import { CategoryIcon } from '../icons'
@@ -89,7 +90,7 @@ export default function StatsView({ items, musicArtists, musicList, settings, st
               <div key={i.id} className="top-rated-row">
                 <span className="top-rated-rank">#{idx + 1}</span>
                 <span className="top-rated-title">{i.title}</span>
-                <span className="top-rated-score">★ {i.rating}</span>
+                <span className="top-rated-score"><RatingText value={i.rating!} categoryId={i.categoryId} /></span>
               </div>
             ))}
           </div>

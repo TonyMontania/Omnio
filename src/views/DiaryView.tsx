@@ -6,6 +6,7 @@
 // only; edits still go through the regular editor.
 
 import type { AnyItem } from '../types/entities'
+import RatingText from '../components/RatingText'
 import { adultCover } from '../utils/adultContent'
 import { thumbSrc } from '../types'
 import { locale, t } from '../i18n'
@@ -84,7 +85,7 @@ export default function DiaryView({ items, onOpen }: Props) {
                     <div className="diary-entry-title">{e.item.title}</div>
                     <div className="diary-entry-meta">
                       <span className={`diary-entry-kind kind-${e.kind}`}>{e.kind === 'finished' ? t('Finished') : t('Added')}</span>
-                      {e.item.rating ? <span className="diary-entry-rating">★ {e.item.rating}</span> : null}
+                      {e.item.rating ? <span className="diary-entry-rating"><RatingText value={e.item.rating} categoryId={e.item.categoryId} /></span> : null}
                     </div>
                     {review && <p className="diary-entry-review">{review.length > 240 ? review.slice(0, 240) + '…' : review}</p>}
                   </div>

@@ -1,4 +1,5 @@
 import { getBookStatus, getBookFormatLabel, getBookSourceLabel, getPublicationStatusLabel, getAgeRatingLabel } from './types'
+import RatingText from './components/RatingText'
 import type { Item, AnyItem, Collection, BookItem, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import { formatDay } from './utils/format'
@@ -56,7 +57,7 @@ export default function BookDetailModal({ item, groups, allBooks, onEdit, onDupl
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={item.authors && item.authors.length > 0 ? item.authors.join(', ') : undefined}
       stats={[
-        [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Pages'), item.pagesRead ? t('{pagesRead}{value}', { pagesRead: item.pagesRead, value: item.totalPages ? ` ${t('/ {totalPages}', { totalPages: item.totalPages })}` : '' }) : item.totalPages ? t('{totalPages} total', { totalPages: item.totalPages }) : null],
         [t('Series'), item.saga ? t('{saga}{value}', { saga: item.saga, value: item.sagaIndex ? ` ${t('#{sagaIndex}', { sagaIndex: item.sagaIndex })}` : '' }) : null],
         [t('Finished'), item.finishedAt ? formatDay(item.finishedAt) : null],

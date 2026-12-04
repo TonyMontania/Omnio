@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import RatingText from '../components/RatingText'
+import { EditorLibraryContext } from '../app/ratingScale'
 import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from 'react'
 import ItemCard from '../ItemCard'
 import { type ItemTemplate, type Settings } from '../app/settings'
@@ -244,7 +246,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
   const otherLibraries = CATEGORIES.filter((c) => c.id !== activeCategory)
 
   return (
-    <>
+    <EditorLibraryContext.Provider value={activeCategory}>
       <div className="panel-backdrop">
       <aside className="detail-panel fullscreen">
         {isMobile ? (
@@ -335,7 +337,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                         <p className="pd-line pd-alt">{alternativeTitles.join(' · ')}</p>
                       )}
                       {activeCategory === 'musica' && artist && <p className="pd-line pd-strong">{artist}</p>}
-                      {rating > 0 && <p className="pd-line">★ {rating}</p>}
+                      {rating > 0 && <p className="pd-line"><RatingText value={rating} categoryId={activeCategory} /></p>}
                       {(() => {
                         const parts: string[] = []
                         if (releaseDate) parts.push(String(new Date(releaseDate).getFullYear()))
@@ -1189,6 +1191,6 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
         </>
     </aside>
     </div>
-    </>
+    </EditorLibraryContext.Provider>
   )
 }

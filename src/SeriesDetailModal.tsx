@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RatingText from './components/RatingText'
 import Spoiler from './components/Spoiler'
 import { ratingsLine } from './utils/ratingsSync'
 import { getSeriesStatus, getSeriesFormatLabel, getSeasonWatchedCount, getSeasonTotalEpisodes } from './types'
@@ -63,7 +64,7 @@ export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onD
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={credits || undefined}
       stats={[
-        [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Critics'), ratingsLine(item.externalRatings)],
         [t('Episodes'), item.episodesWatched ? t('{episodesWatched}{value}', { episodesWatched: item.episodesWatched, value: item.totalEpisodes ? ` ${t('/ {totalEpisodes}', { totalEpisodes: item.totalEpisodes })}` : '' }) : item.totalEpisodes ? t('{totalEpisodes} total', { totalEpisodes: item.totalEpisodes }) : null],
         [t('Seasons'), item.unitCount || (seasonCount ? String(seasonCount) : null)],

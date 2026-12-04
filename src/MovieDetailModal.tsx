@@ -1,4 +1,5 @@
 import { formatDurationMinutes, getWatchLocationLabel, getMovieSourceLabel } from './types'
+import RatingText from './components/RatingText'
 import type { Item, AnyItem, MovieItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import { formatDay } from './utils/format'
@@ -63,7 +64,7 @@ export default function MovieDetailModal({ item, groups, allMovies, allItems, on
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={item.directors && item.directors.length > 0 ? t('Directed by {directors}', { directors: item.directors.join(', ') }) : undefined}
       stats={[
-        [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Critics'), ratingsLine(item.externalRatings)],
         [t('Runtime'), runtime || null],
         [t('Times watched'), item.timesWatched ? t('{timesWatched}×', { timesWatched: item.timesWatched }) : null],

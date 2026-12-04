@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RatingText from './components/RatingText'
 import Spoiler from './components/Spoiler'
 import { getMangaStatus, getPublicationStatusLabel, getMangaSourceLabel, getAgeRatingLabel, getNextUnreadChapter, assetSrc } from './types'
 import type { Item, AnyItem, MangaItem, Collection, FranchiseSection, FranchiseGraph } from './types'
@@ -64,7 +65,7 @@ export default function MangaDetailModal({ item, groups, allManga, onEdit, onDup
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={[item.authors?.join(', '), item.mangaArtists?.join(', ')].filter(Boolean).join(' · ') || undefined}
       stats={[
-        [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Chapters'), item.chaptersRead ? t('{chaptersRead}{value}', { chaptersRead: item.chaptersRead, value: item.totalChapters ? ` ${t('/ {totalChapters}', { totalChapters: item.totalChapters })}` : '' }) : item.totalChapters ? t('{totalChapters} total', { totalChapters: item.totalChapters }) : null],
         [t('Volumes'), item.volumesRead ? t('{volumesRead}{value}', { volumesRead: item.volumesRead, value: item.totalVolumes ? ` ${t('/ {totalVolumes}', { totalVolumes: item.totalVolumes })}` : '' }) : null],
         [t('Next chapter'), nextCh ? t('Ch. {number}', { number: nextCh.number }) : null],

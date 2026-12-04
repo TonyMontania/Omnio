@@ -1,11 +1,12 @@
-// The sort and view a library opens with. Each library can set its own;
+// The sort and view a library opens with, and its rating scale. Each library can set its own;
 // a sort you change by hand is remembered over it when "Remember sort per
 // library" is on.
 
 import type { Layout, SortBy } from './library'
 import type { Settings } from './settings'
+import type { RatingScale } from './ratingScale'
 
-export interface LibraryDefaults { sort?: SortBy; layout?: Layout }
+export interface LibraryDefaults { sort?: SortBy; layout?: Layout; rating?: RatingScale }
 
 export function sortForLibrary(settings: Pick<Settings, 'rememberCategorySort' | 'categorySortModes' | 'libraryDefaults'>, id: string): SortBy {
   const remembered = settings.rememberCategorySort ? settings.categorySortModes?.[id] as SortBy | undefined : undefined

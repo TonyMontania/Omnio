@@ -109,6 +109,7 @@ const DiscographyChecker = lazy(() => import('./DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('./LocalInstallScanner'))
 import { buildStaticSiteHtml } from './exportSite'
 import { buildRssFeed } from './utils/rssFeed'
+import { RatingScaleContext } from './app/ratingScale'
 import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
@@ -2025,7 +2026,10 @@ function App() {
     window.setTimeout(() => window.location.reload(), 600)
   }
 
+  const ratingScales = useMemo(() => Object.fromEntries(Object.entries(settings.libraryDefaults ?? {}).filter(([, d]) => d?.rating).map(([id, d]) => [id, d!.rating!])), [settings.libraryDefaults])
+
   return (
+    <RatingScaleContext.Provider value={ratingScales}>
     <Suspense fallback={null}>
     <div
       className="app"
@@ -3347,6 +3351,7 @@ function App() {
       )}
     </div>
     </Suspense>
+    </RatingScaleContext.Provider>
   )
 }
 

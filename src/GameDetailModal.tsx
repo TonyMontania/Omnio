@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RatingText from './components/RatingText'
 import { getOwnershipLabel, getGameStatus, getGameSourceLabel, getAgeRatingLabel, assetSrc } from './types'
 import AchievementsBoard from './components/AchievementsBoard'
 import SubItemsView from './components/detail/SubItemsView'
@@ -89,7 +90,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
       meta={[item.devs?.join(', '), item.publishers?.join(', ')].filter(Boolean).join(' · ') || undefined}
       stats={[
-        [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Time played'), item.playTime ? t('{playTime}h', { playTime: item.playTime }) : null],
         [t('Achievements'), item.achievementsUnlocked || item.achievementsTotal || item.achievements?.length ? t('{achievementsUnlocked} / {achievementsTotal}', {
           // With a list, count from it; the typed counter is the fallback.

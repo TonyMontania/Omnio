@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RatingText from './components/RatingText'
 import { assetSrc, vnLangFlag, vnLangLabel, VN_LENGTH_OPTIONS, VN_STATUS_OPTIONS, VN_DEV_STATUS_OPTIONS, VN_STAFF_ROLE_OPTIONS, VN_CHARACTER_ROLE_OPTIONS } from './types'
 import type { Item, AnyItem, VnItem, Collection, VnStaffRole } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
@@ -72,7 +73,7 @@ export default function VisualNovelDetailModal({ item, groups, allVns, onEdit, o
       subtitle={item.vnAliases && item.vnAliases.length > 0 ? item.vnAliases.join(' · ') : undefined}
       meta={item.devs && item.devs.length > 0 ? item.devs.join(', ') : undefined}
       stats={[
-        [t('Your rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Your rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         ['VNDB score', item.vnCommunityRating ? `${item.vnCommunityRating} / 10` : null],
         [t('Play time'), item.playTime || (item.vnLengthHours ? t('~{vnLengthHours}h', { vnLengthHours: item.vnLengthHours }) : null)],
         [t('Finished'), item.finishedAt ? formatDay(item.finishedAt) : null],
