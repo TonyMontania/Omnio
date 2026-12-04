@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Feed RSS de lo que terminas.** Al exportar como sitio HTML también se guarda feed.xml con tus 50 últimos títulos terminados (biblioteca, puntuación y el comienzo de tu reseña), para seguirlos desde cualquier lector de feeds.
 - **Exportar a Letterboxd y Goodreads.** Ajustes → Datos guarda tus películas vistas como CSV para importar en Letterboxd y tus libros como CSV para importar en Goodreads, con puntajes, fechas, etiquetas y reseñas.
 - **Comandos en Ctrl+K.** La paleta de búsqueda también ejecuta comandos por su nombre, en español o en inglés: cualquier importador, las herramientas de mantenimiento, cada vista y biblioteca, agregar un elemento y ajustes rápidos como ocultar spoilers. Escribe `>` para verlos todos.
 - **Las bibliotecas vacías muestran por dónde empezar.** Una biblioteca vacía muestra, además del botón para agregar, los importadores que le sirven (Steam y Backloggd para Juegos, Letterboxd e IMDb para Películas, Spotify y Discogs para Música…).

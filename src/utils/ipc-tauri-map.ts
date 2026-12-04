@@ -12,7 +12,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'dialog:pick-files': ['title'],
   'image:read-path': ['path'],
   'asset-blob:save-from-path': ['kind', 'categoryId', 'title', 'sourcePath'],
-  'export:site': ['targetDir', 'htmlContent'],
+  'export:site': ['targetDir', 'htmlContent', 'feed'],
   'export:csv': ['targetDir', 'files'],
   'library:export-text': ['body', 'suggestedName', 'filterLabel', 'extension'],
   'library:save-text-to': ['targetPath', 'body', 'overwrite'],

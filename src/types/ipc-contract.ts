@@ -152,7 +152,7 @@ export type IpcContract = {
   'dialog:pick-directory':
     { args: [title?: string]; result: string | null }
   'export:site':
-    { args: [targetDir: string, htmlContent: string]; result: { ok: true; path: string } | { ok: false; error: string } }
+    { args: [targetDir: string, htmlContent: string, feed?: string]; result: { ok: true; path: string } | { ok: false; error: string } }
   'export:csv':
     { args: [targetDir: string, files: Record<string, string>]; result: { ok: true; path: string; count: number } | { ok: false; error: string } }
   'library:export-text':

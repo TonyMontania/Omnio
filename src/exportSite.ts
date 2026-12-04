@@ -161,6 +161,7 @@ export function buildStaticSiteHtml(items: Item[], artists: MusicArtist[], title
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
+<link rel="alternate" type="application/rss+xml" title="${esc(title)}" href="feed.xml">
 <style>${styles}</style>
 </head><body>
 <header>

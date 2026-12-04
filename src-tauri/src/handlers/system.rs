@@ -522,7 +522,7 @@ pub async fn dialog_pick_files(app: AppHandle, title: Option<String>) -> Vec<Str
 // Electron main resolves through `ASSETS_ROOT`. In Tauri v2 that's
 // `app_data_dir()/assets`.
 #[tauri::command]
-pub async fn export_site(target_dir: String, html_content: String) -> PathResult {
+pub async fn export_site(target_dir: String, html_content: String, feed: Option<String>) -> PathResult {
     let target = PathBuf::from(&target_dir);
     if let Err(e) = tokio::fs::create_dir_all(&target).await {
         return PathResult::Err { ok: false, error: e.to_string() };
@@ -531,6 +531,12 @@ pub async fn export_site(target_dir: String, html_content: String) -> PathResult
         tokio::fs::write(target.join("index.html"), &html_content).await
     {
         return PathResult::Err { ok: false, error: e.to_string() };
+    }
+    // RSS feed of what was finished, linked from index.html.
+    if let Some(feed) = feed {
+        if let Err(e) = tokio::fs::write(target.join("feed.xml"), feed).await {
+            return PathResult::Err { ok: false, error: e.to_string() };
+        }
     }
 
     // Best-effort copy of the assets/ tree. The Electron version

@@ -105,6 +105,7 @@ const CrossLibraryFranchiseModal = lazy(() => import('./components/CrossLibraryF
 const DiscographyChecker = lazy(() => import('./DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('./LocalInstallScanner'))
 import { buildStaticSiteHtml } from './exportSite'
+import { buildRssFeed } from './utils/rssFeed'
 import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
@@ -1530,7 +1531,7 @@ function App() {
         if (!dir) return
         const artistsForItem = item.categoryId === 'musica' ? musicArtists : []
         const html = buildStaticSiteHtml([item], artistsForItem, item.title)
-        const r = await window.ipcRenderer.invoke('export:site', dir, html)
+        const r = await window.ipcRenderer.invoke('export:site', dir, html, buildRssFeed([item], item.title).xml)
         if (r?.ok) { setToast(t('Exported to {path}', { path: r.path })); setSettings((s) => ({ ...s, lastExportFolder: dir })) }
         else setToast(t('Export failed: {error}', { error: r?.error ?? 'unknown' }))
       } },
@@ -2803,7 +2804,7 @@ function App() {
           const includesMusic = picked.some((i) => i.categoryId === 'musica')
           const scopedArtists = includesMusic ? musicArtists : []
           const html = buildStaticSiteHtml(picked, scopedArtists, t('Omnio selection ({picked} items)', { picked: picked.length }))
-          const r = await window.ipcRenderer.invoke('export:site', dir, html)
+          const r = await window.ipcRenderer.invoke('export:site', dir, html, buildRssFeed(picked, t('Omnio selection ({picked} items)', { picked: picked.length })).xml)
           if (r?.ok) { setToast(t('Exported {picked} items to {path}', { picked: picked.length, path: r.path })); setSettings((s) => ({ ...s, lastExportFolder: dir })) }
           else setToast(t('Export failed: {error}', { error: r?.error ?? 'unknown' }))
         }}

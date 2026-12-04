@@ -227,7 +227,8 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
             const scopedArtists = exportScope === 'musica' || exportScope === 'all' ? musicArtists : []
             const scopeLabel = exportScope === 'all' ? t('My Omnio Library') : t('My {label} library', { label: CATEGORIES.find((c) => c.id === exportScope)?.label ?? '' })
             const html = buildStaticSiteHtml(scopedItems, scopedArtists, scopeLabel)
-            const r = await window.ipcRenderer.invoke('export:site', dir, html)
+            const { buildRssFeed } = await import('../utils/rssFeed')
+            const r = await window.ipcRenderer.invoke('export:site', dir, html, buildRssFeed(scopedItems, scopeLabel).xml)
             setExporting(false)
             if (r?.ok) { setToast(t('Exported to {path}', { path: r.path })); setSettings((s) => ({ ...s, lastExportFolder: dir })) }
             else setToast(t('Export failed: {error}', { error: r?.error ?? 'unknown' }))
