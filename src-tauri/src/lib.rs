@@ -56,6 +56,7 @@ pub fn run() {
             let root = paths::get().storage_root.clone();
             tauri::async_runtime::block_on(async move {
                 paths::migrate_from_install_dir(&root).await;
+                paths::move_caches_out_of_data(paths::get()).await;
             });
             Ok(())
         })

@@ -1447,7 +1447,7 @@ const ANIDB_TITLES_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWe
 const ANIDB_TITLES_CACHE: &str = "anidb-titles.xml";
 
 fn anidb_titles_cache_path() -> std::path::PathBuf {
-    crate::paths::get().data_dir.join(ANIDB_TITLES_CACHE)
+    crate::paths::get().cache_dir.join(ANIDB_TITLES_CACHE)
 }
 
 #[command]

@@ -613,7 +613,7 @@ static AK: tokio::sync::Mutex<Option<std::sync::Arc<AkTables>>> = tokio::sync::M
 
 /// A table from the cache, downloading it when missing or older than a week.
 async fn ak_table(client: &reqwest::Client, name: &str) -> Result<Value, String> {
-    let dir = crate::paths::get().data_dir.join("cache").join("arknights");
+    let dir = crate::paths::get().cache_dir.join("arknights");
     let file = dir.join(format!("{name}.json"));
     let fresh = std::fs::metadata(&file).and_then(|m| m.modified()).ok()
         .and_then(|t| t.elapsed().ok())

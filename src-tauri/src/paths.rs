@@ -119,6 +119,10 @@ pub struct Paths {
     pub data_dir: PathBuf,
     /// Rotating snapshot slots (5) under `data_dir/backups/N/`.
     pub backups_dir: PathBuf,
+    /// Downloads kept to save a trip (AniDB's title list, searches,
+    /// game tables): not the library, so backups and restores skip it
+    /// and it can be deleted at any time.
+    pub cache_dir: PathBuf,
 }
 
 impl Paths {
@@ -130,6 +134,7 @@ impl Paths {
             assets_root: storage_root.join("assets"),
             data_dir,
             backups_dir,
+            cache_dir: storage_root.join("cache"),
             storage_root,
         }
     }
@@ -228,6 +233,34 @@ pub async fn migrate_from_install_dir(root: &Path) {
     eprintln!("[paths] moved library from {} to {}", old_root.display(), root.display());
 }
 
+// Builds up to 0.6.0 kept downloads inside data/ ("anidb-titles.xml",
+// "cache/"), where every restore copied them along with the library.
+// They move to the cache folder once; what can't move is dropped, since
+// it's only downloaded again.
+pub async fn move_caches_out_of_data(p: &Paths) {
+    let moves = [
+        (p.data_dir.join("anidb-titles.xml"), p.cache_dir.join("anidb-titles.xml")),
+        (p.data_dir.join("cache"), p.cache_dir.clone()),
+    ];
+    for (src, dst) in moves {
+        if tokio::fs::metadata(&src).await.is_err() {
+            continue;
+        }
+        if let Some(parent) = dst.parent() {
+            let _ = tokio::fs::create_dir_all(parent).await;
+        }
+        if tokio::fs::metadata(&dst).await.is_err() && tokio::fs::rename(&src, &dst).await.is_ok() {
+            continue;
+        }
+        if src.is_dir() {
+            let _ = crate::util::copy_dir_recursive(&src, &dst).await;
+            let _ = tokio::fs::remove_dir_all(&src).await;
+        } else {
+            let _ = tokio::fs::remove_file(&src).await;
+        }
+    }
+}
+
 // -- Init + accessor ----------------------------------------------
 
 static PATHS: OnceLock<Paths> = OnceLock::new();
@@ -264,5 +297,28 @@ mod tests {
         assert_eq!(asset_folder_for_category("videojuegos"), "games");
         assert_eq!(asset_folder_for_category("artists"), "artists");
         assert_eq!(asset_folder_for_category("groups"), "groups");
+    }
+
+    #[tokio::test]
+    async fn downloads_move_out_of_the_library_folder() {
+        let root = std::env::temp_dir().join(format!("omnio-caches-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let p = Paths::from_root(root.clone());
+        std::fs::create_dir_all(p.data_dir.join("cache/arknights")).unwrap();
+        std::fs::write(p.data_dir.join("anidb-titles.xml"), b"<animetitles/>").unwrap();
+        std::fs::write(p.data_dir.join("cache/searches.json"), b"{}").unwrap();
+        std::fs::write(p.data_dir.join("cache/arknights/char.json"), b"{}").unwrap();
+        std::fs::write(p.data_dir.join("games.json"), b"[]").unwrap();
+
+        move_caches_out_of_data(&p).await;
+
+        assert!(p.cache_dir.join("anidb-titles.xml").exists());
+        assert!(p.cache_dir.join("searches.json").exists());
+        assert!(p.cache_dir.join("arknights/char.json").exists());
+        assert!(!p.data_dir.join("anidb-titles.xml").exists());
+        assert!(!p.data_dir.join("cache").exists());
+        // The library stays where it is.
+        assert!(p.data_dir.join("games.json").exists());
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

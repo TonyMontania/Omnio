@@ -49,6 +49,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Cambios
 
+- **Lo que Omnio descarga para ahorrar tiempo** (la lista de títulos de AniDB, las búsquedas recientes, las tablas de los juegos) va a una carpeta de caché propia, fuera de la carpeta de datos de la biblioteca, así restaurar un respaldo ya no lo copia.
 - **Las imágenes se acercan en el visor a pantalla completa**: con la rueda, un doble clic o los botones, y se arrastran una vez ampliadas.
 - **Una carpeta por elemento.** Las portadas, DLC, ediciones, partidas guardadas y demás archivos de cada elemento están juntos en una carpeta con su nombre, en el idioma de la interfaz.
 - **Las bibliotecas grandes abren mucho más rápido.** Las tarjetas se dibujan de a una página mientras bajas; una biblioteca de 1.500 juegos abre unas diez veces más rápido.

@@ -268,7 +268,7 @@ pub async fn proxy_json(
 const SEARCH_CACHE_TTL_MS: u64 = 24 * 60 * 60 * 1000;
 
 fn search_cache_file() -> PathBuf {
-    paths::get().data_dir.join("cache").join("searches.json")
+    paths::get().cache_dir.join("searches.json")
 }
 
 fn now_ms() -> u64 {

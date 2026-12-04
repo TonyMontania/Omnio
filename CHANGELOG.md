@@ -51,6 +51,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Changed
 
+- **Downloads Omnio keeps to save time** (AniDB's title list, recent searches, game tables) live in a cache folder of their own, out of the library's data folder, so restoring a backup no longer copies them.
 - **Pictures zoom in the full-size viewer**: with the wheel, a double click or the buttons, and drag around once zoomed.
 - **One folder per item.** Each item's covers, DLC, editions, saves and other files live together in a folder named after it, in the interface language.
 - **Large libraries open much faster.** Cards are drawn a page at a time as you scroll; a library of 1,500 games opens about ten times faster.
