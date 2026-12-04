@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy, Fragment } from 'react'
-import { SpoilerContext } from './components/Spoiler'
+import { SpoilerContext } from './app/spoilerContext'
 import { posterUrl } from './utils/tmdbCollection'
 
 import {

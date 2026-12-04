@@ -2,10 +2,9 @@
 // titles past where you are. With "Hide spoilers" on it shows blurred
 // until clicked.
 
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { useContext, useState, type ReactNode } from 'react'
+import { SpoilerContext } from '../app/spoilerContext'
 import { t } from '../i18n'
-
-export const SpoilerContext = createContext(false)
 
 export default function Spoiler({ hide, children }: { hide: boolean; children: ReactNode }) {
   const enabled = useContext(SpoilerContext)
