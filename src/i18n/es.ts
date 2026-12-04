@@ -3284,6 +3284,8 @@ const es: Record<string, string> = {
   '10 digits, on your profile; friends add you with it.': '10 dígitos, en tu perfil; tus amigos te agregan con él.',
   'On your profile, under your nickname.': 'En tu perfil, debajo de tu apodo.',
   'On your profile.': 'En tu perfil.',
+  'Letters and numbers, on your profile.': 'Letras y números, en tu perfil.',
+  'Letters and numbers: the code friends add you with, on your profile.': 'Letras y números: el código con el que te agregan tus amigos, en tu perfil.',
   'The code friends add you with, on your profile.': 'El código con el que te agregan tus amigos, en tu perfil.',
   'e.g. Global': 'p. ej. Global',
   'e.g. Main, Alt': 'p. ej. Principal, Secundaria',

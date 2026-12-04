@@ -246,8 +246,8 @@ export const GACHA_PRESETS: GachaPreset[] = [
     names: { character: { one: 'Partner', many: 'Partners' } },
     rarities: { character: [3, 2, 1] },
     servers: [{ id: 'global', name: 'Global' }],
-    uid: { label: 'ID', hint: 'On your profile.', pattern: /^[A-Za-z0-9-]{4,24}$/ },
-    friend: { label: 'Friend code', hint: 'The code friends add you with, on your profile.', pattern: /^[A-Za-z0-9-]{4,24}$/ },
+    uid: { label: 'ID', hint: 'Letters and numbers, on your profile.', pattern: /^[A-Za-z0-9]{4,24}$/ },
+    friend: { label: 'Friend code', hint: 'Letters and numbers: the code friends add you with, on your profile.', pattern: /^[A-Za-z0-9]{4,24}$/ },
     tabs: { skills: 'Skills', story: 'Profile' },
     banners: [
       mileage('Rate-up summon', 200),
