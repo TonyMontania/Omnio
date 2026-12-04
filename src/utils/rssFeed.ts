@@ -4,10 +4,9 @@
 
 import type { Item } from '../types'
 import { CATEGORIES } from '../categories'
+import { reviewOf } from './itemStatus'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
-const reviewOf = (it: Item) => it.gameReview ?? it.movieReview ?? it.seriesReview ?? it.animeReview ?? it.mangaReview ?? it.bookReview ?? it.vnReview ?? it.musicReview
 
 export function buildRssFeed(items: Item[], title: string, now = new Date()): { xml: string; count: number } {
   const done = items

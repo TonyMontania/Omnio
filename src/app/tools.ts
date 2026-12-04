@@ -22,6 +22,7 @@ export type ToolId =
   | 'roleNormalizer'
   | 'rym'
   | 'serializd'
+  | 'shareImage'
   | 'spotify'
   | 'steam'
   | 'storyGraph'

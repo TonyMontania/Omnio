@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Compartir una imagen.** Crea una imagen lista para publicar de un título (portada, puntuación, estado y el comienzo de tu reseña), un collage de todo lo que terminaste en un mes o tu top 10 por biblioteca y año. Guárdala como PNG o cópiala al portapapeles. Haz clic derecho en un título y elige Compartir una imagen, o búscalo en Ajustes > Datos y en la paleta Ctrl+K.
 - **Exportar a Markdown y Obsidian.** En Ajustes > Datos ahora puedes guardar tu biblioteca como notas Markdown: una por título, en una carpeta por biblioteca, con sus propiedades (estado, puntuación, fechas, personas, etiquetas), portada, reseña, notas y enlaces a títulos relacionados. Abre la carpeta en Obsidian y funciona como bóveda.
 - **Feed RSS de lo que terminas.** Al exportar como sitio HTML también se guarda feed.xml con tus 50 últimos títulos terminados (biblioteca, puntuación y el comienzo de tu reseña), para seguirlos desde cualquier lector de feeds.
 - **Exportar a Letterboxd y Goodreads.** Ajustes → Datos guarda tus películas vistas como CSV para importar en Letterboxd y tus libros como CSV para importar en Goodreads, con puntajes, fechas, etiquetas y reseñas.

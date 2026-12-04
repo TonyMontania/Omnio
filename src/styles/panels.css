@@ -893,3 +893,16 @@
   .merge-same .merge-new { grid-template-columns: 18px 1fr; }
   .merge-same .merge-new-value { grid-column: 2; }
 }
+
+/* Share an image */
+.share-image-modal { width: min(820px, 94vw); max-width: none; }
+.share-image-body { display: flex; gap: 20px; align-items: flex-start; }
+.share-image-options { display: flex; flex-direction: column; gap: 14px; flex: 0 0 240px; font-size: 12.5px; }
+.share-image-options label { display: flex; flex-direction: column; gap: 6px; color: var(--text-dim); }
+.share-image-options label.share-image-check { flex-direction: row; align-items: center; gap: 8px; }
+.share-image-options .pills { flex-wrap: wrap; }
+.share-image-options .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-image-preview { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.share-image-preview canvas { display: block; width: min(100%, calc(56vh * 0.8)); height: auto; border-radius: var(--radius-md); border: 1px solid var(--border-soft); }
+.share-image-preview .hint { padding: 40px 0; }
+@media (max-width: 700px) { .share-image-body { flex-direction: column; } .share-image-options { flex: none; width: 100%; } }

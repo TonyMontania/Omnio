@@ -213,6 +213,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
         <div className="settings-actions">
           <button type="button" className="secondary-btn" onClick={() => openTool('wrapped')}>{t('Yearly wrapped')}</button>
           <button type="button" className="secondary-btn" onClick={() => openTool('coverWall')}>{t('Cover wall export')}</button>
+          <button type="button" className="secondary-btn" onClick={() => openTool('shareImage')}>{t('Share an image')}</button>
           <select value={exportScope} onChange={(e) => setExportScope(e.target.value)} style={{ maxWidth: 200 }}>
             <option value="all">{t('All libraries')}</option>
             {CATEGORIES.filter((c) => !settings.enabledCategories || settings.enabledCategories.includes(c.id)).map((c) => (

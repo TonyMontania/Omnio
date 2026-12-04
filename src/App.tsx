@@ -101,6 +101,7 @@ const VndbListImporter = lazy(() => import('./VndbListImporter'))
 const DiscogsImporter   = lazy(() => import('./DiscogsImporter'))
 const YearlyWrapped     = lazy(() => import('./YearlyWrapped'))
 const CoverWallExporter = lazy(() => import('./CoverWallExporter'))
+const ShareImageModal = lazy(() => import('./components/ShareImageModal'))
 const CrossLibraryFranchiseModal = lazy(() => import('./components/CrossLibraryFranchiseModal'))
 const DiscographyChecker = lazy(() => import('./DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('./LocalInstallScanner'))
@@ -549,6 +550,7 @@ function App() {
   const [moveMenuOpen, setMoveMenuOpen] = useState(false)
   const [wrappedOpen, setWrappedOpen] = useState(false)
   const [coverWallOpen, setCoverWallOpen] = useState(false)
+  const [shareImageFor, setShareImageFor] = useState<{ item: AnyItem | null } | null>(null)
   const [franchiseTimelineOpen, setFranchiseTimelineOpen] = useState<string | null>(null)
   const [discographyCheckerOpen, setDiscographyCheckerOpen] = useState(false)
   const [installScanOpen, setInstallScanOpen] = useState(false)
@@ -1526,6 +1528,7 @@ function App() {
         'json',
         'JSON',
       ) },
+      { label: t('Share an image…'), onClick: () => setShareImageFor({ item }) },
       { label: t('Export as HTML…'), onClick: async () => {
         const dir = await pickFolder(t('Choose where to export the item'), settings.lastExportFolder)
         if (!dir) return
@@ -1694,6 +1697,7 @@ function App() {
       backloggd: setBackloggdOpen,
       brokenAssets: setBrokenAssetsOpen,
       coverWall: setCoverWallOpen,
+      shareImage: (open) => setShareImageFor(open ? { item: null } : null),
       discographyChecker: setDiscographyCheckerOpen,
       discogsImport: setDiscogsImportOpen,
       dup: setDupOpen,
@@ -3147,6 +3151,16 @@ function App() {
         />
       )}
 
+      {shareImageFor && (
+        <Suspense fallback={null}>
+          <ShareImageModal
+            items={items}
+            item={shareImageFor.item}
+            blurAdult={!!settings.blurAdultCovers}
+            onClose={() => setShareImageFor(null)}
+          />
+        </Suspense>
+      )}
       {coverWallOpen && (
         <Suspense fallback={null}>
           <CoverWallExporter

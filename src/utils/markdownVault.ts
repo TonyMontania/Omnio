@@ -4,10 +4,8 @@
 // review, notes, the description and wikilinks to related items.
 
 import type { Item } from '../types'
-import {
-  getAnimeStatus, getBookStatus, getGameStatus, getMangaStatus, getSeriesStatus,
-  getRelationLabel, VN_STATUS_OPTIONS,
-} from '../types'
+import { getRelationLabel } from '../types'
+import { peopleOf, reviewOf, statusOf } from './itemStatus'
 import { CATEGORIES } from '../categories'
 
 const BAD = /[<>:"/\\|?*#^[\]\p{Cc}]/gu
@@ -21,22 +19,6 @@ export function safeName(s: string): string {
 const yaml = (v: string) => JSON.stringify(v)
 const day = (iso?: string) => (/^\d{4}-\d{2}-\d{2}/.test(iso ?? '') ? iso!.slice(0, 10) : '')
 
-function statusOf(it: Item): string {
-  if (it.gameStatus) return getGameStatus(it.gameStatus).label
-  if (it.watchStatus) return getAnimeStatus(it.watchStatus).label
-  if (it.seriesStatus) return getSeriesStatus(it.seriesStatus).label
-  if (it.mangaStatus) return getMangaStatus(it.mangaStatus).label
-  if (it.bookStatus) return getBookStatus(it.bookStatus).label
-  if (it.visualNovelStatus) return VN_STATUS_OPTIONS.find((o) => o.value === it.visualNovelStatus)?.label ?? ''
-  return ''
-}
-
-const peopleOf = (it: Item) => [...new Set([
-  ...(it.authors ?? []), ...(it.directors ?? []), ...(it.devs ?? []), ...(it.studios ?? []),
-  ...(it.artist ? [it.artist] : []),
-].map((p) => p.trim()).filter(Boolean))]
-
-const reviewOf = (it: Item) => it.gameReview ?? it.movieReview ?? it.seriesReview ?? it.animeReview ?? it.mangaReview ?? it.bookReview ?? it.vnReview ?? it.musicReview
 const descriptionOf = (it: Item) => it.description ?? it.movieDescription ?? it.seriesDescription ?? it.animeDescription ?? it.mangaDescription ?? it.vnDescription
 
 function coverLink(cover?: string): string {
