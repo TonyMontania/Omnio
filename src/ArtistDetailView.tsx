@@ -164,6 +164,7 @@ export default function ArtistDetailView({ artist, items, layout, search, sortMo
                   <span className="concert-date">{c.date || '—'}</span>
                   <span className="concert-venue">{c.venue}</span>
                   {c.city && <span className="concert-city">{c.city}</span>}
+                  {c.setlistUrl && <a className="concert-source" href={c.setlistUrl} target="_blank" rel="noopener noreferrer">setlist.fm ↗</a>}
                 </div>
                 {c.setlist && <pre className="concert-setlist">{c.setlist}</pre>}
                 {c.notes && <p className="concert-notes">{c.notes}</p>}

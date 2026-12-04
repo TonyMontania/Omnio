@@ -50,12 +50,13 @@ interface Props {
   closeArtistPanel: () => void
   handleSaveArtistEdit: () => Promise<void>
   handleDeleteArtist: (id: string) => void
+  setlistFmKey?: string
 }
 
 // Add / edit panel for a music artist: photo, banner, details, members and concerts.
 const ARTIST_TAB_LABELS = { overview: tk('Overview'), details: tk('Details'), members: tk('Members'), concerts: tk('Concerts') }
 
-export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, setArtistEditorTab, artistNameField, setArtistNameField, artistPhotoField, setArtistPhotoField, artistBannerField, setArtistBannerField, artistImageSearch, setArtistImageSearch, artistOrigin, setArtistOrigin, artistBandStatus, setArtistBandStatus, artistGenres, setArtistGenres, artistActiveFrom, setArtistActiveFrom, artistActiveTo, setArtistActiveTo, artistLabels, setArtistLabels, artistMembers, setArtistMembers, artistConcerts, setArtistConcerts, artistPhotoFileInputRef, artistBannerFileInputRef, handleArtistPhotoFile, handleArtistBannerFile, closeArtistPanel, handleSaveArtistEdit, handleDeleteArtist }: Props) {
+export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, setArtistEditorTab, artistNameField, setArtistNameField, artistPhotoField, setArtistPhotoField, artistBannerField, setArtistBannerField, artistImageSearch, setArtistImageSearch, artistOrigin, setArtistOrigin, artistBandStatus, setArtistBandStatus, artistGenres, setArtistGenres, artistActiveFrom, setArtistActiveFrom, artistActiveTo, setArtistActiveTo, artistLabels, setArtistLabels, artistMembers, setArtistMembers, artistConcerts, setArtistConcerts, artistPhotoFileInputRef, artistBannerFileInputRef, handleArtistPhotoFile, handleArtistBannerFile, closeArtistPanel, handleSaveArtistEdit, handleDeleteArtist, setlistFmKey }: Props) {
   const isMobile = useIsMobile()
   const autofill = (
     <ArtistAutofill
@@ -197,7 +198,7 @@ export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, se
               </>
             )}
             {artistEditorTab === 'concerts' && (
-              <ConcertLogEditor entries={artistConcerts} onChange={setArtistConcerts} />
+              <ConcertLogEditor entries={artistConcerts} onChange={setArtistConcerts} artistName={artistNameField} setlistFmKey={setlistFmKey} />
             )}
           </div>
         </div>

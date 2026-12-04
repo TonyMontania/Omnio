@@ -2502,3 +2502,31 @@ pub async fn tmdb_collection(apiKey: String, name: String, state: State<'_, AppS
     .await;
     Ok(result)
 }
+
+// setlist.fm: the shows an artist played on a day (date as YYYY-MM-DD),
+// each with its venue and songs. Needs the user's key.
+#[command]
+pub async fn setlistfm_search(apiKey: String, artist: String, date: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let key = apiKey.trim();
+    let artist = artist.trim();
+    if key.is_empty() || artist.is_empty() { return Ok(err("Missing API key or artist")); }
+    let parts: Vec<&str> = date.trim().split('-').collect();
+    let [y, m, d] = parts.as_slice() else { return Ok(err("Missing date")) };
+    let url = format!(
+        "https://api.setlist.fm/rest/1.0/search/setlists?artistName={}&date={d}-{m}-{y}&p=1",
+        url_encode(artist)
+    );
+    let client = get_http_client(&state);
+    let opts = ProxyJsonOptions {
+        method: Method::GET,
+        headers: vec![("Accept", "application/json"), ("x-api-key", key), ("User-Agent", OMNIO_UA)],
+        body: None,
+        http_error_prefix: "setlist.fm",
+    };
+    match proxy_json(&client, &url, opts).await {
+        Ok(v) => Ok(ok(v.get("setlist").cloned().unwrap_or(json!([])))),
+        // No show that day comes back as a 404.
+        Err(e) if e.contains("404") => Ok(ok(json!([]))),
+        Err(e) => Ok(err(e)),
+    }
+}

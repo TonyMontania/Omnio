@@ -181,6 +181,17 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
         <p className="hint">{t('Feeds the "Sync from Last.fm" importer — maps your top-scrobbled albums onto the Music library and pre-fills playcounts.')}</p>
       </div>
 
+      <div className="field-group">
+        <label>{t('setlist.fm (Concerts)')}</label>
+        <input
+          type="password"
+          placeholder={t('Paste your setlist.fm API key…')}
+          value={settings.setlistFmApiKey ?? ''}
+          onChange={(e) => setSettings((s) => ({ ...s, setlistFmApiKey: e.target.value }))}
+        />
+        <p className="hint">{t('Free key at')}{' '}<code>api.setlist.fm</code>{' '}{t("(log in and apply for a key; non-commercial use). An artist's concert log can then find a show by its date and bring the songs played.")}</p>
+      </div>
+
       <p className="hint" style={{ marginTop: -6 }}>{t('AniList, Kitsu, MangaDex, MusicBrainz and MyAnimeList need no key — they work out of the box.')}</p>
 
       <div className="settings-section-title">{t('Updates')}</div>

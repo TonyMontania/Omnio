@@ -96,6 +96,7 @@ export interface Settings {
   // Last.fm API key + scrobbler username; both required for the importer.
   lastFmApiKey?: string
   lastFmUsername?: string
+  setlistFmApiKey?: string
   // AniDB HTTP API requires a registered client name; empty disables the fetcher.
   anidbClient?: string
   // Applied to every outbound fetch: `http://user:pass@host:port`.

@@ -81,6 +81,8 @@ export interface ConcertEntry {
   venue: string
   city?: string
   setlist?: string
+  // The show's page on setlist.fm, when the setlist came from there.
+  setlistUrl?: string
   notes?: string
 }
 

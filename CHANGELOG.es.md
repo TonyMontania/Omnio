@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Recitales con la lista de temas real.** Con una clave gratuita de setlist.fm en Integraciones, el registro de recitales de un artista encuentra el show por su fecha y completa el lugar, la ciudad y los temas que se tocaron, bises incluidos; los recitales ya cargados también pueden traer su lista.
 - **Colecciones completas de TMDb.** La pestaña Relacionados de una película muestra todas las de su colección en TMDb, cuántas tienes, y agrega las que faltan con un clic (con tu clave de TMDb configurada).
 - **Puntajes de IMDb, Rotten Tomatoes y Metacritic.** Con una clave gratuita de OMDb en Integraciones, las películas y series muestran los puntajes de la crítica en el detalle, actualizados una vez al mes.
 - **Capítulos nuevos desde MangaUpdates.** Los manga, manhwa y manhua que estás leyendo muestran cuántos capítulos salieron después del que vas, el detalle muestra el último capítulo con un enlace a sus publicaciones, y el ajuste de notificaciones de episodios nuevos ahora también avisa de capítulos nuevos.

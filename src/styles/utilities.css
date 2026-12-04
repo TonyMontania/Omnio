@@ -1791,6 +1791,26 @@
   font-size: 12px;
 }
 .concert-delete:hover { color: var(--danger); }
+.concert-source { font-size: 11px; color: var(--text-dim); text-decoration: none; }
+.concert-source:hover { color: var(--accent); }
+/* setlist.fm shows found for a date. */
+.setlist-results { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.setlist-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 10px;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+.setlist-result:hover { border-color: var(--accent); }
+.setlist-result-venue { font-weight: 600; font-size: 13px; }
+.setlist-result-meta { font-size: 11.5px; color: var(--text-dim); }
 .concert-setlist {
   margin: 6px 0 0;
   padding: 8px 10px;
