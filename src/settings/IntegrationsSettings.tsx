@@ -154,6 +154,16 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
         <p className="hint">{t('Free v3 key at')}{' '}<code>themoviedb.org/settings/api</code>.</p>
       </div>
       <div className="field-group">
+        <label>{t('OMDb (IMDb, Rotten Tomatoes and Metacritic scores)')}</label>
+        <input
+          type="password"
+          placeholder={t('Paste your OMDb API key…')}
+          value={settings.omdbApiKey ?? ''}
+          onChange={(e) => setSettings((s) => ({ ...s, omdbApiKey: e.target.value }))}
+        />
+        <p className="hint">{t('Free key at')}{' '}<code>omdbapi.com/apikey.aspx</code>{' '}{t('(the email brings an activation link). While Omnio is open, movies and series get their scores a few at a time and refresh them once a month.')}</p>
+      </div>
+      <div className="field-group">
         <label>{t('Last.fm (Music)')}</label>
         <input
           type="password"

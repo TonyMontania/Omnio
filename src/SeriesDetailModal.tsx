@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ratingsLine } from './utils/ratingsSync'
 import { getSeriesStatus, getSeriesFormatLabel, getSeasonWatchedCount, getSeasonTotalEpisodes } from './types'
 import type { Item, AnyItem, SeriesItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
@@ -62,6 +63,7 @@ export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onD
       meta={credits || undefined}
       stats={[
         [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Critics'), ratingsLine(item.externalRatings)],
         [t('Episodes'), item.episodesWatched ? t('{episodesWatched}{value}', { episodesWatched: item.episodesWatched, value: item.totalEpisodes ? ` ${t('/ {totalEpisodes}', { totalEpisodes: item.totalEpisodes })}` : '' }) : item.totalEpisodes ? t('{totalEpisodes} total', { totalEpisodes: item.totalEpisodes }) : null],
         [t('Seasons'), item.unitCount || (seasonCount ? String(seasonCount) : null)],
         [t('Finished'), item.finishedAt ? formatDay(item.finishedAt) : null],

@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Puntajes de IMDb, Rotten Tomatoes y Metacritic.** Con una clave gratuita de OMDb en Integraciones, las películas y series muestran los puntajes de la crítica en el detalle, actualizados una vez al mes.
 - **Capítulos nuevos desde MangaUpdates.** Los manga, manhwa y manhua que estás leyendo muestran cuántos capítulos salieron después del que vas, el detalle muestra el último capítulo con un enlace a sus publicaciones, y el ajuste de notificaciones de episodios nuevos ahora también avisa de capítulos nuevos.
 - **Importador propio de Goodreads.** La exportación de la biblioteca trae cada libro con su estado, puntaje, fechas de lectura y de alta, reseña, notas privadas, editorial, formato, páginas y año; tus estantes pasan a ser etiquetas (un estante como "dnf" u "on-hold" marca el estado) y la serie del título pasa a ser la saga y el número del libro.
 - **Importar desde Yamtrack y Tonkatsu Box.** La exportación en CSV de Yamtrack y las colecciones completas de Tonkatsu Box (.xcollx) traen cada título a su biblioteca con estado, puntaje, notas, fechas, avance y portada; los episodios cuentan para su serie y los cómics de Corea y China van a Manhwa y Manhua.

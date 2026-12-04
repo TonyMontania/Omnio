@@ -2424,3 +2424,40 @@ pub async fn mangaupdates_series(id: i64, state: State<'_, AppState>) -> Result<
         Err(e) => Ok(err(e)),
     }
 }
+
+// OMDb: IMDb, Rotten Tomatoes and Metacritic scores of a movie or series,
+// by IMDb id when known, else by title and year. Needs the user's key.
+#[command]
+pub async fn omdb_ratings(
+    apiKey: String, imdbId: Option<String>, title: Option<String>, year: Option<String>, kind: String,
+    state: State<'_, AppState>,
+) -> Result<Value, ()> {
+    let key = apiKey.trim();
+    if key.is_empty() { return Ok(err("Missing API key")); }
+    let kind = if kind == "series" { "series" } else { "movie" };
+    let lookup = match (imdbId.as_deref().map(str::trim).filter(|s| !s.is_empty()), title.as_deref().map(str::trim).filter(|s| !s.is_empty())) {
+        (Some(id), _) => format!("i={}", url_encode(id)),
+        (None, Some(t)) => {
+            let y = year.as_deref().map(str::trim).filter(|y| y.len() == 4).map(|y| format!("&y={y}")).unwrap_or_default();
+            format!("t={}&type={kind}{y}", url_encode(t))
+        }
+        _ => return Ok(err("Missing title")),
+    };
+    let url = format!("https://www.omdbapi.com/?apikey={}&{lookup}", url_encode(key));
+    let client = get_http_client(&state);
+    let opts = ProxyJsonOptions { http_error_prefix: "OMDb", ..ProxyJsonOptions::default() };
+    match proxy_json(&client, &url, opts).await {
+        Ok(v) if v.get("Response").and_then(|r| r.as_str()) == Some("False") => {
+            let msg = v.get("Error").and_then(|e| e.as_str()).unwrap_or("Not found");
+            // "Movie not found!" is an answer, not a failure: the title just isn't there.
+            if msg.to_ascii_lowercase().contains("not found") { Ok(ok(Value::Null)) } else { Ok(err(msg)) }
+        }
+        Ok(v) => Ok(ok(json!({
+            "imdbId": v.get("imdbID").cloned().unwrap_or(Value::Null),
+            "imdbRating": v.get("imdbRating").cloned().unwrap_or(Value::Null),
+            "metascore": v.get("Metascore").cloned().unwrap_or(Value::Null),
+            "ratings": v.get("Ratings").cloned().unwrap_or(json!([])),
+        }))),
+        Err(e) => Ok(err(e)),
+    }
+}

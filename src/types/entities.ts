@@ -467,6 +467,9 @@ export interface AnyItem {
   mangaupdatesId?: number
   mangaupdatesCheckedAt?: number
   latestChapter?: { chapter: number; checkedAt: number; url?: string }
+  // Movies and series: IMDb id and the critics' scores OMDb reports.
+  imdbId?: string
+  externalRatings?: { imdb?: string; rottenTomatoes?: string; metacritic?: string; checkedAt: number }
   cover?: string
   bannerImage?: string
   logoImage?: string

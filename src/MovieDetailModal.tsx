@@ -10,6 +10,7 @@ import DetailHistoryTable from './components/detail/DetailHistoryTable'
 import DetailReview from './components/detail/DetailReview'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
+import { ratingsLine } from './utils/ratingsSync'
 import { t } from './i18n'
 
 interface Props {
@@ -57,6 +58,7 @@ export default function MovieDetailModal({ item, groups, allMovies, allItems, on
       meta={item.directors && item.directors.length > 0 ? t('Directed by {directors}', { directors: item.directors.join(', ') }) : undefined}
       stats={[
         [t('Rating'), item.rating ? t('★ {rating}', { rating: item.rating }) : null],
+        [t('Critics'), ratingsLine(item.externalRatings)],
         [t('Runtime'), runtime || null],
         [t('Times watched'), item.timesWatched ? t('{timesWatched}×', { timesWatched: item.timesWatched }) : null],
         [t('Watched on'), item.finishedAt ? formatDay(item.finishedAt) : null],

@@ -6,6 +6,7 @@ import { syncAiring, syncSeriesAiring, type AiringApi, type SeriesApi, type Tmdb
 import type { AniListMedia } from '../utils/anilist'
 import { syncChapters, type ChapterApi, type ChapterNotice } from '../utils/chapterSync'
 import { t } from '../i18n'
+import { syncRatings, type RatingsApi } from '../utils/ratingsSync'
 
 interface Options {
   loaded: boolean
@@ -18,7 +19,8 @@ interface Options {
 /**
  * Every 15 minutes while Omnio is open: refreshes the next episode of
  * airing anime (AniList) and series (TMDb, when a key is set) and the
- * latest chapter of manga you're reading (MangaUpdates), and sends
+ * latest chapter of manga you're reading (MangaUpdates) and critics'
+ * scores of movies and series (OMDb, when a key is set), and sends
  * desktop notifications for new episodes and chapters if they're turned
  * on. These updates don't become undo steps.
  */
@@ -27,6 +29,8 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
   itemsRef.current = items
   const tmdbKeyRef = useRef(settings.tmdbApiKey)
   tmdbKeyRef.current = settings.tmdbApiKey
+  const omdbKeyRef = useRef(settings.omdbApiKey)
+  omdbKeyRef.current = settings.omdbApiKey
   const notifyRef = useRef(settings.notifyNewEpisodes)
   notifyRef.current = settings.notifyNewEpisodes
 
@@ -49,6 +53,10 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
       series: (id) => window.ipcRenderer.invoke('mangaupdates:series', id),
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     }
+    const ratingsApi = (key: string): RatingsApi => ({
+      lookup: ({ imdbId, title, year, kind }) => window.ipcRenderer.invoke('omdb:ratings', key, imdbId, title, year, kind),
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    })
     const run = async () => {
       if (running) return
       running = true
@@ -67,6 +75,8 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
         if (key) patches.push(...await syncSeriesAiring(itemsRef.current, seriesApi(key)))
         const chapters = await syncChapters(itemsRef.current, chapterApi)
         patches.push(...chapters.patches)
+        const omdbKey = omdbKeyRef.current?.trim()
+        if (omdbKey) patches.push(...await syncRatings(itemsRef.current, ratingsApi(omdbKey)))
         if (!cancelled && notifyRef.current) for (const m of chapterMessages(chapters.notices)) void window.ipcRenderer.invoke('notify:desktop', m.title, m.body)
         if (cancelled || patches.length === 0) return
         const byId = new Map(patches.map((p) => [p.id, p.patch]))

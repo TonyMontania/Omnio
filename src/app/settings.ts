@@ -88,6 +88,7 @@ export interface Settings {
   raApiKey?: string
   achievementAutoSync?: boolean
   tmdbApiKey?: string
+  omdbApiKey?: string
   notifyNewEpisodes?: boolean
   igdbClientId?: string
   igdbClientSecret?: string

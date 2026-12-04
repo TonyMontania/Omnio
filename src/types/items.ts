@@ -233,6 +233,9 @@ export interface AnimeFields {
   animeDescription?: string
 }
 
+// Critics' scores from OMDb, as it writes them ("8.1", "93%", "74").
+export interface ExternalRatings { imdb?: string; rottenTomatoes?: string; metacritic?: string; checkedAt: number }
+
 export interface MovieFields {
   movieSource?: MovieSource
   movieReview?: string
@@ -248,6 +251,8 @@ export interface MovieFields {
   watchedWhere?: WatchLocation
   bannerImage2?: string
   contentRating?: string
+  imdbId?: string
+  externalRatings?: ExternalRatings
 }
 
 export interface SeriesFields {
@@ -272,6 +277,8 @@ export interface SeriesFields {
   endYear?: string
   units?: Unit[]
   bannerImage2?: string
+  imdbId?: string
+  externalRatings?: ExternalRatings
 }
 
 export interface BookFields {
