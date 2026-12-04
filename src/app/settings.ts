@@ -90,6 +90,8 @@ export interface Settings {
   tmdbApiKey?: string
   omdbApiKey?: string
   notifyNewEpisodes?: boolean
+  /** Blurs titles of episodes and chapters you haven't reached yet. */
+  hideSpoilers?: boolean
   igdbClientId?: string
   igdbClientSecret?: string
   comicvineApiKey?: string

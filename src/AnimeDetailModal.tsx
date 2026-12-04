@@ -1,4 +1,5 @@
 import type React from 'react'
+import Spoiler from './components/Spoiler'
 import { getAnimeStatus, getAiringStatusLabel, getAnimeFormatLabel, getAnimeSeasonLabel, getDemographicLabel, getAnimeSourceLabel, getAgeRatingLabel, getTotalRuntimeMinutes, formatDurationMinutes, getNextUnwatchedEpisode } from './types'
 import type { Item, AnyItem, AnimeItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
@@ -163,7 +164,7 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
               rows.push(
                 <tr key={ep.id} className={ep.watched ? 'ep-watched' : ''}>
                   <td className="col-num" title={tooltipFor(ep.number)}>{ep.number}</td>
-                  <td className="col-title">{ep.title ?? '—'}</td>
+                  <td className="col-title">{ep.title ? <Spoiler hide={!ep.watched}>{ep.title}</Spoiler> : '—'}</td>
                   {hasAirdate && <td className="col-airdate">{ep.airdate ?? ''}</td>}
                   {hasLength && <td className="col-length">{ep.length ? t('{ep}m', { ep: ep.length }) : ''}</td>}
                   <td className="col-listened">{ep.watched ? '✓' : ''}</td>

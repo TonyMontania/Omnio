@@ -2487,3 +2487,20 @@ img.zoomable:hover { filter: brightness(1.05); }
   color: var(--text-faint);
   letter-spacing: 0.05em;
 }
+
+/* "Hide spoilers": an episode or chapter title you haven't reached, blurred until clicked. */
+.spoiler-blur {
+  display: inline;
+  padding: 0 2px;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.spoiler-blur > span { filter: blur(5px); user-select: none; transition: filter .15s ease; }
+.spoiler-blur:hover > span { filter: blur(3.5px); }
+.spoiler-blur:focus-visible { outline: 1px solid var(--accent); }

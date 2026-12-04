@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Hide spoilers.** A setting in Behavior blurs the titles of anime and series episodes and manga chapters you haven't reached yet; click one to show it.
 - **Concerts with the real setlist.** With a free setlist.fm key in Integrations, an artist's concert log finds the show by its date and fills in the venue, city and the songs played, encores included; concerts already logged can get their setlist too.
 - **Whole TMDb collections.** A movie's Related tab shows every film in its TMDb collection, how many you have, and adds the missing ones with a click (with your TMDb key set).
 - **IMDb, Rotten Tomatoes and Metacritic scores.** With a free OMDb key in Integrations, movies and series show their critics' scores in the detail view, refreshed once a month.

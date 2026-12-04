@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Spoiler from './components/Spoiler'
 import { ratingsLine } from './utils/ratingsSync'
 import { getSeriesStatus, getSeriesFormatLabel, getSeasonWatchedCount, getSeasonTotalEpisodes } from './types'
 import type { Item, AnyItem, SeriesItem, Collection, FranchiseSection, FranchiseGraph } from './types'
@@ -141,7 +142,7 @@ export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onD
                             {s.episodes.map((ep) => (
                               <tr key={ep.id} className={ep.watched ? 'ep-watched' : ''}>
                                 <td className="col-num">{ep.number}</td>
-                                <td className="col-title">{ep.title ?? '—'}</td>
+                                <td className="col-title">{ep.title ? <Spoiler hide={!ep.watched && !s.watched}>{ep.title}</Spoiler> : '—'}</td>
                                 <td className="col-listened">{ep.watched ? '✓' : ''}</td>
                                 <td className="col-rating">{ep.rating ? t('★ {rating}', { rating: ep.rating }) : ''}</td>
                                 <td className="col-spacer"></td>

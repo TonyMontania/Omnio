@@ -37,6 +37,14 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
         <p className="hint">{t('Only affects items that had no finished date when the auto-completion fires — an existing date is never overwritten.')}</p>
       </div>
       <div className="field-group">
+        <label>{t('Hide spoilers')}</label>
+        <div className="yesno">
+          <button type="button" className={settings.hideSpoilers ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, hideSpoilers: true }))}>{t('Yes')}</button>
+          <button type="button" className={!settings.hideSpoilers ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, hideSpoilers: false }))}>{t('No')}</button>
+        </div>
+        <p className="hint">{t("Blurs the titles of episodes and chapters you haven't watched or read yet. Click one to show it.")}</p>
+      </div>
+      <div className="field-group">
         <label>{t('Desktop notifications for new episodes and chapters')}</label>
         <div className="yesno">
           <button type="button" className={settings.notifyNewEpisodes ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, notifyNewEpisodes: true }))}>{t('Yes')}</button>

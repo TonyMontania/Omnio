@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Spoiler from './components/Spoiler'
 import { getMangaStatus, getPublicationStatusLabel, getMangaSourceLabel, getAgeRatingLabel, getNextUnreadChapter, assetSrc } from './types'
 import type { Item, AnyItem, MangaItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
@@ -130,7 +131,7 @@ export default function MangaDetailModal({ item, groups, allManga, onEdit, onDup
                   {item.chapters.map((c) => (
                     <tr key={c.id} className={c.read ? 'ep-watched' : ''}>
                       <td className="col-num">{c.number}</td>
-                      <td className="col-title">{c.title ?? '—'}</td>
+                      <td className="col-title">{c.title ? <Spoiler hide={!c.read}>{c.title}</Spoiler> : '—'}</td>
                       <td className="col-listened">{c.read ? '✓' : ''}</td>
                       <td className="col-rating">{c.rating ? t('★ {rating}', { rating: c.rating }) : ''}</td>
                       <td className="col-spacer"></td>

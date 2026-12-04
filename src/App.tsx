@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy, Fragment } from 'react'
+import { SpoilerContext } from './components/Spoiler'
 import { posterUrl } from './utils/tmdbCollection'
 
 import {
@@ -2103,6 +2104,7 @@ function App() {
         <main className="content">
           {viewing ? (
             <HiddenFieldsContext.Provider value={hiddenLabels(settings.hiddenFields?.[viewing.categoryId])}>
+            <SpoilerContext.Provider value={!!settings.hideSpoilers}>
               <DetailModalRouter
                 viewing={viewing}
                 items={items}
@@ -2144,6 +2146,7 @@ function App() {
                   setToast(t('Lyrics saved'))
                 }}
               />
+            </SpoilerContext.Provider>
             </HiddenFieldsContext.Provider>
           ) : viewingArtist ? (
             <ArtistDetailView
