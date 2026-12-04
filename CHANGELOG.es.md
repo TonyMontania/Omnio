@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Exportar a Markdown y Obsidian.** En Ajustes > Datos ahora puedes guardar tu biblioteca como notas Markdown: una por título, en una carpeta por biblioteca, con sus propiedades (estado, puntuación, fechas, personas, etiquetas), portada, reseña, notas y enlaces a títulos relacionados. Abre la carpeta en Obsidian y funciona como bóveda.
 - **Feed RSS de lo que terminas.** Al exportar como sitio HTML también se guarda feed.xml con tus 50 últimos títulos terminados (biblioteca, puntuación y el comienzo de tu reseña), para seguirlos desde cualquier lector de feeds.
 - **Exportar a Letterboxd y Goodreads.** Ajustes → Datos guarda tus películas vistas como CSV para importar en Letterboxd y tus libros como CSV para importar en Goodreads, con puntajes, fechas, etiquetas y reseñas.
 - **Comandos en Ctrl+K.** La paleta de búsqueda también ejecuta comandos por su nombre, en español o en inglés: cualquier importador, las herramientas de mantenimiento, cada vista y biblioteca, agregar un elemento y ajustes rápidos como ocultar spoilers. Escribe `>` para verlos todos.

@@ -590,6 +590,47 @@ pub async fn export_csv(
     CsvResult::Ok { ok: true, path: target.display().to_string(), count: written }
 }
 
+// -- export:vault ----------------------------------------------------
+//
+// Writes a Markdown vault: (relative path -> note) where a path is at
+// most `Folder/Note.md`. Paths come from the renderer, so anything with
+// `..`, a root or more than one folder is skipped. Covers are copied
+// to assets/ so the notes' `../assets/...` images resolve.
+#[tauri::command]
+pub async fn export_vault(
+    target_dir: String,
+    files: std::collections::HashMap<String, String>,
+) -> CsvResult {
+    if target_dir.is_empty() {
+        return CsvResult::Err { ok: false, error: "No folder chosen".into() };
+    }
+    let target = PathBuf::from(&target_dir);
+    let mut written = 0usize;
+    for (name, content) in files.into_iter() {
+        let rel = Path::new(&name);
+        let parts: Vec<_> = rel.components().collect();
+        let all_plain = parts.iter().all(|c| matches!(c, std::path::Component::Normal(_)));
+        if !all_plain || parts.is_empty() || parts.len() > 2 || !name.ends_with(".md") {
+            continue;
+        }
+        let dest = target.join(rel);
+        if let Some(parent) = dest.parent() {
+            if let Err(e) = tokio::fs::create_dir_all(parent).await {
+                return CsvResult::Err { ok: false, error: e.to_string() };
+            }
+        }
+        if let Err(e) = tokio::fs::write(&dest, &content).await {
+            return CsvResult::Err { ok: false, error: e.to_string() };
+        }
+        written += 1;
+    }
+    let src_assets = &paths::get().assets_root;
+    if src_assets.is_dir() {
+        let _ = copy_dir_recursive(src_assets, &target.join("assets")).await;
+    }
+    CsvResult::Ok { ok: true, path: target.display().to_string(), count: written }
+}
+
 // -- music:scan_folder ------------------------------------------------
 //
 // Walks a local music root and returns one entry per album folder it

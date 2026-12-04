@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Markdown and Obsidian export.** Settings > Data can now save your library as Markdown notes: one per title, in a folder per library, with its properties (status, rating, dates, people, tags), cover, review, notes and links to related titles. Open the folder in Obsidian and it works as a vault.
 - **RSS feed of what you finish.** Exporting as an HTML site now also saves feed.xml with your 50 latest finished titles (library, rating and the start of your review), so any feed reader can follow them.
 - **Export to Letterboxd and Goodreads.** Settings → Data writes your watched movies as a Letterboxd import CSV and your books as a Goodreads import CSV, with ratings, dates, tags and reviews.
 - **Commands in Ctrl+K.** The search palette also runs commands by name, in English or Spanish: any importer, the maintenance tools, every view and library, adding an item, and quick settings like hiding spoilers. Type `>` to list them all.

@@ -87,6 +87,7 @@ pub fn run() {
             handlers::system::dialog_pick_files,
             handlers::system::export_site,
             handlers::system::export_csv,
+            handlers::system::export_vault,
             handlers::storage::storage_root,
             handlers::storage::storage_copy_data_to,
             handlers::storage::storage_clean_orphan_assets,

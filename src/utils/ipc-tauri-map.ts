@@ -14,6 +14,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'asset-blob:save-from-path': ['kind', 'categoryId', 'title', 'sourcePath'],
   'export:site': ['targetDir', 'htmlContent', 'feed'],
   'export:csv': ['targetDir', 'files'],
+  'export:vault': ['targetDir', 'files'],
   'library:export-text': ['body', 'suggestedName', 'filterLabel', 'extension'],
   'library:save-text-to': ['targetPath', 'body', 'overwrite'],
   'system:reveal': ['path'],

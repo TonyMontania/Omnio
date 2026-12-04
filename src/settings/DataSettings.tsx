@@ -247,8 +247,20 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
             if (r?.ok) { setToast(plural(r.count, 'Wrote {n} CSV file to {path}', 'Wrote {n} CSV files to {path}', { path: r.path })); setSettings((s) => ({ ...s, lastExportFolder: dir })) }
             else setToast(t('Export failed: {error}', { error: r?.error ?? 'unknown' }))
           }}>{t('Export as CSV')}</button>
+          <button type="button" className="secondary-btn" disabled={exporting} onClick={async () => {
+            const dir = await pickFolder(t('Choose where to save the Markdown notes'), settings.lastExportFolder)
+            if (!dir) return
+            setExporting(true)
+            const scopedItems = exportScope === 'all' ? items : items.filter((i) => i.categoryId === exportScope)
+            const scopeLabel = exportScope === 'all' ? t('My Omnio Library') : t('My {label} library', { label: CATEGORIES.find((c) => c.id === exportScope)?.label ?? '' })
+            const { buildMarkdownVault } = await import('../utils/markdownVault')
+            const r = await window.ipcRenderer.invoke('export:vault', dir, buildMarkdownVault(scopedItems, scopeLabel))
+            setExporting(false)
+            if (r?.ok) { setToast(plural(r.count, 'Wrote {n} note to {path}', 'Wrote {n} notes to {path}', { path: r.path })); setSettings((s) => ({ ...s, lastExportFolder: dir })) }
+            else setToast(t('Export failed: {error}', { error: r?.error ?? 'unknown' }))
+          }}>{t('Export as Markdown')}</button>
         </div>
-        <p className="hint">{t('Wrapped is a year-in-review view. HTML export builds a standalone')}{' '}<code>index.html</code>{' '}{t('and copies your')}{' '}<code>assets/</code>{' '}{t('folder — send the folder to a friend and it just opens. CSV export drops one file per category so spreadsheets/BI tools can round-trip your library. Scope defaults to the whole library; pick a single library to share just that one.')}</p>
+        <p className="hint">{t('Wrapped is a year-in-review view. HTML export builds a standalone')}{' '}<code>index.html</code>{' '}{t('and copies your')}{' '}<code>assets/</code>{' '}{t('folder — send the folder to a friend and it just opens. CSV export drops one file per category so spreadsheets/BI tools can round-trip your library. Scope defaults to the whole library; pick a single library to share just that one.')}{' '}{t('Markdown export writes one note per title in a folder per library; open the folder as an Obsidian vault.')}</p>
       </div>
     </>
   )
