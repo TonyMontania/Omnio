@@ -40,6 +40,9 @@ describe('accounts', () => {
     expect(idIsNumber({ preset: 'makedrama' })).toBe(false)
     expect(uidProblem({ preset: 'makedrama' }, 'AB12CD34')).toBeNull()
     expect(uidProblem({ preset: 'makedrama' }, 'a b')).toMatch(/look like/)
+    // Make Drama has a friend code besides the ID.
+    expect(friendProblem({ preset: 'makedrama' }, 'XY12AB')).toBeNull()
+    expect(accountIds(newGachaGame('makedrama', '', { uid: 'AB12', friendCode: 'XY12AB' }))).toBe('ID AB12 · Friend code XY12AB')
   })
 
   it('checks friend codes only in games that have them apart from the id', () => {
