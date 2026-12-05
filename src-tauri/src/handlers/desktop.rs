@@ -1,7 +1,8 @@
 // Desktop-only conveniences: an icon in the system tray (closing the
-// window then keeps Omnio running there) and a system-wide shortcut that
-// brings Omnio up with Quick add open. Both are set from Settings >
-// Behavior; the renderer sends the tray menu's labels in its language.
+// window then keeps Omnio running there), a system-wide shortcut that
+// brings Omnio up with Quick add open, and starting with Windows. All are
+// set from Settings > Behavior; the renderer sends the tray menu's labels
+// in its language.
 
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -18,6 +19,14 @@ pub static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(false);
 
 #[cfg(desktop)]
 const TRAY_ID: &str = "omnio-tray";
+
+/// Windows started Omnio with "start minimized": the window waits in the
+/// taskbar, or in the tray once the renderer turns the tray icon on.
+#[cfg(desktop)]
+pub static LAUNCHED_MINIMIZED: AtomicBool = AtomicBool::new(false);
+
+/// The argument the startup entry adds for "start minimized".
+pub const MINIMIZED_ARG: &str = "--minimized";
 
 /// The renderer opens Quick add when it hears this.
 #[cfg(desktop)]
@@ -91,6 +100,11 @@ pub fn desktop_set_tray(app: AppHandle, enabled: bool, labels: TrayLabels) -> Va
                 return json!({ "ok": false, "error": e.to_string() });
             }
             CLOSE_TO_TRAY.store(true, Ordering::SeqCst);
+            if LAUNCHED_MINIMIZED.swap(false, Ordering::SeqCst) {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.hide();
+                }
+            }
         }
         json!({ "ok": true })
     }
@@ -127,5 +141,127 @@ pub fn desktop_set_quick_add_shortcut(app: AppHandle, accelerator: String) -> Va
     {
         let _ = (app, accelerator);
         json!({ "ok": false, "error": "Not available on this device" })
+    }
+}
+
+// ---- Start with Windows ----------------------------------------------
+// An entry under HKCU\...\Run, so it needs no admin rights and only
+// applies to this Windows user. The entry is the source of truth (the
+// settings file doesn't store it), so Task Manager changes show up too.
+
+#[cfg(windows)]
+mod autostart {
+    use super::MINIMIZED_ARG;
+    use std::io::{ErrorKind, Result};
+    use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
+    use winreg::RegKey;
+
+    const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+    // Where Task Manager > Startup apps records turning an entry off.
+    const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+    const NAME: &str = "Omnio";
+
+    fn command(minimized: bool) -> Result<String> {
+        let exe = std::env::current_exe()?.to_string_lossy().into_owned();
+        Ok(if minimized { format!("\"{exe}\" {MINIMIZED_ARG}") } else { format!("\"{exe}\"") })
+    }
+
+    fn ignore_missing(r: Result<()>) -> Result<()> {
+        match r {
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+            other => other,
+        }
+    }
+
+    pub fn read() -> Option<String> {
+        RegKey::predef(HKEY_CURRENT_USER).open_subkey(RUN).ok()?.get_value::<String, _>(NAME).ok()
+    }
+
+    /// Turned off in Task Manager (first byte 3 means disabled there).
+    pub fn blocked() -> bool {
+        RegKey::predef(HKEY_CURRENT_USER)
+            .open_subkey(APPROVED)
+            .and_then(|k| k.get_raw_value(NAME))
+            .map(|v| v.bytes.first() == Some(&3))
+            .unwrap_or(false)
+    }
+
+    pub fn enable(minimized: bool) -> Result<()> {
+        let (key, _) = RegKey::predef(HKEY_CURRENT_USER).create_subkey(RUN)?;
+        key.set_value(NAME, &command(minimized)?)?;
+        // Turning it on here also undoes an earlier "off" from Task Manager.
+        ignore_missing(
+            RegKey::predef(HKEY_CURRENT_USER)
+                .open_subkey_with_flags(APPROVED, KEY_SET_VALUE)
+                .and_then(|k| k.delete_value(NAME)),
+        )
+    }
+
+    pub fn disable() -> Result<()> {
+        ignore_missing(
+            RegKey::predef(HKEY_CURRENT_USER)
+                .open_subkey_with_flags(RUN, KEY_SET_VALUE)
+                .and_then(|k| k.delete_value(NAME)),
+        )
+    }
+
+    /// A portable copy that was moved: point the entry at where Omnio runs
+    /// from now. Dev builds leave it alone so they never take it over.
+    pub fn follow_moved_exe() {
+        if cfg!(debug_assertions) {
+            return;
+        }
+        let Some(current) = read() else { return };
+        let minimized = current.contains(MINIMIZED_ARG);
+        if command(minimized).map(|c| c != current).unwrap_or(false) {
+            let _ = enable(minimized);
+        }
+    }
+}
+
+/// Called once at startup: remembers a minimized start and keeps the
+/// startup entry pointing at this copy of Omnio.
+#[cfg(desktop)]
+pub fn on_launch(app: &AppHandle) {
+    if std::env::args().any(|a| a == MINIMIZED_ARG) {
+        LAUNCHED_MINIMIZED.store(true, Ordering::SeqCst);
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.minimize();
+        }
+    }
+    #[cfg(windows)]
+    autostart::follow_moved_exe();
+}
+
+/// Whether Omnio starts with Windows, and minimized or not.
+#[tauri::command]
+pub fn desktop_autostart_get() -> Value {
+    #[cfg(windows)]
+    {
+        match autostart::read() {
+            Some(cmd) => json!({ "available": true, "enabled": true, "minimized": cmd.contains(MINIMIZED_ARG), "blocked": autostart::blocked() }),
+            None => json!({ "available": true, "enabled": false, "minimized": false, "blocked": false }),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        json!({ "available": false, "enabled": false, "minimized": false, "blocked": false })
+    }
+}
+
+#[tauri::command]
+pub fn desktop_autostart_set(enabled: bool, minimized: bool) -> Value {
+    #[cfg(windows)]
+    {
+        let r = if enabled { autostart::enable(minimized) } else { autostart::disable() };
+        match r {
+            Ok(()) => json!({ "ok": true }),
+            Err(e) => json!({ "ok": false, "error": e.to_string() }),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (enabled, minimized);
+        json!({ "ok": false, "error": "Only on Windows" })
     }
 }

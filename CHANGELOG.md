@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Start with Windows.** Omnio can open when you sign in to Windows, in a window or minimized (to the tray when the tray icon is on). It's in Settings > Behavior, only for your Windows user, and it follows the portable copy if you move it to another folder. Turning it off in Task Manager shows up in Omnio too.
 - **System tray and a shortcut for Quick add.** Omnio can keep an icon in the system tray: closing the window leaves it running there, so new-episode notices and play time keep working, and the icon's menu opens Omnio, opens Quick add or quits. You can also record a system-wide shortcut (for example Ctrl+Alt+A) that brings Omnio up with Quick add open from any other app. Both are in Settings > Behavior, on the desktop app.
 - **Airing shows keep their totals current.** The regular check on anime, donghua and series you follow now also raises the episode total when a season grows, and fills in the end date when an anime finishes.
 - **Quick add fills in the details.** A title added with Quick add (the sidebar or the Home widget) is looked up on AniList, Open Library, TMDb or IGDB, and when a result has exactly that title, Omnio fills in the cover, description and every other field still empty. Nothing you typed is replaced, and it can be turned off in Settings > Behavior. Movies, series and games need your TMDb or IGDB key.
@@ -89,6 +90,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Fixed
 
+- Checkbox labels in Settings now read as normal text instead of as small capitals.
 - The live preview in the editor now shows the right status for books and visual novels instead of always "Plan to read".
 - Long libraries stopped loading partway through when scrolling down.
 - Hidden fields counted as incomplete in the missing-fields check.

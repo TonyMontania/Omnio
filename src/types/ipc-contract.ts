@@ -273,6 +273,10 @@ export type IpcContract = {
     { args: [enabled: boolean, labels: { open: string; quickAdd: string; quit: string }]; result: SimpleResult }
   'desktop:set-quick-add-shortcut':
     { args: [accelerator: string]; result: SimpleResult }
+  'desktop:autostart-get':
+    { args: []; result: { available: boolean; enabled: boolean; minimized: boolean; blocked: boolean } }
+  'desktop:autostart-set':
+    { args: [enabled: boolean, minimized: boolean]; result: SimpleResult }
   'notify:desktop':
     { args: [title: string, body: string]; result: boolean }
   'anilist:user-list':

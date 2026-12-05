@@ -1,10 +1,11 @@
-// Settings > Behavior, desktop app only: the tray icon and the
-// system-wide shortcut that opens Quick add from any other app.
+// Settings > Behavior, desktop app only: starting with Windows, the tray
+// icon and the system-wide shortcut that opens Quick add from any other app.
 
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { acceleratorFromKey, showAccelerator } from '../app/desktop'
 import type { Settings } from '../app/settings'
 import { t } from '../i18n'
+import StartWithWindowsSettings from './StartWithWindowsSettings'
 
 interface Props {
   settings: Settings
@@ -36,6 +37,7 @@ export default function DesktopShellSettings({ settings, setSettings }: Props) {
 
   return (
     <>
+      {/Windows/i.test(navigator.userAgent) && <StartWithWindowsSettings trayIcon={!!settings.trayIcon} />}
       <div className="field-group">
         <label>{t('Keep Omnio in the system tray')}</label>
         <div className="yesno">

@@ -55,6 +55,9 @@ pub fn run() {
             // The Quick add shortcut is registered later, from Settings.
             #[cfg(desktop)]
             app.handle().plugin(tauri_plugin_global_shortcut::Builder::new().build())?;
+            // Started by Windows with "start minimized", and a moved portable copy.
+            #[cfg(desktop)]
+            handlers::desktop::on_launch(app.handle());
 
             // Leftovers from an in-app update (old portable exe,
             // downloaded installers) are cleared on the next start.
@@ -89,6 +92,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             handlers::desktop::desktop_set_tray,
             handlers::desktop::desktop_set_quick_add_shortcut,
+            handlers::desktop::desktop_autostart_get,
+            handlers::desktop::desktop_autostart_set,
             handlers::system::proxy_apply,
             handlers::system::cache_clear_searches,
             handlers::system::item_export_json,

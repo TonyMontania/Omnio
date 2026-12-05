@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Iniciar con Windows.** Omnio puede abrirse al iniciar sesión en Windows, en una ventana o minimizado (en la bandeja si el ícono de la bandeja está activado). Está en Ajustes > Comportamiento, aplica solo a tu usuario de Windows y sigue a la copia portable si la mueves a otra carpeta. Si lo desactivas en el Administrador de tareas, Omnio también lo muestra.
 - **Bandeja del sistema y un atajo para el Agregado rápido.** Omnio puede dejar un ícono en la bandeja del sistema: al cerrar la ventana sigue abierto ahí, así que los avisos de episodios nuevos y el tiempo de juego siguen funcionando, y el menú del ícono abre Omnio, abre el Agregado rápido o sale. También puedes grabar un atajo de todo el sistema (por ejemplo Ctrl+Alt+A) que trae Omnio con el Agregado rápido abierto desde cualquier otra app. Las dos opciones están en Ajustes > Comportamiento, en la app de escritorio.
 - **Lo que está en emisión mantiene sus totales al día.** La revisión periódica de los animes, donghuas y series que sigues ahora también sube el total de episodios cuando una temporada crece, y completa la fecha de fin cuando un anime termina.
 - **El Agregado rápido completa los datos.** Un título agregado con el Agregado rápido (desde la barra lateral o el widget de Inicio) se busca en AniList, Open Library, TMDb o IGDB y, cuando un resultado tiene exactamente ese título, Omnio completa la portada, la descripción y todos los campos que sigan vacíos. No reemplaza nada de lo que escribiste, y se puede apagar en Ajustes > Comportamiento. Las películas, series y juegos necesitan tu clave de TMDb o IGDB.
@@ -87,6 +88,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Correcciones
 
+- Los textos de las casillas en Ajustes ahora se ven como texto normal y no en versalitas.
 - La vista previa del editor ahora muestra el estado correcto en libros y novelas visuales, en vez de siempre "Para leer".
 - Las bibliotecas largas dejaban de cargar a mitad de camino al bajar.
 - Los campos ocultos contaban como incompletos en la revisión de campos faltantes.
