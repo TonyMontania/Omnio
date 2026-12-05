@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **PIN lock.** Settings → Behavior can ask for a 4 to 8 digit PIN when Omnio opens, and lock it again after a while without use (also counting time the computer spends asleep). Ctrl+L locks it right away. Only a scrambled copy of the PIN is saved, it stays off settings files and sync, and five wrong tries make you wait 30 seconds. It keeps people at your computer out; it doesn't encrypt your files.
 - **Start with Windows.** Omnio can open when you sign in to Windows, in a window or minimized (to the tray when the tray icon is on). It's in Settings > Behavior, only for your Windows user, and it follows the portable copy if you move it to another folder. Turning it off in Task Manager shows up in Omnio too.
 - **System tray and a shortcut for Quick add.** Omnio can keep an icon in the system tray: closing the window leaves it running there, so new-episode notices and play time keep working, and the icon's menu opens Omnio, opens Quick add or quits. You can also record a system-wide shortcut (for example Ctrl+Alt+A) that brings Omnio up with Quick add open from any other app. Both are in Settings > Behavior, on the desktop app.
 - **Airing shows keep their totals current.** The regular check on anime, donghua and series you follow now also raises the episode total when a season grows, and fills in the end date when an anime finishes.

@@ -28,6 +28,7 @@ export const KEYBOARD_ACTIONS: KeyboardActionDef[] = [
   { id: 'refresh',           label: t('Refresh from disk'),     description: t('Reload the library from disk without applying settings.'),    defaultCombo: 'F5' },
   { id: 'shortcuts',         label: t('Show shortcuts'),        description: t('Open the keyboard-shortcuts cheat sheet.'),                   defaultCombo: '?' },
   { id: 'home',              label: t('Go to Home'),            description: t('Jump to the Home dashboard.'),                                defaultCombo: 'Ctrl+H' },
+  { id: 'lock',              label: t('Lock Omnio'),            description: t('Locks Omnio right away when you have a PIN set.'),            defaultCombo: 'Ctrl+L' },
 ]
 
 // Build the canonical combo string for a keyboard event so we can

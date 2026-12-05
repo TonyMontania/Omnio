@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy, Fragment } from 'react'
 import { cardSizeOf, cardSizeStyle, cardZoomStep } from './app/cardSize'
+import LockScreen from './components/LockScreen'
+import { usePinLock } from './hooks/usePinLock'
 import type { CardSizeControl } from './components/CardSizeSlider'
 import { layoutForLibrary, sortForLibrary } from './app/libraryDefaults'
 import { SpoilerContext } from './app/spoilerContext'
@@ -568,6 +570,7 @@ function App() {
   const [exportScope, setExportScope] = useState<string>('all')
 
   // Undo / redo (see hooks/useHistory.ts).
+  const pinLock = usePinLock(settings.pinLock, settings.pinLockAfter, loaded)
   const { undo, redo } = useHistory({ loaded, items, collections, musicArtists, setItems, setCollections, setMusicArtists, setToast, skipHistoryRef })
 
   const [confirmState, setConfirmState] = useState<{ message: string; onConfirm: () => void; onCancel?: () => void; suppressible?: boolean } | null>(null)
@@ -640,6 +643,7 @@ function App() {
     refresh: () => { void loadFromDisk({ applySettings: false }).then(() => setToast(t('Library refreshed'))) },
     shortcuts: () => setShortcutsOpen(true),
     home: () => { setSpecialView('home'); closePanel(); closeAllDetailViews() },
+    lock: () => { if (!settings.pinLock) return false; pinLock.lock() },
   })
 
 
@@ -3369,6 +3373,7 @@ function App() {
           onDismiss={() => setSettings((s) => ({ ...s, welcomeShown: true }))}
         />
       )}
+      {pinLock.locked && settings.pinLock && <LockScreen pin={settings.pinLock} onUnlock={pinLock.unlock} />}
     </div>
     </Suspense>
     </CustomStatusContext.Provider>

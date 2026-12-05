@@ -12,6 +12,7 @@ import {
   DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS,
 } from '../types'
 import type { LibraryCustomFieldDef } from '../types/customFields'
+import type { PinLock } from '../utils/pinLock'
 import { t, type Language } from '../i18n'
 import type { Layout } from './library'
 
@@ -113,6 +114,10 @@ export interface Settings {
   hideSpoilers?: boolean
   /** Blurs covers of adult titles until hovered. */
   blurAdultCovers?: boolean
+  /** Asks for a PIN when Omnio opens; only its salted hash is kept. */
+  pinLock?: PinLock
+  /** Minutes without use before Omnio locks again; 0 or unset = only when it opens. */
+  pinLockAfter?: number
   igdbClientId?: string
   igdbClientSecret?: string
   comicvineApiKey?: string

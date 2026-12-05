@@ -1,5 +1,6 @@
 import CustomStatusesEditor from './CustomStatusesEditor'
 import DesktopShellSettings from './DesktopShellSettings'
+import PinLockSettings from './PinLockSettings'
 import { SettingsGroup, SettingsRow, YesNo } from './SettingsLayout'
 import { hasDesktopShell } from '../app/desktop'
 import type { Dispatch, SetStateAction } from 'react'
@@ -116,6 +117,8 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
           control={<YesNo value={!!settings.blurAdultCovers} onChange={(v) => set({ blurAdultCovers: v })} />}
         />
       </SettingsGroup>
+
+      <PinLockSettings settings={settings} setSettings={setSettings} setToast={setToast} />
 
       <SettingsGroup title={t('Notifications')}>
         <SettingsRow

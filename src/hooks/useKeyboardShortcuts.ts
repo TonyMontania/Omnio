@@ -6,7 +6,7 @@ type ShortcutHandler = () => boolean | void
 
 // Actions allowed while typing in a field; the rest would fight the
 // field's own keys (a rebound Ctrl+Z, for example).
-const OK_IN_FIELD = new Set(['focus-search', 'open-global-search'])
+const OK_IN_FIELD = new Set(['focus-search', 'open-global-search', 'lock'])
 
 /**
  * App-wide keyboard shortcuts, matched against the user's bindings

@@ -2514,3 +2514,15 @@ img.zoomable:hover { filter: brightness(1.05); }
 .app[data-blur-adult] img[data-adult]:hover,
 .app[data-blur-adult] [data-adult] img:not(.hero-bg):hover { filter: none; }
 .app[data-blur-adult] .item-hero[data-adult] .hero-bg { filter: blur(40px) saturate(0.6); }
+
+/* PIN lock screen: covers everything until the PIN is entered. */
+.lock-screen { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; padding: 24px; background: var(--bg); }
+.lock-card { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(340px, 100%); padding: 32px 28px 24px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-md); text-align: center; }
+.lock-card h2 { margin: 4px 0 0; font-family: var(--font-display); font-size: 20px; }
+.lock-icon { display: inline-flex; padding: 14px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.lock-text { margin: 0; color: var(--text-dim); font-size: 13px; }
+.lock-text.small { font-size: 12px; line-height: 1.5; }
+.lock-input { width: 100%; text-align: center; font-family: var(--font-mono); font-size: 22px; letter-spacing: .4em; padding: 10px 12px; }
+.lock-status { min-height: 18px; margin: 0; font-size: 12px; color: var(--danger); }
+.lock-card .primary-btn { width: 100%; justify-content: center; }
+.lock-help-btn { font-size: 12px; }
