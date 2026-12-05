@@ -74,7 +74,7 @@ export default function BackupList({ onRestore }: { onRestore: (file: string) =>
           ))}
         </ul>
       )}
-      <button type="button" className="link-btn" onClick={refresh}>{t('↻ Refresh')}</button>
+      <button type="button" className="link-btn" onClick={refresh}>{t('Refresh list')}</button>
     </div>
   )
 }

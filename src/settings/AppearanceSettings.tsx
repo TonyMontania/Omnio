@@ -3,6 +3,7 @@ import CardSizeSlider, { type CardSizeControl } from '../components/CardSizeSlid
 import { type Layout } from '../app/library'
 import { ACCENT_OPTIONS, type Settings, THEME_OPTIONS } from '../app/settings'
 import { LANGUAGES, type Language, t } from '../i18n'
+import { SettingsGroup, SettingsRow } from './SettingsLayout'
 
 interface Props {
   settings: Settings
@@ -12,82 +13,96 @@ interface Props {
   switchLanguage: (language: Language) => void
 }
 
+/** A row of pills where exactly one is on. */
+function Choice<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="yesno" role="group">
+      {options.map((o) => (
+        <button key={o.value} type="button" className={value === o.value ? 'pill active' : 'pill'} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>
+      ))}
+    </div>
+  )
+}
+
 export default function AppearanceSettings({ settings, setSettings, setLayout, switchLanguage, cardSize }: Props) {
   return (
     <>
-      <div className="field-group">
-        <label>{t('Language')}</label>
-        <div className="yesno">
-          {LANGUAGES.map((l) => (
-            <button key={l.value} type="button" className={(settings.language ?? 'en') === l.value ? 'pill active' : 'pill'} onClick={() => switchLanguage(l.value)}>{l.label}</button>
-          ))}
-        </div>
-      </div>
-      <div className="field-group">
-        <label>{t('Theme')}</label>
-        {[t('Original'), t('Cool'), t('Vibrant'), t('Warm')].map((family) => {
-          const themes = THEME_OPTIONS.filter((th) => th.family === family)
-          if (themes.length === 0) return null
-          return (
-            <div key={family} className="theme-family">
-              <span className="theme-family-label">{family}</span>
-              <div className="theme-grid">
-                {themes.map((th) => (
-                  <button key={th.value} type="button" className={settings.theme === th.value ? 'theme-swatch active' : 'theme-swatch'} onClick={() => setSettings((s) => ({ ...s, theme: th.value }))}>
-                    <div className="theme-swatch-preview">
-                      {th.swatch.map((c, idx) => <span key={idx} style={{ background: c }} />)}
-                    </div>
-                    <span className="theme-swatch-label">{th.label}</span>
-                  </button>
-                ))}
+      <SettingsGroup title={t('Language')}>
+        <SettingsRow
+          label={t('Interface language')}
+          hint={t('Menus, buttons and messages. Your titles and notes stay as you wrote them.')}
+          control={<Choice value={settings.language ?? 'en'} options={LANGUAGES} onChange={switchLanguage} />}
+        />
+      </SettingsGroup>
+
+      <SettingsGroup title={t('Colors')}>
+        <SettingsRow label={t('Theme')}>
+          {[t('Original'), t('Cool'), t('Vibrant'), t('Warm')].map((family) => {
+            const themes = THEME_OPTIONS.filter((th) => th.family === family)
+            if (themes.length === 0) return null
+            return (
+              <div key={family} className="theme-family">
+                <span className="theme-family-label">{family}</span>
+                <div className="theme-grid">
+                  {themes.map((th) => (
+                    <button key={th.value} type="button" className={settings.theme === th.value ? 'theme-swatch active' : 'theme-swatch'} onClick={() => setSettings((s) => ({ ...s, theme: th.value }))}>
+                      <div className="theme-swatch-preview">
+                        {th.swatch.map((c, idx) => <span key={idx} style={{ background: c }} />)}
+                      </div>
+                      <span className="theme-swatch-label">{th.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )
-        })}
-      </div>
-      <div className="field-group">
-        <label>{t('Accent color')}</label>
-        <div className="accent-grid">
-          {ACCENT_OPTIONS.map((a) => (
-            <button key={a.value} type="button" title={a.label} className={settings.accent === a.value ? 'accent-swatch active' : 'accent-swatch'} onClick={() => setSettings((s) => ({ ...s, accent: a.value }))}>
-              {a.value === 'default'
-                ? <span className="accent-dot default-accent">{t('A')}</span>
-                : <span className="accent-dot" style={{ background: a.swatch }} />}
-              <span className="accent-label">{a.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="field-group">
-        <label>{t('Density')}</label>
-        <div className="yesno">
-          <button type="button" className={settings.density === 'comfortable' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, density: 'comfortable' }))}>{t('Comfortable')}</button>
-          <button type="button" className={settings.density === 'compact' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, density: 'compact' }))}>{t('Compact')}</button>
-        </div>
-      </div>
-      <div className="field-group">
-        <label>{t('Card size')}</label>
-        <CardSizeSlider {...cardSize} />
-        <p className="hint">{t('Controls how big the covers show in Grid layout. Smaller fits more per row; larger makes each cover more prominent.')}</p>
-      </div>
-      <div className="field-group">
-        <label>{t('Default view')}</label>
-        <select
-          value={settings.defaultLayout}
-          onChange={(e) => { const v = e.target.value as Layout; setSettings((s) => ({ ...s, defaultLayout: v })); setLayout(v) }}
-        >
-          <option value="grid">{t('Grid')}</option>
-          <option value="list">{t('List')}</option>
-          <option value="compact">{t('Compact')}</option>
-        </select>
-      </div>
-      <div className="field-group">
-        <label>{t('Animations')}</label>
-        <div className="yesno">
-          <button type="button" className={settings.motion === 'auto' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, motion: 'auto' }))}>{t('On')}</button>
-          <button type="button" className={settings.motion === 'reduced' ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, motion: 'reduced' }))}>{t('Reduced')}</button>
-        </div>
-      </div>
+            )
+          })}
+        </SettingsRow>
+        <SettingsRow label={t('Accent color')} hint={t('Buttons, links and highlights. The theme\'s own accent is the first one.')}>
+          <div className="accent-grid">
+            {ACCENT_OPTIONS.map((a) => (
+              <button key={a.value} type="button" title={a.label} className={settings.accent === a.value ? 'accent-swatch active' : 'accent-swatch'} onClick={() => setSettings((s) => ({ ...s, accent: a.value }))}>
+                {a.value === 'default'
+                  ? <span className="accent-dot default-accent">{t('A')}</span>
+                  : <span className="accent-dot" style={{ background: a.swatch }} />}
+                <span className="accent-label">{a.label}</span>
+              </button>
+            ))}
+          </div>
+        </SettingsRow>
+      </SettingsGroup>
+
+      <SettingsGroup title={t('Layout')}>
+        <SettingsRow
+          label={t('Default view')}
+          hint={t('How a library opens. You can still switch it from the toolbar.')}
+          control={
+            <select
+              aria-label={t('Default view')}
+              value={settings.defaultLayout}
+              onChange={(e) => { const v = e.target.value as Layout; setSettings((s) => ({ ...s, defaultLayout: v })); setLayout(v) }}
+            >
+              <option value="grid">{t('Grid')}</option>
+              <option value="list">{t('List')}</option>
+              <option value="compact">{t('Compact')}</option>
+            </select>
+          }
+        />
+        <SettingsRow
+          label={t('Card size')}
+          hint={t('Controls how big the covers show in Grid layout. Smaller fits more per row; larger makes each cover more prominent.')}
+          control={<CardSizeSlider {...cardSize} />}
+        />
+        <SettingsRow
+          label={t('Density')}
+          hint={t('Compact tightens the spacing so more fits on screen.')}
+          control={<Choice value={settings.density} options={[{ value: 'comfortable', label: t('Comfortable') }, { value: 'compact', label: t('Compact') }]} onChange={(v) => setSettings((s) => ({ ...s, density: v }))} />}
+        />
+        <SettingsRow
+          label={t('Animations')}
+          hint={t('Reduced turns off transitions and moving effects.')}
+          control={<Choice value={settings.motion} options={[{ value: 'auto', label: t('On') }, { value: 'reduced', label: t('Reduced') }]} onChange={(v) => setSettings((s) => ({ ...s, motion: v }))} />}
+        />
+      </SettingsGroup>
     </>
   )
 }

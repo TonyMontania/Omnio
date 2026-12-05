@@ -3,6 +3,7 @@ import { type Settings } from '../app/settings'
 import { t } from '../i18n'
 import { type PluginDef } from '../plugins/registry'
 import { ANIME_FIELD_OPTIONS, BOOK_FIELD_OPTIONS, GAME_FIELD_OPTIONS, MANGA_FIELD_OPTIONS, MOVIE_FIELD_OPTIONS, MUSIC_FIELD_OPTIONS, SERIES_FIELD_OPTIONS, VN_FIELD_OPTIONS } from '../types'
+import { SettingsGroup, SettingsRow } from './SettingsLayout'
 
 interface Props {
   settings: Settings
@@ -10,102 +11,70 @@ interface Props {
   visiblePlugins: PluginDef[]
 }
 
+type FieldKey = 'gameFields' | 'musicFields' | 'mangaFields' | 'movieFields' | 'animeFields' | 'seriesFields' | 'bookFields' | 'vnFields'
+interface Option { value: string; label: string }
+
+const LIBRARIES: { title: string; key: FieldKey; options: readonly Option[] }[] = [
+  { title: 'Games', key: 'gameFields', options: GAME_FIELD_OPTIONS },
+  { title: 'Music', key: 'musicFields', options: MUSIC_FIELD_OPTIONS },
+  { title: 'Manga, Manhwa, Manhua & Western Comics', key: 'mangaFields', options: MANGA_FIELD_OPTIONS },
+  { title: 'Movies', key: 'movieFields', options: MOVIE_FIELD_OPTIONS },
+  { title: 'Anime', key: 'animeFields', options: ANIME_FIELD_OPTIONS },
+  { title: 'Series', key: 'seriesFields', options: SERIES_FIELD_OPTIONS },
+  { title: 'Books', key: 'bookFields', options: BOOK_FIELD_OPTIONS },
+  { title: 'Visual Novels', key: 'vnFields', options: VN_FIELD_OPTIONS },
+]
+
+function Pills({ options, isOn, toggle }: { options: readonly Option[]; isOn: (v: string) => boolean; toggle: (v: string) => void }) {
+  return (
+    <div className="pills">
+      {options.map((f) => (
+        <button key={f.value} type="button" className={isOn(f.value) ? 'pill active' : 'pill'} aria-pressed={isOn(f.value)} onClick={() => toggle(f.value)}>{f.label}</button>
+      ))}
+    </div>
+  )
+}
+
 export default function CardFieldsSettings({ settings, setSettings, visiblePlugins }: Props) {
   return (
-    <div className="settings-grid-card">
-      <div className="settings-grid-2">
-        <div className="settings-grid-item">
-          <div className="settings-grid-item-title">{t('Games')}</div>
-          <div className="pills">
-            {GAME_FIELD_OPTIONS.map((f) => (
-              <button key={f.value} type="button" className={settings.gameFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, gameFields: { ...s.gameFields, [f.value]: !s.gameFields[f.value] } }))}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="settings-grid-item">
-          <div className="settings-grid-item-title">{t('Music')}</div>
-          <div className="pills">
-            {MUSIC_FIELD_OPTIONS.map((f) => (
-              <button key={f.value} type="button" className={settings.musicFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, musicFields: { ...s.musicFields, [f.value]: !s.musicFields[f.value] } }))}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="settings-grid-item">
-          <div className="settings-grid-item-title">{t('Manga, Manhwa, Manhua & Western Comics')}</div>
-          <div className="pills">
-            {MANGA_FIELD_OPTIONS.map((f) => (
-              <button key={f.value} type="button" className={settings.mangaFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, mangaFields: { ...s.mangaFields, [f.value]: !s.mangaFields[f.value] } }))}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="settings-grid-item">
-          <div className="settings-grid-item-title">{t('Movies')}</div>
-          <div className="pills">
-            {MOVIE_FIELD_OPTIONS.map((f) => (
-              <button key={f.value} type="button" className={settings.movieFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, movieFields: { ...s.movieFields, [f.value]: !s.movieFields[f.value] } }))}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="settings-grid-item">
-          <div className="settings-grid-item-title">{t('Anime')}</div>
-          <div className="pills">
-            {ANIME_FIELD_OPTIONS.map((f) => (
-              <button key={f.value} type="button" className={settings.animeFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, animeFields: { ...s.animeFields, [f.value]: !s.animeFields[f.value] } }))}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="settings-grid-item">
-          <div className="settings-grid-item-title">{t('Series')}</div>
-          <div className="pills">
-            {SERIES_FIELD_OPTIONS.map((f) => (
-              <button key={f.value} type="button" className={settings.seriesFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, seriesFields: { ...s.seriesFields, [f.value]: !s.seriesFields[f.value] } }))}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="settings-grid-item">
-          <div className="settings-grid-item-title">{t('Books')}</div>
-          <div className="pills">
-            {BOOK_FIELD_OPTIONS.map((f) => (
-              <button key={f.value} type="button" className={settings.bookFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, bookFields: { ...s.bookFields, [f.value]: !s.bookFields[f.value] } }))}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="settings-grid-item">
-          <div className="settings-grid-item-title">{t('Visual Novels')}</div>
-          <div className="pills">
-            {VN_FIELD_OPTIONS.map((f) => (
-              <button key={f.value} type="button" className={settings.vnFields[f.value] ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, vnFields: { ...s.vnFields, [f.value]: !s.vnFields[f.value] } }))}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        {visiblePlugins.filter((p) => p.cardFields && p.cardFields.length > 0).map((plug) => {
-          const overrides = settings.pluginCardFields?.[plug.slug] ?? {}
-          return (
-            <div key={plug.slug} className="settings-grid-item">
-              <div className="settings-grid-item-title">{plug.label}</div>
-              <div className="pills">
-                {plug.cardFields!.map((f) => {
-                  const on = overrides[f.value] ?? f.default ?? true
-                  return (
-                    <button
-                      key={f.value}
-                      type="button"
-                      className={on ? 'pill active' : 'pill'}
-                      onClick={() => setSettings((s) => ({
-                        ...s,
-                        pluginCardFields: {
-                          ...(s.pluginCardFields ?? {}),
-                          [plug.slug]: { ...(s.pluginCardFields?.[plug.slug] ?? {}), [f.value]: !on },
-                        },
-                      }))}
-                    >{f.label}</button>
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+    <SettingsGroup
+      title={t('Card fields')}
+      description={t('The details each library card shows under its title. Highlighted fields are shown.')}
+    >
+      {LIBRARIES.map(({ title, key, options }) => {
+        const current = settings[key] as unknown as Record<string, boolean>
+        return (
+          <SettingsRow key={key} label={t(title)}>
+            <Pills
+              options={options}
+              isOn={(v) => !!current[v]}
+              toggle={(v) => setSettings((s) => {
+                const fields = s[key] as unknown as Record<string, boolean>
+                return { ...s, [key]: { ...fields, [v]: !fields[v] } }
+              })}
+            />
+          </SettingsRow>
+        )
+      })}
+      {visiblePlugins.filter((p) => p.cardFields && p.cardFields.length > 0).map((plug) => {
+        const overrides = settings.pluginCardFields?.[plug.slug] ?? {}
+        const isOn = (v: string) => overrides[v] ?? plug.cardFields!.find((f) => f.value === v)?.default ?? true
+        return (
+          <SettingsRow key={plug.slug} label={plug.label}>
+            <Pills
+              options={plug.cardFields!}
+              isOn={isOn}
+              toggle={(v) => setSettings((s) => ({
+                ...s,
+                pluginCardFields: {
+                  ...(s.pluginCardFields ?? {}),
+                  [plug.slug]: { ...(s.pluginCardFields?.[plug.slug] ?? {}), [v]: !isOn(v) },
+                },
+              }))}
+            />
+          </SettingsRow>
+        )
+      })}
+    </SettingsGroup>
   )
 }

@@ -556,3 +556,11 @@
 .ready-badge.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); }
 
 .settings-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* A grid of service buttons (importers, exporters) inside a settings row. */
+.tool-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.tool-tiles .importer-btn { justify-content: flex-start; text-align: left; min-height: 38px; }
+.settings-folder { align-items: center; }
+.settings-folder-path { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--surface-2); font-family: var(--font-mono); }
+.settings-group-body { padding: 2px 0 18px; margin-top: 0; }
+.settings-group > .about-box { margin-bottom: 18px; }

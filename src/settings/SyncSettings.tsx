@@ -4,6 +4,7 @@ import { t } from '../i18n'
 import { SyncIcon } from '../icons'
 import type { SyncServerInfo } from '../hooks/useSyncServer'
 import { isTauriHost } from '../utils/ipc-shim'
+import { SettingsGroup, SettingsRow, YesNo } from './SettingsLayout'
 import { checkPc, isPhoneApp, newSyncCode, SyncError, syncWithPc, type SyncSummary } from '../sync/syncWithPc'
 
 interface Props {
@@ -32,41 +33,35 @@ function PcSync({ settings, setSettings, serverInfo }: Props) {
     syncServer: { enabled: on, code: s.syncServer?.code || newSyncCode() },
   }))
   return (
-    <>
-      <div className="settings-section-title">{t('Sync with your phone')}</div>
-      <div className="field-group">
-        <label>{t('Let your phone sync with this PC')}</label>
-        <div className="yesno">
-          <button type="button" className={server?.enabled ? 'pill active' : 'pill'} onClick={() => enable(true)}>{t('Yes')}</button>
-          <button type="button" className={!server?.enabled ? 'pill active' : 'pill'} onClick={() => enable(false)}>{t('No')}</button>
-        </div>
-        <p className="hint">{t('While Omnio is open on this PC, the Omnio app on your phone can bring over your library and keep both in step. Everything travels over your own Wi-Fi; nothing goes through the internet.')}</p>
-      </div>
+    <SettingsGroup title={t('Sync with your phone')}>
+      <SettingsRow
+        label={t('Let your phone sync with this PC')}
+        hint={t('While Omnio is open on this PC, the Omnio app on your phone can bring over your library and keep both in step. Everything travels over your own Wi-Fi; nothing goes through the internet.')}
+        control={<YesNo value={!!server?.enabled} onChange={enable} />}
+      />
       {server?.enabled && (
-        <div className="field-group">
-          {serverInfo?.error ? (
-            <p className="hint">{t('Sync could not start: {error}', { error: serverInfo.error })}</p>
-          ) : (
-            <>
-              <div className="sync-pair">
-                <div>
-                  <span className="sync-pair-label">{t('Code')}</span>
-                  <span className="sync-pair-value">{server.code.slice(0, 3)} {server.code.slice(3)}</span>
-                </div>
-                <div>
-                  <span className="sync-pair-label">{t('Address')}</span>
-                  <span className="sync-pair-value small">{serverInfo?.addresses[0] ?? '…'}</span>
-                </div>
+        serverInfo?.error ? (
+          <SettingsRow label={t('Pair your phone')} hint={<span className="sync-error">{t('Sync could not start: {error}', { error: serverInfo.error })}</span>} />
+        ) : (
+          <SettingsRow
+            label={t('Pair your phone')}
+            hint={t('On your phone, open Settings → Sync and tap Find my PC, then enter this code. Both devices need to be on the same Wi-Fi. The first time, Windows may ask whether Omnio can use private networks: allow it. A new code disconnects the phones that used the old one.')}
+            control={<button type="button" className="secondary-btn" onClick={() => setSettings((s) => ({ ...s, syncServer: { enabled: true, code: newSyncCode() } }))}>{t('New code')}</button>}
+          >
+            <div className="sync-pair">
+              <div>
+                <span className="sync-pair-label">{t('Code')}</span>
+                <span className="sync-pair-value">{server.code.slice(0, 3)} {server.code.slice(3)}</span>
               </div>
-              <div className="settings-actions">
-                <button type="button" className="secondary-btn compact" onClick={() => setSettings((s) => ({ ...s, syncServer: { enabled: true, code: newSyncCode() } }))}>{t('New code')}</button>
+              <div>
+                <span className="sync-pair-label">{t('Address')}</span>
+                <span className="sync-pair-value small">{serverInfo?.addresses[0] ?? '…'}</span>
               </div>
-              <p className="hint">{t('On your phone, open Settings → Sync and tap Find my PC, then enter this code. Both devices need to be on the same Wi-Fi. The first time, Windows may ask whether Omnio can use private networks: allow it. A new code disconnects the phones that used the old one.')}</p>
-            </>
-          )}
-        </div>
+            </div>
+          </SettingsRow>
+        )
       )}
-    </>
+    </SettingsGroup>
   )
 }
 
@@ -136,31 +131,29 @@ function PhoneSync({ settings, setSettings, setToast, reloadLibrary }: Props) {
     : t('Syncing…'))
 
   return (
-    <>
-      <div className="settings-section-title">{t('Sync with your PC')}</div>
+    <SettingsGroup title={t('Sync with your PC')}>
       {!editing && remote ? (
-        <div className="field-group">
-          <label>{remote.name || remote.address}</label>
-          <p className="hint">
-            {remote.lastSyncAt
-              ? t('Last synced {when}', { when: new Date(remote.lastSyncAt).toLocaleString() })
-              : t('Not synced yet')}
-          </p>
+        <SettingsRow
+          label={remote.name || remote.address}
+          hint={<>
+            {remote.lastSyncAt ? t('Last synced {when}', { when: new Date(remote.lastSyncAt).toLocaleString() }) : t('Not synced yet')}
+            {'. '}{t('Brings over what changed on your PC and sends what changed here. Each item keeps its latest edit; settings stay separate on each device. Omnio has to be open on the PC with sync turned on.')}
+          </>}
+        >
           <div className="settings-actions">
             <button type="button" className="primary-btn" disabled={busy} onClick={() => run(remote, remote.name)}><SyncIcon size={14} />{t('Sync now')}</button>
             <button type="button" className="secondary-btn" disabled={busy} onClick={() => setEditing(true)}>{t('Change PC')}</button>
           </div>
-          {status && <p className="hint">{status}</p>}
-          {error && <p className="hint sync-error">{error}</p>}
-          <p className="hint">{t('Brings over what changed on your PC and sends what changed here. Each item keeps its latest edit; settings stay separate on each device. Omnio has to be open on the PC with sync turned on.')}</p>
-        </div>
+          {status && <p className="settings-row-note">{status}</p>}
+          {error && <p className="settings-row-note sync-error">{error}</p>}
+        </SettingsRow>
       ) : (
-        <div className="field-group">
-          <p className="hint">{t('You can use Omnio on this phone on its own. To bring over the library from your PC, turn on Settings → Sync there, then connect here.')}</p>
-          <div className="settings-actions">
-            <button type="button" className="secondary-btn" disabled={searching || busy} onClick={search}>{searching ? t('Searching…') : t('Find my PC')}</button>
-          </div>
-          {found && found.length === 0 && <p className="hint">{t('No PC found. Check that sync is on in Omnio on your PC and that both are on the same Wi-Fi, or type its address.')}</p>}
+        <SettingsRow
+          label={t('Connect to your PC')}
+          hint={t('You can use Omnio on this phone on its own. To bring over the library from your PC, turn on Settings → Sync there, then connect here.')}
+          control={<button type="button" className="secondary-btn" disabled={searching || busy} onClick={search}>{searching ? t('Searching…') : t('Find my PC')}</button>}
+        >
+          {found && found.length === 0 && <p className="settings-row-note">{t('No PC found. Check that sync is on in Omnio on your PC and that both are on the same Wi-Fi, or type its address.')}</p>}
           {found && found.length > 1 && (
             <div className="settings-actions">
               {found.map((f) => (
@@ -168,30 +161,28 @@ function PhoneSync({ settings, setSettings, setToast, reloadLibrary }: Props) {
               ))}
             </div>
           )}
-          <label htmlFor="sync-address">{t('PC address')}</label>
-          <input id="sync-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="192.168.1.5:47823" inputMode="url" autoCapitalize="off" autoCorrect="off" />
-          <label htmlFor="sync-code">{t('Code')}</label>
-          <input id="sync-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" inputMode="numeric" />
+          <div className="settings-row-pair">
+            <input aria-label={t('PC address')} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t('PC address') + ' · 192.168.1.5:47823'} inputMode="url" autoCapitalize="off" autoCorrect="off" />
+            <input aria-label={t('Code')} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={t('Code') + ' · 000000'} inputMode="numeric" />
+          </div>
           <div className="settings-actions">
             <button type="button" className="primary-btn" disabled={busy || !address.trim() || code.length !== 6} onClick={() => run({ address: address.trim(), code }, found?.find((f) => f.address === address)?.name)}>{t('Connect and sync')}</button>
             {remote && <button type="button" className="secondary-btn" disabled={busy} onClick={() => setEditing(false)}>{t('Cancel')}</button>}
           </div>
-          {status && <p className="hint">{status}</p>}
-          {error && <p className="hint sync-error">{error}</p>}
-        </div>
+          {status && <p className="settings-row-note">{status}</p>}
+          {error && <p className="settings-row-note sync-error">{error}</p>}
+        </SettingsRow>
       )}
       {remote && (
-        <div className="field-group">
-          <label>{t('Stop syncing')}</label>
-          <div className="settings-actions">
-            <button type="button" className="secondary-btn compact" disabled={busy} onClick={() => {
-              setSettings((s) => ({ ...s, syncRemote: undefined }))
-              setEditing(true)
-            }}>{t('Forget this PC')}</button>
-          </div>
-          <p className="hint">{t('Your library stays on this phone; it just stops syncing.')}</p>
-        </div>
+        <SettingsRow
+          label={t('Stop syncing')}
+          hint={t('Your library stays on this phone; it just stops syncing.')}
+          control={<button type="button" className="secondary-btn" disabled={busy} onClick={() => {
+            setSettings((s) => ({ ...s, syncRemote: undefined }))
+            setEditing(true)
+          }}>{t('Forget this PC')}</button>}
+        />
       )}
-    </>
+    </SettingsGroup>
   )
 }
