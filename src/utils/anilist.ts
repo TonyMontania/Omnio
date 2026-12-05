@@ -126,6 +126,41 @@ export function aniListAnimePatch(m: AniListMedia): Partial<Item> {
   }
 }
 
+// AniList staff roles are free-text — "Story", "Art", "Story & Art", "Original
+// Creator", etc. Split them into authors (writing) vs mangaArtists (drawing)
+// so both fields fill correctly for manga imports.
+function splitMangaStaff(staff?: { edges?: StaffEdge[] }): { authors: string[]; artists: string[] } {
+  const authors: string[] = []
+  const artists: string[] = []
+  const seenA = new Set<string>()
+  const seenB = new Set<string>()
+  for (const e of staff?.edges ?? []) {
+    const name = e.node?.name?.full
+    const role = (e.role ?? '').toLowerCase()
+    if (!name) continue
+    if (/(story|writer|scenario|author|original creator|screenplay)/.test(role) && !seenA.has(name)) {
+      authors.push(name); seenA.add(name)
+    }
+    if (/(art|illustrator|illustration|character design|drawer)/.test(role) && !seenB.has(name)) {
+      artists.push(name); seenB.add(name)
+    }
+  }
+  return { authors, artists }
+}
+
+export function aniListMangaPatch(m: AniListMedia): Partial<Item> {
+  const patch: Partial<Item> = {
+    ...aniListCommonPatch(m, 'MANGA'),
+    totalChapters: m.chapters ? String(m.chapters) : undefined,
+    totalVolumes: m.volumes ? String(m.volumes) : undefined,
+  }
+  const { authors, artists } = splitMangaStaff(m.staff)
+  if (authors.length) patch.authors = authors
+  if (artists.length) patch.mangaArtists = artists
+  if (m.status && PUB_STATUS_MAP[m.status]) patch.pubStatus = PUB_STATUS_MAP[m.status]
+  return patch
+}
+
 export function aniListThemeTags(m: AniListMedia, limit = 12): string[] {
   return (m.tags ?? [])
     .filter((t) => !t.isMediaSpoiler && !t.isGeneralSpoiler)

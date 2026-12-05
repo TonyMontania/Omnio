@@ -8,6 +8,8 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Airing shows keep their totals current.** The regular check on anime, donghua and series you follow now also raises the episode total when a season grows, and fills in the end date when an anime finishes.
+- **Quick add fills in the details.** A title added with Quick add (the sidebar or the Home widget) is looked up on AniList, Open Library, TMDb or IGDB, and when a result has exactly that title, Omnio fills in the cover, description and every other field still empty. Nothing you typed is replaced, and it can be turned off in Settings > Behavior. Movies, series and games need your TMDb or IGDB key.
 - **Your own statuses per library.** Add statuses like "Replaying" or "Waiting for the sequel" to any library except Movies and Music (Settings > Behavior). Each one counts as one of the library's statuses, so stats, Kanban and progress keep working, while the editor, cards, detail pages and a tab above the library show your name.
 - **Rating scale per library.** Each library can show and take ratings as 5 stars with halves, 5 whole stars, 1 to 10 or 1 to 100 (Settings > Behavior). Cards, detail pages, Home, Diary, Kanban and Stats follow it. Ratings are stored the same way underneath, so switching scales loses nothing.
 - **Import from Obsidian and Notion pages.** The Excel / CSV importer can now read a folder of Markdown notes: an Obsidian vault, or Notion pages exported as Markdown. Each note becomes a title and its properties become columns you can map. A library column sends each title to its own library, and cover links and finish dates come along too. A vault exported from Omnio comes back in as it left.

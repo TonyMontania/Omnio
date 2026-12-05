@@ -100,6 +100,8 @@ export interface BaseItem {
   finishedAt?: string
   // One of your own statuses for this library (Settings > Behavior); shows while the item is on the status it counts as.
   customStatus?: string
+  // Added with just a title; Omnio still has to look it up and fill in what's empty (utils/autoFill).
+  autoFillPending?: boolean
   // Semi-universal metadata — used by ≥5 categories.
   releaseDate?: string
   releaseYear?: string

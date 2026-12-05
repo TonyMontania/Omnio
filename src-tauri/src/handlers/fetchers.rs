@@ -919,7 +919,7 @@ async fn anilist_post(state: &State<'_, AppState>, query: &str, variables: Value
 #[command]
 pub async fn anilist_airing(ids: Vec<i64>, state: State<'_, AppState>) -> Result<Value, ()> {
     if ids.is_empty() { return Ok(ok(json!([]))); }
-    let query = "query ($ids: [Int]) { Page(page: 1, perPage: 50) { media(id_in: $ids, type: ANIME) { id status episodes nextAiringEpisode { episode airingAt } } } }";
+    let query = "query ($ids: [Int]) { Page(page: 1, perPage: 50) { media(id_in: $ids, type: ANIME) { id status episodes endDate { year month day } nextAiringEpisode { episode airingAt } } } }";
     let mut all = Vec::new();
     for chunk in ids.chunks(50) {
         let r = anilist_post(&state, query, json!({ "ids": chunk })).await;

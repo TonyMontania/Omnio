@@ -6,8 +6,8 @@ import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'
 import {
-  type AniListMedia as Media, type StaffEdge,
-  aniListCommonPatch, aniListAnimePatch, aniListCover, aniListThemeTags, aniListTitle, stripAniListHtml, PUB_STATUS_MAP,
+  type AniListMedia as Media,
+  aniListAnimePatch, aniListCover, aniListMangaPatch, aniListThemeTags, aniListTitle, stripAniListHtml,
 } from './utils/anilist'
 import { t } from './i18n'
 
@@ -19,28 +19,6 @@ interface Props {
   categoryId: string
   onApply: (patch: Partial<Item>, coverPath?: string, bannerPath?: string, hints?: { suggestedTags?: string[] }) => void
   onClose: () => void
-}
-
-// AniList staff roles are free-text — "Story", "Art", "Story & Art", "Original
-// Creator", etc. Split them into authors (writing) vs mangaArtists (drawing)
-// so both fields fill correctly for manga imports.
-function splitMangaStaff(staff?: { edges?: StaffEdge[] }): { authors: string[]; artists: string[] } {
-  const authors: string[] = []
-  const artists: string[] = []
-  const seenA = new Set<string>()
-  const seenB = new Set<string>()
-  for (const e of staff?.edges ?? []) {
-    const name = e.node?.name?.full
-    const role = (e.role ?? '').toLowerCase()
-    if (!name) continue
-    if (/(story|writer|scenario|author|original creator|screenplay)/.test(role) && !seenA.has(name)) {
-      authors.push(name); seenA.add(name)
-    }
-    if (/(art|illustrator|illustration|character design|drawer)/.test(role) && !seenB.has(name)) {
-      artists.push(name); seenB.add(name)
-    }
-  }
-  return { authors, artists }
 }
 
 export default function AniListFetcher({ initialQuery, kind, categoryId, onApply, onClose }: Props) {
@@ -58,15 +36,7 @@ export default function AniListFetcher({ initialQuery, kind, categoryId, onApply
     const bannerPath = m.bannerImage
       ? await downloadImageAsset(m.bannerImage, categoryId, 'banner', assetBasename(title, 'banner'))
       : undefined
-    const patch: Partial<Item> = kind === 'ANIME' ? aniListAnimePatch(m) : aniListCommonPatch(m, 'MANGA')
-    if (kind === 'MANGA') {
-      patch.totalChapters = m.chapters ? String(m.chapters) : undefined
-      patch.totalVolumes = m.volumes ? String(m.volumes) : undefined
-      const { authors, artists } = splitMangaStaff(m.staff)
-      if (authors.length) patch.authors = authors
-      if (artists.length) patch.mangaArtists = artists
-      if (m.status && PUB_STATUS_MAP[m.status]) patch.pubStatus = PUB_STATUS_MAP[m.status]
-    }
+    const patch: Partial<Item> = kind === 'ANIME' ? aniListAnimePatch(m) : aniListMangaPatch(m)
     const themeTags = aniListThemeTags(m)
     onApply(patch, coverPath || undefined, bannerPath || undefined, themeTags.length > 0 ? { suggestedTags: themeTags } : undefined)
     onClose()

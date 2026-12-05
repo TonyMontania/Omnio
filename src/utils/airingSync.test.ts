@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { AnyItem } from '../types'
 import type { AniListMedia } from './anilist'
 import { formatCountdown, matchAniListMedia } from './anilist'
-import { syncAiring, syncSeriesAiring, tracksAiring, type AiringApi, type SeriesApi, type TmdbShow } from './airingSync'
+import { airingPatchFor, seriesPatchFor, syncAiring, syncSeriesAiring, tracksAiring, type AiringApi, type SeriesApi, type TmdbShow } from './airingSync'
 
 const NOW = Date.UTC(2026, 9, 15, 12)
 const anime = (fields: Partial<AnyItem>): AnyItem => ({ id: 'a', categoryId: 'anime', title: 'Frieren', createdAt: 0, airingStatus: 'airing', ...fields }) as AnyItem
@@ -66,6 +66,18 @@ describe('syncAiring', () => {
   })
 })
 
+describe('airingPatchFor', () => {
+  it('raises the episode total and fills the end date once the show finishes', () => {
+    const p = airingPatchFor(anime({ totalEpisodes: '12' }), media({ status: 'FINISHED', episodes: 28, endDate: { year: 2024, month: 3, day: 22 } }), NOW)
+    expect(p).toMatchObject({ airingStatus: 'finished', totalEpisodes: '28', airedTo: '2024-03-22' })
+  })
+
+  it('keeps a higher total and an end date you set', () => {
+    const p = airingPatchFor(anime({ totalEpisodes: '30', airedTo: '2024-04-01', airingStatus: 'finished' }), media({ status: 'FINISHED', episodes: 28, endDate: { year: 2024, month: 3, day: 22 } }), NOW)
+    expect(p).toEqual({})
+  })
+})
+
 describe('formatCountdown', () => {
   it('shows the two largest units', () => {
     expect(formatCountdown(NOW / 1000 + 3 * 86400 + 4 * 3600, NOW)).toBe('3d 4h')
@@ -103,6 +115,11 @@ describe('syncSeriesAiring', () => {
     const { a, calls } = api([], show)
     await syncSeriesAiring([item], a, { now })
     expect(calls.details).toBe(0)
+  })
+
+  it('raises the episode total when TMDb lists more', () => {
+    expect(seriesPatchFor(series({ totalEpisodes: '9' }), { ...show, number_of_episodes: 19 }, NOW).totalEpisodes).toBe('19')
+    expect(seriesPatchFor(series({ totalEpisodes: '20' }), { ...show, number_of_episodes: 19 }, NOW).totalEpisodes).toBeUndefined()
   })
 
   it('clears the countdown when the show ends', async () => {

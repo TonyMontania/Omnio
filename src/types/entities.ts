@@ -482,6 +482,7 @@ export interface AnyItem {
   rating?: number
   finishedAt?: string
   customStatus?: string
+  autoFillPending?: boolean
   devs?: string[]
   publishers?: string[]
   achievementsUnlocked?: string

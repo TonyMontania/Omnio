@@ -133,6 +133,8 @@ import { useUpdater } from './hooks/useUpdater'
 import { useToast } from './hooks/useToast'
 import { useHistory } from './hooks/useHistory'
 import { useAiringSync } from './hooks/useAiringSync'
+import { useAutoFill } from './hooks/useAutoFill'
+import { autoFillSource } from './utils/autoFill'
 import { useAutoBackup } from './hooks/useAutoBackup'
 import { useImageZoom } from './hooks/useImageZoom'
 import { useLibraryData } from './hooks/useLibraryData'
@@ -642,6 +644,25 @@ function App() {
 
   // Next episodes and new-episode notifications (see hooks/useAiringSync.ts).
   useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
+  // Titles added with just a name get looked up and filled in (hooks/useAutoFill.ts).
+  useAutoFill({ loaded, items, settings, setItems, skipHistoryRef, setToast })
+
+  // Quick add (the popover and the Home widget): a title-only stub, filled in afterwards when possible.
+  const addStub = (categoryId: CategoryId, title: string) => {
+    const keys = { tmdb: settings.tmdbApiKey, igdbId: settings.igdbClientId, igdbSecret: settings.igdbClientSecret }
+    const fill = settings.autoFillOnAdd !== false && !!autoFillSource(categoryId, keys)
+    const stub: AnyItem = {
+      id: crypto.randomUUID(),
+      categoryId,
+      title,
+      cover: '',
+      tags: [],
+      createdAt: Date.now(),
+      ...(fill ? { autoFillPending: true } : {}),
+    }
+    setItems((prev) => [...prev, stub])
+    setToast(fill ? t('Added "{title}". Looking it up…', { title: title }) : t('Added "{title}"', { title: title }))
+  }
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -2328,18 +2349,7 @@ function App() {
                 onOpenSettings={() => { setSpecialView('settings'); closePanel(); closeAllDetailViews() }}
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenRandomizer={() => setRandomizerOpen(true)}
-                onQuickAdd={(categoryId, title) => {
-                  const stub: AnyItem = {
-                    id: crypto.randomUUID(),
-                    categoryId: categoryId as CategoryId,
-                    title,
-                    cover: '',
-                    tags: [],
-                    createdAt: Date.now(),
-                  }
-                  setItems((prev) => [...prev, stub])
-                  setToast(t('Added "{title}"', { title: title }))
-                }}
+                onQuickAdd={(categoryId, title) => addStub(categoryId as CategoryId, title)}
               />
             </Suspense>
           )}
@@ -2658,18 +2668,7 @@ function App() {
       {quickAddOpen && (
         <QuickAddPopover
           enabledCategories={settings.enabledCategories ?? CATEGORIES.map((c) => c.id)}
-          onSubmit={(categoryId, title) => {
-            const stub: AnyItem = {
-              id: crypto.randomUUID(),
-              categoryId,
-              title,
-              cover: '',
-              tags: [],
-              createdAt: Date.now(),
-            }
-            setItems((prev) => [...prev, stub])
-            setToast(t('Added "{title}"', { title: title }))
-          }}
+          onSubmit={addStub}
           onClose={() => setQuickAddOpen(false)}
         />
       )}

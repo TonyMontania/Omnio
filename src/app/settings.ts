@@ -103,6 +103,8 @@ export interface Settings {
   tmdbApiKey?: string
   omdbApiKey?: string
   notifyNewEpisodes?: boolean
+  /** Quick add looks the title up and fills in what's empty. On unless set to false. */
+  autoFillOnAdd?: boolean
   /** Blurs titles of episodes and chapters you haven't reached yet. */
   hideSpoilers?: boolean
   /** Blurs covers of adult titles until hovered. */

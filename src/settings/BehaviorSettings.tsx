@@ -64,6 +64,14 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
         <p className="hint">{t("Blurs the titles of episodes and chapters you haven't watched or read yet. Click one to show it.")}</p>
       </div>
       <div className="field-group">
+        <label>{t('Fill in titles added with Quick add')}</label>
+        <div className="yesno">
+          <button type="button" className={settings.autoFillOnAdd !== false ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, autoFillOnAdd: true }))}>{t('Yes')}</button>
+          <button type="button" className={settings.autoFillOnAdd === false ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, autoFillOnAdd: false }))}>{t('No')}</button>
+        </div>
+        <p className="hint">{t('Omnio looks the title up and, when a result has exactly that title, fills in the cover, description and the other fields you left empty. Anime and manga come from AniList and books from Open Library; movies, series and games need your TMDb or IGDB key in Integrations.')}</p>
+      </div>
+      <div className="field-group">
         <label>{t('Desktop notifications for new episodes and chapters')}</label>
         <div className="yesno">
           <button type="button" className={settings.notifyNewEpisodes ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, notifyNewEpisodes: true }))}>{t('Yes')}</button>

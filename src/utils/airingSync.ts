@@ -1,6 +1,6 @@
 import type { AnyItem } from '../types'
 import { isCurrentlyAiring } from './airing'
-import { AIRING_STATUS_MAP, matchAniListMedia, weekdayOfTimestamp, type AniListMedia } from './anilist'
+import { AIRING_STATUS_MAP, formatFuzzyDate, matchAniListMedia, weekdayOfTimestamp, type AniListMedia } from './anilist'
 
 const HOUR = 60 * 60 * 1000
 export const AIRING_REFRESH_MS = 6 * HOUR
@@ -42,6 +42,11 @@ export function airingPatchFor(item: AnyItem, media: AniListMedia, now: number):
   } else if (item.nextAiring) {
     patch.nextAiring = undefined
   }
+  // A season that grows (a second cour, a late episode count) updates the
+  // total; a total you set higher stays.
+  if (media.episodes && !(Number(item.totalEpisodes) >= media.episodes)) patch.totalEpisodes = String(media.episodes)
+  const ended = media.status === 'FINISHED' ? formatFuzzyDate(media.endDate) : undefined
+  if (ended && !item.airedTo) patch.airedTo = ended
   return patch
 }
 
@@ -93,6 +98,7 @@ export interface TmdbShow {
   first_air_date?: string
   status?: string
   next_episode_to_air?: { air_date?: string; episode_number?: number; season_number?: number } | null
+  number_of_episodes?: number
 }
 
 export interface SeriesApi {
@@ -117,6 +123,11 @@ function localMidnight(isoDate: string): number | null {
 }
 
 export function seriesPatchFor(item: AnyItem, show: TmdbShow, now: number): Partial<AnyItem> {
+  const total = show.number_of_episodes && !(Number(item.totalEpisodes) >= show.number_of_episodes) ? { totalEpisodes: String(show.number_of_episodes) } : {}
+  return { ...total, ...nextEpisodePatch(item, show, now) }
+}
+
+function nextEpisodePatch(item: AnyItem, show: TmdbShow, now: number): Partial<AnyItem> {
   const next = show.next_episode_to_air
   const at = next?.air_date ? localMidnight(next.air_date) : null
   if (next && at !== null && next.episode_number) {
