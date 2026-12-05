@@ -6,11 +6,15 @@ import { adultCover } from '../utils/adultContent'
 import { thumbSrc } from '../types'
 import { CATEGORIES } from '../categories'
 import { isTauriHost } from '../utils/ipc-shim'
+import { invoke } from '../utils/ipc'
 import { dealCandidates, waitingForRelease } from './listWidgetData'
 import { registerHomeWidget, type HomeContext, type WidgetSize } from './registry'
 import { locale, plural, t } from '../i18n'
 
 const DAY = 86_400_000
+// External links open in the system browser, like the rest of the app.
+const openUrl = (url: string) => { void invoke('updates:open-url', url) }
+
 function whenLabel(at: Date, precision: 'day' | 'month' | 'year', now = new Date()): string {
   if (precision === 'year') return String(at.getFullYear())
   if (precision === 'month') return at.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
@@ -72,6 +76,8 @@ function readCache(): DealCache | null {
   }
 }
 
+const dealUrl = (d: Deal) => `https://www.cheapshark.com/redirect?dealID=${d.dealID}`
+
 export function DealsWidget({ ctx, size }: { ctx: HomeContext; size: WidgetSize }) {
   const games = dealCandidates(ctx.items)
   const titles = games.map((g) => g.title)
@@ -113,7 +119,7 @@ export function DealsWidget({ ctx, size }: { ctx: HomeContext; size: WidgetSize 
         <ul className="home-1cc-list home-deals">
           {found.slice(0, cap).map(({ game, deal }) => (
             <li key={game.id}>
-              <a href={`https://www.cheapshark.com/redirect?dealID=${deal.dealID}`} target="_blank" rel="noopener noreferrer">
+              <a href={dealUrl(deal)} onClick={(e) => { e.preventDefault(); openUrl(dealUrl(deal)) }}>
                 <span className="home-1cc-logo">
                   {game.cover ? <img {...adultCover(game)} src={thumbSrc(game.cover)} alt="" loading="lazy" /> : <span>{game.title.slice(0, 2).toUpperCase()}</span>}
                 </span>
