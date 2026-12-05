@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react'
 import { t } from '../i18n'
+import { SettingsRow, YesNo } from './SettingsLayout'
 
 interface State { enabled: boolean; minimized: boolean; blocked: boolean }
 
@@ -26,12 +27,15 @@ export default function StartWithWindowsSettings({ trayIcon }: { trayIcon: boole
   }
 
   return (
-    <div className="field-group">
-      <label>{t('Start with Windows')}</label>
-      <div className="yesno">
-        <button type="button" className={on ? 'pill active' : 'pill'} onClick={() => void apply(true, state.minimized)}>{t('Yes')}</button>
-        <button type="button" className={!on ? 'pill active' : 'pill'} onClick={() => void apply(false, state.minimized)}>{t('No')}</button>
-      </div>
+    <SettingsRow
+      label={t('Start with Windows')}
+      hint={<>
+        {t('Opens Omnio when you sign in to Windows, so episode notices and play time are counted from the start. If you move Omnio to another folder, it follows the next time you open it from there.')}
+        {state.enabled && state.blocked && <><br />{t('It is turned off in Task Manager > Startup apps. Choosing Yes here turns it back on.')}</>}
+        {error && <><br /><span className="desktop-shortcut-warn">{t('Could not change it: {error}', { error })}</span></>}
+      </>}
+      control={<YesNo value={on} onChange={(v) => void apply(v, state.minimized)} />}
+    >
       {on && (
         <div>
           <label className="settings-check">
@@ -40,9 +44,6 @@ export default function StartWithWindowsSettings({ trayIcon }: { trayIcon: boole
           </label>
         </div>
       )}
-      {state.enabled && state.blocked && <p className="hint">{t('It is turned off in Task Manager > Startup apps. Choosing Yes here turns it back on.')}</p>}
-      {error && <p className="hint desktop-shortcut-warn">{t('Could not change it: {error}', { error })}</p>}
-      <p className="hint">{t('Opens Omnio when you sign in to Windows, so episode notices and play time are counted from the start. If you move Omnio to another folder, it follows the next time you open it from there.')}</p>
-    </div>
+    </SettingsRow>
   )
 }

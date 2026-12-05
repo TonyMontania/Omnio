@@ -1,10 +1,11 @@
 import { APP_VERSION } from '../app/updates'
-import type { Dispatch, SetStateAction } from 'react'
+import type { ChangeEvent, Dispatch, ReactNode, SetStateAction } from 'react'
 import { type Settings } from '../app/settings'
 import { type UpdateInfo } from '../app/updates'
 import { type ApiGuideId } from '../components/ApiRegistrationGuide'
 import { t } from '../i18n'
 import { invoke } from '../utils/ipc'
+import { ReadyBadge, SecretInput, SettingsGroup, SettingsRow, YesNo } from './SettingsLayout'
 
 interface Props {
   settings: Settings
@@ -18,210 +19,161 @@ interface Props {
   startAssistedDownload: () => Promise<void>
 }
 
+/** Sources that work with nothing to set up. */
+const KEYLESS = ['AniList', 'Kitsu', 'MangaDex', 'MangaUpdates', 'MusicBrainz', 'MyAnimeList', 'Open Library', 'VGMdb', 'VNDB']
+
+const filled = (...values: (string | undefined)[]) => values.every((v) => !!v?.trim())
+
 export default function IntegrationsSettings({ settings, setSettings, setToast, setApiGuide, updateInfo, updateCheckState, updateCheckError, runUpdateCheck, startAssistedDownload }: Props) {
+  const field = <K extends keyof Settings>(key: K) => ({
+    value: (settings[key] as string | undefined) ?? '',
+    onChange: (v: string) => setSettings((s) => ({ ...s, [key]: v })),
+  })
+
+  // A service row: what it adds, whether it's ready, the guide button and its fields.
+  const service = (name: string, hint: ReactNode, ready: boolean, guide: ApiGuideId | null, body: ReactNode, note?: ReactNode) => (
+    <SettingsRow
+      label={name}
+      hint={hint}
+      control={<>
+        <ReadyBadge ready={ready} />
+        {guide && <button type="button" className="api-key-help" onClick={() => setApiGuide(guide)}>{t('How to get one')}</button>}
+      </>}
+    >
+      {body}
+      {note && <p className="settings-row-note">{note}</p>}
+    </SettingsRow>
+  )
+
+  const keysSet = [
+    filled(settings.igdbClientId, settings.igdbClientSecret), filled(settings.sgdbApiKey), filled(settings.steamApiKey, settings.steamProfile),
+    filled(settings.raUsername, settings.raApiKey), filled(settings.tmdbApiKey), filled(settings.omdbApiKey), filled(settings.anidbClient),
+    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey),
+  ]
+
   return (
     <>
-      <div className="settings-section-title">{t('Network')}</div>
-      <div className="field-group">
-        <label>{t('HTTP proxy (optional)')}</label>
-        <input
-          type="text"
-          placeholder="http://user:pass@host:port"
-          value={settings.httpProxy ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, httpProxy: e.target.value }))}
-          onBlur={() => window.ipcRenderer.invoke('proxy:apply', settings.httpProxy ?? '').then((r) => {
-            setToast(r?.ok ? (settings.httpProxy ? t('Proxy applied') : t('Proxy cleared')) : t('Proxy failed: {error}', { error: r?.error ?? 'unknown' }))
-          })}
-        />
-        <p className="hint">
-          {t('Routes every outbound request from Omnio (metadata fetchers, cover downloads, in-app updater) through the given HTTP(S) proxy. Useful for Docker / NAS deployments behind a corporate firewall or a Pi-hole. Leave empty for a direct connection. Takes effect on blur; also re-applied on every startup.')}
-        </p>
-      </div>
-      <div className="settings-section-title">{t('Integrations · API keys')}</div>
-      {/* Sorted alphabetically by service name so users can scan the list. */}
-      <div className="field-group">
-        <label className="api-key-label">
-          <span>{t('AniDB client name (Anime · Donghua)')}</span>
-          <button type="button" className="api-key-help" onClick={() => setApiGuide('anidb')} title={t('How to fill the AniDB form')}>{t('? How to fill')}</button>
-        </label>
-        <input
-          type="text"
-          placeholder={t('e.g. omnio')}
-          value={settings.anidbClient ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, anidbClient: e.target.value }))}
-        />
-        <p className="hint">
-          {t('AniDB\'s HTTP API requires a client name registered at')}{' '}<code>anidb.net/software/add</code>{t('. Enter the name here to enable the AniDB deep-fetch button in the anime / donghua editors. Deep metadata (creators per episode, weighted tags, cross-refs) — coexists with AniList / MAL / Kitsu. Rate-limited to one request per two seconds per AniDB\'s terms.')}
-        </p>
-      </div>
-      <div className="field-group">
-        <label className="api-key-label">
-          <span>{t('ComicVine (Western Comics)')}</span>
-          <button type="button" className="api-key-help" onClick={() => setApiGuide('comicvine')} title={t('Where to get the ComicVine key')}>{t('? How to fill')}</button>
-        </label>
-        <input
-          type="password"
-          placeholder={t('Paste your ComicVine key…')}
-          value={settings.comicvineApiKey ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, comicvineApiKey: e.target.value }))}
-        />
-        <p className="hint">{t('Free key at')}{' '}<code>comicvine.gamespot.com/api/</code>{' '}{t('— Marvel, DC, Image, indies.')}</p>
-      </div>
-      <div className="field-group">
-        <label className="api-key-label">
-          <span>{t('IGDB (Games — full metadata) — Twitch Client ID + Secret')}</span>
-          <button type="button" className="api-key-help" onClick={() => setApiGuide('igdb')} title={t('How to register a Twitch app for IGDB')}>{t('? How to fill')}</button>
-        </label>
-        <input
-          type="text"
-          placeholder={t('Client ID')}
-          value={settings.igdbClientId ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, igdbClientId: e.target.value }))}
-        />
-        <input
-          type="password"
-          placeholder={t('Client Secret')}
-          value={settings.igdbClientSecret ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, igdbClientSecret: e.target.value }))}
-          style={{ marginTop: 6 }}
-        />
-        <p className="hint">{t('Free Twitch app at')}{' '}<code>dev.twitch.tv/console/apps</code>{' '}{t('(Application Integration, any localhost redirect).')}</p>
-      </div>
-      <div className="field-group">
-        <label className="api-key-label">
-          <span>{t('SteamGridDB (Games — covers / banners / logos)')}</span>
-          <button type="button" className="api-key-help" onClick={() => setApiGuide('sgdb')} title={t('Where to get the SteamGridDB key')}>{t('? How to fill')}</button>
-        </label>
-        <input
-          type="password"
-          placeholder={t('Paste your SteamGridDB key…')}
-          value={settings.sgdbApiKey ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, sgdbApiKey: e.target.value }))}
-        />
-        <p className="hint">{t('Free key at')}{' '}<code>steamgriddb.com/profile/preferences/api</code>.</p>
-      </div>
-      <div className="field-group">
-        <label>{t('Steam account (achievement unlocks)')}</label>
-        <input
-          type="password"
-          placeholder={t('Steam Web API key…')}
-          value={settings.steamApiKey ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, steamApiKey: e.target.value }))}
-        />
-        <input
-          placeholder={t('Your Steam profile (URL, ID or custom name)')}
-          value={settings.steamProfile ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, steamProfile: e.target.value }))}
-          style={{ marginTop: 6 }}
-        />
-        <p className="hint">{t('Brings over which achievements you unlocked and exactly when. Free key at')}{' '}<code>steamcommunity.com/dev/apikey</code>{'. '}{t('Your profile\'s "Game details" have to be public.')}</p>
-      </div>
-      <div className="field-group">
-        <label>{t('RetroAchievements account')}</label>
-        <input
-          placeholder={t('RetroAchievements username')}
-          value={settings.raUsername ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, raUsername: e.target.value }))}
-        />
-        <input
-          type="password"
-          placeholder={t('Web API key…')}
-          value={settings.raApiKey ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, raApiKey: e.target.value }))}
-          style={{ marginTop: 6 }}
-        />
-        <p className="hint">{t('Imports a retro game\'s achievements with your unlocks. The key is under')}{' '}<code>retroachievements.org/settings</code>{' '}{t('(Keys → Web API Key).')}</p>
-      </div>
-      <div className="field-group">
-        <label>{t('Refresh unlocks when opening a game')}</label>
-        <div className="yesno">
-          <button type="button" className={settings.achievementAutoSync !== false ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, achievementAutoSync: true }))}>{t('Yes')}</button>
-          <button type="button" className={settings.achievementAutoSync === false ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, achievementAutoSync: false }))}>{t('No')}</button>
-        </div>
-        <p className="hint">{t('When a game linked to Steam or RetroAchievements opens, Omnio checks for new unlocks in the background (at most every few hours per game).')}</p>
-      </div>
-      <div className="field-group">
-        <label className="api-key-label">
-          <span>{t('TMDb (Movies + Series)')}</span>
-          <button type="button" className="api-key-help" onClick={() => setApiGuide('tmdb')} title={t('How to fill the TMDb v3 API form')}>{t('? How to fill')}</button>
-        </label>
-        <input
-          type="password"
-          placeholder={t('Paste your TMDb v3 API key…')}
-          value={settings.tmdbApiKey ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, tmdbApiKey: e.target.value }))}
-        />
-        <p className="hint">{t('Free v3 key at')}{' '}<code>themoviedb.org/settings/api</code>.</p>
-      </div>
-      <div className="field-group">
-        <label>{t('OMDb (IMDb, Rotten Tomatoes and Metacritic scores)')}</label>
-        <input
-          type="password"
-          placeholder={t('Paste your OMDb API key…')}
-          value={settings.omdbApiKey ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, omdbApiKey: e.target.value }))}
-        />
-        <p className="hint">{t('Free key at')}{' '}<code>omdbapi.com/apikey.aspx</code>{' '}{t('(the email brings an activation link). While Omnio is open, movies and series get their scores a few at a time and refresh them once a month.')}</p>
-      </div>
-      <div className="field-group">
-        <label>{t('Last.fm (Music)')}</label>
-        <input
-          type="password"
-          placeholder={t('Free API key from last.fm/api/account/create…')}
-          value={settings.lastFmApiKey ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, lastFmApiKey: e.target.value }))}
-        />
-        <input
-          type="text"
-          placeholder={t('Your Last.fm username')}
-          value={settings.lastFmUsername ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, lastFmUsername: e.target.value }))}
-          style={{ marginTop: 6 }}
-        />
-        <p className="hint">{t('Feeds the "Sync from Last.fm" importer — maps your top-scrobbled albums onto the Music library and pre-fills playcounts.')}</p>
-      </div>
+      <SettingsGroup
+        title={t('Metadata sources')}
+        description={<>{t('Most sources work right away. The ones below need a free key of your own, which is saved with your settings and only sent to its own service.')}{' '}{t('{n} of {total} are set up.', { n: keysSet.filter(Boolean).length, total: keysSet.length })}</>}
+      >
+        <SettingsRow label={t('Ready without a key')}>
+          <div className="settings-chip-list">
+            {KEYLESS.map((s) => <span key={s} className="pill static">{s}</span>)}
+          </div>
+        </SettingsRow>
+      </SettingsGroup>
 
-      <div className="field-group">
-        <label>{t('setlist.fm (Concerts)')}</label>
-        <input
-          type="password"
-          placeholder={t('Paste your setlist.fm API key…')}
-          value={settings.setlistFmApiKey ?? ''}
-          onChange={(e) => setSettings((s) => ({ ...s, setlistFmApiKey: e.target.value }))}
+      <SettingsGroup title={t('Games')}>
+        {service('IGDB', t('Full game details: description, developers, platforms, release date, age rating and series.'), filled(settings.igdbClientId, settings.igdbClientSecret), 'igdb',
+          <div className="settings-row-pair">
+            <input type="text" placeholder={t('Client ID')} aria-label={t('Client ID')} {...inputProps(field('igdbClientId'))} />
+            <SecretInput placeholder={t('Client Secret')} {...field('igdbClientSecret')} />
+          </div>,
+          <>{t('Free Twitch app at')}{' '}<code>dev.twitch.tv/console/apps</code>{' '}{t('(Application Integration, any localhost redirect).')}</>)}
+        {service('SteamGridDB', t('Covers, banners and logos for games.'), filled(settings.sgdbApiKey), 'sgdb',
+          <SecretInput placeholder={t('Paste your SteamGridDB key…')} {...field('sgdbApiKey')} />,
+          <>{t('Free key at')}{' '}<code>steamgriddb.com/profile/preferences/api</code>.</>)}
+        {service('Steam', t('Brings over which achievements you unlocked and exactly when.'), filled(settings.steamApiKey, settings.steamProfile), null,
+          <div className="settings-row-pair">
+            <SecretInput placeholder={t('Steam Web API key…')} {...field('steamApiKey')} />
+            <input type="text" placeholder={t('Your Steam profile (URL, ID or custom name)')} aria-label={t('Your Steam profile (URL, ID or custom name)')} {...inputProps(field('steamProfile'))} />
+          </div>,
+          <>{t('Free key at')}{' '}<code>steamcommunity.com/dev/apikey</code>{'. '}{t('Your profile\'s "Game details" have to be public.')}</>)}
+        {service('RetroAchievements', t('Imports a retro game\'s achievements with your unlocks.'), filled(settings.raUsername, settings.raApiKey), null,
+          <div className="settings-row-pair">
+            <input type="text" placeholder={t('RetroAchievements username')} aria-label={t('RetroAchievements username')} {...inputProps(field('raUsername'))} />
+            <SecretInput placeholder={t('Web API key…')} {...field('raApiKey')} />
+          </div>,
+          <>{t('The key is under')}{' '}<code>retroachievements.org/settings</code>{' '}{t('(Keys → Web API Key).')}</>)}
+        <SettingsRow
+          label={t('Refresh unlocks when opening a game')}
+          hint={t('When a game linked to Steam or RetroAchievements opens, Omnio checks for new unlocks in the background (at most every few hours per game).')}
+          control={<YesNo value={settings.achievementAutoSync !== false} onChange={(v) => setSettings((s) => ({ ...s, achievementAutoSync: v }))} />}
         />
-        <p className="hint">{t('Free key at')}{' '}<code>api.setlist.fm</code>{' '}{t("(log in and apply for a key; non-commercial use). An artist's concert log can then find a show by its date and bring the songs played.")}</p>
-      </div>
+      </SettingsGroup>
 
-      <p className="hint" style={{ marginTop: -6 }}>{t('AniList, Kitsu, MangaDex, MusicBrainz and MyAnimeList need no key — they work out of the box.')}</p>
+      <SettingsGroup title={t('Movies and series')}>
+        {service('TMDb', t('Details, cast, seasons, posters and air dates for movies and series.'), filled(settings.tmdbApiKey), 'tmdb',
+          <SecretInput placeholder={t('Paste your TMDb v3 API key…')} {...field('tmdbApiKey')} />,
+          <>{t('Free v3 key at')}{' '}<code>themoviedb.org/settings/api</code>.</>)}
+        {service('OMDb', t('IMDb, Rotten Tomatoes and Metacritic scores, refreshed once a month while Omnio is open.'), filled(settings.omdbApiKey), null,
+          <SecretInput placeholder={t('Paste your OMDb API key…')} {...field('omdbApiKey')} />,
+          <>{t('Free key at')}{' '}<code>omdbapi.com/apikey.aspx</code>{' '}{t('(the email brings an activation link).')}</>)}
+      </SettingsGroup>
 
-      <div className="settings-section-title">{t('Updates')}</div>
-      <div className="field-group">
-        <label>{t('Check for updates')}</label>
-        <div className="settings-actions">
-          <button type="button" className="secondary-btn" onClick={() => runUpdateCheck(false)} disabled={updateCheckState === 'checking'}>
-            {updateCheckState === 'checking' ? t('Checking…') : t('Check for updates')}
-          </button>
-          {updateInfo?.matchedAssetUrl && (
-            <button type="button" className="secondary-btn" onClick={startAssistedDownload}>
-              {t('⬇ Update to {latest}', { latest: updateInfo.latest })}
+      <SettingsGroup title={t('Anime and comics')}>
+        {service('AniDB', t('Deep anime details: staff per episode, weighted tags and links to other sites. Works alongside AniList, MyAnimeList and Kitsu.'), filled(settings.anidbClient), 'anidb',
+          <input type="text" placeholder={t('e.g. omnio')} aria-label={t('AniDB client name')} {...inputProps(field('anidbClient'))} />,
+          <>{t('AniDB asks for a client name instead of a key; register one at')}{' '}<code>anidb.net/software/add</code>.</>)}
+        {service('ComicVine', t('Western comics: Marvel, DC, Image and indies.'), filled(settings.comicvineApiKey), 'comicvine',
+          <SecretInput placeholder={t('Paste your ComicVine key…')} {...field('comicvineApiKey')} />,
+          <>{t('Free key at')}{' '}<code>comicvine.gamespot.com/api/</code>.</>)}
+      </SettingsGroup>
+
+      <SettingsGroup title={t('Music')}>
+        {service('Last.fm', t('Feeds the "Sync from Last.fm" importer — maps your top-scrobbled albums onto the Music library and pre-fills playcounts.'), filled(settings.lastFmApiKey), null,
+          <div className="settings-row-pair">
+            <SecretInput placeholder={t('API key…')} {...field('lastFmApiKey')} />
+            <input type="text" placeholder={t('Your Last.fm username')} aria-label={t('Your Last.fm username')} {...inputProps(field('lastFmUsername'))} />
+          </div>,
+          <>{t('Free key at')}{' '}<code>last.fm/api/account/create</code>.</>)}
+        {service('setlist.fm', t('An artist\'s concert log can find a show by its date and bring the songs played.'), filled(settings.setlistFmApiKey), null,
+          <SecretInput placeholder={t('Paste your setlist.fm API key…')} {...field('setlistFmApiKey')} />,
+          <>{t('Free key at')}{' '}<code>api.setlist.fm</code>{' '}{t('(log in and apply for a key; non-commercial use).')}</>)}
+      </SettingsGroup>
+
+      <SettingsGroup title={t('Network')}>
+        <SettingsRow
+          label={t('HTTP proxy (optional)')}
+          hint={t('Routes every outbound request from Omnio (metadata fetchers, cover downloads, in-app updater) through the given HTTP(S) proxy. Useful for Docker / NAS deployments behind a corporate firewall or a Pi-hole. Leave empty for a direct connection. Takes effect on blur; also re-applied on every startup.')}
+        >
+          <input
+            type="text"
+            placeholder="http://user:pass@host:port"
+            aria-label={t('HTTP proxy (optional)')}
+            value={settings.httpProxy ?? ''}
+            onChange={(e) => setSettings((s) => ({ ...s, httpProxy: e.target.value }))}
+            onBlur={() => window.ipcRenderer.invoke('proxy:apply', settings.httpProxy ?? '').then((r) => {
+              setToast(r?.ok ? (settings.httpProxy ? t('Proxy applied') : t('Proxy cleared')) : t('Proxy failed: {error}', { error: r?.error ?? 'unknown' }))
+            })}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+
+      <SettingsGroup title={t('Updates')}>
+        <SettingsRow
+          label={t('Omnio {version}', { version: `v${APP_VERSION}` })}
+          hint={
+            updateCheckState === 'error'
+              ? <span className="desktop-shortcut-warn">{t('Couldn\'t reach GitHub: {updateCheckError}', { updateCheckError: updateCheckError })}</span>
+              : updateInfo
+                ? t('Omnio {latest} released. You\'re on {current}. Downloads work for portable, NSIS, DMG, AppImage — pick your build on the release page.', { latest: updateInfo.latest, current: updateInfo.current })
+                : updateCheckState === 'up-to-date'
+                  ? t('You\'re on the latest — v{APP_VERSION}.', { APP_VERSION: APP_VERSION })
+                  : undefined
+          }
+          control={<>
+            <button type="button" className="secondary-btn" onClick={() => runUpdateCheck(false)} disabled={updateCheckState === 'checking'}>
+              {updateCheckState === 'checking' ? t('Checking…') : t('Check for updates')}
             </button>
-          )}
-          {updateInfo && (
-            <button type="button" className="secondary-btn" onClick={() => { if (updateInfo.htmlUrl) invoke('updates:open-url', updateInfo.htmlUrl) }}>
-              {t('↗ Open release page')}
-            </button>
-          )}
-        </div>
-        {updateCheckState === 'up-to-date' && !updateInfo && (
-          <p className="hint">{t('You\'re on the latest — v{APP_VERSION}.', { APP_VERSION: APP_VERSION })}</p>
-        )}
-        {updateCheckState === 'error' && (
-          <p className="hint" style={{ color: 'var(--danger)' }}>{t('Couldn\'t reach GitHub: {updateCheckError}', { updateCheckError: updateCheckError })}</p>
-        )}
-        {updateInfo && (
-          <p className="hint">{t('Omnio {latest} released. You\'re on {current}. Downloads work for portable, NSIS, DMG, AppImage — pick your build on the release page.', { latest: updateInfo.latest, current: updateInfo.current })}</p>
-        )}
-      </div>
+            {updateInfo?.matchedAssetUrl && (
+              <button type="button" className="secondary-btn" onClick={startAssistedDownload}>
+                {t('Update to {latest}', { latest: updateInfo.latest })}
+              </button>
+            )}
+            {updateInfo && (
+              <button type="button" className="ghost-btn" onClick={() => { if (updateInfo.htmlUrl) invoke('updates:open-url', updateInfo.htmlUrl) }}>
+                {t('Open release page')}
+              </button>
+            )}
+          </>}
+        />
+      </SettingsGroup>
     </>
   )
+}
+
+function inputProps({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return { value, onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(e.target.value), spellCheck: false }
 }

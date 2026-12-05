@@ -78,6 +78,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Changed
 
+- **Clearer Behavior and Integrations settings.** Both pages are now grouped by topic (adding and finishing, libraries, spoilers, notifications, the desktop app; games, movies and series, anime and comics, music), with each option on one line and its switch beside it. Every service shows whether it's ready or still needs a key, keys stay hidden until you choose to show them, and the sources that need no key are listed at the top. The sort, view and rating scale per library is now a tidy table.
 - **Grids load and scroll faster with big covers.** Cards, Home widgets and lists show a small copy of each picture, made the first time it's shown and kept in the cache folder; the full picture still opens in the detail and the viewer.
 - **Downloads Omnio keeps to save time** (AniDB's title list, recent searches, game tables) live in a cache folder of their own, out of the library's data folder, so restoring a backup no longer copies them.
 - **Pictures zoom in the full-size viewer**: with the wheel, a double click or the buttons, and drag around once zoomed.

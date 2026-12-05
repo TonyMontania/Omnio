@@ -456,20 +456,30 @@
   padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim);
 }
 
-/* Sort and view per library. */
-.library-defaults { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+/* Sort, view and rating scale per library: one table, a row per library. */
+.library-defaults {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  container-type: inline-size;
+}
 .library-defaults-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 18px minmax(80px, .8fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr);
   align-items: center;
   gap: 8px 10px;
   padding: 6px 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
+  border-top: 1px solid var(--border-soft);
 }
-.library-defaults-name { font-weight: 600; font-size: 13px; flex: 1 1 110px; min-width: 0; }
-.library-defaults-row select { flex: 1 1 130px; min-width: 0; max-width: 180px; }
+.library-defaults-row:first-child { border-top: none; }
+.library-defaults-head { padding-top: 8px; padding-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); }
+.library-defaults-name { font-weight: 600; font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-defaults-row select { width: 100%; min-width: 0; padding-top: 6px; padding-bottom: 6px; }
+@container (max-width: 560px) {
+  .library-defaults-row { grid-template-columns: 18px 1fr; }
+  .library-defaults-row select { grid-column: 1 / -1; }
+  .library-defaults-head { display: none; }
+}
 
 /* Your own statuses */
 .custom-statuses { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
@@ -482,6 +492,67 @@
 .custom-statuses-base select { flex: 1; min-width: 0; }
 .custom-statuses .hint { margin: 0; }
 
-/* Settings > Behavior: system-wide Quick add shortcut */
-.desktop-shortcut-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .desktop-shortcut-warn { color: var(--danger); }
+
+/* -----------------------------------------------------------------
+   Grouped settings (SettingsLayout.tsx): one card per topic, rows
+   with the explanation on the left and the control on the right.
+   ----------------------------------------------------------------- */
+.settings-group {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 0 22px 4px;
+}
+.settings-group-head { padding: 18px 0 14px; }
+.settings-group-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.2;
+}
+.settings-group-desc { margin: 5px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-dim); }
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-soft);
+}
+.settings-row-text { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.settings-row-label { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.35; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.settings-row-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-dim); }
+.settings-row-hint code { font-size: 11.5px; }
+.settings-row-control { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.settings-row-control select { max-width: 260px; }
+.settings-row-body { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.settings-row-body > input,
+.settings-row-body > .secret-input,
+.settings-row-body > .settings-row-pair { max-width: 560px; }
+.settings-row-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.settings-row-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-faint); overflow-wrap: anywhere; }
+.settings-row-note code { font-size: 11px; }
+
+.secret-input { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+.secret-input input { flex: 1 1 auto; min-width: 0; }
+.secret-input .ghost-btn { padding: 6px 12px; font-size: 12px; }
+
+.ready-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-faint);
+  border: 1px solid var(--border-soft);
+  white-space: nowrap;
+}
+.ready-badge.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); }
+
+.settings-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }

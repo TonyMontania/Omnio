@@ -5,6 +5,7 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { acceleratorFromKey, showAccelerator } from '../app/desktop'
 import type { Settings } from '../app/settings'
 import { t } from '../i18n'
+import { SettingsRow, YesNo } from './SettingsLayout'
 import StartWithWindowsSettings from './StartWithWindowsSettings'
 
 interface Props {
@@ -38,17 +39,18 @@ export default function DesktopShellSettings({ settings, setSettings }: Props) {
   return (
     <>
       {/Windows/i.test(navigator.userAgent) && <StartWithWindowsSettings trayIcon={!!settings.trayIcon} />}
-      <div className="field-group">
-        <label>{t('Keep Omnio in the system tray')}</label>
-        <div className="yesno">
-          <button type="button" className={settings.trayIcon ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, trayIcon: true }))}>{t('Yes')}</button>
-          <button type="button" className={!settings.trayIcon ? 'pill active' : 'pill'} onClick={() => setSettings((s) => ({ ...s, trayIcon: false }))}>{t('No')}</button>
-        </div>
-        <p className="hint">{t('Shows an Omnio icon next to the clock. Closing the window then leaves Omnio running there, so new-episode notices and play time keep working. Click the icon to bring the window back, or right-click it to quit.')}</p>
-      </div>
-      <div className="field-group">
-        <label>{t('Shortcut for Quick add from anywhere')}</label>
-        <div className="desktop-shortcut-row">
+      <SettingsRow
+        label={t('Keep Omnio in the system tray')}
+        hint={t('Shows an Omnio icon next to the clock. Closing the window then leaves Omnio running there, so new-episode notices and play time keep working. Click the icon to bring the window back, or right-click it to quit.')}
+        control={<YesNo value={!!settings.trayIcon} onChange={(v) => setSettings((s) => ({ ...s, trayIcon: v }))} />}
+      />
+      <SettingsRow
+        label={t('Shortcut for Quick add from anywhere')}
+        hint={<>
+          {t('Works even when Omnio is in the background or in the tray: it brings the window up with Quick add open. Try something like Ctrl+Alt+A.')}
+          {needsModifier && <><br /><span className="desktop-shortcut-warn">{t('Include Ctrl, Alt or Win, so the keys still work as usual in other apps.')}</span></>}
+        </>}
+        control={<>
           {recording
             ? <span className="shortcut-recording">{t('Press the keys…')}</span>
             : shortcut
@@ -60,10 +62,8 @@ export default function DesktopShellSettings({ settings, setSettings }: Props) {
           {shortcut && !recording && (
             <button type="button" className="ghost-btn" onClick={() => setSettings((s) => ({ ...s, quickAddShortcut: '' }))}>{t('Remove')}</button>
           )}
-        </div>
-        {needsModifier && <p className="hint desktop-shortcut-warn">{t('Include Ctrl, Alt or Win, so the keys still work as usual in other apps.')}</p>}
-        <p className="hint">{t('Works even when Omnio is in the background or in the tray: it brings the window up with Quick add open. Try something like Ctrl+Alt+A.')}</p>
-      </div>
+        </>}
+      />
     </>
   )
 }
