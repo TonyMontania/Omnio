@@ -5,6 +5,7 @@
 // an event and turn it into a data URL".
 
 import { dropZoneRef, nativeDropActive, readDroppedImage } from './nativeDrop'
+import { holdsImage, mayHoldWebImage, webImageFrom } from './webImage'
 import type { ChangeEvent } from 'react'
 import { invoke } from './ipc'
 
@@ -79,7 +80,7 @@ export function imageDropHandlers(onData: (dataUrl: string) => void) {
     }),
     onDragOver: (e: React.DragEvent) => {
       const hasFile = Array.from(e.dataTransfer.items ?? []).some((it) => it.kind === 'file')
-      if (!hasFile) return
+      if (!hasFile && !mayHoldWebImage(e.dataTransfer)) return
       e.preventDefault()
       const el = e.currentTarget as HTMLElement
       el.setAttribute('data-dropzone-active', '1')
@@ -92,10 +93,20 @@ export function imageDropHandlers(onData: (dataUrl: string) => void) {
       e.preventDefault()
       const el = e.currentTarget as HTMLElement
       el.removeAttribute('data-dropzone-active')
-      if (nativeDropActive()) return
-      const file = Array.from(e.dataTransfer.files ?? []).find((f) => f.type.startsWith('image/'))
-      if (!file) return
-      try { onData(await fileToDataUrl(file)) } catch { /* silent */ }
+      // Files go through the native drop on desktop; a link from a browser doesn't.
+      if (nativeDropActive() && e.dataTransfer.files.length > 0) return
+      try {
+        const dataUrl = await webImageFrom(e.dataTransfer)
+        if (dataUrl) onData(dataUrl)
+      } catch { /* silent */ }
+    },
+    // Focus the zone (click or Tab) and paste an image, or an image's link, copied in a browser.
+    tabIndex: 0,
+    onPaste: (e: React.ClipboardEvent) => {
+      if ((e.target as HTMLElement).matches('input, textarea')) return
+      if (!holdsImage(e.clipboardData)) return
+      e.preventDefault()
+      void webImageFrom(e.clipboardData).then((d) => { if (d) onData(d) }).catch(() => {})
     },
   }
 }

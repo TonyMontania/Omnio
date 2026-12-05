@@ -11,6 +11,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'dialog:pick-directory': ['title'],
   'dialog:pick-files': ['title'],
   'image:read-path': ['path'],
+  'image:fetch-url': ['url'],
   'asset-blob:save-from-path': ['kind', 'categoryId', 'title', 'sourcePath'],
   'export:site': ['targetDir', 'htmlContent', 'feed'],
   'export:csv': ['targetDir', 'files'],

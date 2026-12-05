@@ -833,3 +833,38 @@ mod tests {
         assert_eq!(&s[10..11], "T");
     }
 }
+
+// -- image:fetch-url ---------------------------------------------------
+//
+// An image dropped or pasted from a web browser arrives as a link. Fetch
+// it here (the web view can't, most hosts block cross-origin reads) and
+// hand it back as a data URL, so it goes through the same path as a file.
+#[command]
+pub async fn image_fetch_url(url: String) -> Option<String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return None;
+    }
+    let client = reqwest::Client::builder()
+        .user_agent(concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)"))
+        .build()
+        .ok()?;
+    let resp = client.get(&url).send().await.ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    let mime = resp
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .map(|v| v.split(';').next().unwrap_or("").trim().to_string())
+        .filter(|m| m.starts_with("image/"))
+        .or_else(|| mime_guess::from_path(url.split('?').next().unwrap_or(&url)).first().map(|m| m.essence_str().to_string()).filter(|m| m.starts_with("image/")))?;
+    if resp.content_length().unwrap_or(0) > 25 * 1024 * 1024 {
+        return None;
+    }
+    let bytes = resp.bytes().await.ok()?;
+    if bytes.len() > 25 * 1024 * 1024 {
+        return None;
+    }
+    Some(format!("data:{};base64,{}", mime, B64.encode(&bytes)))
+}

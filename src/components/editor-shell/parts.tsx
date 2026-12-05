@@ -1,6 +1,7 @@
 // Building blocks for EditorShell sections. Fields sit on a two-column
 // grid; `wide` spans both columns for long values.
 
+import { holdsImage, webImageFrom } from '../../utils/webImage'
 import { useRef, useState, type ReactNode } from 'react'
 import { baseName, dropZoneRef, nativeDropActive, readDroppedImage } from '../../utils/nativeDrop'
 import { t } from '../../i18n'
@@ -59,6 +60,11 @@ export function ImageSlot({ label, src, shape = 'wide', onFile, onRemove, extra 
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
+  const fromDataUrl = async (dataUrl: string | null) => {
+    if (!dataUrl) return
+    const blob = await (await fetch(dataUrl)).blob()
+    onFile(new File([blob], 'image', { type: blob.type }))
+  }
   return (
     <div className="es-image">
       <span className="es-label">{label}</span>
@@ -77,13 +83,20 @@ export function ImageSlot({ label, src, shape = 'wide', onFile, onRemove, extra 
         onDragLeave={() => setOver(false)}
         onDrop={(e) => {
           e.preventDefault(); setOver(false)
-          if (nativeDropActive()) return
+          // Files go through the native drop on desktop; a link from a browser doesn't.
+          if (nativeDropActive() && e.dataTransfer.files.length > 0) return
           const file = e.dataTransfer.files?.[0]
-          if (file && file.type.startsWith('image/')) onFile(file)
+          if (file && file.type.startsWith('image/')) { onFile(file); return }
+          void webImageFrom(e.dataTransfer).then(fromDataUrl).catch(() => {})
+        }}
+        onPaste={(e) => {
+          if (!holdsImage(e.clipboardData)) return
+          e.preventDefault()
+          void webImageFrom(e.clipboardData).then(fromDataUrl).catch(() => {})
         }}
         title={src ? t('Replace {label}', { label: label.toLowerCase() }) : t('Add {label}', { label: label.toLowerCase() })}
       >
-        {src ? <img src={src} alt="" /> : <span>{t('Drop an image or click to choose')}</span>}
+        {src ? <img src={src} alt="" /> : <span>{t('Drop or paste an image, or click to choose')}</span>}
       </button>
       <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => {
         const file = e.target.files?.[0]

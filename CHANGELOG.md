@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Covers from a web page.** Copy an image (or its address) in your browser and paste it with Ctrl+V on a cover or banner slot in the editor; Omnio downloads it for you. Where the window accepts a dragged link, dropping an image from a page works too.
 - **Compare two titles.** Select two titles (Shift+click) and press Compare to see them side by side: library, status, rating, year, who made them, progress and dates, with the genres and tags they share highlighted. Click either one to open it.
 - **Split view.** Turn on Settings → Appearance → Open titles beside the list and a title opens in a pane on the right while the library stays on the left; click the next one to swap it. Full page goes back to the usual view and Esc closes the pane.
 - **Move through a library with the keyboard.** Tab into the grid or list, then the arrow keys move between titles, Home and End jump to the first and last, Enter opens one, Space selects it and the Menu key (or Shift+F10) opens its menu.

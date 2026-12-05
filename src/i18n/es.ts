@@ -1235,7 +1235,7 @@ const es: Record<string, string> = {
   'Preview': 'Vista previa',
   'Ctrl+S to save': 'Ctrl+S para guardar',
   'Replace {label}': 'Reemplazar {label}',
-  'Drop an image or click to choose': 'Suelta una imagen o haz clic para elegirla',
+  'Drop or paste an image, or click to choose': 'Suelta o pega una imagen, o haz clic para elegirla',
   'Importing…': 'Importando…',
   'Import': 'Importar',
   '{filled} of {fields} fields filled': '{filled} de {fields} campos completos',

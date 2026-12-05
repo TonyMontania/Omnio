@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Portadas desde una página web.** Copia una imagen (o su dirección) en el navegador y pégala con Ctrl+V en el espacio de la portada o el banner del editor; Omnio la descarga por ti. Donde la ventana acepta un enlace arrastrado, soltar una imagen desde una página también funciona.
 - **Compara dos títulos.** Selecciona dos títulos (Shift+clic) y toca Comparar para verlos lado a lado: biblioteca, estado, puntuación, año, quién los hizo, progreso y fechas, con los géneros y etiquetas que comparten resaltados. Haz clic en cualquiera para abrirlo.
 - **Vista dividida.** Activa Ajustes → Apariencia → Abrir los títulos junto a la lista y cada título se abre en un panel a la derecha mientras la biblioteca queda a la izquierda; haz clic en el siguiente para cambiarlo. Página completa vuelve a la vista de siempre y Esc cierra el panel.
 - **Recorre una biblioteca con el teclado.** Entra a la grilla o la lista con Tab; las flechas te mueven entre títulos, Inicio y Fin saltan al primero y al último, Enter abre uno, Espacio lo selecciona y la tecla Menú (o Shift+F10) abre su menú.
