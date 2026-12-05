@@ -275,6 +275,8 @@ export type IpcContract = {
     { args: [accelerator: string]; result: SimpleResult }
   'desktop:autostart-get':
     { args: []; result: { available: boolean; enabled: boolean; minimized: boolean; blocked: boolean } }
+  'desktop:set-zoom':
+    { args: [scale: number]; result: SimpleResult }
   'desktop:autostart-set':
     { args: [enabled: boolean, minimized: boolean]; result: SimpleResult }
   'notify:desktop':

@@ -93,6 +93,7 @@ pub fn run() {
             handlers::desktop::desktop_set_tray,
             handlers::desktop::desktop_set_quick_add_shortcut,
             handlers::desktop::desktop_autostart_get,
+            handlers::desktop::desktop_set_zoom,
             handlers::desktop::desktop_autostart_set,
             handlers::system::proxy_apply,
             handlers::system::cache_clear_searches,

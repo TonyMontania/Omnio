@@ -4,8 +4,8 @@ import { hasDesktopShell, QUICK_ADD_EVENT } from '../app/desktop'
 import { t } from '../i18n'
 
 /**
- * Keeps the tray icon and the system-wide Quick add shortcut in step with
- * Settings > Behavior (handlers/desktop.rs), and opens Quick add when
+ * Keeps the tray icon, the system-wide Quick add shortcut and the interface
+ * size in step with Settings (handlers/desktop.rs), and opens Quick add when
  * either one asks for it.
  */
 export function useDesktopShell(loaded: boolean, settings: Settings, openQuickAdd: () => void, setToast: (msg: string) => void) {
@@ -35,4 +35,10 @@ export function useDesktopShell(loaded: boolean, settings: Settings, openQuickAd
     void window.ipcRenderer.invoke('desktop:set-quick-add-shortcut', shortcut)
       .then((r) => { if (!r.ok) toastRef.current(t('The shortcut {keys} could not be set. Another app may be using it.', { keys: shortcut })) })
   }, [available, loaded, shortcut])
+
+  const zoom = settings.uiScale ?? 1
+  useEffect(() => {
+    if (!available || !loaded) return
+    void window.ipcRenderer.invoke('desktop:set-zoom', zoom)
+  }, [available, loaded, zoom])
 }

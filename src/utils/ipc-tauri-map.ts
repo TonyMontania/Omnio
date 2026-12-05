@@ -100,6 +100,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'desktop:set-quick-add-shortcut': ['accelerator'],
   'desktop:autostart-get': [],
   'desktop:autostart-set': ['enabled', 'minimized'],
+  'desktop:set-zoom': ['scale'],
   'playtime:watch': ['entries'],
 
   // -- PC <-> phone sync (handlers/sync.rs) ------------------------

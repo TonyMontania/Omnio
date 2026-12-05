@@ -4,6 +4,7 @@ import { type Layout } from '../app/library'
 import { ACCENT_OPTIONS, type Settings, THEME_OPTIONS } from '../app/settings'
 import { LANGUAGES, type Language, locale, t } from '../i18n'
 import type { DateOrder, WeekStart } from '../utils/datePrefs'
+import { hasDesktopShell } from '../app/desktop'
 import { SettingsGroup, SettingsRow } from './SettingsLayout'
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 }
 
 const SAMPLE = new Date(2026, 0, 31)
+const UI_SCALES = [0.9, 1, 1.1, 1.25, 1.4]
 
 /** A row of pills where exactly one is on. */
 function Choice<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
@@ -102,6 +104,13 @@ export default function AppearanceSettings({ settings, setSettings, setLayout, s
       </SettingsGroup>
 
       <SettingsGroup title={t('Layout')}>
+        {hasDesktopShell() && (
+          <SettingsRow
+            label={t('Text and interface size')}
+            hint={t('Makes text, icons and spacing bigger or smaller together, so everything keeps its proportions.')}
+            control={<Choice value={String(settings.uiScale ?? 1)} options={UI_SCALES.map((v) => ({ value: String(v), label: `${Math.round(v * 100)}%` }))} onChange={(v) => setSettings((s) => ({ ...s, uiScale: Number(v) }))} />}
+          />
+        )}
         <SettingsRow
           label={t('Default view')}
           hint={t('How a library opens. You can still switch it from the toolbar.')}
@@ -129,8 +138,8 @@ export default function AppearanceSettings({ settings, setSettings, setLayout, s
         />
         <SettingsRow
           label={t('Animations')}
-          hint={t('Reduced turns off transitions and moving effects.')}
-          control={<Choice value={settings.motion} options={[{ value: 'auto', label: t('On') }, { value: 'reduced', label: t('Reduced') }]} onChange={(v) => setSettings((s) => ({ ...s, motion: v }))} />}
+          hint={t('Reduced turns off transitions and moving effects. If your system is set to reduce motion, Omnio already does.')}
+          control={<Choice value={settings.motion} options={[{ value: 'auto', label: t('Normal') }, { value: 'reduced', label: t('Reduced') }]} onChange={(v) => setSettings((s) => ({ ...s, motion: v }))} />}
         />
       </SettingsGroup>
     </>

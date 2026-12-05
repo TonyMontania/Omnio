@@ -265,3 +265,24 @@ pub fn desktop_autostart_set(enabled: bool, minimized: bool) -> Value {
         json!({ "ok": false, "error": "Only on Windows" })
     }
 }
+
+/// Scales the whole interface (text, icons and spacing), like browser zoom.
+#[tauri::command]
+pub fn desktop_set_zoom(app: AppHandle, scale: f64) -> Value {
+    #[cfg(desktop)]
+    {
+        let scale = scale.clamp(0.75, 1.5);
+        match app.get_webview_window("main") {
+            Some(w) => match w.set_zoom(scale) {
+                Ok(()) => json!({ "ok": true }),
+                Err(e) => json!({ "ok": false, "error": e.to_string() }),
+            },
+            None => json!({ "ok": false, "error": "no main window" }),
+        }
+    }
+    #[cfg(not(desktop))]
+    {
+        let _ = (app, scale);
+        json!({ "ok": false, "error": "desktop only" })
+    }
+}

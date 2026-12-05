@@ -121,6 +121,8 @@ export interface Settings {
   pinLockAfter?: number
   /** First day of calendars and weekly grids; auto follows the language. */
   weekStart?: WeekStart
+  /** Desktop: scales text, icons and spacing together (1 = 100%). */
+  uiScale?: number
   /** Order of day, month and year in short dates; auto follows the language. */
   dateFormat?: DateOrder
   igdbClientId?: string
