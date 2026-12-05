@@ -1,4 +1,3 @@
-import type { DragEvent } from 'react'
 import { useRatingText } from './app/ratingScale'
 import { useCustomStatusName } from './app/customStatuses'
 import { adultCover } from './utils/adultContent'
@@ -9,7 +8,7 @@ import type { AnyItem, GameField, MusicField, MangaField, MovieField, AnimeField
 import { getUniversalStatusValue, statusTone } from './utils/statusUniversal'
 import type { LibraryCustomFieldDef } from './types/customFields'
 import { displayLibraryCustomValue } from './types/customFields'
-import { OMNIO_ITEM_DRAG_TYPE } from './Sidebar'
+import { itemPointerDown } from './utils/itemDrag'
 import { airingWeekday, isCurrentlyAiring } from './utils/airing'
 import { formatCountdown } from './utils/anilist'
 import { locale, t } from './i18n'
@@ -25,8 +24,8 @@ interface Props {
   selected?: boolean
   selectionActive?: boolean
   draggableEnabled?: boolean
-  onDragStartItem?: (id: string) => void
-  onDropItem?: (id: string) => void
+  /** Dropped `draggedId` onto `targetId` (only when `draggableEnabled`). */
+  onDropItem?: (draggedId: string, targetId: string) => void
   gameFields?: Record<GameField, boolean>
   musicFields?: Record<MusicField, boolean>
   mangaFields?: Record<MangaField, boolean>
@@ -43,7 +42,7 @@ interface Props {
   libraryCustomFieldsShown?: Record<string, boolean>
 }
 
-export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavorite, onContextMenu, onToggleSelect, selected, selectionActive, draggableEnabled, onDragStartItem, onDropItem, gameFields, musicFields, mangaFields, movieFields, animeFields, seriesFields, bookFields, vnFields, libraryCustomFields, libraryCustomFieldsShown }: Props) {
+export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavorite, onContextMenu, onToggleSelect, selected, selectionActive, draggableEnabled, onDropItem, gameFields, musicFields, mangaFields, movieFields, animeFields, seriesFields, bookFields, vnFields, libraryCustomFields, libraryCustomFieldsShown }: Props) {
   const rateText = useRatingText()
   const customStatusName = useCustomStatusName()
   const handleContextMenu = (e: React.MouseEvent) => {
@@ -121,25 +120,16 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   ].filter(Boolean)
   const ratingText = showRating && item.rating ? rateText(item.rating, item.categoryId) : ''
 
-  // Cards are ALWAYS draggable so a user can drag them onto a
-  // sidebar library entry (Sprint H — cross-library move). The
-  // existing per-collection reorder gesture is still gated by
-  // `draggableEnabled`: when true, the drag also stashes the id for
-  // the per-card onDrop reorder handler; when false, only the
-  // sidebar payload is set so cards can't accidentally drop onto
-  // each other in the middle of a non-reorderable sort.
+  // Cards can always be dragged onto a library in the sidebar to move
+  // them there; onto another card only when the list is in custom order.
   const dragProps = {
-    draggable: true,
-    onDragStart: (e: DragEvent) => {
-      // Sidebar drop target uses this custom MIME so unrelated
-      // dragovers (a random file drag from the OS onto a card) can
-      // be ignored.
-      e.dataTransfer.setData(OMNIO_ITEM_DRAG_TYPE, item.id)
-      e.dataTransfer.effectAllowed = 'move'
-      onDragStartItem?.(item.id)
-    },
-    onDragOver: (e: DragEvent) => draggableEnabled && e.preventDefault(),
-    onDrop: () => onDropItem?.(item.id),
+    'data-item-id': item.id,
+    'data-item-title': item.title,
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => itemPointerDown(e, {
+      id: item.id,
+      reorder: !!draggableEnabled,
+      onDropOnItem: (targetId) => onDropItem?.(item.id, targetId),
+    }),
   }
 
   if (layout === 'compact') {

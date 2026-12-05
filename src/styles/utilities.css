@@ -2534,3 +2534,34 @@ img.zoomable:hover { filter: brightness(1.05); }
 [data-sorting="source"] { position: relative; z-index: 2; opacity: .9; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); transition: none !important; }
 [data-sorting="before"] { box-shadow: inset 0 2px 0 var(--accent); }
 [data-sorting="after"] { box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* Pointer drags (utils/pointerDrag): the floating copy that follows the
+   pointer, and no text selection while dragging. */
+body.pointer-dragging,
+body.pointer-dragging * { user-select: none; cursor: grabbing !important; }
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.item-drag-ghost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  padding: 6px 10px 6px 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  font-size: 13px;
+  color: var(--text);
+}
+.item-drag-ghost img { width: 28px; height: 40px; object-fit: cover; border-radius: 4px; }
+.item-drag-ghost span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-card img { -webkit-user-drag: none; }
+.item-card[data-drag-source] { opacity: 0.4; }
+.item-card[data-drop-over] { outline: 2px dashed var(--accent); outline-offset: 2px; }

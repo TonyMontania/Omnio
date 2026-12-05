@@ -48,9 +48,8 @@ interface Props {
   handleDelete: (item: AnyItem) => void
   toggleItemFavorite: (item: AnyItem) => void
   toggleSelect: (id: string) => void
-  setDraggedId: (id: string | null) => void
-  handleReorder: (targetId: string) => void
-  handleReorderCategory: (targetId: string) => void
+  handleReorder: (draggedId: string, targetId: string) => void
+  handleReorderCategory: (draggedId: string, targetId: string) => void
   setCtxMenu: (menu: { item: AnyItem; x: number; y: number } | null) => void
   handleDeleteCollection: (id: string) => void
   openCollectionEditModal: (c: Collection) => void
@@ -59,7 +58,7 @@ interface Props {
 }
 
 // A library's main area: groups, artists, or the item cards in the chosen layout.
-export default function LibraryView({ activeCategory, current, settings, setItems, itemsInCategory, visibleItems, musicArtists, musicList, categoryCollections, activeCollection, setActiveCollectionId, showFolderListing, subView, layout, classicLayout, groupBy, sortBy, setSortBy, folderSort, search, deleteMode, selectedIds, progressiveList, openAddPanel, openTool, openEditPanel, resetListControls, handleDelete, toggleItemFavorite, toggleSelect, setDraggedId, handleReorder, handleReorderCategory, setCtxMenu, handleDeleteCollection, openCollectionEditModal, setViewingArtist, handleDeleteArtist }: Props) {
+export default function LibraryView({ activeCategory, current, settings, setItems, itemsInCategory, visibleItems, musicArtists, musicList, categoryCollections, activeCollection, setActiveCollectionId, showFolderListing, subView, layout, classicLayout, groupBy, sortBy, setSortBy, folderSort, search, deleteMode, selectedIds, progressiveList, openAddPanel, openTool, openEditPanel, resetListControls, handleDelete, toggleItemFavorite, toggleSelect, handleReorder, handleReorderCategory, setCtxMenu, handleDeleteCollection, openCollectionEditModal, setViewingArtist, handleDeleteArtist }: Props) {
   return (
     <>
       {subView === 'artists' ? (
@@ -167,7 +166,6 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                         selected={selectedIds.has(item.id)}
                         selectionActive={selectedIds.size > 0}
                         draggableEnabled={sortBy === 'custom'}
-                        onDragStartItem={setDraggedId}
                         onDropItem={activeCollection ? handleReorder : handleReorderCategory}
                         gameFields={settings.gameFields}
                         musicFields={settings.musicFields}

@@ -453,7 +453,6 @@ function App() {
   const [minRating, setMinRating] = useState<number>(0)
   const [deleteMode, setDeleteMode] = useState(false)
   const searchInputRef = useRef<HTMLInputElement>(null)
-  const [draggedId, setDraggedId] = useState<string | null>(null)
 
   const [panelOpen, setPanelOpen] = useState(false)
   const [editPreviewMode, setEditPreviewMode] = useState<'card' | 'detail'>('card')
@@ -1659,8 +1658,8 @@ function App() {
       : c))
   }
 
-  const handleReorder = (targetId: string) => {
-    if (!activeCollectionId || !draggedId || draggedId === targetId) return
+  const handleReorder = (draggedId: string, targetId: string) => {
+    if (!activeCollectionId || draggedId === targetId) return
     setCollections((prev) => prev.map((c) => {
       if (c.id !== activeCollectionId) return c
       const ids = [...c.itemIds]
@@ -1671,11 +1670,10 @@ function App() {
       ids.splice(to, 0, draggedId)
       return { ...c, itemIds: ids }
     }))
-    setDraggedId(null)
   }
 
-  const handleReorderCategory = (targetId: string) => {
-    if (!draggedId || draggedId === targetId) return
+  const handleReorderCategory = (draggedId: string, targetId: string) => {
+    if (draggedId === targetId) return
     setCustomOrders((prev) => {
       const base = prev[activeCategory] && prev[activeCategory].length > 0 ? prev[activeCategory] : itemsInCategory.map((i) => i.id)
       const ids = [...base]
@@ -1687,7 +1685,6 @@ function App() {
       ids.splice(to, 0, draggedId)
       return { ...prev, [activeCategory]: ids }
     })
-    setDraggedId(null)
   }
 
   const backupJson = () => JSON.stringify({ items, collections, settings, artists: musicArtists, customOrders }, null, 2)
@@ -2089,7 +2086,7 @@ function App() {
   setDatePrefs(settings.weekStart, settings.dateFormat)
   const ratingScales = useMemo(() => Object.fromEntries(Object.entries(settings.libraryDefaults ?? {}).filter(([, d]) => d?.rating).map(([id, d]) => [id, d!.rating!])), [settings.libraryDefaults])
 
-  const libraryView = <LibraryView activeCategory={activeCategory} current={current} settings={settings} setItems={setItems} itemsInCategory={itemsInCategory} visibleItems={visibleItems} musicArtists={musicArtists} musicList={musicList} categoryCollections={categoryCollections} activeCollection={activeCollection} setActiveCollectionId={setActiveCollectionId} showFolderListing={showFolderListing} subView={subView} layout={layout} classicLayout={classicLayout} groupBy={groupBy} sortBy={sortBy} setSortBy={setSortBy} folderSort={folderSort} search={search} deleteMode={deleteMode} selectedIds={selectedIds} progressiveList={progressiveList} openAddPanel={openAddPanel} openTool={openTool} openEditPanel={openEditPanel} resetListControls={resetListControls} handleDelete={handleDelete} toggleItemFavorite={toggleItemFavorite} toggleSelect={toggleSelect} setDraggedId={setDraggedId} handleReorder={handleReorder} handleReorderCategory={handleReorderCategory} setCtxMenu={setCtxMenu} handleDeleteCollection={handleDeleteCollection} openCollectionEditModal={openCollectionEditModal} setViewingArtist={setViewingArtist} handleDeleteArtist={handleDeleteArtist} />
+  const libraryView = <LibraryView activeCategory={activeCategory} current={current} settings={settings} setItems={setItems} itemsInCategory={itemsInCategory} visibleItems={visibleItems} musicArtists={musicArtists} musicList={musicList} categoryCollections={categoryCollections} activeCollection={activeCollection} setActiveCollectionId={setActiveCollectionId} showFolderListing={showFolderListing} subView={subView} layout={layout} classicLayout={classicLayout} groupBy={groupBy} sortBy={sortBy} setSortBy={setSortBy} folderSort={folderSort} search={search} deleteMode={deleteMode} selectedIds={selectedIds} progressiveList={progressiveList} openAddPanel={openAddPanel} openTool={openTool} openEditPanel={openEditPanel} resetListControls={resetListControls} handleDelete={handleDelete} toggleItemFavorite={toggleItemFavorite} toggleSelect={toggleSelect} handleReorder={handleReorder} handleReorderCategory={handleReorderCategory} setCtxMenu={setCtxMenu} handleDeleteCollection={handleDeleteCollection} openCollectionEditModal={openCollectionEditModal} setViewingArtist={setViewingArtist} handleDeleteArtist={handleDeleteArtist} />
   const detailView = viewing ? (
     <HiddenFieldsContext.Provider value={hiddenLabels(settings.hiddenFields?.[viewing.categoryId])}>
     <SpoilerContext.Provider value={!!settings.hideSpoilers}>

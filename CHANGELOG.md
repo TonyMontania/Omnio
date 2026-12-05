@@ -102,6 +102,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Fixed
 
+- **Dragging in the desktop app on Windows.** Reordering title cards in custom order, dragging a card onto a library in the sidebar to move it, and rearranging Home widgets now work in the Windows app too. A small preview of the title follows the pointer while you drag, and Escape cancels.
 - Checkbox labels in Settings now read as normal text instead of as small capitals.
 - The live preview in the editor now shows the right status for books and visual novels instead of always "Plan to read".
 - Long libraries stopped loading partway through when scrolling down.

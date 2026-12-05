@@ -20,6 +20,7 @@ import type { PluginPageMeta } from '../plugins/registry'
 import { HomeIcon, PencilIcon } from '../icons'
 import { greeting, welcomeLine } from './welcome'
 import { locale, t } from '../i18n'
+import { startPointerDrag } from '../utils/pointerDrag'
 
 interface Props {
   items: Item[]
@@ -56,10 +57,8 @@ export default function HomeBoard(props: Props) {
 
   const [editing, setEditing] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
-  // Native HTML5 drag & drop reordering (edit mode only). No library —
-  // we track the source slot on dragstart, highlight the hovered
-  // target on dragover, and commit a swap on drop. `dragIdx`/`dragOverIdx`
-  // are null when nothing is being dragged.
+  // Drag to reorder in edit mode, on pointer events (see utils/pointerDrag).
+  // `dragIdx`/`dragOverIdx` are null when nothing is being dragged.
   const [dragIdx, setDragIdx] = useState<number | null>(null)
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
   const [filterIdx, setFilterIdx] = useState<number | null>(null)
@@ -201,35 +200,25 @@ export default function HomeBoard(props: Props) {
                 key={`${slot.id}-${idx}`}
                 className={cls}
                 style={{ gridColumn: `span ${SIZE_SPAN[slot.size]}` }}
-                draggable={editing}
-                onDragStart={editing ? (e) => {
-                  setDragIdx(idx)
-                  e.dataTransfer.effectAllowed = 'move'
-                  // Firefox refuses to fire dragstart without any payload.
-                  e.dataTransfer.setData('text/plain', slot.id)
-                } : undefined}
-                onDragOver={editing ? (e) => {
-                  if (dragIdx === null) return
-                  e.preventDefault()
-                  e.dataTransfer.dropEffect = 'move'
-                  if (dragOverIdx !== idx) setDragOverIdx(idx)
-                } : undefined}
-                onDragLeave={editing ? () => {
-                  // Only clear when leaving the specific card that's marked;
-                  // otherwise a dragover on a child element bounces state.
-                  if (dragOverIdx === idx) setDragOverIdx(null)
-                } : undefined}
-                onDrop={editing ? (e) => {
-                  e.preventDefault()
-                  if (dragIdx === null) return
-                  const to = dragIdx < idx ? idx + 1 : idx
-                  reorder(dragIdx, to)
-                  setDragIdx(null)
-                  setDragOverIdx(null)
-                } : undefined}
-                onDragEnd={editing ? () => {
-                  setDragIdx(null)
-                  setDragOverIdx(null)
+                data-widget-idx={idx}
+                onPointerDown={editing ? (e) => {
+                  if (e.pointerType === 'touch') return
+                  if ((e.target as Element).closest('button, select, input, a')) return
+                  const overOf = (el: Element | null) => {
+                    const v = el?.closest('[data-widget-idx]')?.getAttribute('data-widget-idx')
+                    return v == null ? null : Number(v)
+                  }
+                  startPointerDrag(e, {
+                    onStart: () => setDragIdx(idx),
+                    onMove: (el) => setDragOverIdx(overOf(el)),
+                    onDrop: (el) => {
+                      const over = overOf(el)
+                      if (over !== null && over !== idx) reorder(idx, idx < over ? over + 1 : over)
+                      setDragIdx(null)
+                      setDragOverIdx(null)
+                    },
+                    onCancel: () => { setDragIdx(null); setDragOverIdx(null) },
+                  })
                 } : undefined}
               >
                 <header className="home-widget-header">

@@ -100,6 +100,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Correcciones
 
+- **Arrastrar en la app de escritorio de Windows.** Reordenar tarjetas en orden personalizado, arrastrar una tarjeta a una biblioteca de la barra lateral para moverla y reorganizar los widgets del inicio ahora funcionan también en la app de Windows. Mientras arrastras, una pequeña vista del título sigue al puntero, y Escape cancela.
 - Los textos de las casillas en Ajustes ahora se ven como texto normal y no en versalitas.
 - La vista previa del editor ahora muestra el estado correcto en libros y novelas visuales, en vez de siempre "Para leer".
 - Las bibliotecas largas dejaban de cargar a mitad de camino al bajar.
