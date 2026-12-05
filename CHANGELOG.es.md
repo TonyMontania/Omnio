@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Compara dos títulos.** Selecciona dos títulos (Shift+clic) y toca Comparar para verlos lado a lado: biblioteca, estado, puntuación, año, quién los hizo, progreso y fechas, con los géneros y etiquetas que comparten resaltados. Haz clic en cualquiera para abrirlo.
 - **Vista dividida.** Activa Ajustes → Apariencia → Abrir los títulos junto a la lista y cada título se abre en un panel a la derecha mientras la biblioteca queda a la izquierda; haz clic en el siguiente para cambiarlo. Página completa vuelve a la vista de siempre y Esc cierra el panel.
 - **Recorre una biblioteca con el teclado.** Entra a la grilla o la lista con Tab; las flechas te mueven entre títulos, Inicio y Fin saltan al primero y al último, Enter abre uno, Espacio lo selecciona y la tecla Menú (o Shift+F10) abre su menú.
 - **CSS propio.** En Ajustes → Apariencia hay un cuadro para tus propias reglas de estilo, que se aplican encima del tema al tocar Aplicar. Si una regla oculta algo que necesitas, Ctrl+Shift+U activa o desactiva tu CSS desde cualquier lugar.

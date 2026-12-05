@@ -24,12 +24,14 @@ interface Props {
   onMoveToLibrary: (targetCategoryId: CategoryId) => void
   onDelete: () => void
   onExportHtml: () => void
+  /** Shown when exactly two titles are selected. */
+  onCompare?: (pair: [Item, Item]) => void
   collections: Collection[]
 }
 
 export default function BulkActionBar({
   items, selectedIds, onClear,
-  onApplyStatus, onApplyTag, onApplyRating, onApplyGenre, onAddToGroup, onMoveToLibrary, onDelete, onExportHtml, collections,
+  onApplyStatus, onApplyTag, onApplyRating, onApplyGenre, onAddToGroup, onMoveToLibrary, onDelete, onExportHtml, onCompare, collections,
 }: Props) {
   const [menu, setMenu] = useState<null | 'status' | 'rating' | 'tag-add' | 'tag-remove' | 'genre-add' | 'genre-remove' | 'group' | 'move'>(null)
   const [draft, setDraft] = useState('')
@@ -178,6 +180,9 @@ export default function BulkActionBar({
               </div>
             )}
           </div>
+          {onCompare && selected.length === 2 && (
+            <button type="button" className="secondary-btn" onClick={() => onCompare([selected[0], selected[1]])}>{t('Compare')}</button>
+          )}
           <button type="button" className="secondary-btn" onClick={onExportHtml}>{t('Export as HTML…')}</button>
           <button type="button" className="danger-btn" onClick={onDelete}>{t('Delete')}</button>
         </div>

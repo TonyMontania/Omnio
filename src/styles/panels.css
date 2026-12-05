@@ -923,3 +923,24 @@
 .backup-password-body label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-dim); }
 .backup-password-body label.backup-password-show { flex-direction: row; align-items: center; gap: 8px; }
 .backup-password-error { margin: 0; color: var(--danger, #e5484d); font-size: 12.5px; }
+
+/* Compare two titles. */
+.compare-panel { width: min(760px, 94vw); max-width: none; }
+.compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13.5px; }
+.compare-table th, .compare-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-soft); overflow-wrap: anywhere; }
+.compare-table thead th { border-bottom: none; padding-bottom: 14px; }
+.compare-table thead th:first-child, .compare-table tbody th { width: 110px; }
+.compare-table tbody th { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); }
+.compare-table tbody tr:last-child th, .compare-table tbody tr:last-child td { border-bottom: none; }
+.compare-table tr.differs td { color: var(--text); }
+.compare-table tr:not(.differs) td { color: var(--text-dim); }
+.compare-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: none; background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.compare-head img, .compare-cover-empty { width: 54px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: var(--surface-2); }
+.compare-cover-empty { display: inline-flex; align-items: center; justify-content: center; color: var(--text-faint); font-family: var(--font-display); }
+.compare-title { font-family: var(--font-display); font-size: 15px; font-weight: 600; line-height: 1.3; }
+.compare-head:hover .compare-title { color: var(--accent); }
+.compare-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.compare-chips span { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border-soft); color: var(--text-dim); }
+.compare-chips span.shared { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.compare-empty { color: var(--text-faint); }
+.compare-legend { margin: 12px 0 0; }

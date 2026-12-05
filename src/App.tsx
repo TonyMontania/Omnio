@@ -72,6 +72,7 @@ const ArtistDetailView  = lazy(() => import('./ArtistDetailView'))
 import { useProgressiveList } from './utils/useProgressiveList'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
 const DetailModalRouter = lazy(() => import('./components/DetailModalRouter'))
+const CompareModal = lazy(() => import('./components/CompareModal'))
 const DuplicatesModal   = lazy(() => import('./DuplicatesModal'))
 const GenreNormalizerModal = lazy(() => import('./GenreNormalizerModal'))
 const RoleNormalizerModal  = lazy(() => import('./RoleNormalizerModal'))
@@ -382,6 +383,7 @@ function App() {
     [unlockedPluginDefs, settings.hiddenPlugins],
   )
   const [viewing, setViewing] = useState<AnyItem | null>(null)
+  const [comparing, setComparing] = useState<[AnyItem, AnyItem] | null>(null)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance')
   // Phones show the section list first; picking one opens it full-screen.
   const [settingsSectionOpen, setSettingsSectionOpen] = useState(false)
@@ -2861,6 +2863,7 @@ function App() {
 
       <BulkActionBar
         items={items}
+        onCompare={(pair) => setComparing(pair as [AnyItem, AnyItem])}
         selectedIds={selectedIds}
         collections={collections}
         onClear={clearSelection}
@@ -3404,6 +3407,11 @@ function App() {
           onAddFirst={(cat) => { setSettings((s) => ({ ...s, welcomeShown: true })); switchCategory(cat); setTimeout(() => openAddPanel(), 0) }}
           onDismiss={() => setSettings((s) => ({ ...s, welcomeShown: true }))}
         />
+      )}
+      {comparing && (
+        <Suspense fallback={null}>
+          <CompareModal items={comparing} onClose={() => setComparing(null)} onOpen={(item) => { setComparing(null); clearSelection(); openEditPanel(item) }} />
+        </Suspense>
       )}
       {pinLock.locked && settings.pinLock && <LockScreen pin={settings.pinLock} onUnlock={pinLock.unlock} />}
     </div>
