@@ -134,6 +134,8 @@ export interface VnCharacter {
   seiyuu?: string
   seiyuuNote?: string
   image?: string
+  /** MM-DD, from VNDB. */
+  birthday?: string
   vndbId?: string
 }
 

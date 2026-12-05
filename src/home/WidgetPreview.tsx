@@ -108,6 +108,14 @@ const DRAWINGS: Record<string, () => ReactElement[]> = {
   'random-favorites': () => coverRow(16, 5, 22, 32).concat([0, 1, 2, 3, 4].map((i) => (
     <path key={k()} className="wp-accent" d={`M${23 + i * 28} 60 c-3 -3 -6 -1 -6 1.5 c0 2.5 3.5 4.5 6 6.5 c2.5 -2 6 -4 6 -6.5 c0 -2.5 -3 -4.5 -6 -1.5 z`} />
   ))),
+  'waiting-release': () => [0, 1, 2].flatMap((i) => {
+    const y = 10 + i * 25
+    return [cover(12, y, 14, 20), line(32, y + 4, 70 - i * 12, true), line(32, y + 12, 40), accent(118, y + 6, 30, 8, 4)]
+  }),
+  'game-deals': () => [0, 1, 2].flatMap((i) => {
+    const y = 10 + i * 25
+    return [cover(12, y, 14, 20), line(32, y + 4, 64 - i * 10, true), line(32, y + 12, 18), line(54, y + 12, 18), accent(122, y + 5, 26, 10, 3)]
+  }),
   'genre-spotlight': () => [0, 1, 2].flatMap((i) => {
     const y = 10 + i * 25
     return [accent(12, y + 6, 30 - i * 4, 8, 4), ...coverRow(y, 5, 14, 20, 4, 52)]

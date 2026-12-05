@@ -1049,7 +1049,7 @@ pub async fn openlibrary_work(workKey: String, state: State<'_, AppState>) -> Re
 const VNDB_BASE: &str = "https://api.vndb.org/kana";
 const VNDB_VN_FIELDS: &str = "id, title, alttitle, aliases, description, released, olang, languages, platforms, length, length_minutes, length_votes, devstatus, rating, votecount, image.url, image.sexual, image.violence, tags.name, tags.category, tags.spoiler, tags.rating, screenshots.url, screenshots.sexual, screenshots.violence, screenshots.thumbnail, developers.name, developers.original, editions.eid, editions.lang, editions.name, editions.official, staff.name, staff.original, staff.role, staff.note, va.note, va.character.id, va.character.name, va.character.original, va.character.description, va.character.image.url, va.staff.name, va.staff.original, relations.id, relations.title, relations.relation";
 const VNDB_RELEASE_FIELDS: &str = "id, title, alttitle, released, official, patch, engine, languages.lang, languages.main, languages.mtl, platforms, images.url, images.type, images.languages, images.sexual, images.violence, producers.id, producers.name, producers.original, producers.developer, producers.publisher";
-const VNDB_CHARACTER_FIELDS: &str = "id, name, original, description, gender, image.url, image.sexual, image.violence, vns.id, vns.role";
+const VNDB_CHARACTER_FIELDS: &str = "id, name, original, description, gender, birthday, image.url, image.sexual, image.violence, vns.id, vns.role";
 
 fn vndb_headers() -> Vec<(&'static str, &'static str)> {
     vec![

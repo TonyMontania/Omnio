@@ -53,6 +53,8 @@ interface VndbCharacterHit {
   original?: string
   description?: string
   gender?: string
+  /** [month, day]; null when VNDB doesn't know it. */
+  birthday?: [number, number] | null
   image?: { url?: string; sexual?: number; violence?: number }
   vns?: { id: string; role: string }[]  // vns this character appears in with per-VN role
 }
@@ -171,6 +173,7 @@ function toCharacters(vnHit: VndbVnHit, characters: VndbCharacterHit[]): VnChara
       role: mapCharRole(rel?.role),
       seiyuu: va?.staff || undefined,
       seiyuuNote: va?.note,
+      birthday: c.birthday && c.birthday[0] > 0 && c.birthday[1] > 0 ? String(c.birthday[0]).padStart(2, '0') + '-' + String(c.birthday[1]).padStart(2, '0') : undefined,
       vndbId: c.id,
     }
   })

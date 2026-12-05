@@ -1119,7 +1119,8 @@
 .home-1cc-total { font-size: 13px; color: var(--text-dim); }
 .home-1cc-total b { color: var(--accent); font-family: var(--font-mono); }
 .home-1cc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.home-1cc-list button {
+.home-1cc-list button,
+.home-1cc-list a {
   width: 100%;
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto auto;
@@ -1135,7 +1136,9 @@
   cursor: pointer;
   transition: border-color 0.12s;
 }
-.home-1cc-list button:hover { border-color: var(--accent); }
+.home-1cc-list button:hover,
+.home-1cc-list a:hover { border-color: var(--accent); }
+.home-1cc-list a { text-decoration: none; }
 .home-1cc-logo {
   width: 40px; height: 40px; border-radius: 4px; overflow: hidden;
   background: var(--surface); display: inline-flex; align-items: center; justify-content: center;
@@ -1152,7 +1155,14 @@
 }
 .home-1cc-date { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
 
-/* Gacha birthdays widget: round portraits ringed in the game's colour */
+/* Character birthdays widget: round portraits, ringed in the game's colour for gacha */
 .home-birthday-art { border-radius: 50%; border: 2px solid var(--accent); }
 .home-birthday-art img { object-fit: cover; object-position: top; }
 .home-birthday-today { color: var(--accent); font-weight: 600; }
+
+/* Game deals widget */
+.home-deals .home-1cc-meta b { color: var(--text); font-family: var(--font-mono); }
+.home-deals .home-1cc-meta s { font-family: var(--font-mono); color: var(--text-faint); margin-left: 4px; }
+.home-deal-off { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); }
+.home-deals-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.home-deals-foot .hint { margin: 0; font-size: 11px; }

@@ -12,7 +12,7 @@ import { CalendarIcon } from '../icons'
 import { registerHomeWidget, type WidgetSize } from './registry'
 import { RUN_FLAG_OPTIONS } from '../types/arcade'
 import { buildRoster } from '../gacha/roster'
-import { upcomingBirthdays } from '../gacha/calendar'
+import { upcomingBirthdays, type Birthday } from '../gacha/calendar'
 import FillGrid from './FillGrid'
 import { locale, plural, t } from '../i18n'
 import { orderWeek, shortDate } from '../utils/datePrefs'
@@ -559,24 +559,33 @@ registerHomeWidget({
 // Birthdays of the characters on the gacha rosters, coming up in the next
 // month. Birthdays come with each character's game data.
 registerHomeWidget({
+  // The id predates library characters; kept so saved layouts still find it.
   id: 'gacha-birthdays',
-  label: t('Gacha birthdays'),
-  description: t('Birthdays coming up for the characters on your gacha rosters.'),
+  label: t('Character birthdays'),
+  description: t('Birthdays coming up for characters in your visual novels and on your gacha rosters.'),
   defaultSize: 'medium',
   sizesSupported: ['small', 'medium', 'large'],
   libraryFilter: false,
   render: (ctx, size) => {
-    const list = (ctx.gachaGames ?? []).flatMap((g) => {
+    type Row = Birthday & { from: string; color?: string; art?: string; open: () => void }
+    const fromGacha: Row[] = (ctx.gachaGames ?? []).flatMap((g) => {
       const roster = buildRoster(g)
       return upcomingBirthdays(roster.map((e) => ({ name: e.name, key: `${g.id}:${e.key}`, birthday: e.unit?.info?.birthday })), 30)
         .map((b) => {
           const e = roster.find((x) => `${g.id}:${x.key}` === b.key)
           const art = e?.unit?.portrait ?? e?.unit?.info?.portrait
-          return { ...b, game: g.title, color: g.color, art: art ? thumbSrc(art) : undefined }
+          return { ...b, from: g.title, color: g.color, art: art ? thumbSrc(art) : undefined, open: () => ctx.onOpenGacha?.() }
         })
-    }).sort((a, b) => a.inDays - b.inDays || a.name.localeCompare(b.name))
+    })
+    const fromLibrary: Row[] = ctx.items.flatMap((it) => {
+      const chars = it.vnCharacters ?? []
+      if (chars.length === 0) return []
+      return upcomingBirthdays(chars.map((c) => ({ name: c.name, key: `${it.id}:${c.id}`, birthday: c.birthday })), 30)
+        .map((b) => ({ ...b, from: it.title, open: () => ctx.onOpenItem(it) }))
+    })
+    const list = [...fromGacha, ...fromLibrary].sort((a, b) => a.inDays - b.inDays || a.name.localeCompare(b.name))
     if (list.length === 0) {
-      return <p className="hint">{t('Load game data for characters in Gacha and their birthdays show up here.')}</p>
+      return <p className="hint">{t('Fetch a visual novel from VNDB, or load game data for characters in Gacha, and their birthdays show up here.')}</p>
     }
     const cap = size === 'small' ? 3 : size === 'medium' ? 5 : 10
     return (
@@ -585,13 +594,13 @@ registerHomeWidget({
           const [m, d] = b.date.split('-').map(Number)
           return (
             <li key={b.key}>
-              <button type="button" onClick={ctx.onOpenGacha}>
-                <span className="home-1cc-logo home-birthday-art" style={{ borderColor: b.color }}>
+              <button type="button" onClick={b.open}>
+                <span className="home-1cc-logo home-birthday-art" style={b.color ? { borderColor: b.color } : undefined}>
                   {b.art ? <img src={b.art} alt="" /> : <span>{b.name.slice(0, 2).toUpperCase()}</span>}
                 </span>
                 <span className="home-1cc-body">
                   <span className="home-1cc-title">{b.name}</span>
-                  <span className="home-1cc-meta">{b.game} · {new Date(2000, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}</span>
+                  <span className="home-1cc-meta">{b.from} · {new Date(2000, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}</span>
                 </span>
                 <span className={b.inDays === 0 ? 'home-1cc-date home-birthday-today' : 'home-1cc-date'}>
                   {b.inDays === 0 ? t('Today') : b.inDays === 1 ? t('Tomorrow') : plural(b.inDays, 'In {n} day', 'In {n} days')}

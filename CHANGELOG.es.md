@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Widgets nuevos en el inicio.** "Esperando su estreno" muestra los títulos pendientes que todavía no salieron, primero los más cercanos. "Ofertas de juegos" consulta, solo cuando lo pides, el mejor precio actual de los juegos pendientes que todavía no tienes (precios de CheapShark; solo se envían los títulos). El widget de cumpleaños ahora es "Cumpleaños de personajes" e incluye a los personajes de novelas visuales traídas desde VNDB (vuelve a traer la novela visual para obtenerlos).
 - **Arrastrar para reordenar.** Las playlists, tus propios estados y los campos personalizados se reordenan arrastrando el asa junto a cada entrada, o con las flechas arriba y abajo sobre ella.
 - **Portadas desde una página web.** Copia una imagen (o su dirección) en el navegador y pégala con Ctrl+V en el espacio de la portada o el banner del editor; Omnio la descarga por ti. Donde la ventana acepta un enlace arrastrado, soltar una imagen desde una página también funciona.
 - **Compara dos títulos.** Selecciona dos títulos (Shift+clic) y toca Comparar para verlos lado a lado: biblioteca, estado, puntuación, año, quién los hizo, progreso y fechas, con los géneros y etiquetas que comparten resaltados. Haz clic en cualquiera para abrirlo.

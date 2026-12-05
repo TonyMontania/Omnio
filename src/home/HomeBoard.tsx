@@ -11,6 +11,7 @@ import type { GachaGame } from '../types/gacha'
 import type { CategoryId } from '../types/items'
 import { CATEGORIES } from '../categories'
 import './widgets'         // side-effect: registers built-in widgets
+import './listWidgets'
 import {
   getHomeWidget, listHomeWidgets, DEFAULT_HOME_LAYOUT,
   type HomeWidgetSlot, type WidgetSize, type HomeContext,

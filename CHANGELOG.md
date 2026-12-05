@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **New Home widgets.** "Waiting for release" lists the titles you plan to get to that aren't out yet, soonest first. "Game deals" checks, only when you ask, the best current price of backlog games you don't own yet (prices from CheapShark; only the titles are sent). The birthdays widget is now "Character birthdays" and also covers characters from visual novels fetched from VNDB (fetch a visual novel again to get them).
 - **Drag to reorder.** Playlists, your own statuses and custom fields can be reordered by dragging the grip beside each entry, or with the up and down arrow keys on it.
 - **Covers from a web page.** Copy an image (or its address) in your browser and paste it with Ctrl+V on a cover or banner slot in the editor; Omnio downloads it for you. Where the window accepts a dragged link, dropping an image from a page works too.
 - **Compare two titles.** Select two titles (Shift+click) and press Compare to see them side by side: library, status, rating, year, who made them, progress and dates, with the genres and tags they share highlighted. Click either one to open it.
