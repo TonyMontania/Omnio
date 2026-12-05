@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CardList from './components/CardList'
 import type { Item, MusicArtist, MusicField } from './types'
 import { assetSrc, getBandStatusLabel, getMemberStatus } from './types'
 import ItemCard from './ItemCard'
@@ -111,12 +112,12 @@ export default function ArtistDetailView({ artist, items, layout, search, sortMo
       </nav>
 
       {tab === 'discography' && (
-        <div className={layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}>
+        <CardList className={layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}>
           {shownItems.length === 0 && <p className="empty">{query ? t('No releases match your search.') : t('Nothing from this artist yet.')}</p>}
           {shownItems.map((item) => (
             <ItemCard key={item.id} item={item} layout={layout} onOpen={onOpenItem} onDelete={onDeleteItem} musicFields={musicFields} />
           ))}
-        </div>
+        </CardList>
       )}
 
       {tab === 'about' && (

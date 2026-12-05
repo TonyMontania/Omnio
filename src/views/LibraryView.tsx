@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react'
+import CardList from '../components/CardList'
 import EmptyLibrary from '../components/EmptyLibrary'
 import type { ToolId } from '../app/tools'
 import ItemCard from '../ItemCard'
@@ -140,7 +141,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
           ) : (() => {
             if (groupBy === 'none') {
               return (
-                <div className={`${layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}${deleteMode ? ' delete-mode' : ''}`}>
+                <CardList className={`${layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}${deleteMode ? ' delete-mode' : ''}`}>
                   {visibleItems.length === 0 && (
                     itemsInCategory.length === 0 ? (
                       <EmptyLibrary categoryId={activeCategory} label={current?.label ?? ''} singular={current?.singular ?? 'item'} onAdd={openAddPanel} onOpenTool={openTool} />
@@ -183,7 +184,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                     )
                   })}
                   {progressiveList.hasMore && <div ref={progressiveList.sentinelRef} className="list-sentinel" aria-hidden />}
-                </div>
+                </CardList>
               )
             }
             const groups = groupItems(visibleItems, groupBy, activeCategory)
@@ -195,7 +196,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                       <span className="library-group-label">{label}</span>
                       <span className="library-group-count">{total}</span>
                     </header>
-                    <div className={`${layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}${deleteMode ? ' delete-mode' : ''}`}>
+                    <CardList className={`${layout === 'grid' ? 'list grid' : layout === 'compact' ? 'list compact' : 'list'}${deleteMode ? ' delete-mode' : ''}`}>
                       {list.map((item) => (
                         <ItemCard
                           key={item.id}
@@ -218,7 +219,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                           onContextMenu={(it, x, y) => setCtxMenu({ item: it, x, y })}
                         />
                       ))}
-                    </div>
+                    </CardList>
                   </section>
                 ))}
                 {progressiveList.hasMore && <div ref={progressiveList.sentinelRef} className="list-sentinel" aria-hidden />}

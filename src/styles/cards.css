@@ -398,3 +398,11 @@
 .empty-state-imports { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; max-width: 640px; }
 .empty-state-imports-label { width: 100%; color: var(--text-faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
 .empty-state .empty-state-imports button { margin-top: 0; }
+
+/* Keyboard focus on a card (arrow keys move it): same lift as hover, plus a ring. */
+.item-card:focus { outline: none; }
+.item-card:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.list.grid .item-card:focus-visible { box-shadow: none; }
+.list.grid .item-card:focus-visible .cover-wrap { outline: 2px solid var(--accent); outline-offset: 1px; transform: translateY(-2px); }
+.item-card:focus-visible .card-fav,
+.item-card:focus-visible .delete { opacity: 0.85; }

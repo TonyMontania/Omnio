@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Recorre una biblioteca con el teclado.** Entra a la grilla o la lista con Tab; las flechas te mueven entre títulos, Inicio y Fin saltan al primero y al último, Enter abre uno, Espacio lo selecciona y la tecla Menú (o Shift+F10) abre su menú.
 - **CSS propio.** En Ajustes → Apariencia hay un cuadro para tus propias reglas de estilo, que se aplican encima del tema al tocar Aplicar. Si una regla oculta algo que necesitas, Ctrl+Shift+U activa o desactiva tu CSS desde cualquier lugar.
 - **Cualquier color de acento.** Junto a los acentos predefinidos, en Ajustes → Apariencia, El tuyo abre un selector de color; los botones, enlaces y resaltados lo siguen, y Omnio te avisa si es demasiado oscuro para leer el texto de los botones.
 - **Tamaño del texto y la interfaz.** En Ajustes → Apariencia → Diseño puedes escalar juntos el texto, los íconos y los espacios, del 90 % al 140 %, en la app de escritorio. La opción de Animaciones ahora explica qué hace, y Omnio ya reduce el movimiento cuando tu sistema lo pide.
