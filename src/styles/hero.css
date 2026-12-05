@@ -148,3 +148,14 @@
 .hero-cover-strip img:hover, .hero-cover-strip img.on { opacity: 1; border-color: var(--accent); }
 @media (max-width: 760px) { .hero-cover-strip { width: 110px; } }
 .app[data-layout="mobile"] .hero-cover-strip { width: 112px; }
+
+/* A detail page in the narrow split-view pane gets the same stacked hero
+   as a narrow window. */
+@container detail (max-width: 640px) {
+  .hero-body { flex-direction: column; align-items: flex-start; padding: 0 12px; }
+  .item-hero .hero-body { margin-top: -60px; }
+  .hero-cover { width: 110px; }
+  .hero-cover.square { width: 120px; }
+  .hero-cover-strip { width: 110px; }
+  .hero-actions { padding-bottom: 0; }
+}

@@ -127,6 +127,8 @@ export interface Settings {
   customCssEnabled?: boolean
   /** The colour picked when accent is "custom" (#rrggbb). */
   accentColor?: string
+  /** Open titles in a pane beside the library instead of over it. */
+  splitView?: boolean
   /** Desktop: scales text, icons and spacing together (1 = 100%). */
   uiScale?: number
   /** Order of day, month and year in short dates; auto follows the language. */

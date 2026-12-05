@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Split view.** Turn on Settings → Appearance → Open titles beside the list and a title opens in a pane on the right while the library stays on the left; click the next one to swap it. Full page goes back to the usual view and Esc closes the pane.
 - **Move through a library with the keyboard.** Tab into the grid or list, then the arrow keys move between titles, Home and End jump to the first and last, Enter opens one, Space selects it and the Menu key (or Shift+F10) opens its menu.
 - **Custom CSS.** Settings → Appearance has a box for your own style rules, applied on top of the theme when you press Apply. If a rule hides something you need, Ctrl+Shift+U turns your CSS off or on from anywhere.
 - **Any accent color.** Next to the preset accents in Settings → Appearance, Your own opens a color picker; buttons, links and highlights follow it, and Omnio warns you if it's too dark to read button text on.

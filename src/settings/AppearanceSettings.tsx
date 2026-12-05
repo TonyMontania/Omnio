@@ -7,7 +7,7 @@ import type { DateOrder, WeekStart } from '../utils/datePrefs'
 import { hasDesktopShell } from '../app/desktop'
 import { accentTooDark, DEFAULT_CUSTOM_ACCENT } from '../app/accent'
 import CustomCssSettings from './CustomCssSettings'
-import { SettingsGroup, SettingsRow } from './SettingsLayout'
+import { SettingsGroup, SettingsRow, YesNo } from './SettingsLayout'
 
 interface Props {
   settings: Settings
@@ -140,6 +140,11 @@ export default function AppearanceSettings({ settings, setSettings, setLayout, s
               <option value="compact">{t('Compact')}</option>
             </select>
           }
+        />
+        <SettingsRow
+          label={t('Open titles beside the list')}
+          hint={t('Clicking a title shows it in a pane on the right while the library stays on the left, so you can go through several in a row.')}
+          control={<YesNo value={!!settings.splitView} onChange={(v) => setSettings((s) => ({ ...s, splitView: v }))} />}
         />
         <SettingsRow
           label={t('Card size')}

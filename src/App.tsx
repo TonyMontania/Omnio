@@ -118,7 +118,7 @@ import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
   SyncIcon, ChevronIcon, ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
-  PaletteIcon, GearIcon, StackIcon, KeyboardIcon, ArchiveIcon, LinkIcon, WrenchIcon,
+  PaletteIcon, GearIcon, StackIcon, KeyboardIcon, ArchiveIcon, LinkIcon, WrenchIcon, XIcon,
 } from './icons'
 
 import { pickImageToDataUrl, assetBasename, downloadImageAsset } from './utils/files'
@@ -1852,6 +1852,8 @@ function App() {
       }),
     ]
   }
+  // Settings → Appearance: open titles beside the library instead of over it.
+  const splitOn = !!settings.splitView && !isMobile && specialView === 'none' && !activePluginSlug && !viewingArtist
   type PageCount = { n: number; unit: string }
   const pageMeta: { icon: React.ReactNode; title: string; count?: PageCount; onBack?: () => void; actions?: React.ReactNode; chips?: PageChip[] } | null = (() => {
     // These views publish their own meta through setPluginPageMeta, like a plugin.
@@ -1859,7 +1861,7 @@ function App() {
     // Active plugin publishes its meta via setPageMeta; mirror it here.
     if (activePluginSlug) return pluginPageMeta
     // An open item: back arrow + title; its actions live in the page hero.
-    if (viewing) {
+    if (viewing && !splitOn) {
       const lib = CATEGORIES.find((c) => c.id === viewing.categoryId)
       return { icon: <CategoryIcon id={viewing.categoryId} />, title: lib?.label ?? viewing.title, onBack: () => setViewing(null) }
     }
@@ -2085,6 +2087,55 @@ function App() {
   setDatePrefs(settings.weekStart, settings.dateFormat)
   const ratingScales = useMemo(() => Object.fromEntries(Object.entries(settings.libraryDefaults ?? {}).filter(([, d]) => d?.rating).map(([id, d]) => [id, d!.rating!])), [settings.libraryDefaults])
 
+  const libraryView = <LibraryView activeCategory={activeCategory} current={current} settings={settings} setItems={setItems} itemsInCategory={itemsInCategory} visibleItems={visibleItems} musicArtists={musicArtists} musicList={musicList} categoryCollections={categoryCollections} activeCollection={activeCollection} setActiveCollectionId={setActiveCollectionId} showFolderListing={showFolderListing} subView={subView} layout={layout} classicLayout={classicLayout} groupBy={groupBy} sortBy={sortBy} setSortBy={setSortBy} folderSort={folderSort} search={search} deleteMode={deleteMode} selectedIds={selectedIds} progressiveList={progressiveList} openAddPanel={openAddPanel} openTool={openTool} openEditPanel={openEditPanel} resetListControls={resetListControls} handleDelete={handleDelete} toggleItemFavorite={toggleItemFavorite} toggleSelect={toggleSelect} setDraggedId={setDraggedId} handleReorder={handleReorder} handleReorderCategory={handleReorderCategory} setCtxMenu={setCtxMenu} handleDeleteCollection={handleDeleteCollection} openCollectionEditModal={openCollectionEditModal} setViewingArtist={setViewingArtist} handleDeleteArtist={handleDeleteArtist} />
+  const detailView = viewing ? (
+    <HiddenFieldsContext.Provider value={hiddenLabels(settings.hiddenFields?.[viewing.categoryId])}>
+    <SpoilerContext.Provider value={!!settings.hideSpoilers}>
+      <DetailModalRouter
+        viewing={viewing}
+        items={items}
+        collections={collections}
+        onClose={() => setViewing(null)}
+        onEdit={openEditFromModal}
+        onDuplicate={handleDuplicate}
+        onSyncAchievements={canSyncAchievements(viewing, settings) ? () => syncAchievements(viewing) : undefined}
+        onNavigate={(id) => { const target = items.find((i) => i.id === id); if (target) setViewing(target) }}
+        onOpenCrossLibraryFranchise={(name) => setFranchiseTimelineOpen(name)}
+        franchiseSections={settings.franchiseSections}
+        franchiseViewMode={settings.franchiseViewMode}
+        franchiseGraphs={settings.franchiseGraphs}
+        tmdbApiKey={settings.tmdbApiKey}
+        onAddFromCollection={async (part, collection) => {
+          const year = part.releaseDate?.slice(0, 4) || undefined
+          const poster = posterUrl(part.posterPath, 'w780')
+          const cover = poster ? await downloadImageAsset(poster, 'peliculas', 'cover', assetBasename(part.title, 'cover')) : null
+          const movie = {
+            id: crypto.randomUUID(),
+            categoryId: 'peliculas',
+            title: part.title,
+            createdAt: Date.now(),
+            cover: cover ?? undefined,
+            releaseYear: year,
+            releaseDate: part.releaseDate || undefined,
+            franchise: viewing.franchise ?? collection.name,
+            movieDescription: part.overview || undefined,
+            consumed: false,
+            tags: [],
+          } as AnyItem
+          setItems((prev) => [...prev, movie])
+          setToast(t('Added "{title}"', { title: part.title }))
+        }}
+        onSaveTrackLyrics={(item, trackId, lyrics) => {
+          const updated: AnyItem = { ...item, tracks: (item.tracks ?? []).map((t) => t.id === trackId ? { ...t, lyrics: lyrics.trim() || undefined } : t) }
+          setItems((prev) => prev.map((i) => i.id === item.id ? updated : i))
+          setViewing(updated)
+          setToast(t('Lyrics saved'))
+        }}
+      />
+    </SpoilerContext.Provider>
+    </HiddenFieldsContext.Provider>
+  ) : null
+
   return (
     <RatingScaleContext.Provider value={ratingScales}>
     <CustomStatusContext.Provider value={customStatusMap}>
@@ -2213,52 +2264,8 @@ function App() {
         </nav>
       )}
         <main className="content">
-          {viewing ? (
-            <HiddenFieldsContext.Provider value={hiddenLabels(settings.hiddenFields?.[viewing.categoryId])}>
-            <SpoilerContext.Provider value={!!settings.hideSpoilers}>
-              <DetailModalRouter
-                viewing={viewing}
-                items={items}
-                collections={collections}
-                onClose={() => setViewing(null)}
-                onEdit={openEditFromModal}
-                onDuplicate={handleDuplicate}
-                onSyncAchievements={canSyncAchievements(viewing, settings) ? () => syncAchievements(viewing) : undefined}
-                onNavigate={(id) => { const target = items.find((i) => i.id === id); if (target) setViewing(target) }}
-                onOpenCrossLibraryFranchise={(name) => setFranchiseTimelineOpen(name)}
-                franchiseSections={settings.franchiseSections}
-                franchiseViewMode={settings.franchiseViewMode}
-                franchiseGraphs={settings.franchiseGraphs}
-                tmdbApiKey={settings.tmdbApiKey}
-                onAddFromCollection={async (part, collection) => {
-                  const year = part.releaseDate?.slice(0, 4) || undefined
-                  const poster = posterUrl(part.posterPath, 'w780')
-                  const cover = poster ? await downloadImageAsset(poster, 'peliculas', 'cover', assetBasename(part.title, 'cover')) : null
-                  const movie = {
-                    id: crypto.randomUUID(),
-                    categoryId: 'peliculas',
-                    title: part.title,
-                    createdAt: Date.now(),
-                    cover: cover ?? undefined,
-                    releaseYear: year,
-                    releaseDate: part.releaseDate || undefined,
-                    franchise: viewing.franchise ?? collection.name,
-                    movieDescription: part.overview || undefined,
-                    consumed: false,
-                    tags: [],
-                  } as AnyItem
-                  setItems((prev) => [...prev, movie])
-                  setToast(t('Added "{title}"', { title: part.title }))
-                }}
-                onSaveTrackLyrics={(item, trackId, lyrics) => {
-                  const updated: AnyItem = { ...item, tracks: (item.tracks ?? []).map((t) => t.id === trackId ? { ...t, lyrics: lyrics.trim() || undefined } : t) }
-                  setItems((prev) => prev.map((i) => i.id === item.id ? updated : i))
-                  setViewing(updated)
-                  setToast(t('Lyrics saved'))
-                }}
-              />
-            </SpoilerContext.Provider>
-            </HiddenFieldsContext.Provider>
+          {viewing && !splitOn ? (
+            detailView
           ) : viewingArtist ? (
             <ArtistDetailView
               artist={viewingArtist}
@@ -2479,7 +2486,20 @@ function App() {
             </>
           )}
 
-          {specialView === 'none' && !activePluginSlug && <LibraryView activeCategory={activeCategory} current={current} settings={settings} setItems={setItems} itemsInCategory={itemsInCategory} visibleItems={visibleItems} musicArtists={musicArtists} musicList={musicList} categoryCollections={categoryCollections} activeCollection={activeCollection} setActiveCollectionId={setActiveCollectionId} showFolderListing={showFolderListing} subView={subView} layout={layout} classicLayout={classicLayout} groupBy={groupBy} sortBy={sortBy} setSortBy={setSortBy} folderSort={folderSort} search={search} deleteMode={deleteMode} selectedIds={selectedIds} progressiveList={progressiveList} openAddPanel={openAddPanel} openTool={openTool} openEditPanel={openEditPanel} resetListControls={resetListControls} handleDelete={handleDelete} toggleItemFavorite={toggleItemFavorite} toggleSelect={toggleSelect} setDraggedId={setDraggedId} handleReorder={handleReorder} handleReorderCategory={handleReorderCategory} setCtxMenu={setCtxMenu} handleDeleteCollection={handleDeleteCollection} openCollectionEditModal={openCollectionEditModal} setViewingArtist={setViewingArtist} handleDeleteArtist={handleDeleteArtist} />}
+          {specialView === 'none' && !activePluginSlug && (splitOn ? (
+            <div className="split-view">
+              <div className="split-list">{libraryView}</div>
+              {viewing && (
+                <aside className="split-detail" aria-label={viewing.title}>
+                  <div className="split-detail-bar">
+                    <button type="button" className="ghost-btn" onClick={() => setSettings((s) => ({ ...s, splitView: false }))}>{t('Full page')}</button>
+                    <button type="button" className="icon-btn" aria-label={t('Close')} title={t('Close')} onClick={() => setViewing(null)}><XIcon size={14} /></button>
+                  </div>
+                  <div className="split-detail-body">{detailView}</div>
+                </aside>
+              )}
+            </div>
+          ) : libraryView)}
             </>
           )}
         </main>
