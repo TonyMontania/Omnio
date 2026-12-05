@@ -11,6 +11,8 @@
 // stale values on items untouched too; if the field is re-added
 // later, the old values quietly reappear.
 
+import { useSortable, arrayMove } from '../hooks/useSortable'
+import { GripIcon } from '../icons'
 import { useState } from 'react'
 import type { LibraryCustomFieldDef, LibraryCustomFieldKind } from '../types/customFields'
 import { CATEGORIES } from '../categories'
@@ -62,6 +64,7 @@ export default function LibraryCustomFieldsEditor({ fields, onChange }: Props) {
     setList(list.map((d) => (d.id === id ? fn(d) : d)))
   }
   const remove = (id: string) => setList(list.filter((d) => d.id !== id))
+  const sort = useSortable(list.length, (from, to) => setList(arrayMove(list, from, to)))
 
   return (
     <div className="library-custom-fields">
@@ -92,10 +95,11 @@ export default function LibraryCustomFieldsEditor({ fields, onChange }: Props) {
       {list.length === 0 ? (
         <p className="hint">{t('No custom fields for this library yet. Add one above — it\'ll appear in every item editor for this library.')}</p>
       ) : (
-        <ul className="library-custom-fields-list">
-          {list.map((def) => (
-            <li key={def.id} className="library-custom-field">
+        <ul className="library-custom-fields-list" ref={(el) => { sort.listRef.current = el }}>
+          {list.map((def, i) => (
+            <li key={def.id} className="library-custom-field" {...sort.rowProps(i)}>
               <div className="library-custom-field-row">
+                <button {...sort.handleProps(i)}><GripIcon size={14} /></button>
                 <input
                   className="library-custom-field-name"
                   value={def.name}

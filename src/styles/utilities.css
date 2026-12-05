@@ -2526,3 +2526,11 @@ img.zoomable:hover { filter: brightness(1.05); }
 .lock-status { min-height: 18px; margin: 0; font-size: 12px; color: var(--danger); }
 .lock-card .primary-btn { width: 100%; justify-content: center; }
 .lock-help-btn { font-size: 12px; }
+
+/* Drag-to-reorder lists (hooks/useSortable). */
+.sort-handle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 22px; height: 26px; padding: 0; border: none; border-radius: var(--radius-sm); background: none; color: var(--text-faint); cursor: grab; touch-action: none; }
+.sort-handle:hover, .sort-handle:focus-visible { color: var(--text); background: var(--surface-2); }
+.sort-handle:active { cursor: grabbing; }
+[data-sorting="source"] { position: relative; z-index: 2; opacity: .9; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); transition: none !important; }
+[data-sorting="before"] { box-shadow: inset 0 2px 0 var(--accent); }
+[data-sorting="after"] { box-shadow: inset 0 -2px 0 var(--accent); }

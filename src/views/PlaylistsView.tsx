@@ -8,7 +8,8 @@
 //     more items come from a modal picker.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MusicNoteIcon } from '../icons'
+import { GripIcon, MusicNoteIcon } from '../icons'
+import { useSortable } from '../hooks/useSortable'
 import type { AnyItem } from '../types/entities'
 import type { Playlist } from '../types/playlists'
 import { playlistAdd, playlistRemove, playlistReorder } from '../types/playlists'
@@ -77,6 +78,8 @@ export default function PlaylistsView({ playlists, items, onChange, onOpenItem, 
     if (!active) return
     onChange(playlists.map((p) => (p.id === active.id ? fn(p) : p)))
   }
+
+  const sortable = useSortable(active?.entries.length ?? 0, (from, to) => updateActive((p) => playlistReorder(p, from, to)))
 
   const deleteActive = () => {
     if (!active) return
@@ -166,12 +169,13 @@ export default function PlaylistsView({ playlists, items, onChange, onOpenItem, 
         {entries.length === 0 ? (
           <p className="empty">{t('This playlist is empty. Add items with')}{' '}<b>{t('+ Add items')}</b>.</p>
         ) : (
-          <ol className="playlists-entries">
+          <ol className="playlists-entries" ref={(el) => { sortable.listRef.current = el }}>
             {entries.map((entry, i) => {
               const it = itemById.get(entry.itemId)
               const cat = CATEGORIES.find((c) => c.id === entry.categoryId)?.label ?? entry.categoryId
               return (
-                <li key={`${entry.categoryId}:${entry.itemId}`} className="playlists-entry">
+                <li key={`${entry.categoryId}:${entry.itemId}`} className="playlists-entry" {...sortable.rowProps(i)}>
+                  <button {...sortable.handleProps(i)}><GripIcon size={14} /></button>
                   <span className="playlists-entry-pos">{i + 1}</span>
                   <button className="playlists-entry-cover" onClick={() => it && onOpenItem(it)}>
                     {it?.cover

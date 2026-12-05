@@ -376,6 +376,7 @@ const es: Record<string, string> = {
   'Open release page': 'Abrir página del lanzamiento',
   'Ready': 'Lista',
   'Needs a key': 'Falta la clave',
+  'Drag to reorder, or use the arrow keys': 'Arrastra para reordenar, o usa las flechas',
   'By': 'De',
   'Compare': 'Comparar',
   'Highlighted genres and tags are the ones both have.': 'Los géneros y etiquetas resaltados son los que tienen ambos.',

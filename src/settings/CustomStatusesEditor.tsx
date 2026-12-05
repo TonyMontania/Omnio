@@ -2,6 +2,8 @@
 // has a name and the built-in status it counts as. Names save when you
 // leave the box, so typing doesn't rewrite the library on every key.
 
+import { useSortable, arrayMove } from '../hooks/useSortable'
+import { GripIcon } from '../icons'
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { supportsCustomStatuses, tidyCustomStatuses, type CustomStatus } from '../app/customStatuses'
 import type { Settings } from '../app/settings'
@@ -28,6 +30,7 @@ export default function CustomStatusesEditor({ settings, setSettings }: Props) {
     else delete all[library]
     return { ...s, customStatuses: all }
   })
+  const sort = useSortable(list.length, (from, to) => save(arrayMove(list, from, to)))
   const commitName = (id: string) => {
     const name = drafts[id]
     if (name === undefined) return
@@ -53,9 +56,10 @@ export default function CustomStatusesEditor({ settings, setSettings }: Props) {
       {list.length === 0
         ? <p className="hint">{t('No statuses of your own in this library yet.')}</p>
         : (
-          <div className="custom-statuses-list">
-            {list.map((c) => (
-              <div key={c.id} className="custom-statuses-row">
+          <div className="custom-statuses-list" ref={(el) => { sort.listRef.current = el }}>
+            {list.map((c, i) => (
+              <div key={c.id} className="custom-statuses-row" {...sort.rowProps(i)}>
+                <button {...sort.handleProps(i)}><GripIcon size={14} /></button>
                 <input
                   type="text"
                   value={drafts[c.id] ?? c.name}
