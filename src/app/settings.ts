@@ -147,6 +147,9 @@ export interface Settings {
   // Empty target disables auto-backup even when interval is set.
   // `lastAt` is unix ms of the most recent successful snapshot.
   autoBackupInterval?: 'off' | 'daily' | 'weekly'
+  // The getting started card on Home: on its own (until the first steps
+  // are done), always, or never.
+  gettingStarted?: 'auto' | 'shown' | 'hidden'
   autoBackupTarget?: string
   autoBackupLastAt?: number
   // Child tag → parent tag. Missing keys are top-level; cycles are

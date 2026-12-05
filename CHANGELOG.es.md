@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Guía de primeros pasos.** Las bibliotecas nuevas tienen arriba del inicio una lista corta de primeros pasos: agregar un título, completarlo desde la web, puntuar algo, personalizar el inicio y activar las copias automáticas (o la sincronización, en el teléfono). Cada paso se marca solo cuando lo haces, tiene un botón que te lleva a hacerlo, y la tarjeta se puede ocultar y volver a mostrar desde Ajustes → Mantenimiento e información.
 - **Widgets nuevos en el inicio.** "Esperando su estreno" muestra los títulos pendientes que todavía no salieron, primero los más cercanos. "Ofertas de juegos" consulta, solo cuando lo pides, el mejor precio actual de los juegos pendientes que todavía no tienes (precios de CheapShark; solo se envían los títulos). El widget de cumpleaños ahora es "Cumpleaños de personajes" e incluye a los personajes de novelas visuales traídas desde VNDB (vuelve a traer la novela visual para obtenerlos).
 - **Arrastrar para reordenar.** Las playlists, tus propios estados y los campos personalizados se reordenan arrastrando el asa junto a cada entrada, o con las flechas arriba y abajo sobre ella.
 - **Portadas desde una página web.** Copia una imagen (o su dirección) en el navegador y pégala con Ctrl+V en el espacio de la portada o el banner del editor; Omnio la descarga por ti. Donde la ventana acepta un enlace arrastrado, soltar una imagen desde una página también funciona.

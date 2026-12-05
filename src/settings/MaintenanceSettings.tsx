@@ -112,6 +112,10 @@ export default function MaintenanceSettings({ setSettings, setItems, setCollecti
         <Task label={t('Image upload guide')} hint={t('Recommended aspect + dimensions for every image slot in the app. Every slot accepts PNG · JPG · WebP · GIF · AVIF · BMP · SVG.')} action={t('Show guide')} onClick={() => openTool('imageGuide')} />
       </SettingsGroup>
 
+      <SettingsGroup title={t('Help')}>
+        <Task label={t('Getting started guide')} hint={t('The first steps card at the top of Home. It ticks steps off as you do them.')} action={t('Show on Home')} onClick={() => { setSettings((s) => ({ ...s, gettingStarted: 'shown' })); setToast(t('The guide is back on Home')) }} />
+      </SettingsGroup>
+
       <SettingsGroup title={t('Danger zone')}>
         <Task
           label={t('Reset settings')}

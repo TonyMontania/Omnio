@@ -1166,3 +1166,39 @@
 .home-deal-off { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); }
 .home-deals-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .home-deals-foot .hint { margin: 0; font-size: 11px; }
+
+/* Getting started card (home/GettingStarted.tsx) */
+.getting-started {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+}
+.getting-started header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.getting-started h2 { margin: 0; font-size: 15px; }
+.getting-started ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.getting-started li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.getting-started li + li { border-top: 1px solid var(--border-soft); }
+.getting-started-mark {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--text-faint);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.getting-started li.done .getting-started-mark { background: var(--accent); border-color: var(--accent); color: #1a1408; }
+.getting-started-text { display: flex; flex-direction: column; min-width: 0; }
+.getting-started-text b { font-size: 13px; font-weight: 600; }
+.getting-started-text span { font-size: 12px; color: var(--text-dim); }
+.getting-started li.done .getting-started-text b { color: var(--text-dim); font-weight: 500; }
+.getting-started-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .getting-started li { grid-template-columns: 20px minmax(0, 1fr); }
+  .getting-started-actions { grid-column: 2; justify-content: flex-start; }
+}

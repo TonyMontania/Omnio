@@ -22,6 +22,8 @@ import { HomeIcon, PencilIcon } from '../icons'
 import { greeting, welcomeLine } from './welcome'
 import { locale, t } from '../i18n'
 import { startPointerDrag } from '../utils/pointerDrag'
+import GettingStarted, { type GuideActions } from './GettingStarted'
+import type { GuideStep } from './guideSteps'
 
 interface Props {
   items: Item[]
@@ -41,6 +43,8 @@ interface Props {
   onOpenRandomizer?: () => void
   onQuickAdd?: (categoryId: CategoryId, title: string) => void
   setPageMeta: (meta: PluginPageMeta | null) => void
+  /** The getting started card; null when it's hidden. */
+  guide?: { steps: GuideStep[]; actions: Omit<GuideActions, 'editHome'>; onHide: () => void } | null
 }
 
 const SIZE_LABELS: Record<WidgetSize, string> = {
@@ -53,7 +57,7 @@ export default function HomeBoard(props: Props) {
   const {
     items, arcadeGames, gachaGames, enabledCategories, layout, onSaveLayout,
     onOpenCategory, onOpenItem, onOpenCalendar, onOpenStats, onOpenArcade, onOpenGacha,
-    onQuickAdd, setPageMeta,
+    onQuickAdd, setPageMeta, guide,
   } = props
 
   const [editing, setEditing] = useState(false)
@@ -175,6 +179,7 @@ export default function HomeBoard(props: Props) {
           <h1>{hello}</h1>
           <p>{line}</p>
         </header>
+        {guide && !editing && <GettingStarted steps={guide.steps} actions={{ ...guide.actions, editHome: () => setEditing(true) }} onHide={guide.onHide} />}
         <div className="home-board">
           {effectiveLayout.map((slot, idx) => {
             const w = getHomeWidget(slot.id)

@@ -53,6 +53,7 @@ import LibraryPickerModal from './components/LibraryPickerModal'
 import PlaylistPickerModal from './components/PlaylistPickerModal'
 import ImageLightbox from './components/ImageLightbox'
 import FirstRunWizard from './FirstRunWizard'
+import { guideSteps as getGuideSteps, showGuide } from './home/guideSteps'
 import SyncSettings from './settings/SyncSettings'
 import { useSyncServer } from './hooks/useSyncServer'
 import { canSyncAchievements, useAchievementSync } from './hooks/useAchievementSync'
@@ -2086,6 +2087,26 @@ function App() {
   setDatePrefs(settings.weekStart, settings.dateFormat)
   const ratingScales = useMemo(() => Object.fromEntries(Object.entries(settings.libraryDefaults ?? {}).filter(([, d]) => d?.rating).map(([id, d]) => [id, d!.rating!])), [settings.libraryDefaults])
 
+  const openSettingsTab = (tab: SettingsTab) => { setSettingsTab(tab); setSettingsSectionOpen(true); setSpecialView('settings'); closePanel(); closeAllDetailViews() }
+  const guideSteps = getGuideSteps({
+    items,
+    homeCustomized: settings.homeWidgets !== undefined,
+    autoBackup: !!settings.autoBackupTarget && (settings.autoBackupInterval ?? 'off') !== 'off',
+    synced: !!settings.syncRemote?.lastSyncAt,
+    mobile: isMobile,
+  })
+  const guideTitle = items.find((i) => !i.cover) ?? items[0]
+  const homeGuide = showGuide(settings.gettingStarted, guideSteps, items.length) ? {
+    steps: guideSteps,
+    actions: {
+      quickAdd: () => setQuickAddOpen(true),
+      importList: () => openSettingsTab('data'),
+      openTitle: guideTitle ? () => navigateToItem(guideTitle) : undefined,
+      openBackups: () => openSettingsTab('data'),
+      openSync: () => openSettingsTab('sync'),
+    },
+    onHide: () => setSettings((s) => ({ ...s, gettingStarted: 'hidden' })),
+  } : null
   const libraryView = <LibraryView activeCategory={activeCategory} current={current} settings={settings} setItems={setItems} itemsInCategory={itemsInCategory} visibleItems={visibleItems} musicArtists={musicArtists} musicList={musicList} categoryCollections={categoryCollections} activeCollection={activeCollection} setActiveCollectionId={setActiveCollectionId} showFolderListing={showFolderListing} subView={subView} layout={layout} classicLayout={classicLayout} groupBy={groupBy} sortBy={sortBy} setSortBy={setSortBy} folderSort={folderSort} search={search} deleteMode={deleteMode} selectedIds={selectedIds} progressiveList={progressiveList} openAddPanel={openAddPanel} openTool={openTool} openEditPanel={openEditPanel} resetListControls={resetListControls} handleDelete={handleDelete} toggleItemFavorite={toggleItemFavorite} toggleSelect={toggleSelect} handleReorder={handleReorder} handleReorderCategory={handleReorderCategory} setCtxMenu={setCtxMenu} handleDeleteCollection={handleDeleteCollection} openCollectionEditModal={openCollectionEditModal} setViewingArtist={setViewingArtist} handleDeleteArtist={handleDeleteArtist} />
   const detailView = viewing ? (
     <HiddenFieldsContext.Provider value={hiddenLabels(settings.hiddenFields?.[viewing.categoryId])}>
@@ -2375,6 +2396,7 @@ function App() {
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenRandomizer={() => setRandomizerOpen(true)}
                 onQuickAdd={(categoryId, title) => addStub(categoryId as CategoryId, title)}
+                guide={homeGuide}
               />
             </Suspense>
           )}
