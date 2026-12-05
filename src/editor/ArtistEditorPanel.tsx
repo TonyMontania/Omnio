@@ -87,7 +87,7 @@ export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, se
         ) : (
           <div className="modal-header">
             <h2>{t('Edit Artist')}</h2>
-            <button type="button" className="panel-close" onClick={closeArtistPanel}>✕</button>
+            <button type="button" className="panel-close" onClick={closeArtistPanel} aria-label={t('Close')}>✕</button>
           </div>
         )}
         <div className="editor-tabs-bar" role="tablist">

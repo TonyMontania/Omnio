@@ -139,7 +139,7 @@ export default function RoleNormalizerModal({ artists, onClose, onApply }: Props
       <div className="modal-panel genre-normalizer-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, width: '92vw', maxHeight: '85vh' }}>
         <div className="modal-header">
           <h2>{t('Role normalizer')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           {remainingGroups.length === 0 ? (

@@ -405,9 +405,9 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <h2 className="page-section-title">{fmtMonthYear(monthCursor)}</h2>
               <div style={{ display: 'flex', gap: 6 }}>
-                <button type="button" className="secondary-btn" onClick={prevMonth}>←</button>
+                <button type="button" className="secondary-btn" onClick={prevMonth} aria-label={t('Previous month')}>←</button>
                 <button type="button" className="secondary-btn" onClick={jumpToday}>{t('Today')}</button>
-                <button type="button" className="secondary-btn" onClick={nextMonth}>→</button>
+                <button type="button" className="secondary-btn" onClick={nextMonth} aria-label={t('Next month')}>→</button>
               </div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>

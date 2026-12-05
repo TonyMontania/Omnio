@@ -126,7 +126,7 @@ export default function LocalInstallScanner({ existingItems, onImport, onClose }
       <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 860, width: '96vw', maxHeight: '90vh' }}>
         <div className="modal-header">
           <h2>{t('Detect installed games')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>

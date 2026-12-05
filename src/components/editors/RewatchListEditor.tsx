@@ -90,7 +90,7 @@ export default function RewatchListEditor({
   return (
     <div className="track-editor">
       <div className="track-editor-row">
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={t('Date')} />
         <select className="rewatch-kind" value={kind} onChange={(e) => setKind(e.target.value as RewatchKind)} title={t('What kind of entry')}>
           {KIND_ORDER.map((k) => <option key={k} value={k}>{verbFor(k)}</option>)}
         </select>

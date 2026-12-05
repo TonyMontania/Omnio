@@ -79,7 +79,7 @@ export default function ImageUploadGuide({ onClose }: Props) {
       <div className="modal-panel image-guide-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 820, width: '94vw', maxHeight: '88vh' }}>
         <div className="modal-header">
           <h2>{t('Image upload guide')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>

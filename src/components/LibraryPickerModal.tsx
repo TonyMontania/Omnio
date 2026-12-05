@@ -26,7 +26,7 @@ export default function LibraryPickerModal({ currentCategoryId, enabledCategorie
       <div className="modal library-picker" onClick={(e) => e.stopPropagation()}>
         <header className="modal-header">
           <h2>{t('Move to library')}</h2>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <button className="modal-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </header>
         <div className="library-picker-hint">
           {t('Pick a destination. The item\'s fields specific to its old library stay on the record — nothing is dropped.')}

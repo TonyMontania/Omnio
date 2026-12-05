@@ -201,7 +201,7 @@ export default function StoryGraphImporter({ existingItems, onImport, onClose }:
       <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 780, width: '94vw', maxHeight: '85vh' }}>
         <div className="modal-header">
           <h2>{source === 'goodreads' ? t('Import from Goodreads') : source === 'storygraph' ? t('Import from StoryGraph') : t('Import from Goodreads or StoryGraph')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>

@@ -237,3 +237,17 @@
 .app[data-accent="purple"] { --accent: #a284d9; --accent-hover: #b59fe2; --accent-soft: rgba(162, 132, 217, 0.14); }
 .app[data-accent="teal"] { --accent: #4fb4a5; --accent-hover: #6dc7ba; --accent-soft: rgba(79, 180, 165, 0.14); }
 .app[data-accent="pink"] { --accent: #d97ea0; --accent-hover: #e397b3; --accent-soft: rgba(217, 126, 160, 0.14); }
+
+/* More contrast (Appearance → Contrast, or the system's "more contrast"):
+   faint text gets the dim colour, soft borders the regular one. The
+   doubled class outranks the theme blocks above. */
+.app.app[data-contrast="more"] {
+  --text-faint: var(--text-dim);
+  --border-soft: var(--border);
+}
+@media (prefers-contrast: more) {
+  .app.app[data-contrast="auto"] {
+    --text-faint: var(--text-dim);
+    --border-soft: var(--border);
+  }
+}

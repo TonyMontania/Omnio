@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Accessibility.** A "More" contrast option in Appearance makes faint text and borders easier to see, and turns on by itself when the system asks for more contrast. Pop-up windows are announced as dialogs, take the keyboard focus when they open, keep Tab inside and give the focus back when they close. Form fields are read with their labels, icon-only close and delete buttons have names, messages at the bottom of the screen are read out, and a "Skip to content" link is the first stop for Tab.
 - **Getting started guide.** New libraries get a short list of first steps at the top of Home: add a title, fill one in from the web, rate something, make Home yours and turn on automatic backups (or sync, on the phone). Steps tick themselves off as you do them, each has a button that takes you there, and the card can be hidden and brought back from Settings → Maintenance & about.
 - **New Home widgets.** "Waiting for release" lists the titles you plan to get to that aren't out yet, soonest first. "Game deals" checks, only when you ask, the best current price of backlog games you don't own yet (prices from CheapShark; only the titles are sent). The birthdays widget is now "Character birthdays" and also covers characters from visual novels fetched from VNDB (fetch a visual novel again to get them).
 - **Drag to reorder.** Playlists, your own statuses and custom fields can be reordered by dragging the grip beside each entry, or with the up and down arrow keys on it.

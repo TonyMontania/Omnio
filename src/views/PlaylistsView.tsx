@@ -282,7 +282,7 @@ function PlaylistItemPicker({ items, existing, onClose, onPick }: PickerProps) {
       <div className="modal playlists-picker" onClick={(e) => e.stopPropagation()}>
         <header className="modal-header">
           <h2>{t('Add items to playlist')}</h2>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <button className="modal-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </header>
         <div className="playlists-picker-tools">
           <input

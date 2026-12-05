@@ -109,7 +109,7 @@ export default function CrossLibraryFranchiseModal({ franchise, allItems, sectio
               {plural(items.length, '{n} item across {map}', '{n} items across {map}', { map: Array.from(byCategory.entries()).map(([id, n]) => `${catLabel(id)} (${n})`).join(' · ') })}
             </p>
           </div>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           {items.length === 0 ? (
@@ -335,7 +335,7 @@ function OrganizeSectionsModal({ franchise, items, sections, onSave, onClose }: 
               {t('Arrange {franchise} as sections (Timeline A, Liberl Arc, Prime series…). Each item belongs to at most one section; unassigned items keep showing at the bottom of the by-sections view.', { franchise: franchise })}
             </p>
           </div>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body organize-sections-body">
           {/* Left column — the section list. */}

@@ -27,7 +27,7 @@ export default function PlaylistPickerModal({ playlists, itemCategoryId, itemId,
       <div className="modal playlist-picker" onClick={(e) => e.stopPropagation()}>
         <header className="modal-header">
           <h2>{t('Add to playlist')}</h2>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <button className="modal-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </header>
         <ul className="playlist-picker-list">
           {playlists.length === 0 && <li className="empty">{t('You don\'t have any playlists yet — create one below.')}</li>}

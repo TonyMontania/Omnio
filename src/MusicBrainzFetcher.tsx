@@ -303,7 +303,7 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
           <div className="modal-panel fetch-modal mb-editions-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{t('Choose an edition — {title}', { title: pendingRg.title })}</h2>
-              <button type="button" className="panel-close" onClick={closeEditionPicker}>✕</button>
+              <button type="button" className="panel-close" onClick={closeEditionPicker} aria-label={t('Close')}>✕</button>
             </div>
             <div className="modal-body">
               <p className="hint" style={{ marginTop: 0 }}>

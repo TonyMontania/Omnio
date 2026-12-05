@@ -247,7 +247,7 @@ export default function DiscogsImporter({ existingItems, onImport, onClose }: Pr
       <div className="modal-panel discogs-importer" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 860, width: '95vw', maxHeight: '85vh' }}>
         <div className="modal-header">
           <h2>{t('Import from Discogs')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>

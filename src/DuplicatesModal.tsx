@@ -89,7 +89,7 @@ export default function DuplicatesModal({ items, onOpenItem, onClose }: Props) {
       <div className="modal-panel duplicates-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{t('Similar titles')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint">

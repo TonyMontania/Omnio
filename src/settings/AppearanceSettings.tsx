@@ -161,6 +161,11 @@ export default function AppearanceSettings({ settings, setSettings, setLayout, s
           hint={t('Reduced turns off transitions and moving effects. If your system is set to reduce motion, Omnio already does.')}
           control={<Choice value={settings.motion} options={[{ value: 'auto', label: t('Normal') }, { value: 'reduced', label: t('Reduced') }]} onChange={(v) => setSettings((s) => ({ ...s, motion: v }))} />}
         />
+        <SettingsRow
+          label={t('Contrast')}
+          hint={t('More makes faint text, like hints and dates, and borders easier to see. If your system asks for more contrast, Omnio already does.')}
+          control={<Choice value={settings.contrast ?? 'auto'} options={[{ value: 'auto', label: t('Normal') }, { value: 'more', label: t('More') }]} onChange={(v) => setSettings((s) => ({ ...s, contrast: v }))} />}
+        />
       </SettingsGroup>
 
       <CustomCssSettings settings={settings} setSettings={setSettings} />

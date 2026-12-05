@@ -72,7 +72,7 @@ export default function SeasonBrowser({ categoryId, items, onAdd, onClose }: Pro
       <div className="modal-panel fetch-modal season-browser" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{t('{SEASON_LABEL} {year} on AniList', { SEASON_LABEL: SEASON_LABEL[period.season], year: period.year })}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <div className="season-browser-nav">

@@ -325,7 +325,7 @@ export default function AniDBFetcher({ initialUrl, categoryId, onApply, onClose,
       <div className="modal-panel anidb-fetcher" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, width: '92vw', maxHeight: '85vh' }}>
         <div className="modal-header">
           <h2>{t('AniDB deep fetch')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <div className="anidb-mode-toggle">

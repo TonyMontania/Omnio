@@ -189,6 +189,7 @@ import MaintenanceSettings from './settings/MaintenanceSettings'
 import { orderWeek, setDatePrefs } from './utils/datePrefs'
 import { customAccentVars } from './app/accent'
 import { useCustomCss } from './hooks/useCustomCss'
+import { useA11y } from './hooks/useA11y'
 
 
 // Views that publish their own top-bar meta (like plugins do).
@@ -2083,6 +2084,7 @@ function App() {
   }
 
   useCustomCss(settings.customCssEnabled === false ? '' : settings.customCss ?? '')
+  useA11y()
   // Read while rendering by calendars and short dates everywhere below.
   setDatePrefs(settings.weekStart, settings.dateFormat)
   const ratingScales = useMemo(() => Object.fromEntries(Object.entries(settings.libraryDefaults ?? {}).filter(([, d]) => d?.rating).map(([id, d]) => [id, d!.rating!])), [settings.libraryDefaults])
@@ -2166,6 +2168,7 @@ function App() {
       data-accent={settings.accent === 'default' ? undefined : settings.accent}
       data-density={settings.density}
       data-motion={settings.motion}
+      data-contrast={settings.contrast ?? 'auto'}
       data-blur-adult={settings.blurAdultCovers ? '' : undefined}
       data-layout={isMobile ? 'mobile' : 'sidebar'}
       data-sidebar={settings.sidebarCollapsed ? 'collapsed' : 'expanded'}
@@ -2173,6 +2176,7 @@ function App() {
       style={{ ...cardSizeStyle(cardSizeControl.value), ...(settings.accent === 'custom' ? customAccentVars(settings.accentColor) : {}) }}
       data-titlebar={customTitleBar ? 'custom' : undefined}
     >
+      <a className="skip-link" href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus() }}>{t('Skip to content')}</a>
       {updateInfo && !updateBannerDismissed && (
         <div className="update-banner">
           <span className="update-banner-icon">↗</span>
@@ -2283,7 +2287,7 @@ function App() {
           <WindowControls />
         </nav>
       )}
-        <main className="content">
+        <main className="content" id="main-content" tabIndex={-1}>
           {viewing && !splitOn ? (
             detailView
           ) : viewingArtist ? (

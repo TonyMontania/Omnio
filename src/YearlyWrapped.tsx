@@ -393,7 +393,7 @@ export default function YearlyWrapped({ items, onClose }: Props) {
             disabled={exporting || finishedInYear.length === 0}
             style={{ marginRight: 8 }}
           >{exporting ? t('Rendering…') : t('⬇ Export as image')}</button>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           {finishedInYear.length === 0 ? (

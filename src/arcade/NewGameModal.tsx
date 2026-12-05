@@ -70,7 +70,7 @@ export default function NewGameModal({ onCreate, onClose, existing }: Props) {
       <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560, width: '92vw' }}>
         <div className="modal-header">
           <h2>{t('New arcade game')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body arcade-new-form">
           <div className="seg arcade-new-mode" role="tablist">

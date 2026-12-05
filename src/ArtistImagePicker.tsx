@@ -54,7 +54,7 @@ export default function ArtistImagePicker({ artistName, target, onPick, onClose 
       <div className="modal-panel fetch-modal artist-img-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{target === 'photo' ? t('Find a photo') : t('Find a banner')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <form className="artist-img-search" onSubmit={(e) => { e.preventDefault(); void search(query) }}>

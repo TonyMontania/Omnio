@@ -89,7 +89,7 @@ export default function SteamImporter({ onImport, onClose }: Props) {
       <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 780, width: '95vw', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
         <div className="modal-header">
           <h2>{t('Import from Steam')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body" style={{ overflowY: 'auto' }}>
           <p className="hint">{t('Paste your Steam profile URL (e.g.')}{' '}<code>https://steamcommunity.com/id/gabelogannewell</code>{t(') or just your vanity name (')}<code>gabelogannewell</code>{t('). Your')}{' '}<strong>{t('Game details')}</strong>{' '}{t('privacy must be public — check under Steam > Edit Profile > Privacy Settings. No API key needed.')}</p>

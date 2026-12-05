@@ -194,7 +194,7 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
       <div className="modal-panel fetch-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{t('Import from MyAnimeList / AniList')}</h2>
-          <button type="button" className="panel-close" onClick={onClose}>✕</button>
+          <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>{t('From a public list: the username is enough.')}</p>
