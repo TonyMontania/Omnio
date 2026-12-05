@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Custom CSS.** Settings → Appearance has a box for your own style rules, applied on top of the theme when you press Apply. If a rule hides something you need, Ctrl+Shift+U turns your CSS off or on from anywhere.
 - **Any accent color.** Next to the preset accents in Settings → Appearance, Your own opens a color picker; buttons, links and highlights follow it, and Omnio warns you if it's too dark to read button text on.
 - **Text and interface size.** Settings → Appearance → Layout scales text, icons and spacing together from 90% to 140% in the desktop app. The Animations option now says what it does, and Omnio already reduces motion when your system asks for it.
 - **Choose the first day of the week and the date format.** Settings → Appearance → Dates sets whether weeks start on Monday, Sunday or Saturday (the release calendar and the weekly airing grids follow it) and whether short dates read 31/01/2026, 01/31/2026 or 2026-01-31. Both follow your language until you change them.

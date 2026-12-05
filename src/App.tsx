@@ -186,6 +186,7 @@ import DataSettings from './settings/DataSettings'
 import MaintenanceSettings from './settings/MaintenanceSettings'
 import { orderWeek, setDatePrefs } from './utils/datePrefs'
 import { customAccentVars } from './app/accent'
+import { useCustomCss } from './hooks/useCustomCss'
 
 
 // Views that publish their own top-bar meta (like plugins do).
@@ -646,6 +647,12 @@ function App() {
     shortcuts: () => setShortcutsOpen(true),
     home: () => { setSpecialView('home'); closePanel(); closeAllDetailViews() },
     lock: () => { if (!settings.pinLock) return false; pinLock.lock() },
+    'custom-css': () => {
+      if (!settings.customCss?.trim()) return false
+      const on = settings.customCssEnabled === false
+      setSettings((s) => ({ ...s, customCssEnabled: on }))
+      setToast(on ? t('Custom CSS on') : t('Custom CSS off'))
+    },
   })
 
 
@@ -2073,6 +2080,7 @@ function App() {
     window.setTimeout(() => window.location.reload(), 600)
   }
 
+  useCustomCss(settings.customCssEnabled === false ? '' : settings.customCss ?? '')
   // Read while rendering by calendars and short dates everywhere below.
   setDatePrefs(settings.weekStart, settings.dateFormat)
   const ratingScales = useMemo(() => Object.fromEntries(Object.entries(settings.libraryDefaults ?? {}).filter(([, d]) => d?.rating).map(([id, d]) => [id, d!.rating!])), [settings.libraryDefaults])

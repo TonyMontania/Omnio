@@ -567,3 +567,4 @@
 .accent-custom input[type="color"] { width: 18px; height: 18px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: none; cursor: pointer; overflow: hidden; }
 .accent-custom input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .accent-custom input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+.custom-css-input { width: 100%; max-width: none !important; min-height: 180px; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; tab-size: 2; resize: vertical; }

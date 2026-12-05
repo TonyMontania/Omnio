@@ -6,6 +6,7 @@ import { LANGUAGES, type Language, locale, t } from '../i18n'
 import type { DateOrder, WeekStart } from '../utils/datePrefs'
 import { hasDesktopShell } from '../app/desktop'
 import { accentTooDark, DEFAULT_CUSTOM_ACCENT } from '../app/accent'
+import CustomCssSettings from './CustomCssSettings'
 import { SettingsGroup, SettingsRow } from './SettingsLayout'
 
 interface Props {
@@ -156,6 +157,8 @@ export default function AppearanceSettings({ settings, setSettings, setLayout, s
           control={<Choice value={settings.motion} options={[{ value: 'auto', label: t('Normal') }, { value: 'reduced', label: t('Reduced') }]} onChange={(v) => setSettings((s) => ({ ...s, motion: v }))} />}
         />
       </SettingsGroup>
+
+      <CustomCssSettings settings={settings} setSettings={setSettings} />
     </>
   )
 }

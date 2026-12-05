@@ -121,6 +121,10 @@ export interface Settings {
   pinLockAfter?: number
   /** First day of calendars and weekly grids; auto follows the language. */
   weekStart?: WeekStart
+  /** Style rules of the user's own, added after the theme. */
+  customCss?: string
+  /** False = keep the custom CSS saved but don't apply it. */
+  customCssEnabled?: boolean
   /** The colour picked when accent is "custom" (#rrggbb). */
   accentColor?: string
   /** Desktop: scales text, icons and spacing together (1 = 100%). */
