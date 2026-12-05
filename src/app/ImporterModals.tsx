@@ -1,0 +1,320 @@
+// The import and sync tools, one at a time. App keeps which one is open
+// (Settings → Backup, import & export and the tool tiles open them).
+
+import { lazy, Suspense, type Dispatch, type SetStateAction } from 'react'
+import type { Settings } from './settings'
+import { plural, t } from '../i18n'
+import type { AnyItem, Item } from '../types'
+import { assetBasename, downloadImageAsset } from '../utils/files'
+
+const MalImporter       = lazy(() => import('../MalImporter'))
+const AppsImporter      = lazy(() => import('../AppsImporter'))
+const GenericImporter   = lazy(() => import('../GenericImporter'))
+const SteamImporter     = lazy(() => import('../SteamImporter'))
+const LetterboxdImporter = lazy(() => import('../LetterboxdImporter'))
+const BackloggdImporter  = lazy(() => import('../BackloggdImporter'))
+const StoryGraphImporter = lazy(() => import('../StoryGraphImporter'))
+const ImdbImporter       = lazy(() => import('../ImdbImporter'))
+const RymImporter        = lazy(() => import('../RymImporter'))
+const LastfmApiSync      = lazy(() => import('../LastfmApiSync'))
+const MusicFolderScanner = lazy(() => import('../MusicFolderScanner'))
+const SerializdImporter  = lazy(() => import('../SerializdImporter'))
+const SpotifyImporter    = lazy(() => import('../SpotifyImporter'))
+const HighlightsImporter = lazy(() => import('../HighlightsImporter'))
+const LastfmImporter    = lazy(() => import('../LastfmImporter'))
+const TraktImporter     = lazy(() => import('../TraktImporter'))
+const VndbListImporter = lazy(() => import('../VndbListImporter'))
+const DiscogsImporter   = lazy(() => import('../DiscogsImporter'))
+
+export type ImporterId =
+  | 'mal'
+  | 'appsImport'
+  | 'genericImport'
+  | 'steam'
+  | 'letterboxd'
+  | 'highlightsImport'
+  | 'lastfmImport'
+  | 'traktImport'
+  | 'vndbImport'
+  | 'discogsImport'
+  | 'backloggd'
+  | 'storyGraph'
+  | 'imdb'
+  | 'rym'
+  | 'lastFm'
+  | 'musicScan'
+  | 'serializd'
+  | 'spotify'
+
+type Props = {
+  open: ImporterId | null
+  onClose: () => void
+  items: AnyItem[]
+  setItems: Dispatch<SetStateAction<AnyItem[]>>
+  setToast: (message: string) => void
+  settings: Settings
+}
+
+export default function ImporterModals({ open, onClose, items, setItems, setToast, settings }: Props) {
+  if (!open) return null
+  return (
+    <Suspense fallback={null}>
+      {open === 'mal' && (
+        <MalImporter
+          existingItems={items}
+          onImport={(newItems) => {
+            setItems((all) => [...all, ...newItems])
+            setToast(t('Imported {newItems} items', { newItems: newItems.length }))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'appsImport' && (
+        <AppsImporter
+          existingItems={items}
+          onImport={(newItems) => {
+            setItems((all) => [...all, ...newItems])
+            setToast(t('Imported {newItems} items', { newItems: newItems.length }))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'genericImport' && (
+        <GenericImporter
+          existingItems={items}
+          onImport={(newItems) => {
+            setItems((all) => [...all, ...newItems])
+            setToast(t('Imported {newItems} items', { newItems: newItems.length }))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'steam' && (
+        <Suspense fallback={null}>
+          <SteamImporter
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(t('Imported {newItems} games from Steam', { newItems: newItems.length }))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'letterboxd' && (
+        <LetterboxdImporter
+          existingItems={items}
+          onImport={(newItems) => {
+            setItems((all) => [...all, ...newItems])
+            setToast(plural(newItems.length, 'Imported {n} movie from Letterboxd', 'Imported {n} movies from Letterboxd'))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'backloggd' && (
+        <Suspense fallback={null}>
+          <BackloggdImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} game from Backloggd', 'Imported {n} games from Backloggd'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'storyGraph' && (
+        <Suspense fallback={null}>
+          <StoryGraphImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} book from StoryGraph', 'Imported {n} books from StoryGraph'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'imdb' && (
+        <Suspense fallback={null}>
+          <ImdbImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} entry from IMDb', 'Imported {n} entries from IMDb'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'rym' && (
+        <Suspense fallback={null}>
+          <RymImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} album from RateYourMusic', 'Imported {n} albums from RateYourMusic'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+
+      {open === 'musicScan' && (
+        <Suspense fallback={null}>
+          <MusicFolderScanner
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} album from folder', 'Imported {n} albums from folder'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'lastFm' && (
+        <Suspense fallback={null}>
+          <LastfmApiSync
+            existingItems={items}
+            apiKey={settings.lastFmApiKey ?? ''}
+            username={settings.lastFmUsername ?? ''}
+            onPatch={(patches) => {
+              const byId = new Map(patches.map((p) => [p.id, p]))
+              setItems((all) => all.map((it) => {
+                const patch = byId.get(it.id)
+                if (!patch) return it
+                return { ...it, consumed: patch.consumed, rewatches: patch.rewatches } as Item
+              }))
+              setToast(plural(patches.length, 'Synced {n} album from Last.fm', 'Synced {n} albums from Last.fm'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'serializd' && (
+        <Suspense fallback={null}>
+          <SerializdImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} show from Serializd', 'Imported {n} shows from Serializd'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'spotify' && (
+        <Suspense fallback={null}>
+          <SpotifyImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} album from Spotify', 'Imported {n} albums from Spotify'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'discogsImport' && (
+        <DiscogsImporter
+          existingItems={items}
+          onImport={({ updates, creates }) => {
+            setItems((all) => {
+              const next = all.map((it) => updates.has(it.id) ? { ...it, ...updates.get(it.id)! } : it)
+              return [...next, ...creates]
+            })
+            const total = updates.size + creates.length
+            setToast(plural(total, 'Applied Discogs data to {n} release', 'Applied Discogs data to {n} releases'))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'traktImport' && (
+        <TraktImporter
+          existingItems={items}
+          onImport={({ movieUpdates, movieCreates, seriesUpdates, seriesCreates }) => {
+            setItems((all) => {
+              const next = all.map((it) => {
+                const mUp = movieUpdates.get(it.id)
+                if (mUp) return { ...it, ...mUp }
+                const sUp = seriesUpdates.get(it.id)
+                if (sUp) return { ...it, ...sUp }
+                return it
+              })
+              return [...next, ...movieCreates, ...seriesCreates]
+            })
+            const total = movieUpdates.size + movieCreates.length + seriesUpdates.size + seriesCreates.length
+            setToast(plural(total, 'Applied Trakt data to {n} item', 'Applied Trakt data to {n} items'))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'vndbImport' && (
+        <Suspense fallback={null}>
+          <VndbListImporter
+            existingItems={items}
+            onImport={({ updates, creates }) => {
+              setItems((all) => [...all.map((it) => (updates.has(it.id) ? { ...it, ...updates.get(it.id) } as AnyItem : it)), ...creates])
+              const total = updates.size + creates.length
+              setToast(plural(total, 'Imported {n} visual novel from VNDB', 'Imported {n} visual novels from VNDB'))
+              void (async () => {
+                for (const it of creates) {
+                  if (!it.cover?.startsWith('http')) continue
+                  const path = await downloadImageAsset(it.cover, 'visual_novels', 'cover', assetBasename(it.title, 'cover'))
+                  if (path) setItems((all) => all.map((x) => (x.id === it.id ? { ...x, cover: path } as AnyItem : x)))
+                }
+              })()
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'lastfmImport' && (
+        <LastfmImporter
+          existingItems={items}
+          onImport={({ updates, creates }) => {
+            setItems((all) => {
+              const next = all.map((it) => updates.has(it.id) ? { ...it, ...updates.get(it.id)!, finishedAt: it.finishedAt || updates.get(it.id)!.finishedAt } : it)
+              return [...next, ...creates]
+            })
+            const total = updates.size + creates.length
+            setToast(plural(total, 'Applied Last.fm data to {n} album', 'Applied Last.fm data to {n} albums'))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'highlightsImport' && (
+        <HighlightsImporter
+          existingItems={items}
+          onImport={({ updates, creates }) => {
+            setItems((all) => {
+              const next = all.map((it) => updates.has(it.id) ? { ...it, highlights: updates.get(it.id) } : it)
+              return [...next, ...creates]
+            })
+            const totalEntries = [...updates.values()].reduce((s, arr) => s + arr.length, 0)
+              + creates.reduce((s, it) => s + (it.highlights?.length ?? 0), 0)
+            const bookCount = updates.size + creates.length
+            setToast(plural(totalEntries, 'Imported {n} highlight across {books}', 'Imported {n} highlights across {books}', { books: plural(bookCount, '{n} book', '{n} books') }))
+          }}
+          onClose={onClose}
+        />
+      )}
+    </Suspense>
+  )
+}

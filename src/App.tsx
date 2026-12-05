@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy, Fragment } from 'react'
+import { useState, useEffect, useMemo, useRef, ChangeEvent, Suspense, lazy } from 'react'
 import { cardSizeOf, cardSizeStyle, cardZoomStep } from './app/cardSize'
 import LockScreen from './components/LockScreen'
 import { usePinLock } from './hooks/usePinLock'
@@ -19,9 +19,7 @@ import type {
 } from './types'
 
 import {
-  
-  
-  
+
   WEEKDAY_OPTIONS,
 } from './types'
 
@@ -53,6 +51,10 @@ import LibraryPickerModal from './components/LibraryPickerModal'
 import PlaylistPickerModal from './components/PlaylistPickerModal'
 import ImageLightbox from './components/ImageLightbox'
 import FirstRunWizard from './FirstRunWizard'
+import ImporterModals, { type ImporterId } from './app/ImporterModals'
+import ToolModals, { type ToolModalId } from './app/ToolModals'
+import SettingsPage from './settings/SettingsPage'
+import { SETTINGS_SECTIONS, type SettingsTab } from './settings/sections'
 import { guideSteps as getGuideSteps, showGuide } from './home/guideSteps'
 import SyncSettings from './settings/SyncSettings'
 import { useSyncServer } from './hooks/useSyncServer'
@@ -74,43 +76,14 @@ import { useProgressiveList } from './utils/useProgressiveList'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
 const DetailModalRouter = lazy(() => import('./components/DetailModalRouter'))
 const CompareModal = lazy(() => import('./components/CompareModal'))
-const DuplicatesModal   = lazy(() => import('./DuplicatesModal'))
-const GenreNormalizerModal = lazy(() => import('./GenreNormalizerModal'))
-const RoleNormalizerModal  = lazy(() => import('./RoleNormalizerModal'))
-const TagHierarchyModal    = lazy(() => import('./TagHierarchyModal'))
-const ImageUploadGuide     = lazy(() => import('./ImageUploadGuide'))
 const RandomizerModal      = lazy(() => import('./RandomizerModal'))
-const DataHealthAuditModal = lazy(() => import('./DataHealthAuditModal'))
 const GlobalSearch      = lazy(() => import('./GlobalSearch'))
 const SteamGridDbPicker = lazy(() => import('./SteamGridDbPicker'))
 // Metadata fetchers (AniList, TMDb, IGDB, …) are lazy-loaded from
 // `fetchers/registrations.tsx`, not here — the registry owns them now.
-const MalImporter       = lazy(() => import('./MalImporter'))
-const AppsImporter      = lazy(() => import('./AppsImporter'))
-const GenericImporter   = lazy(() => import('./GenericImporter'))
-const SteamImporter     = lazy(() => import('./SteamImporter'))
-const LetterboxdImporter = lazy(() => import('./LetterboxdImporter'))
-const BackloggdImporter  = lazy(() => import('./BackloggdImporter'))
-const StoryGraphImporter = lazy(() => import('./StoryGraphImporter'))
-const ImdbImporter       = lazy(() => import('./ImdbImporter'))
-const RymImporter        = lazy(() => import('./RymImporter'))
-const LastfmApiSync      = lazy(() => import('./LastfmApiSync'))
-const MusicFolderScanner = lazy(() => import('./MusicFolderScanner'))
-const SerializdImporter  = lazy(() => import('./SerializdImporter'))
-const SpotifyImporter    = lazy(() => import('./SpotifyImporter'))
-const HighlightsImporter = lazy(() => import('./HighlightsImporter'))
-const LastfmImporter    = lazy(() => import('./LastfmImporter'))
-const TraktImporter     = lazy(() => import('./TraktImporter'))
-const VndbListImporter = lazy(() => import('./VndbListImporter'))
-const DiscogsImporter   = lazy(() => import('./DiscogsImporter'))
-const YearlyWrapped     = lazy(() => import('./YearlyWrapped'))
-const CoverWallExporter = lazy(() => import('./CoverWallExporter'))
 const ShareImageModal = lazy(() => import('./components/ShareImageModal'))
-const CatalogPdfModal = lazy(() => import('./components/CatalogPdfModal'))
 const BackupPasswordModal = lazy(() => import('./components/BackupPasswordModal'))
 const CrossLibraryFranchiseModal = lazy(() => import('./components/CrossLibraryFranchiseModal'))
-const DiscographyChecker = lazy(() => import('./DiscographyChecker'))
-const LocalInstallScanner = lazy(() => import('./LocalInstallScanner'))
 import { buildStaticSiteHtml } from './exportSite'
 import { buildRssFeed } from './utils/rssFeed'
 import { RatingScaleContext } from './app/ratingScale'
@@ -119,8 +92,8 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
-  SyncIcon, ChevronIcon, ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
-  PaletteIcon, GearIcon, StackIcon, KeyboardIcon, ArchiveIcon, LinkIcon, WrenchIcon, XIcon,
+  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
+  StackIcon, XIcon,
 } from './icons'
 
 import { pickImageToDataUrl, assetBasename, downloadImageAsset } from './utils/files'
@@ -191,31 +164,14 @@ import { customAccentVars } from './app/accent'
 import { useCustomCss } from './hooks/useCustomCss'
 import { useA11y } from './hooks/useA11y'
 
-
 // Views that publish their own top-bar meta (like plugins do).
 // Date#getDay() index → the weekday values used by `airingDay`.
 const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
-
-
 const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'gacha', 'calendar', 'playlists'])
 
-type SettingsTab = 'appearance' | 'behavior' | 'libraries' | 'fields' | 'cards' | 'customFields' | 'shortcuts' | 'data' | 'sync' | 'integrations' | 'maintenance'
 
 // Settings sections in display order, grouped under the sidebar headings.
-const SETTINGS_SECTIONS: { id: SettingsTab; label: string; group: string; icon: React.ReactNode }[] = [
-  { id: 'appearance', label: tk('Appearance'), group: tk('Look & feel'), icon: <PaletteIcon /> },
-  { id: 'behavior', label: tk('Behavior'), group: tk('Look & feel'), icon: <GearIcon /> },
-  { id: 'libraries', label: tk('Enabled libraries'), group: tk('Libraries'), icon: <StackIcon /> },
-  { id: 'fields', label: tk('Library fields'), group: tk('Libraries'), icon: <ListIcon /> },
-  { id: 'cards', label: tk('Card fields'), group: tk('Libraries'), icon: <GridIcon /> },
-  { id: 'customFields', label: tk('Custom fields'), group: tk('Libraries'), icon: <PencilIcon /> },
-  { id: 'shortcuts', label: tk('Keyboard shortcuts'), group: tk('Libraries'), icon: <KeyboardIcon /> },
-  { id: 'data', label: tk('Backup, import & export'), group: tk('Data'), icon: <ArchiveIcon /> },
-  { id: 'sync', label: tk('Sync'), group: tk('Data'), icon: <SyncIcon /> },
-  { id: 'integrations', label: tk('Integrations & network'), group: tk('Data'), icon: <LinkIcon /> },
-  { id: 'maintenance', label: tk('Maintenance & about'), group: tk('Data'), icon: <WrenchIcon /> },
-]
 
 function App() {
   const { pickFolder, pickSaveFile, pickOpenFile } = useFolderPicker()
@@ -472,15 +428,9 @@ function App() {
   const syncServerInfo = useSyncServer(loaded, settings.syncServer, () => {
     void loadFromDisk({ applySettings: false }).then(() => setToast(t('Library synced with your phone')))
   })
-  const [dupOpen, setDupOpen] = useState(false)
   const [brokenAssetsOpen, setBrokenAssetsOpen] = useState(false)
-  const [genreNormalizerOpen, setGenreNormalizerOpen] = useState(false)
-  const [roleNormalizerOpen, setRoleNormalizerOpen] = useState(false)
-  const [tagHierarchyOpen, setTagHierarchyOpen] = useState(false)
-  const [imageGuideOpen, setImageGuideOpen] = useState(false)
   const [randomizerOpen, setRandomizerOpen] = useState(false)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
-  const [auditOpen, setAuditOpen] = useState(false)
   const [brokenAssets, setBrokenAssets] = useState<BrokenAsset[]>([])
 
   // Mirror of storage:clear-asset-ref in memory so a Clear from the
@@ -545,33 +495,14 @@ function App() {
   // Single open-state for every metadata fetcher. Holds the registration
   // id (`'tmdb'` / `'igdb'` / …) of the modal currently on screen.
   const [activeFetcher, setActiveFetcher] = useState<string | null>(null)
-  const [malOpen, setMalOpen] = useState(false)
-  const [appsImportOpen, setAppsImportOpen] = useState(false)
-  const [genericImportOpen, setGenericImportOpen] = useState(false)
-  const [steamOpen, setSteamOpen] = useState(false)
-  const [letterboxdOpen, setLetterboxdOpen] = useState(false)
-  const [highlightsImportOpen, setHighlightsImportOpen] = useState(false)
-  const [lastfmImportOpen, setLastfmImportOpen] = useState(false)
-  const [traktImportOpen, setTraktImportOpen] = useState(false)
-  const [vndbImportOpen, setVndbImportOpen] = useState(false)
-  const [discogsImportOpen, setDiscogsImportOpen] = useState(false)
-  const [backloggdOpen, setBackloggdOpen] = useState(false)
-  const [storyGraphOpen, setStoryGraphOpen] = useState(false)
-  const [imdbOpen, setImdbOpen] = useState(false)
-  const [rymOpen, setRymOpen] = useState(false)
-  const [lastFmOpen, setLastFmOpen] = useState(false)
-  const [musicScanOpen, setMusicScanOpen] = useState(false)
-  const [serializdOpen, setSerializdOpen] = useState(false)
-  const [spotifyOpen, setSpotifyOpen] = useState(false)
+  // The import or sync tool on screen (see app/ImporterModals.tsx).
+  const [importer, setImporter] = useState<ImporterId | null>(null)
+  // The library tool on screen (see app/ToolModals.tsx).
+  const [toolModal, setToolModal] = useState<ToolModalId | null>(null)
   const [moveMenuOpen, setMoveMenuOpen] = useState(false)
-  const [wrappedOpen, setWrappedOpen] = useState(false)
-  const [coverWallOpen, setCoverWallOpen] = useState(false)
-  const [catalogPdfOpen, setCatalogPdfOpen] = useState(false)
   const [backupPassword, setBackupPassword] = useState<{ mode: 'set' | 'enter'; onSubmit: (password: string) => Promise<string | null> } | null>(null)
   const [shareImageFor, setShareImageFor] = useState<{ item: AnyItem | null } | null>(null)
   const [franchiseTimelineOpen, setFranchiseTimelineOpen] = useState<string | null>(null)
-  const [discographyCheckerOpen, setDiscographyCheckerOpen] = useState(false)
-  const [installScanOpen, setInstallScanOpen] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportScope, setExportScope] = useState<string>('all')
 
@@ -634,9 +565,6 @@ function App() {
   const movieBannerFileInputRef = useRef<HTMLInputElement>(null)
   const handleMovieBannerFile = pickImageToDataUrl(setMovieBanner)
 
-
-
-
   useKeyboardShortcuts(settings.shortcutOverrides, {
     'focus-search': () => {
       if (subView !== 'items' || specialView !== 'none') return false
@@ -657,7 +585,6 @@ function App() {
       setToast(on ? t('Custom CSS on') : t('Custom CSS off'))
     },
   })
-
 
   // Next episodes and new-episode notifications (see hooks/useAiringSync.ts).
   useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
@@ -698,8 +625,6 @@ function App() {
     // closePanel / closeArtistPanel change every render; the closure captures the latest.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alertMsg, confirmState, viewing, viewingArtist, artistPanelOpen, panelOpen])
-
-
 
   // Surface image:download failures — otherwise a bad URL / rate-limit leaves
   // the item with no cover and no visible reason why.
@@ -1389,11 +1314,9 @@ function App() {
     return typeof rel === 'string' ? rel : null
   }
 
-
   const deleteAssetFile = (rel: string | undefined | null) => {
     if (isLocalAssetPath(rel)) window.ipcRenderer.invoke('image:delete', rel)
   }
-
 
   const handleSave = async () => {
     if (!title.trim()) return
@@ -1762,39 +1685,41 @@ function App() {
   }
 
   // Opens one of the dialogs listed in app/tools.ts.
+  const openImporter = (id: ImporterId) => (open: boolean) => setImporter(open ? id : null)
+  const openToolModal = (id: ToolModalId) => (open: boolean) => setToolModal(open ? id : null)
   const openTool = (id: ToolId) => {
     const openers: Record<ToolId, (open: boolean) => void> = {
-      audit: setAuditOpen,
-      backloggd: setBackloggdOpen,
+      audit: openToolModal('audit'),
+      backloggd: openImporter('backloggd'),
       brokenAssets: setBrokenAssetsOpen,
-      coverWall: setCoverWallOpen,
-      catalogPdf: setCatalogPdfOpen,
+      coverWall: openToolModal('coverWall'),
+      catalogPdf: openToolModal('catalogPdf'),
       shareImage: (open) => setShareImageFor(open ? { item: null } : null),
-      discographyChecker: setDiscographyCheckerOpen,
-      discogsImport: setDiscogsImportOpen,
-      dup: setDupOpen,
-      genericImport: setGenericImportOpen,
-      genreNormalizer: setGenreNormalizerOpen,
-      highlightsImport: setHighlightsImportOpen,
-      imageGuide: setImageGuideOpen,
-      imdb: setImdbOpen,
-      installScan: setInstallScanOpen,
-      lastFm: setLastFmOpen,
-      lastfmImport: setLastfmImportOpen,
-      letterboxd: setLetterboxdOpen,
-      mal: setMalOpen,
-      musicScan: setMusicScanOpen,
-      roleNormalizer: setRoleNormalizerOpen,
-      rym: setRymOpen,
-      serializd: setSerializdOpen,
-      spotify: setSpotifyOpen,
-      steam: setSteamOpen,
-      storyGraph: setStoryGraphOpen,
-      tagHierarchy: setTagHierarchyOpen,
-      traktImport: setTraktImportOpen,
-      appsImport: setAppsImportOpen,
-      vndbImport: setVndbImportOpen,
-      wrapped: setWrappedOpen,
+      discographyChecker: openToolModal('discographyChecker'),
+      discogsImport: openImporter('discogsImport'),
+      dup: openToolModal('dup'),
+      genericImport: openImporter('genericImport'),
+      genreNormalizer: openToolModal('genreNormalizer'),
+      highlightsImport: openImporter('highlightsImport'),
+      imageGuide: openToolModal('imageGuide'),
+      imdb: openImporter('imdb'),
+      installScan: openToolModal('installScan'),
+      lastFm: openImporter('lastFm'),
+      lastfmImport: openImporter('lastfmImport'),
+      letterboxd: openImporter('letterboxd'),
+      mal: openImporter('mal'),
+      musicScan: openImporter('musicScan'),
+      roleNormalizer: openToolModal('roleNormalizer'),
+      rym: openImporter('rym'),
+      serializd: openImporter('serializd'),
+      spotify: openImporter('spotify'),
+      steam: openImporter('steam'),
+      storyGraph: openImporter('storyGraph'),
+      tagHierarchy: openToolModal('tagHierarchy'),
+      traktImport: openImporter('traktImport'),
+      appsImport: openImporter('appsImport'),
+      vndbImport: openImporter('vndbImport'),
+      wrapped: openToolModal('wrapped'),
     }
     openers[id](true)
   }
@@ -2471,20 +2396,7 @@ function App() {
             <>
               {/* On phones the section list and each section are separate
                   screens; the top bar's back arrow returns to the list. */}
-              <div className="settings-layout" data-mobile-view={settingsSectionOpen ? 'section' : 'list'}>
-              <aside className="settings-sidebar">
-                {SETTINGS_SECTIONS.filter((s) => !(isMobile && s.id === 'shortcuts')).map((s, i, list) => (
-                  <Fragment key={s.id}>
-                    {(i === 0 || list[i - 1].group !== s.group) && <div className="settings-nav-group-label">{t(s.group)}</div>}
-                    <button className={settingsTab === s.id ? 'settings-nav-btn active' : 'settings-nav-btn'} onClick={() => { setSettingsTab(s.id); setSettingsSectionOpen(true) }}>
-                      <span className="settings-nav-icon">{s.icon}</span>{t(s.label)}
-                      <span className="settings-nav-chevron"><ChevronIcon open={false} /></span>
-                    </button>
-                  </Fragment>
-                ))}
-              </aside>
-              <div className="settings-main">
-              <div className="settings-form">
+              <SettingsPage tab={settingsTab} onTab={(id) => { setSettingsTab(id); setSettingsSectionOpen(true) }} sectionOpen={settingsSectionOpen} isMobile={isMobile}>
                 {settingsTab === 'appearance' && <AppearanceSettings settings={settings} setSettings={setSettings} setLayout={setLayout} switchLanguage={switchLanguage} cardSize={cardSizeControl} />}
 
                 {settingsTab === 'behavior' && <BehaviorSettings settings={settings} setSettings={setSettings} setToast={setToast} />}
@@ -2505,9 +2417,7 @@ function App() {
                 {settingsTab === 'integrations' && <IntegrationsSettings settings={settings} setSettings={setSettings} setToast={setToast} setApiGuide={setApiGuide} updateInfo={updateInfo} updateCheckState={updateCheckState} updateCheckError={updateCheckError} runUpdateCheck={runUpdateCheck} startAssistedDownload={startAssistedDownload} />}
 
                 {settingsTab === 'maintenance' && <MaintenanceSettings setSettings={setSettings} setItems={setItems} setCollections={setCollections} setMusicArtists={setMusicArtists} setLayout={setLayout} skipHistoryRef={skipHistoryRef} setBrokenAssets={setBrokenAssets} setToast={setToast} askConfirm={askConfirm} handleWipeAll={handleWipeAll} openTool={openTool} />}
-              </div>
-              </div>
-              </div>
+              </SettingsPage>
             </>
           )}
 
@@ -2695,29 +2605,6 @@ function App() {
         }}
       />
 
-      {dupOpen && (
-        <DuplicatesModal
-          items={items}
-          onOpenItem={navigateToItem}
-          onClose={() => setDupOpen(false)}
-        />
-      )}
-
-      {auditOpen && (
-        <DataHealthAuditModal
-          items={items}
-          hiddenFields={settings.hiddenFields}
-          onOpenItem={navigateToItem}
-          onClose={() => setAuditOpen(false)}
-        />
-      )}
-
-      {imageGuideOpen && (
-        <Suspense fallback={null}>
-          <ImageUploadGuide onClose={() => setImageGuideOpen(false)} />
-        </Suspense>
-      )}
-
       {randomizerOpen && (
         <Suspense fallback={null}>
           <RandomizerModal
@@ -2734,93 +2621,6 @@ function App() {
           enabledCategories={settings.enabledCategories ?? CATEGORIES.map((c) => c.id)}
           onSubmit={addStub}
           onClose={() => setQuickAddOpen(false)}
-        />
-      )}
-
-      {roleNormalizerOpen && (
-        <Suspense fallback={null}>
-          <RoleNormalizerModal
-            artists={musicArtists}
-            onClose={() => setRoleNormalizerOpen(false)}
-            onApply={(mapping) => {
-              // Dedupe: two variants may collapse into a canonical the member already had.
-              let touchedArtists = 0
-              setMusicArtists((prev) => prev.map((a) => {
-                if (!a.members || a.members.length === 0) return a
-                let artistTouched = false
-                const nextMembers = a.members.map((m) => {
-                  let memberTouched = false
-                  const rewriteRoles = (roles?: string[]) => {
-                    if (!roles || roles.length === 0) return roles
-                    const seen = new Set<string>()
-                    const next: string[] = []
-                    for (const r of roles) {
-                      const canon = mapping[r] ?? r
-                      if (canon !== r) memberTouched = true
-                      if (!seen.has(canon)) { seen.add(canon); next.push(canon) }
-                    }
-                    return next
-                  }
-                  const newRoles = rewriteRoles(m.roles) ?? m.roles
-                  const newStints = m.stints?.map((s) => {
-                    const nr = rewriteRoles(s.roles)
-                    return nr === s.roles ? s : { ...s, roles: nr ?? [] }
-                  })
-                  if (!memberTouched) return m
-                  artistTouched = true
-                  return { ...m, roles: newRoles, stints: newStints }
-                })
-                if (!artistTouched) return a
-                touchedArtists++
-                return { ...a, members: nextMembers }
-              }))
-              const merged = Object.keys(mapping).length
-              setToast(plural(merged, 'Merged {n} role variant across {artists}', 'Merged {n} role variants across {artists}', { artists: plural(touchedArtists, '{n} artist', '{n} artists') }))
-            }}
-          />
-        </Suspense>
-      )}
-
-      {tagHierarchyOpen && (
-        <Suspense fallback={null}>
-          <TagHierarchyModal
-            items={items}
-            tagTree={settings.tagTree}
-            onClose={() => setTagHierarchyOpen(false)}
-            onSave={(next) => {
-              setSettings((s) => ({ ...s, tagTree: next }))
-              const count = Object.keys(next).length
-              setToast(count === 0 ? t('Tag hierarchy cleared') : plural(count, 'Tag hierarchy saved ({n} nested tag)', 'Tag hierarchy saved ({n} nested tags)'))
-            }}
-          />
-        </Suspense>
-      )}
-
-      {genreNormalizerOpen && (
-        <GenreNormalizerModal
-          items={items}
-          onClose={() => setGenreNormalizerOpen(false)}
-          onApply={(mapping) => {
-            // Dedupe: two variants may collapse into a canonical the item already had.
-            let changed = 0
-            setItems((prev) => prev.map((it) => {
-              const g = it.genres
-              if (!g || g.length === 0) return it
-              let touched = false
-              const next: string[] = []
-              const seen = new Set<string>()
-              for (const label of g) {
-                const canon = mapping[label] ?? label
-                if (canon !== label) touched = true
-                if (!seen.has(canon)) { seen.add(canon); next.push(canon) }
-              }
-              if (!touched && next.length === g.length) return it
-              changed++
-              return { ...it, genres: next }
-            }))
-            const merged = Object.keys(mapping).length
-            setToast(plural(merged, 'Merged {n} variant across {items}', 'Merged {n} variants across {items}', { items: plural(changed, '{n} item', '{n} items') }))
-          }}
         />
       )}
 
@@ -3005,271 +2805,11 @@ function App() {
         })
       })()}
 
-      {malOpen && (
-        <MalImporter
-          existingItems={items}
-          onImport={(newItems) => {
-            setItems((all) => [...all, ...newItems])
-            setToast(t('Imported {newItems} items', { newItems: newItems.length }))
-          }}
-          onClose={() => setMalOpen(false)}
-        />
-      )}
-
-      {appsImportOpen && (
-        <AppsImporter
-          existingItems={items}
-          onImport={(newItems) => {
-            setItems((all) => [...all, ...newItems])
-            setToast(t('Imported {newItems} items', { newItems: newItems.length }))
-          }}
-          onClose={() => setAppsImportOpen(false)}
-        />
-      )}
-
-      {genericImportOpen && (
-        <GenericImporter
-          existingItems={items}
-          onImport={(newItems) => {
-            setItems((all) => [...all, ...newItems])
-            setToast(t('Imported {newItems} items', { newItems: newItems.length }))
-          }}
-          onClose={() => setGenericImportOpen(false)}
-        />
-      )}
-
-      {steamOpen && (
-        <Suspense fallback={null}>
-          <SteamImporter
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(t('Imported {newItems} games from Steam', { newItems: newItems.length }))
-            }}
-            onClose={() => setSteamOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {letterboxdOpen && (
-        <LetterboxdImporter
-          existingItems={items}
-          onImport={(newItems) => {
-            setItems((all) => [...all, ...newItems])
-            setToast(plural(newItems.length, 'Imported {n} movie from Letterboxd', 'Imported {n} movies from Letterboxd'))
-          }}
-          onClose={() => setLetterboxdOpen(false)}
-        />
-      )}
-
-      {backloggdOpen && (
-        <Suspense fallback={null}>
-          <BackloggdImporter
-            existingItems={items}
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Imported {n} game from Backloggd', 'Imported {n} games from Backloggd'))
-            }}
-            onClose={() => setBackloggdOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {storyGraphOpen && (
-        <Suspense fallback={null}>
-          <StoryGraphImporter
-            existingItems={items}
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Imported {n} book from StoryGraph', 'Imported {n} books from StoryGraph'))
-            }}
-            onClose={() => setStoryGraphOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {imdbOpen && (
-        <Suspense fallback={null}>
-          <ImdbImporter
-            existingItems={items}
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Imported {n} entry from IMDb', 'Imported {n} entries from IMDb'))
-            }}
-            onClose={() => setImdbOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {rymOpen && (
-        <Suspense fallback={null}>
-          <RymImporter
-            existingItems={items}
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Imported {n} album from RateYourMusic', 'Imported {n} albums from RateYourMusic'))
-            }}
-            onClose={() => setRymOpen(false)}
-          />
-        </Suspense>
-      )}
-
-
-      {musicScanOpen && (
-        <Suspense fallback={null}>
-          <MusicFolderScanner
-            existingItems={items}
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Imported {n} album from folder', 'Imported {n} albums from folder'))
-            }}
-            onClose={() => setMusicScanOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {lastFmOpen && (
-        <Suspense fallback={null}>
-          <LastfmApiSync
-            existingItems={items}
-            apiKey={settings.lastFmApiKey ?? ''}
-            username={settings.lastFmUsername ?? ''}
-            onPatch={(patches) => {
-              const byId = new Map(patches.map((p) => [p.id, p]))
-              setItems((all) => all.map((it) => {
-                const patch = byId.get(it.id)
-                if (!patch) return it
-                return { ...it, consumed: patch.consumed, rewatches: patch.rewatches } as Item
-              }))
-              setToast(plural(patches.length, 'Synced {n} album from Last.fm', 'Synced {n} albums from Last.fm'))
-            }}
-            onClose={() => setLastFmOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {serializdOpen && (
-        <Suspense fallback={null}>
-          <SerializdImporter
-            existingItems={items}
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Imported {n} show from Serializd', 'Imported {n} shows from Serializd'))
-            }}
-            onClose={() => setSerializdOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {spotifyOpen && (
-        <Suspense fallback={null}>
-          <SpotifyImporter
-            existingItems={items}
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Imported {n} album from Spotify', 'Imported {n} albums from Spotify'))
-            }}
-            onClose={() => setSpotifyOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {discogsImportOpen && (
-        <DiscogsImporter
-          existingItems={items}
-          onImport={({ updates, creates }) => {
-            setItems((all) => {
-              const next = all.map((it) => updates.has(it.id) ? { ...it, ...updates.get(it.id)! } : it)
-              return [...next, ...creates]
-            })
-            const total = updates.size + creates.length
-            setToast(plural(total, 'Applied Discogs data to {n} release', 'Applied Discogs data to {n} releases'))
-          }}
-          onClose={() => setDiscogsImportOpen(false)}
-        />
-      )}
-
-      {traktImportOpen && (
-        <TraktImporter
-          existingItems={items}
-          onImport={({ movieUpdates, movieCreates, seriesUpdates, seriesCreates }) => {
-            setItems((all) => {
-              const next = all.map((it) => {
-                const mUp = movieUpdates.get(it.id)
-                if (mUp) return { ...it, ...mUp }
-                const sUp = seriesUpdates.get(it.id)
-                if (sUp) return { ...it, ...sUp }
-                return it
-              })
-              return [...next, ...movieCreates, ...seriesCreates]
-            })
-            const total = movieUpdates.size + movieCreates.length + seriesUpdates.size + seriesCreates.length
-            setToast(plural(total, 'Applied Trakt data to {n} item', 'Applied Trakt data to {n} items'))
-          }}
-          onClose={() => setTraktImportOpen(false)}
-        />
-      )}
-
-      {vndbImportOpen && (
-        <Suspense fallback={null}>
-          <VndbListImporter
-            existingItems={items}
-            onImport={({ updates, creates }) => {
-              setItems((all) => [...all.map((it) => (updates.has(it.id) ? { ...it, ...updates.get(it.id) } as AnyItem : it)), ...creates])
-              const total = updates.size + creates.length
-              setToast(plural(total, 'Imported {n} visual novel from VNDB', 'Imported {n} visual novels from VNDB'))
-              void (async () => {
-                for (const it of creates) {
-                  if (!it.cover?.startsWith('http')) continue
-                  const path = await downloadImageAsset(it.cover, 'visual_novels', 'cover', assetBasename(it.title, 'cover'))
-                  if (path) setItems((all) => all.map((x) => (x.id === it.id ? { ...x, cover: path } as AnyItem : x)))
-                }
-              })()
-            }}
-            onClose={() => setVndbImportOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {lastfmImportOpen && (
-        <LastfmImporter
-          existingItems={items}
-          onImport={({ updates, creates }) => {
-            setItems((all) => {
-              const next = all.map((it) => updates.has(it.id) ? { ...it, ...updates.get(it.id)!, finishedAt: it.finishedAt || updates.get(it.id)!.finishedAt } : it)
-              return [...next, ...creates]
-            })
-            const total = updates.size + creates.length
-            setToast(plural(total, 'Applied Last.fm data to {n} album', 'Applied Last.fm data to {n} albums'))
-          }}
-          onClose={() => setLastfmImportOpen(false)}
-        />
-      )}
-
-      {highlightsImportOpen && (
-        <HighlightsImporter
-          existingItems={items}
-          onImport={({ updates, creates }) => {
-            setItems((all) => {
-              const next = all.map((it) => updates.has(it.id) ? { ...it, highlights: updates.get(it.id) } : it)
-              return [...next, ...creates]
-            })
-            const totalEntries = [...updates.values()].reduce((s, arr) => s + arr.length, 0)
-              + creates.reduce((s, it) => s + (it.highlights?.length ?? 0), 0)
-            const bookCount = updates.size + creates.length
-            setToast(plural(totalEntries, 'Imported {n} highlight across {books}', 'Imported {n} highlights across {books}', { books: plural(bookCount, '{n} book', '{n} books') }))
-          }}
-          onClose={() => setHighlightsImportOpen(false)}
-        />
-      )}
+      <ImporterModals open={importer} onClose={() => setImporter(null)} items={items} setItems={setItems} setToast={setToast} settings={settings} />
 
       {backupPassword && (
         <Suspense fallback={null}>
           <BackupPasswordModal mode={backupPassword.mode} onSubmit={backupPassword.onSubmit} onClose={() => setBackupPassword(null)} />
-        </Suspense>
-      )}
-      {catalogPdfOpen && (
-        <Suspense fallback={null}>
-          <CatalogPdfModal items={items} collections={collections} onClose={() => setCatalogPdfOpen(false)} />
         </Suspense>
       )}
       {shareImageFor && (
@@ -3279,16 +2819,6 @@ function App() {
             item={shareImageFor.item}
             blurAdult={!!settings.blurAdultCovers}
             onClose={() => setShareImageFor(null)}
-          />
-        </Suspense>
-      )}
-      {coverWallOpen && (
-        <Suspense fallback={null}>
-          <CoverWallExporter
-            open={coverWallOpen}
-            items={items}
-            enabledCategories={settings.enabledCategories}
-            onClose={() => setCoverWallOpen(false)}
           />
         </Suspense>
       )}
@@ -3325,43 +2855,8 @@ function App() {
           />
         </Suspense>
       )}
-      {installScanOpen && (
-        <Suspense fallback={null}>
-          <LocalInstallScanner
-            existingItems={items}
-            onImport={(newItems) => {
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Added {n} game from install scan · open each to fetch cover/metadata', 'Added {n} games from install scan · open each to fetch cover/metadata'))
-            }}
-            onClose={() => setInstallScanOpen(false)}
-          />
-        </Suspense>
-      )}
-      {discographyCheckerOpen && (
-        <Suspense fallback={null}>
-          <DiscographyChecker
-            items={items}
-            onAddMissing={(rows) => {
-              const now = Date.now()
-              const newItems: AnyItem[] = rows.map((r) => ({
-                id: crypto.randomUUID(),
-                categoryId: 'musica',
-                title: r.title,
-                artist: r.artist,
-                releaseYear: r.year,
-                musicType: 'album',
-                createdAt: now,
-              } as AnyItem))
-              setItems((all) => [...all, ...newItems])
-              setToast(plural(newItems.length, 'Added {n} placeholder album — open each to fetch cover/metadata', 'Added {n} placeholder albums — open each to fetch cover/metadata'))
-            }}
-            onClose={() => setDiscographyCheckerOpen(false)}
-          />
-        </Suspense>
-      )}
-      {wrappedOpen && (
-        <YearlyWrapped items={items} onClose={() => setWrappedOpen(false)} />
-      )}
+
+      <ToolModals open={toolModal} onClose={() => setToolModal(null)} items={items} setItems={setItems} collections={collections} musicArtists={musicArtists} setMusicArtists={setMusicArtists} settings={settings} setSettings={setSettings} setToast={setToast} onOpenItem={navigateToItem} />
 
       {toast && <Toast message={toast} />}
 
@@ -3394,7 +2889,6 @@ function App() {
           setSmartListsModalOpen(false)
         }}
       />
-
 
       {updateModalOpen && updateInfo && <UpdateModal updateInfo={updateInfo} downloadState={downloadState} updateInstallKind={updateInstallKind} setUpdateModalOpen={setUpdateModalOpen} startAssistedDownload={startAssistedDownload} finalizeUpdate={finalizeUpdate} />}
 
