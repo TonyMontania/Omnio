@@ -9,6 +9,7 @@ import { CATEGORIES } from './categories'
 import { CalendarIcon, GridIcon, ListIcon } from './icons'
 import type { PluginPageMeta } from './plugins/registry'
 import { locale, t } from './i18n'
+import { leadingBlanks, orderWeek } from './utils/datePrefs'
 
 interface Props {
   items: Item[]
@@ -286,7 +287,7 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
   }, [monthEntries])
 
   const days = daysInMonth(monthCursor.getFullYear(), monthCursor.getMonth())
-  const firstDayWeekday = new Date(monthCursor.getFullYear(), monthCursor.getMonth(), 1).getDay()
+  const firstDayWeekday = leadingBlanks(new Date(monthCursor.getFullYear(), monthCursor.getMonth(), 1))
 
   const prevMonth = () => setMonthCursor((c) => new Date(c.getFullYear(), c.getMonth() - 1, 1))
   const nextMonth = () => setMonthCursor((c) => new Date(c.getFullYear(), c.getMonth() + 1, 1))
@@ -410,7 +411,7 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
               </div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
-              {[t('Sun'), t('Mon'), t('Tue'), t('Wed'), t('Thu'), t('Fri'), t('Sat')].map((w) => (
+              {orderWeek([t('Mon'), t('Tue'), t('Wed'), t('Thu'), t('Fri'), t('Sat'), t('Sun')]).map((w) => (
                 <div key={w} style={{ fontSize: 11, textAlign: 'center', color: 'var(--text-dim)', padding: '4px 0', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{w}</div>
               ))}
               {Array.from({ length: firstDayWeekday }).map((_, i) => (

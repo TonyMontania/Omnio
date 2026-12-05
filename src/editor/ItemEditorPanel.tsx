@@ -22,7 +22,7 @@ import TagEditor from '../components/editors/TagEditor'
 import VisualNovelEditorSection from '../components/editors/VisualNovelEditorSection'
 import VnEndingsEditor from '../components/editors/VnEndingsEditor'
 import { type FetcherRegistration, getFetchersFor, resolveHint } from '../fetchers/registry'
-import { locale, plural, t } from '../i18n'
+import { plural, t } from '../i18n'
 import { AGE_RATING_OPTIONS, AIRING_STATUS_OPTIONS, ANIME_FORMAT_OPTIONS, ANIME_SEASON_OPTIONS, ANIME_SOURCE_OPTIONS, ANIME_STATUS_OPTIONS, type AnyItem, type Collection, DEMOGRAPHIC_OPTIONS, GAME_SOURCE_OPTIONS, GAME_STATUS_OPTIONS, type Item, MANGA_SOURCE_OPTIONS, MANGA_STATUS_OPTIONS, MOVIE_SOURCE_OPTIONS, MUSIC_SOURCE_OPTIONS, OWNERSHIP_OPTIONS, PUBLICATION_STATUS_OPTIONS, SERIES_FORMAT_OPTIONS, SERIES_STATUS_OPTIONS, assetSrc, isMangaLike, renderMiniMarkdown } from '../types'
 import { type CategoryId } from '../types/items'
 import { detectQuickAddUrl } from '../utils/quickAddUrl'
@@ -32,6 +32,7 @@ import { imageDropHandlers } from '../utils/files'
 import { editorTabLabel, type EditorTab } from './tabLabels'
 import { useIsMobile } from '../hooks/useIsMobile'
 import MobileEditorBar from '../mobile/MobileEditorBar'
+import { shortDate } from '../utils/datePrefs'
 
 // Label of a stored option value for the live preview ("owned" →
 // "Owned"); unknown values show as they are.
@@ -287,7 +288,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
           <aside className="edit-preview-col">
             <div className="edit-preview-topbar">
               <span className="edit-preview-label">{t('Live preview')}</span>
-              {editingItem && <span className="edit-preview-added">{t('Added {date}', { date: new Date(editingItem.createdAt).toLocaleDateString(locale()) })}</span>}
+              {editingItem && <span className="edit-preview-added">{t('Added {date}', { date: shortDate(new Date(editingItem.createdAt)) })}</span>}
             </div>
             <div className="edit-preview-toggle">
               <button type="button" className={editPreviewMode === 'card' ? 'active' : ''} onClick={() => setEditPreviewMode('card')}>{t('Card')}</button>

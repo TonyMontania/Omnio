@@ -2,7 +2,8 @@ import type { Dispatch, SetStateAction } from 'react'
 import CardSizeSlider, { type CardSizeControl } from '../components/CardSizeSlider'
 import { type Layout } from '../app/library'
 import { ACCENT_OPTIONS, type Settings, THEME_OPTIONS } from '../app/settings'
-import { LANGUAGES, type Language, t } from '../i18n'
+import { LANGUAGES, type Language, locale, t } from '../i18n'
+import type { DateOrder, WeekStart } from '../utils/datePrefs'
 import { SettingsGroup, SettingsRow } from './SettingsLayout'
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   cardSize: CardSizeControl
   switchLanguage: (language: Language) => void
 }
+
+const SAMPLE = new Date(2026, 0, 31)
 
 /** A row of pills where exactly one is on. */
 function Choice<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
@@ -69,6 +72,33 @@ export default function AppearanceSettings({ settings, setSettings, setLayout, s
             ))}
           </div>
         </SettingsRow>
+      </SettingsGroup>
+
+      <SettingsGroup title={t('Dates')}>
+        <SettingsRow
+          label={t('Week starts on')}
+          hint={t('The first column of the release calendar and of the weekly airing grids.')}
+          control={
+            <select aria-label={t('Week starts on')} value={settings.weekStart ?? 'auto'} onChange={(e) => setSettings((s) => ({ ...s, weekStart: e.target.value as WeekStart }))}>
+              <option value="auto">{t('Language default')}</option>
+              <option value="monday">{t('Monday')}</option>
+              <option value="sunday">{t('Sunday')}</option>
+              <option value="saturday">{t('Saturday')}</option>
+            </select>
+          }
+        />
+        <SettingsRow
+          label={t('Date format')}
+          hint={t('How short dates are written, such as when a title was added or a pull happened. Dates with the month spelled out stay in your language.')}
+          control={
+            <select aria-label={t('Date format')} value={settings.dateFormat ?? 'auto'} onChange={(e) => setSettings((s) => ({ ...s, dateFormat: e.target.value as DateOrder }))}>
+              <option value="auto">{t('Language default ({example})', { example: SAMPLE.toLocaleDateString(locale()) })}</option>
+              <option value="dmy">31/01/2026</option>
+              <option value="mdy">01/31/2026</option>
+              <option value="ymd">2026-01-31</option>
+            </select>
+          }
+        />
       </SettingsGroup>
 
       <SettingsGroup title={t('Layout')}>

@@ -13,6 +13,7 @@ import {
 } from '../types'
 import type { LibraryCustomFieldDef } from '../types/customFields'
 import type { PinLock } from '../utils/pinLock'
+import type { DateOrder, WeekStart } from '../utils/datePrefs'
 import { t, type Language } from '../i18n'
 import type { Layout } from './library'
 
@@ -118,6 +119,10 @@ export interface Settings {
   pinLock?: PinLock
   /** Minutes without use before Omnio locks again; 0 or unset = only when it opens. */
   pinLockAfter?: number
+  /** First day of calendars and weekly grids; auto follows the language. */
+  weekStart?: WeekStart
+  /** Order of day, month and year in short dates; auto follows the language. */
+  dateFormat?: DateOrder
   igdbClientId?: string
   igdbClientSecret?: string
   comicvineApiKey?: string

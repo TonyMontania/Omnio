@@ -1,4 +1,5 @@
 import { locale } from '../i18n'
+import { shortDate } from './datePrefs'
 
 // Tiny formatting helpers shared across editors / detail modals so the
 // next component that wants to show a file size or a friendly date
@@ -34,10 +35,10 @@ export function formatIsoDate(iso: string | undefined): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
   if (!m) {
     const fallback = new Date(iso)
-    return Number.isNaN(fallback.getTime()) ? iso : fallback.toLocaleDateString(locale())
+    return Number.isNaN(fallback.getTime()) ? iso : shortDate(fallback)
   }
   const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
-  return d.toLocaleDateString(locale())
+  return shortDate(d)
 }
 
 // "Feb 25, 2022" for a date-only value, without the timezone shift

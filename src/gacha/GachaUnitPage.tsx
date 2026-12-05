@@ -22,6 +22,7 @@ import { topsOf } from './stats'
 import { ArrowLeftIcon, PencilIcon, StarIcon, SyncIcon } from '../icons'
 import { assetSrc } from '../types'
 import { locale, plural, t } from '../i18n'
+import { shortDate } from '../utils/datePrefs'
 
 interface Props {
   game: GachaGame
@@ -197,14 +198,14 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
               <p className="gacha-unit-mine">
                 {plural(entry.copies, '{n} copy', '{n} copies')}
                 {lv.label && ` · ${lv.label}`}
-                {entry.firstDate && ` · ${t('First on {date}', { date: new Date(entry.firstDate + 'T00:00').toLocaleDateString(locale()) })}`}
+                {entry.firstDate && ` · ${t('First on {date}', { date: shortDate(new Date(entry.firstDate + 'T00:00')) })}`}
               </p>
               {entry.unit?.notes && <p className="gacha-unit-notes">{entry.unit.notes}</p>}
               {pulls.length > 0 ? (
                 <ul className="gacha-unit-pulls">
                   {pulls.map(({ pull, at, banner }) => (
                     <li key={pull.id}>
-                      <span className="gacha-log-date">{new Date(pull.date + 'T00:00').toLocaleDateString(locale())}</span>
+                      <span className="gacha-log-date">{shortDate(new Date(pull.date + 'T00:00'))}</span>
                       <span>{banner ? t(banner.name) : ''}</span>
                       {at != null && <span className="gacha-pity-tag" title={t('Pity')}>{at}</span>}
                       {pull.lostFiftyFifty && <span className="gacha-top-fifty lost">{t('Lost')}</span>}
@@ -276,7 +277,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
 
       {info && (
         <p className="hint gacha-unit-source">
-          {t('From {source}, {date}', { source: info.source, date: new Date(info.fetchedAt).toLocaleDateString(locale()) })}
+          {t('From {source}, {date}', { source: info.source, date: shortDate(new Date(info.fetchedAt)) })}
           {error && <span className="gacha-import-error"> · {error}</span>}
         </p>
       )}

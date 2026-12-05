@@ -13,6 +13,7 @@ import { beforeSoft, pityHistogram, pullsByMonth, topsOf, totalPulls } from './s
 import { currencyOf } from './planner'
 import GachaImagePicker from './GachaImagePicker'
 import GachaShareModal from './GachaShareModal'
+import { shortDate } from '../utils/datePrefs'
 
 interface Props {
   game: GachaGame
@@ -78,7 +79,7 @@ export default function GachaStats({ game, onUpdate }: Props) {
         <button type="button" className="secondary-btn compact" disabled={tops.length === 0 && pulls === 0} onClick={() => setSharing(true)}>{t('Save as image')}</button>
       </div>
       {luckiest && (
-        <p className="hint gacha-stats-luck">{t('Luckiest: {name} at pity {n}, on {date}.', { name: luckiest.pull.name || t('Unnamed'), n: luckiest.at, date: new Date(luckiest.pull.date + 'T00:00').toLocaleDateString(locale()) })}</p>
+        <p className="hint gacha-stats-luck">{t('Luckiest: {name} at pity {n}, on {date}.', { name: luckiest.pull.name || t('Unnamed'), n: luckiest.at, date: shortDate(new Date(luckiest.pull.date + 'T00:00')) })}</p>
       )}
 
       <div className="gacha-stats-charts">

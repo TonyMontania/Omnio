@@ -28,6 +28,7 @@ import GachaGamePicker from './GachaGamePicker'
 import GachaAccountModal, { type AccountFields } from './GachaAccountModal'
 import { pityOf } from './pity'
 import { assetSrc } from '../types'
+import { shortDate } from '../utils/datePrefs'
 
 interface Props {
   games: GachaGame[]
@@ -364,7 +365,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
               <ul className="gacha-log">
                 {entries.map((p) => (
                   <li key={p.id}>
-                    <span className="gacha-log-date">{new Date(p.date + 'T00:00').toLocaleDateString(locale())}</span>
+                    <span className="gacha-log-date">{shortDate(new Date(p.date + 'T00:00'))}</span>
                     <span className="gacha-log-banner">{bannerName(p.bannerId)}</span>
                     <span className={p.rarity >= topOf(p.bannerId) ? 'gacha-log-what top' : 'gacha-log-what'}>{describe(p, game)}</span>
                     <button type="button" className="icon-btn" aria-label={t('Remove')} title={t('Remove')} onClick={() => removePull(p.id)}><XIcon size={13} /></button>

@@ -184,6 +184,7 @@ import type { ToolId } from './app/tools'
 import type { BrokenAsset } from './app/brokenAssets'
 import DataSettings from './settings/DataSettings'
 import MaintenanceSettings from './settings/MaintenanceSettings'
+import { orderWeek, setDatePrefs } from './utils/datePrefs'
 
 
 // Views that publish their own top-bar meta (like plugins do).
@@ -2071,6 +2072,8 @@ function App() {
     window.setTimeout(() => window.location.reload(), 600)
   }
 
+  // Read while rendering by calendars and short dates everywhere below.
+  setDatePrefs(settings.weekStart, settings.dateFormat)
   const ratingScales = useMemo(() => Object.fromEntries(Object.entries(settings.libraryDefaults ?? {}).filter(([, d]) => d?.rating).map(([id, d]) => [id, d!.rating!])), [settings.libraryDefaults])
 
   return (
@@ -2285,7 +2288,7 @@ function App() {
                 )}
                 {airing.length > 0 && (
                   <div className="simulcast-grid">
-                    {WEEKDAY_OPTIONS.map((w) => {
+                    {orderWeek(WEEKDAY_OPTIONS).map((w) => {
                       const list = byDay.get(w.value) ?? []
                       const isToday = w.value === TODAY_WEEKDAY[new Date().getDay()]
                       return (

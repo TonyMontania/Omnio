@@ -9,7 +9,7 @@
 import { useMemo, useState } from 'react'
 import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { PencilIcon, StarIcon, TrashIcon } from '../icons'
-import { locale, plural, t } from '../i18n'
+import { plural, t } from '../i18n'
 import { buildRoster, dupeLevel, dupeNamesOf, kindLabel, kindsLabel, kindsOf, raritiesOf, rarityClass, rarityLabel, ROSTER_SORTS, sortRoster, unitKey, type RosterEntry, type RosterSort } from './roster'
 import GachaNameInput from './GachaNameInput'
 import GachaImagePicker from './GachaImagePicker'
@@ -22,6 +22,7 @@ import { hasRemoteImages, saveInfoImages } from './offlineIcons'
 import { applyProfile, fetchProfile, hasProfile, PROFILE_SOURCE } from './profile'
 import { idLabel } from './accounts'
 import { SyncIcon } from '../icons'
+import { shortDate } from '../utils/datePrefs'
 
 // Pages whose web images were already sent to be saved this session.
 const savingImages = new Set<string>()
@@ -381,7 +382,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
                 </button>
                 <div className="gacha-unit-meta">
                   <span>{plural(e.copies, '{n} copy', '{n} copies')}{lv.extra > 0 && ` · ${t('+{n} past the top', { n: lv.extra })}`}</span>
-                  {e.firstDate && <span>{t('First on {date}', { date: new Date(e.firstDate + 'T00:00').toLocaleDateString(locale()) })}</span>}
+                  {e.firstDate && <span>{t('First on {date}', { date: shortDate(new Date(e.firstDate + 'T00:00')) })}</span>}
                 </div>
                 {e.unit?.notes && <p className="gacha-unit-notes">{e.unit.notes}</p>}
                 <div className="gacha-unit-actions">

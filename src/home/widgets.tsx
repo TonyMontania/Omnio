@@ -15,6 +15,7 @@ import { buildRoster } from '../gacha/roster'
 import { upcomingBirthdays } from '../gacha/calendar'
 import FillGrid from './FillGrid'
 import { locale, plural, t } from '../i18n'
+import { orderWeek, shortDate } from '../utils/datePrefs'
 
 function recencyScore(it: Item): number {
   const f = it.finishedAt ? new Date(it.finishedAt).getTime() : 0
@@ -326,7 +327,8 @@ registerHomeWidget({
 
     const todayIdx = new Date().getDay()
     const todayValue: Weekday = (['sunday','monday','tuesday','wednesday','thursday','friday','saturday'] as Weekday[])[todayIdx]
-    const days = size === 'medium' ? WEEKDAY_OPTIONS.slice(0, 4) : WEEKDAY_OPTIONS
+    const week = orderWeek(WEEKDAY_OPTIONS)
+    const days = size === 'medium' ? week.slice(0, 4) : week
     return (
       <div className={`home-weekly-airing home-weekly-airing-${size}`}>
         {days.map((day) => {
@@ -453,7 +455,7 @@ registerHomeWidget({
 
 function relativeDay(ms: number, now: number): string {
   const days = Math.max(0, Math.floor((now - ms) / (24 * 60 * 60 * 1000)))
-  return days === 0 ? t('Today') : days === 1 ? t('Yesterday') : days < 30 ? t('{days}d ago', { days: days }) : new Date(ms).toLocaleDateString(locale())
+  return days === 0 ? t('Today') : days === 1 ? t('Yesterday') : days < 30 ? t('{days}d ago', { days: days }) : shortDate(new Date(ms))
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -958,7 +960,7 @@ registerHomeWidget({
           const relDays = Math.max(0, Math.round((now - when) / (24 * 60 * 60 * 1000)))
           const rel = relDays === 0 ? t('Today') : relDays === 1 ? t('Yesterday') : t('{relDays}d ago', { relDays: relDays })
           return (
-            <button key={item.id} type="button" className="home-current-card" onClick={() => ctx.onOpenItem(item)} title={t('{title} — {d}', { title: item.title, d: d.toLocaleDateString(locale()) })}>
+            <button key={item.id} type="button" className="home-current-card" onClick={() => ctx.onOpenItem(item)} title={t('{title} — {d}', { title: item.title, d: shortDate(d) })}>
               <div className="home-current-cover">
                 {item.cover
                   ? <img {...adultCover(item)} src={thumbSrc(item.cover)} alt="" loading="lazy" />
