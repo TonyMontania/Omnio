@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Any accent color.** Next to the preset accents in Settings → Appearance, Your own opens a color picker; buttons, links and highlights follow it, and Omnio warns you if it's too dark to read button text on.
 - **Text and interface size.** Settings → Appearance → Layout scales text, icons and spacing together from 90% to 140% in the desktop app. The Animations option now says what it does, and Omnio already reduces motion when your system asks for it.
 - **Choose the first day of the week and the date format.** Settings → Appearance → Dates sets whether weeks start on Monday, Sunday or Saturday (the release calendar and the weekly airing grids follow it) and whether short dates read 31/01/2026, 01/31/2026 or 2026-01-31. Both follow your language until you change them.
 - **PIN lock.** Settings → Behavior can ask for a 4 to 8 digit PIN when Omnio opens, and lock it again after a while without use (also counting time the computer spends asleep). Ctrl+L locks it right away. Only a scrambled copy of the PIN is saved, it stays off settings files and sync, and five wrong tries make you wait 30 seconds. It keeps people at your computer out; it doesn't encrypt your files.

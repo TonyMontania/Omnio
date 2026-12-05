@@ -185,6 +185,7 @@ import type { BrokenAsset } from './app/brokenAssets'
 import DataSettings from './settings/DataSettings'
 import MaintenanceSettings from './settings/MaintenanceSettings'
 import { orderWeek, setDatePrefs } from './utils/datePrefs'
+import { customAccentVars } from './app/accent'
 
 
 // Views that publish their own top-bar meta (like plugins do).
@@ -2090,7 +2091,7 @@ function App() {
       data-layout={isMobile ? 'mobile' : 'sidebar'}
       data-sidebar={settings.sidebarCollapsed ? 'collapsed' : 'expanded'}
       data-card-zoom={cardZoomStep(cardSizeControl.value)}
-      style={cardSizeStyle(cardSizeControl.value)}
+      style={{ ...cardSizeStyle(cardSizeControl.value), ...(settings.accent === 'custom' ? customAccentVars(settings.accentColor) : {}) }}
       data-titlebar={customTitleBar ? 'custom' : undefined}
     >
       {updateInfo && !updateBannerDismissed && (

@@ -5,6 +5,7 @@ import { ACCENT_OPTIONS, type Settings, THEME_OPTIONS } from '../app/settings'
 import { LANGUAGES, type Language, locale, t } from '../i18n'
 import type { DateOrder, WeekStart } from '../utils/datePrefs'
 import { hasDesktopShell } from '../app/desktop'
+import { accentTooDark, DEFAULT_CUSTOM_ACCENT } from '../app/accent'
 import { SettingsGroup, SettingsRow } from './SettingsLayout'
 
 interface Props {
@@ -72,7 +73,20 @@ export default function AppearanceSettings({ settings, setSettings, setLayout, s
                 <span className="accent-label">{a.label}</span>
               </button>
             ))}
+            <label className={settings.accent === 'custom' ? 'accent-swatch accent-custom active' : 'accent-swatch accent-custom'}>
+              <input
+                type="color"
+                aria-label={t('Pick any color')}
+                value={settings.accentColor ?? DEFAULT_CUSTOM_ACCENT}
+                onChange={(e) => { const accentColor = e.target.value; setSettings((s) => ({ ...s, accent: 'custom', accentColor })) }}
+                onClick={() => { if (settings.accent !== 'custom') setSettings((s) => ({ ...s, accent: 'custom', accentColor: s.accentColor ?? DEFAULT_CUSTOM_ACCENT })) }}
+              />
+              <span className="accent-label">{t('Your own')}</span>
+            </label>
           </div>
+          {settings.accent === 'custom' && accentTooDark(settings.accentColor) && (
+            <p className="settings-row-note">{t('That color is quite dark: text on buttons may be hard to read. A lighter shade works better.')}</p>
+          )}
         </SettingsRow>
       </SettingsGroup>
 

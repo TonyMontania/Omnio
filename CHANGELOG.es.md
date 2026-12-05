@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Cualquier color de acento.** Junto a los acentos predefinidos, en Ajustes → Apariencia, El tuyo abre un selector de color; los botones, enlaces y resaltados lo siguen, y Omnio te avisa si es demasiado oscuro para leer el texto de los botones.
 - **Tamaño del texto y la interfaz.** En Ajustes → Apariencia → Diseño puedes escalar juntos el texto, los íconos y los espacios, del 90 % al 140 %, en la app de escritorio. La opción de Animaciones ahora explica qué hace, y Omnio ya reduce el movimiento cuando tu sistema lo pide.
 - **Elige el primer día de la semana y el formato de fecha.** En Ajustes → Apariencia → Fechas eliges si la semana empieza el lunes, el domingo o el sábado (el calendario de lanzamientos y las grillas semanales de emisión lo siguen) y si las fechas cortas se escriben 31/01/2026, 01/31/2026 o 2026-01-31. Ambos siguen tu idioma hasta que los cambies.
 - **Bloqueo con PIN.** En Ajustes → Comportamiento puedes pedir un PIN de 4 a 8 dígitos al abrir Omnio y que se vuelva a bloquear tras un rato sin usarse (también cuenta el tiempo con la computadora suspendida). Ctrl+L lo bloquea al instante. Solo se guarda una copia cifrada del PIN, que no viaja en los archivos de ajustes ni en la sincronización, y cinco intentos fallidos te hacen esperar 30 segundos. Evita que otras personas en tu computadora entren; no cifra tus archivos.

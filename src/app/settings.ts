@@ -18,7 +18,7 @@ import { t, type Language } from '../i18n'
 import type { Layout } from './library'
 
 export type ThemeName = 'dark' | 'light' | 'dark-amoled' | 'nord' | 'gruvbox-dark' | 'solarized-dark' | 'dracula' | 'tokyo-night' | 'catppuccin' | 'rose-pine' | 'everforest'
-export type AccentName = 'default' | 'amber' | 'red' | 'blue' | 'green' | 'purple' | 'teal' | 'pink'
+export type AccentName = 'default' | 'amber' | 'red' | 'blue' | 'green' | 'purple' | 'teal' | 'pink' | 'custom'
 
 export const THEME_OPTIONS: { value: ThemeName; label: string; family: string; swatch: string[] }[] = [
   { value: 'dark', label: t('Dark'), family: t('Original'), swatch: ['#14151a', '#1b1c23', '#c9a227'] },
@@ -121,6 +121,8 @@ export interface Settings {
   pinLockAfter?: number
   /** First day of calendars and weekly grids; auto follows the language. */
   weekStart?: WeekStart
+  /** The colour picked when accent is "custom" (#rrggbb). */
+  accentColor?: string
   /** Desktop: scales text, icons and spacing together (1 = 100%). */
   uiScale?: number
   /** Order of day, month and year in short dates; auto follows the language. */
