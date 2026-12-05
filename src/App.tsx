@@ -134,6 +134,7 @@ import { useToast } from './hooks/useToast'
 import { useHistory } from './hooks/useHistory'
 import { useAiringSync } from './hooks/useAiringSync'
 import { useAutoFill } from './hooks/useAutoFill'
+import { useDesktopShell } from './hooks/useDesktopShell'
 import { autoFillSource } from './utils/autoFill'
 import { useAutoBackup } from './hooks/useAutoBackup'
 import { useImageZoom } from './hooks/useImageZoom'
@@ -646,6 +647,8 @@ function App() {
   useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
   // Titles added with just a name get looked up and filled in (hooks/useAutoFill.ts).
   useAutoFill({ loaded, items, settings, setItems, skipHistoryRef, setToast })
+  // Tray icon and the system-wide Quick add shortcut (hooks/useDesktopShell.ts).
+  useDesktopShell(loaded, settings, () => setQuickAddOpen(true), setToast)
 
   // Quick add (the popover and the Home widget): a title-only stub, filled in afterwards when possible.
   const addStub = (categoryId: CategoryId, title: string) => {

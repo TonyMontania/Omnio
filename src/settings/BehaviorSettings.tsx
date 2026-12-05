@@ -1,4 +1,6 @@
 import CustomStatusesEditor from './CustomStatusesEditor'
+import DesktopShellSettings from './DesktopShellSettings'
+import { hasDesktopShell } from '../app/desktop'
 import type { Dispatch, SetStateAction } from 'react'
 import { STARTUP_VIEWS, type Settings, type StartupCategoryMode, type StartupView } from '../app/settings'
 import { CATEGORIES } from '../categories'
@@ -71,6 +73,7 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
         </div>
         <p className="hint">{t('Omnio looks the title up and, when a result has exactly that title, fills in the cover, description and the other fields you left empty. Anime and manga come from AniList and books from Open Library; movies, series and games need your TMDb or IGDB key in Integrations.')}</p>
       </div>
+      {hasDesktopShell() && <DesktopShellSettings settings={settings} setSettings={setSettings} />}
       <div className="field-group">
         <label>{t('Desktop notifications for new episodes and chapters')}</label>
         <div className="yesno">

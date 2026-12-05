@@ -52,6 +52,10 @@ pub fn run() {
             // all, and there is no meaningful recovery path.
             paths::init(app.handle()).expect("paths::init failed at boot");
 
+            // The Quick add shortcut is registered later, from Settings.
+            #[cfg(desktop)]
+            app.handle().plugin(tauri_plugin_global_shortcut::Builder::new().build())?;
+
             // Leftovers from an in-app update (old portable exe,
             // downloaded installers) are cleared on the next start.
             handlers::updates::cleanup_after_update(app.handle());
@@ -70,7 +74,21 @@ pub fn run() {
         // because Tauri command routing splits on `_`, not on `:` —
         // the renderer-side `invoke()` will translate
         // `'proxy:apply'` → `'proxy_apply'` in Fase C.
+        // With the tray icon on, closing the window keeps Omnio in the tray.
+        .on_window_event(|window, event| {
+            #[cfg(desktop)]
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" && handlers::desktop::CLOSE_TO_TRAY.load(std::sync::atomic::Ordering::SeqCst) {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+            #[cfg(mobile)]
+            let _ = (window, event);
+        })
         .invoke_handler(tauri::generate_handler![
+            handlers::desktop::desktop_set_tray,
+            handlers::desktop::desktop_set_quick_add_shortcut,
             handlers::system::proxy_apply,
             handlers::system::cache_clear_searches,
             handlers::system::item_export_json,

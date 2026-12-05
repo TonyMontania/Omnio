@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **System tray and a shortcut for Quick add.** Omnio can keep an icon in the system tray: closing the window leaves it running there, so new-episode notices and play time keep working, and the icon's menu opens Omnio, opens Quick add or quits. You can also record a system-wide shortcut (for example Ctrl+Alt+A) that brings Omnio up with Quick add open from any other app. Both are in Settings > Behavior, on the desktop app.
 - **Airing shows keep their totals current.** The regular check on anime, donghua and series you follow now also raises the episode total when a season grows, and fills in the end date when an anime finishes.
 - **Quick add fills in the details.** A title added with Quick add (the sidebar or the Home widget) is looked up on AniList, Open Library, TMDb or IGDB, and when a result has exactly that title, Omnio fills in the cover, description and every other field still empty. Nothing you typed is replaced, and it can be turned off in Settings > Behavior. Movies, series and games need your TMDb or IGDB key.
 - **Your own statuses per library.** Add statuses like "Replaying" or "Waiting for the sequel" to any library except Movies and Music (Settings > Behavior). Each one counts as one of the library's statuses, so stats, Kanban and progress keep working, while the editor, cards, detail pages and a tab above the library show your name.

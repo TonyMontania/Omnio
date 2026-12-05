@@ -479,3 +479,7 @@
 .custom-statuses-base { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-dim); flex: 1 1 180px; min-width: 0; }
 .custom-statuses-base select { flex: 1; min-width: 0; }
 .custom-statuses .hint { margin: 0; }
+
+/* Settings > Behavior: system-wide Quick add shortcut */
+.desktop-shortcut-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.desktop-shortcut-warn { color: var(--danger); }

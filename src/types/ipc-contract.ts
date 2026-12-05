@@ -269,6 +269,10 @@ export type IpcContract = {
     { args: [term: string, kind: 'ANIME' | 'MANGA']; result: FetcherHitsEnvelope }
   'anilist:airing':
     { args: [ids: number[]]; result: Envelope<AniListMedia[]> }
+  'desktop:set-tray':
+    { args: [enabled: boolean, labels: { open: string; quickAdd: string; quit: string }]; result: SimpleResult }
+  'desktop:set-quick-add-shortcut':
+    { args: [accelerator: string]; result: SimpleResult }
   'notify:desktop':
     { args: [title: string, body: string]; result: boolean }
   'anilist:user-list':

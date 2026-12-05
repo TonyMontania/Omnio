@@ -105,6 +105,10 @@ export interface Settings {
   notifyNewEpisodes?: boolean
   /** Quick add looks the title up and fills in what's empty. On unless set to false. */
   autoFillOnAdd?: boolean
+  /** Desktop: an icon in the system tray; closing the window keeps Omnio running there. */
+  trayIcon?: boolean
+  /** Desktop: system-wide shortcut that opens Quick add ("Ctrl+Alt+A"); empty or unset = none. */
+  quickAddShortcut?: string
   /** Blurs titles of episodes and chapters you haven't reached yet. */
   hideSpoilers?: boolean
   /** Blurs covers of adult titles until hovered. */

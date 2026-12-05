@@ -3,6 +3,7 @@
 // one module per step in the order defined in the Rust-migration plan.
 
 pub mod data;
+pub mod desktop;
 pub mod fetchers;
 pub mod gacha;
 pub mod images;

@@ -96,6 +96,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'tmdb:collection': ['apiKey', 'name'],
   'setlistfm:search': ['apiKey', 'artist', 'date'],
   'notify:desktop': ['title', 'body'],
+  'desktop:set-tray': ['enabled', 'labels'],
+  'desktop:set-quick-add-shortcut': ['accelerator'],
   'playtime:watch': ['entries'],
 
   // -- PC <-> phone sync (handlers/sync.rs) ------------------------

@@ -18,7 +18,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 # Tauri v2 core + plugins matching the Electron capabilities we port
 # (dialog for file pickers, shell for external-link opens).
-tauri = { version = "2", features = ["protocol-asset"] }
+tauri = { version = "2", features = ["protocol-asset", "tray-icon"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-shell = "2"
 tauri-plugin-notification = "~2.4"
@@ -108,6 +108,8 @@ custom-protocol = ["tauri/custom-protocol"]
 [target.'cfg(not(target_os = "android"))'.dependencies]
 # Running-process list for play time of games linked to an executable.
 sysinfo = { version = "0.33", default-features = false, features = ["system"] }
+# System-wide shortcut that opens Quick add from anywhere (handlers/desktop.rs).
+tauri-plugin-global-shortcut = "2"
 reqwest = { version = "0.12", default-features = false, features = ["default-tls"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
