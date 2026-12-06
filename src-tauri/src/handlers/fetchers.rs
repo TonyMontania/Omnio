@@ -2505,6 +2505,41 @@ pub async fn tmdb_collection(apiKey: String, name: String, state: State<'_, AppS
     Ok(result)
 }
 
+// Where a movie or show can be watched, per country, from TMDb (data by
+// JustWatch). Found by TMDb id when the item has one, otherwise by title.
+#[command]
+pub async fn tmdb_watch_providers(apiKey: String, kind: String, id: Option<i64>, title: String, year: Option<String>, state: State<'_, AppState>) -> Result<Value, ()> {
+    let key = apiKey.trim().to_string();
+    let kind = if kind == "tv" { "tv" } else { "movie" };
+    if key.is_empty() { return Ok(err("Missing API key")); }
+    let client = get_http_client(&state);
+    let id = match id.filter(|i| *i > 0) {
+        Some(i) => i,
+        None => {
+            let term = title.trim();
+            if term.is_empty() { return Ok(err("Missing title")); }
+            let year_param = match year.as_deref().map(str::trim).filter(|y| y.len() == 4) {
+                Some(y) if kind == "movie" => format!("&year={y}"),
+                Some(y) => format!("&first_air_date_year={y}"),
+                None => String::new(),
+            };
+            let url = format!("{TMDB_BASE}/search/{kind}?api_key={}&query={}&include_adult=false{year_param}", url_encode(&key), url_encode(term));
+            match proxy_json(&client, &url, ProxyJsonOptions::default()).await {
+                Ok(v) => match v.get("results").and_then(|r| r.as_array()).and_then(|r| r.first()).and_then(|r| r.get("id")).and_then(|i| i.as_i64()) {
+                    Some(i) => i,
+                    None => return Ok(ok(Value::Null)),
+                },
+                Err(e) => return Ok(err(e)),
+            }
+        }
+    };
+    let url = format!("{TMDB_BASE}/{kind}/{id}/watch/providers?api_key={}", url_encode(&key));
+    match proxy_json(&client, &url, ProxyJsonOptions::default()).await {
+        Ok(v) => Ok(ok(json!({ "tmdbId": id, "results": v.get("results").cloned().unwrap_or(json!({})) }))),
+        Err(e) => Ok(err(e)),
+    }
+}
+
 // setlist.fm: the shows an artist played on a day (date as YYYY-MM-DD),
 // each with its venue and songs. Needs the user's key.
 #[command]

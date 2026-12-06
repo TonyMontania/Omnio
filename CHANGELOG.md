@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Where to watch.** With a TMDb key set, movie and series pages show where each title streams, can be watched free, rented or bought, with a country picker that's remembered. Data from TMDb and JustWatch.
 - **Openings and endings.** Anime and donghua pages have an "Openings & endings" tab listing each theme with its song, artists and episodes, from AnimeThemes. Any of them can be watched right there; the videos stream from their site and nothing is saved.
 - **Light Novels library.** A new library for light novels and web novels, tracked like manga: volumes, chapters, authors, publication status and rereads. AniList (searching only novels) and Kitsu fill them in, AniList auto-fill and MangaUpdates new-chapter checks work for them too, and importing from MyAnimeList or AniList now brings your light novels here instead of leaving them out. They also go to the manga list when exporting for MyAnimeList.
 - **Accessibility.** A "More" contrast option in Appearance makes faint text and borders easier to see, and turns on by itself when the system asks for more contrast. Pop-up windows are announced as dialogs, take the keyboard focus when they open, keep Tab inside and give the focus back when they close. Form fields are read with their labels, icon-only close and delete buttons have names, messages at the bottom of the screen are read out, and a "Skip to content" link is the first stop for Tab.

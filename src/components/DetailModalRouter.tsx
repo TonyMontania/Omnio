@@ -138,6 +138,7 @@ export default function DetailModalRouter(props: DetailModalRouterProps) {
         item={viewing}
         groups={groupsFor(viewing, collections)}
         allSeries={items.filter((i) => i.categoryId === 'series')}
+        tmdbApiKey={tmdbApiKey}
         onClose={onClose}
         onEdit={onEdit}
         onDuplicate={onDuplicate}

@@ -2,6 +2,8 @@
 // list into what the detail page shows. Videos stream from their CDN;
 // only the list is cached here, for a few days.
 
+import { ttlCache } from './ttlCache'
+
 export interface ThemeVideo { url: string; resolution?: number }
 export interface ThemeEntry { version?: number; episodes?: string; nsfw: boolean; spoiler: boolean; video?: ThemeVideo }
 export interface AnimeTheme {
@@ -61,25 +63,5 @@ export function parseAnimeThemes(data: unknown): AnimeThemesResult | null {
   return { name: str(anime.name) ?? '', slug: str(anime.slug) ?? '', themes }
 }
 
-// ── Cache ────────────────────────────────────────────────────────────
-
-const CACHE_KEY = 'omnio-animethemes-cache'
-const CACHE_MS = 3 * 86_400_000
-const CACHE_MAX = 40
-type Cache = Record<string, { at: number; result: AnimeThemesResult | null }>
-
-function readAll(): Cache {
-  try { return obj(JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}')) as Cache } catch { return {} }
-}
-
-export function cachedThemes(key: string, now = Date.now()): { result: AnimeThemesResult | null } | undefined {
-  const hit = readAll()[key]
-  return hit && now - hit.at < CACHE_MS ? { result: hit.result } : undefined
-}
-
-export function storeThemes(key: string, result: AnimeThemesResult | null, now = Date.now()): void {
-  const all = readAll()
-  all[key] = { at: now, result }
-  const keep = Object.entries(all).filter(([, v]) => now - v.at < CACHE_MS).sort((a, b) => b[1].at - a[1].at).slice(0, CACHE_MAX)
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(keep))) } catch { /* full storage: skip caching */ }
-}
+/** Cached answers by title, so reopening a page doesn't ask again. */
+export const themesCache = ttlCache<AnimeThemesResult | null>('omnio-animethemes-cache', 3 * 86_400_000)

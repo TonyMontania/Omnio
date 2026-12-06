@@ -9,6 +9,7 @@ import CustomFieldsView from './components/CustomFieldsView'
 import DetailFranchiseTimeline from './components/detail/DetailFranchiseTimeline'
 import DetailHistoryTable from './components/detail/DetailHistoryTable'
 import DetailReview from './components/detail/DetailReview'
+import DetailWatchProviders from './components/detail/DetailWatchProviders'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { ratingsLine } from './utils/ratingsSync'
@@ -96,6 +97,7 @@ export default function MovieDetailModal({ item, groups, allMovies, allItems, on
               ]} />
               {item.cast && item.cast.length > 0 && <DetailSection title={t('Cast')}><DetailChips values={item.cast} /></DetailSection>}
               {item.tags && item.tags.length > 0 && <DetailSection title={t('Tags')}><DetailChips values={item.tags} /></DetailSection>}
+              {tmdbApiKey?.trim() && <DetailWatchProviders item={item} kind="movie" year={item.releaseYear} apiKey={tmdbApiKey.trim()} />}
               <DetailReview review={item.movieReview} hasSpoilers={item.hasSpoilers} />
               <DetailNotes notes={item.notes} />
               <CustomFieldsView fields={item.customFields} />

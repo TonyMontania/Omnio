@@ -97,6 +97,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'mangaupdates:series': ['id'],
   'omdb:ratings': ['apiKey', 'imdbId', 'title', 'year', 'kind'],
   'tmdb:collection': ['apiKey', 'name'],
+  'tmdb:watch-providers': ['apiKey', 'kind', 'id', 'title', 'year'],
   'setlistfm:search': ['apiKey', 'artist', 'date'],
   'notify:desktop': ['title', 'body'],
   'desktop:set-tray': ['enabled', 'labels'],

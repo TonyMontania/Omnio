@@ -13,6 +13,7 @@ import CustomFieldsView from './components/CustomFieldsView'
 import DetailFranchiseTimeline from './components/detail/DetailFranchiseTimeline'
 import DetailHistoryTable from './components/detail/DetailHistoryTable'
 import DetailReview from './components/detail/DetailReview'
+import DetailWatchProviders from './components/detail/DetailWatchProviders'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { numColumnWidth } from './utils/numColumn'
@@ -34,9 +35,10 @@ interface Props {
   franchiseSections?: FranchiseSection[]
   franchiseViewMode?: 'year' | 'sections' | 'graph'
   franchiseGraph?: FranchiseGraph
+  tmdbApiKey?: string
 }
 
-export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
+export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph, tmdbApiKey }: Props) {
   const [openSeason, setOpenSeason] = useState<string | null>(null)
   const ss = getSeriesStatus(item.seriesStatus)
   const customStatusName = useCustomStatusName()(item)
@@ -99,6 +101,7 @@ export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onD
               ]} />
               {item.cast && item.cast.length > 0 && <DetailSection title={t('Cast')}><DetailChips values={item.cast} /></DetailSection>}
               {item.tags && item.tags.length > 0 && <DetailSection title={t('Tags')}><DetailChips values={item.tags} /></DetailSection>}
+              {tmdbApiKey?.trim() && <DetailWatchProviders item={item} kind="tv" year={item.startYear} apiKey={tmdbApiKey.trim()} />}
               <DetailReview review={item.seriesReview} hasSpoilers={item.hasSpoilers} />
               <DetailNotes notes={item.notes} />
               <CustomFieldsView fields={item.customFields} />

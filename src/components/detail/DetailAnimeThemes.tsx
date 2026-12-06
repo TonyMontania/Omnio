@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import type { AnyItem } from '../../types'
 import { isTauriHost } from '../../utils/ipc-shim'
 import { invoke } from '../../utils/ipc'
-import { cachedThemes, parseAnimeThemes, storeThemes, type AnimeTheme, type AnimeThemesResult } from '../../utils/animeThemes'
+import { parseAnimeThemes, themesCache, type AnimeTheme, type AnimeThemesResult } from '../../utils/animeThemes'
 import { MusicNoteIcon, XIcon } from '../../icons'
 import { t } from '../../i18n'
 
@@ -19,21 +19,21 @@ function themeLabel(th: AnimeTheme): string {
 
 export default function DetailAnimeThemes({ item }: { item: AnyItem }) {
   const key = item.anilistId ? `al:${item.anilistId}` : `t:${item.title.toLowerCase()}`
-  const [state, setState] = useState<{ key: string; result?: AnimeThemesResult | null; failed?: boolean }>(() => ({ key, result: cachedThemes(key)?.result }))
+  const [state, setState] = useState<{ key: string; result?: AnimeThemesResult | null; failed?: boolean }>(() => ({ key, result: themesCache.get(key)?.value }))
   const [playing, setPlaying] = useState<string | null>(null)
   const desktop = isTauriHost()
   const current = state.key === key ? state : { key }
 
   useEffect(() => {
-    const hit = cachedThemes(key)
-    if (hit) { setState({ key, result: hit.result }); return }
+    const hit = themesCache.get(key)
+    if (hit) { setState({ key, result: hit.value }); return }
     if (!desktop) return
     let live = true
     setState({ key })
     window.ipcRenderer.invoke('animethemes:lookup', item.anilistId || null, item.title)
       .then((data) => {
         const result = parseAnimeThemes(data)
-        storeThemes(key, result)
+        themesCache.set(key, result)
         if (live) setState({ key, result })
       })
       .catch(() => { if (live) setState({ key, failed: true }) })
