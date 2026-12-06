@@ -12,6 +12,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'dialog:pick-files': ['title'],
   'image:read-path': ['path'],
   'image:fetch-url': ['url'],
+  'animethemes:lookup': ['anilistId', 'title'],
   'deals:lookup': ['titles'],
   'asset-blob:save-from-path': ['kind', 'categoryId', 'title', 'sourcePath'],
   'export:site': ['targetDir', 'htmlContent', 'feed'],

@@ -14,6 +14,7 @@ import DetailHistoryTable from './components/detail/DetailHistoryTable'
 import DetailReview from './components/detail/DetailReview'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
+import DetailAnimeThemes from './components/detail/DetailAnimeThemes'
 import { numColumnWidth } from './utils/numColumn'
 import { t } from './i18n'
 
@@ -211,6 +212,11 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
           })()}
 
           </>,
+        },
+        {
+          id: 'themes',
+          label: t('Openings & endings'),
+          content: <DetailAnimeThemes item={item} />,
         },
         {
           id: 'history',

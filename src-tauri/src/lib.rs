@@ -129,6 +129,7 @@ pub fn run() {
             handlers::images::asset_blob_save_from_path,
             handlers::images::image_read_path,
             handlers::images::image_fetch_url,
+            handlers::animethemes::animethemes_lookup,
             handlers::deals::deals_lookup,
             handlers::images::asset_blob_delete,
             handlers::images::asset_blob_reveal,
