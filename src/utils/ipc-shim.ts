@@ -147,6 +147,9 @@ function browserRoute(channel: string, args: unknown[]): unknown {
         artists: (store.artists as unknown[]) ?? [],
         arcadeGames: (store.arcadeGames as unknown[]) ?? [],
         gachaGames: (store.gachaGames as unknown[]) ?? [],
+        smartLists: (store.smartLists as unknown[]) ?? [],
+        playlists: (store.playlists as unknown[]) ?? [],
+        tierLists: (store.tierLists as unknown[]) ?? [],
       }
     case 'data:save': {
       const payload = args[0] as Record<string, unknown> | undefined

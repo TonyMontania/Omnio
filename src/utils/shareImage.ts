@@ -11,7 +11,7 @@ import { peopleOf, reviewOf, statusOf } from './itemStatus'
 export const SHARE_W = 1080
 export const SHARE_H = 1350
 const PAD = 60
-const FONT = '"Inter", "Segoe UI", system-ui, sans-serif'
+export const FONT = '"Inter", "Segoe UI", system-ui, sans-serif'
 const MAX_COLLAGE = 30
 
 const dayOf = (it: Item) => (/^\d{4}-\d{2}-\d{2}/.test(it.finishedAt ?? '') ? it.finishedAt!.slice(0, 10) : '')
@@ -86,9 +86,9 @@ export type ShareSpec =
 
 export interface ShareTheme { dark: boolean; accent: string; blurAdult: boolean }
 
-type Images = Map<string, HTMLImageElement | null>
+export type Images = Map<string, HTMLImageElement | null>
 
-function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
   ctx.moveTo(x + r, y)
   ctx.arcTo(x + w, y, x + w, y + h, r)
@@ -98,7 +98,7 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number,
   ctx.closePath()
 }
 
-function cover(ctx: CanvasRenderingContext2D, it: Item, img: HTMLImageElement | null | undefined, x: number, y: number, w: number, h: number, r: number, theme: ShareTheme) {
+export function cover(ctx: CanvasRenderingContext2D, it: Item, img: HTMLImageElement | null | undefined, x: number, y: number, w: number, h: number, r: number, theme: ShareTheme) {
   ctx.save()
   rounded(ctx, x, y, w, h, r)
   ctx.clip()

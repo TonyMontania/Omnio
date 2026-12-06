@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Tier lists.** Rank the titles of a library (or of all of them) into rows, S to D by default with names and colours you can change. Drag titles into place, or click one and then its row; "Fill from ratings" places the rated ones for you. Save the result as a PNG or copy it. Tier lists are saved with your library and synced. Open them from Settings › Data › Share your library or the command palette.
 - **Where to watch.** With a TMDb key set, movie and series pages show where each title streams, can be watched free, rented or bought, with a country picker that's remembered. Data from TMDb and JustWatch.
 - **Openings and endings.** Anime and donghua pages have an "Openings & endings" tab listing each theme with its song, artists and episodes, from AnimeThemes. Any of them can be watched right there; the videos stream from their site and nothing is saved.
 - **Light Novels library.** A new library for light novels and web novels, tracked like manga: volumes, chapters, authors, publication status and rereads. AniList (searching only novels) and Kitsu fill them in, AniList auto-fill and MangaUpdates new-chapter checks work for them too, and importing from MyAnimeList or AniList now brings your light novels here instead of leaving them out. They also go to the manga list when exporting for MyAnimeList.

@@ -88,7 +88,7 @@ pub fn asset_folder_for_category(cat: &str) -> &str {
 // Top-level slices persisted at `data/<name>.json` alongside the
 // per-category shards. Mirrors TOP_SLICES in electron/paths.ts.
 pub const TOP_SLICES: &[&str] = &[
-    "collections", "artists", "settings", "customOrders", "arcadeGames", "gachaGames", "smartLists", "playlists",
+    "collections", "artists", "settings", "customOrders", "arcadeGames", "gachaGames", "smartLists", "playlists", "tierLists",
     // Tombstones of deleted records, used to merge two copies of a library.
     "deletions",
 ];

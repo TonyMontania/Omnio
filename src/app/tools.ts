@@ -28,6 +28,7 @@ export type ToolId =
   | 'steam'
   | 'storyGraph'
   | 'tagHierarchy'
+  | 'tierLists'
   | 'traktImport'
   | 'vndbImport'
   | 'wrapped'

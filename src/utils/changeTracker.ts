@@ -8,7 +8,7 @@
 // become tombstones, and a tombstone is dropped again if the id comes
 // back (undo, restore).
 
-export type TrackedKind = 'item' | 'collection' | 'artist' | 'arcadeGame' | 'gachaGame' | 'smartList' | 'playlist'
+export type TrackedKind = 'item' | 'collection' | 'artist' | 'arcadeGame' | 'gachaGame' | 'smartList' | 'playlist' | 'tierList'
 
 export interface Tombstone {
   kind: TrackedKind

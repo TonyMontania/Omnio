@@ -6,6 +6,7 @@ import { lazy, Suspense, type Dispatch, type SetStateAction } from 'react'
 import type { Settings } from './settings'
 import { plural, t } from '../i18n'
 import type { AnyItem, Collection, MusicArtist } from '../types'
+import type { TierList } from '../types/tierLists'
 
 const DuplicatesModal = lazy(() => import('../DuplicatesModal'))
 const GenreNormalizerModal = lazy(() => import('../GenreNormalizerModal'))
@@ -18,6 +19,7 @@ const CoverWallExporter = lazy(() => import('../CoverWallExporter'))
 const CatalogPdfModal = lazy(() => import('../components/CatalogPdfModal'))
 const DiscographyChecker = lazy(() => import('../DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('../LocalInstallScanner'))
+const TierListsModal = lazy(() => import('../TierListsModal'))
 
 export type ToolModalId =
   | 'dup'
@@ -31,6 +33,7 @@ export type ToolModalId =
   | 'installScan'
   | 'discographyChecker'
   | 'wrapped'
+  | 'tierLists'
 
 type Props = {
   open: ToolModalId | null
@@ -44,9 +47,11 @@ type Props = {
   setSettings: Dispatch<SetStateAction<Settings>>
   setToast: (message: string) => void
   onOpenItem: (item: AnyItem) => void
+  tierLists: TierList[]
+  setTierLists: Dispatch<SetStateAction<TierList[]>>
 }
 
-export default function ToolModals({ open, onClose, items, setItems, collections, musicArtists, setMusicArtists, settings, setSettings, setToast, onOpenItem }: Props) {
+export default function ToolModals({ open, onClose, items, setItems, collections, musicArtists, setMusicArtists, settings, setSettings, setToast, onOpenItem, tierLists, setTierLists }: Props) {
   if (!open) return null
   return (
     <Suspense fallback={null}>
@@ -215,6 +220,10 @@ export default function ToolModals({ open, onClose, items, setItems, collections
 
       {open === 'wrapped' && (
         <YearlyWrapped items={items} onClose={onClose} />
+      )}
+
+      {open === 'tierLists' && (
+        <TierListsModal items={items} tierLists={tierLists} setTierLists={setTierLists} blurAdult={!!settings.blurAdultCovers} onClose={onClose} />
       )}
     </Suspense>
   )

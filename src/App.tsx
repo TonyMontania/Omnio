@@ -182,7 +182,7 @@ function App() {
   const {
     items, setItems, collections, setCollections, settings, setSettings, loaded,
     musicArtists, setMusicArtists, arcadeGames, setArcadeGames, gachaGames, setGachaGames, smartLists, setSmartLists,
-    playlists, setPlaylists, customOrders, setCustomOrders, loadFromDisk,
+    playlists, setPlaylists, tierLists, setTierLists, customOrders, setCustomOrders, loadFromDisk,
   } = useLibraryData({
     skipHistoryRef,
     onSettingsLoaded: (merged) => {
@@ -1720,6 +1720,7 @@ function App() {
       appsImport: openImporter('appsImport'),
       vndbImport: openImporter('vndbImport'),
       wrapped: openToolModal('wrapped'),
+      tierLists: openToolModal('tierLists'),
     }
     openers[id](true)
   }
@@ -2856,7 +2857,7 @@ function App() {
         </Suspense>
       )}
 
-      <ToolModals open={toolModal} onClose={() => setToolModal(null)} items={items} setItems={setItems} collections={collections} musicArtists={musicArtists} setMusicArtists={setMusicArtists} settings={settings} setSettings={setSettings} setToast={setToast} onOpenItem={navigateToItem} />
+      <ToolModals open={toolModal} onClose={() => setToolModal(null)} items={items} setItems={setItems} collections={collections} musicArtists={musicArtists} setMusicArtists={setMusicArtists} settings={settings} setSettings={setSettings} setToast={setToast} onOpenItem={navigateToItem} tierLists={tierLists} setTierLists={setTierLists} />
 
       {toast && <Toast message={toast} />}
 

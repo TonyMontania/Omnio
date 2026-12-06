@@ -218,11 +218,12 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
       </SettingsGroup>
 
       <SettingsGroup title={t('Share your library')}>
-        <SettingsRow label={t('Images and summaries')} hint={t('A year in review, a wall of covers, a picture of a title, a month or your top 10, and a printable catalog.')}>
+        <SettingsRow label={t('Images and summaries')} hint={t('A year in review, a wall of covers, a picture of a title, a month or your top 10, tier lists, and a printable catalog.')}>
           <div className="settings-actions">
             <button type="button" className="secondary-btn" onClick={() => openTool('wrapped')}>{t('Yearly wrapped')}</button>
             <button type="button" className="secondary-btn" onClick={() => openTool('coverWall')}>{t('Cover wall export')}</button>
             <button type="button" className="secondary-btn" onClick={() => openTool('shareImage')}>{t('Share an image')}</button>
+            <button type="button" className="secondary-btn" onClick={() => openTool('tierLists')}>{t('Tier lists')}</button>
             <button type="button" className="secondary-btn" onClick={() => openTool('catalogPdf')}>{t('PDF catalog')}</button>
           </div>
         </SettingsRow>

@@ -4,6 +4,7 @@ import type { ArcadeGame } from '../types/arcade'
 import type { GachaGame } from '../types/gacha'
 import type { SmartList } from '../types/smartLists'
 import type { Playlist } from '../types/playlists'
+import type { TierList } from '../types/tierLists'
 import { DEFAULT_SETTINGS, type Settings } from '../app/settings'
 import { ChangeTracker, type Tombstone } from '../utils/changeTracker'
 import {
@@ -21,6 +22,7 @@ interface SavedLibrary {
   gachaGames?: GachaGame[]
   smartLists?: SmartList[]
   playlists?: Playlist[]
+  tierLists?: TierList[]
   deletions?: Tombstone[]
 }
 
@@ -48,6 +50,7 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
   const [gachaGames, setGachaGames] = useState<GachaGame[]>([])
   const [smartLists, setSmartLists] = useState<SmartList[]>([])
   const [playlists, setPlaylists] = useState<Playlist[]>([])
+  const [tierLists, setTierLists] = useState<TierList[]>([])
   const [customOrders, setCustomOrders] = useState<Record<string, string[]>>({})
   const changeTrackerRef = useRef(new ChangeTracker())
 
@@ -74,6 +77,7 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
     setGachaGames(data?.gachaGames ?? [])
     setSmartLists(data?.smartLists ?? [])
     setPlaylists(data?.playlists ?? [])
+    setTierLists(data?.tierLists ?? [])
     if (applySettings && data?.settings) {
       const merged = mergeSavedSettings(data.settings)
       setSettings(merged)
@@ -104,6 +108,7 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
         gachaGames: tracker.track('gachaGame', gachaGames, now),
         smartLists: tracker.track('smartList', smartLists, now),
         playlists: tracker.track('playlist', playlists, now),
+        tierLists: tracker.track('tierList', tierLists, now),
         deletions: tracker.deletions(now),
       }) as { ok?: boolean; rewrites?: { from: string; to: string }[] } | boolean
       // The backend renames asset files to match titles; follow those
@@ -120,11 +125,11 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
       callbacks.current.onAssetsRenamed(swap)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, collections, settings, musicArtists, arcadeGames, gachaGames, smartLists, playlists, loaded])
+  }, [items, collections, settings, musicArtists, arcadeGames, gachaGames, smartLists, playlists, tierLists, loaded])
 
   return {
     items, setItems, collections, setCollections, settings, setSettings, loaded,
     musicArtists, setMusicArtists, arcadeGames, setArcadeGames, gachaGames, setGachaGames, smartLists, setSmartLists,
-    playlists, setPlaylists, customOrders, setCustomOrders, loadFromDisk,
+    playlists, setPlaylists, tierLists, setTierLists, customOrders, setCustomOrders, loadFromDisk,
   }
 }

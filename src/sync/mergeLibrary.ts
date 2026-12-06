@@ -21,6 +21,7 @@ export interface SyncLibrary {
   gachaGames?: SyncRecord[]
   smartLists?: SyncRecord[]
   playlists?: SyncRecord[]
+  tierLists?: SyncRecord[]
   customOrders?: Record<string, string[]>
   deletions?: Tombstone[]
 }
@@ -35,6 +36,7 @@ const LISTS: [keyof SyncLibrary, TrackedKind][] = [
   ['gachaGames', 'gachaGame'],
   ['smartLists', 'smartList'],
   ['playlists', 'playlist'],
+  ['tierLists', 'tierList'],
 ]
 
 const changedAt = (r: SyncRecord) => r.updatedAt ?? r.createdAt ?? 0
