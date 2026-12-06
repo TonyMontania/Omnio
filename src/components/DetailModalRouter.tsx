@@ -39,7 +39,7 @@ export interface DetailModalRouterProps {
   franchiseGraphs?: Record<string, FranchiseGraph>
   onSaveTrackLyrics: (item: AnyItem, trackId: string, lyrics: string) => void
   tmdbApiKey?: string
-  onAddFromCollection?: (part: CollectionPart, collection: TmdbCollection) => Promise<void>
+  onAddFromCollection?: (part: CollectionPart, collection?: TmdbCollection) => Promise<void>
 }
 
 function groupsFor(item: AnyItem, collections: Collection[]): Collection[] {

@@ -2101,7 +2101,7 @@ function App() {
             cover: cover ?? undefined,
             releaseYear: year,
             releaseDate: part.releaseDate || undefined,
-            franchise: viewing.franchise ?? collection.name,
+            franchise: collection ? viewing.franchise ?? collection.name : undefined,
             movieDescription: part.overview || undefined,
             consumed: false,
             tags: [],

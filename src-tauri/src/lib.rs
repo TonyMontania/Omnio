@@ -210,6 +210,7 @@ pub fn run() {
             handlers::fetchers::mangaupdates_series,
             handlers::fetchers::omdb_ratings,
             handlers::fetchers::tmdb_collection,
+            handlers::fetchers::tmdb_person_movies,
             handlers::fetchers::tmdb_watch_providers,
             handlers::fetchers::tmdb_trailer,
             handlers::fetchers::tvmaze_search,

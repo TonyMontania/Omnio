@@ -115,7 +115,7 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'progress', label: tk('Watched?') }, { tab: 'progress', label: tk('Times watched (rewatches)') }, { tab: 'progress', label: tk('Where watched') },
     { tab: 'media', label: tk('Cover') }, { tab: 'media', label: tk('Backdrop image') },
     { tab: 'history', label: tk('Watch history') },
-    { tab: 'related', label: tk('Related movies') }, { tab: 'related', label: tk('Recommendations') }, { tab: 'related', label: tk('Viewings') },
+    { tab: 'related', label: tk('Related movies') }, { tab: 'related', label: tk('Recommendations') }, { tab: 'related', label: tk('Viewings') }, { tab: 'related', label: tk('Filmography') },
     ...NOTES,
   ],
   series: [

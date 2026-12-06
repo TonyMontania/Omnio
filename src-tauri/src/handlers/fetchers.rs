@@ -2540,6 +2540,126 @@ pub async fn tmdb_watch_providers(apiKey: String, kind: String, id: Option<i64>,
     }
 }
 
+/// Picks the person a name search meant: an exact name match in the
+/// wanted department first, then any exact match, then the first result.
+fn pick_person<'a>(results: &'a [Value], name: &str, department: &str) -> Option<&'a Value> {
+    let wanted = name.trim().to_lowercase();
+    let same = |r: &&Value| r["name"].as_str().map(|n| n.to_lowercase() == wanted).unwrap_or(false);
+    results
+        .iter()
+        .find(|r| same(r) && r["known_for_department"].as_str() == Some(department))
+        .or_else(|| results.iter().find(same))
+        .or_else(|| results.first())
+}
+
+/// A person's movies as `{ id, title, originalTitle, releaseDate, posterPath, overview }`:
+/// the ones they directed, or the ones they acted in (without uncredited
+/// bits, appearances as themselves, or direct-to-video extras).
+fn person_movies(credits: &Value, role: &str) -> Vec<Value> {
+    let list = if role == "director" { &credits["crew"] } else { &credits["cast"] };
+    let mut seen = std::collections::HashSet::new();
+    list.as_array()
+        .map(|l| l.as_slice())
+        .unwrap_or_default()
+        .iter()
+        .filter(|c| {
+            if role == "director" {
+                return c["job"].as_str() == Some("Director");
+            }
+            let character = c["character"].as_str().unwrap_or_default().to_lowercase();
+            c["video"].as_bool() != Some(true)
+                && !character.contains("uncredited")
+                && !["himself", "herself", "self", "themselves"].iter().any(|w| character.split(|ch: char| !ch.is_alphanumeric()).any(|p| p == *w))
+        })
+        .filter(|c| c["id"].as_i64().is_some_and(|id| seen.insert(id)))
+        .map(|c| json!({
+            "id": c["id"],
+            "title": c["title"],
+            "originalTitle": c["original_title"],
+            "releaseDate": c["release_date"],
+            "posterPath": c["poster_path"],
+            "overview": c["overview"],
+        }))
+        .collect()
+}
+
+// The movies a director made or an actor appeared in, from TMDb, found
+// by the person's name. `{ ok, data: { id, name, profilePath, parts } | null }`.
+#[command]
+#[allow(non_snake_case)]
+pub async fn tmdb_person_movies(apiKey: String, name: String, role: String, language: Option<String>, state: State<'_, AppState>) -> Result<Value, ()> {
+    let term = name.trim().to_string();
+    let key = apiKey.trim().to_string();
+    if key.is_empty() || term.is_empty() {
+        return Ok(err("Missing API key or name"));
+    }
+    let role = if role == "director" { "director" } else { "actor" };
+    // Titles in the player's language, so they match the library's.
+    let lang = language.as_deref().map(str::trim).filter(|l| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')).unwrap_or("en").to_string();
+    let cache_key = format!("{role}|{lang}|{term}");
+    let result = cached_search(&state, "tmdb:person-movies", &cache_key, || async {
+        let client = get_http_client(&state);
+        let url = format!("{TMDB_BASE}/search/person?api_key={}&query={}&include_adult=false", url_encode(&key), url_encode(&term));
+        let found = match proxy_json(&client, &url, ProxyJsonOptions::default()).await {
+            Ok(v) => v,
+            Err(e) => return err(e),
+        };
+        let results = found["results"].as_array().cloned().unwrap_or_default();
+        let department = if role == "director" { "Directing" } else { "Acting" };
+        let Some(person) = pick_person(&results, &term, department) else { return ok(Value::Null) };
+        let Some(id) = person["id"].as_i64() else { return ok(Value::Null) };
+        let url = format!("{TMDB_BASE}/person/{id}/movie_credits?api_key={}&language={lang}", url_encode(&key));
+        match proxy_json(&client, &url, ProxyJsonOptions::default()).await {
+            Ok(v) => ok(json!({
+                "id": id,
+                "name": person["name"],
+                "profilePath": person["profile_path"],
+                "parts": person_movies(&v, role),
+            })),
+            Err(e) => err(e),
+        }
+    })
+    .await;
+    Ok(result)
+}
+
+#[cfg(test)]
+mod person_tests {
+    use super::*;
+
+    #[test]
+    fn picks_the_person_in_the_right_department() {
+        let results = vec![
+            json!({ "id": 1, "name": "John Smith", "known_for_department": "Acting" }),
+            json!({ "id": 2, "name": "John Smith", "known_for_department": "Directing" }),
+        ];
+        assert_eq!(pick_person(&results, "john smith", "Directing").unwrap()["id"], 2);
+        assert_eq!(pick_person(&results, "John Smith", "Acting").unwrap()["id"], 1);
+        assert_eq!(pick_person(&results, "Someone", "Acting").unwrap()["id"], 1);
+    }
+
+    #[test]
+    fn keeps_directing_jobs_and_real_acting_roles() {
+        let credits = json!({
+            "crew": [
+                { "id": 10, "job": "Director", "title": "A" },
+                { "id": 11, "job": "Writer", "title": "B" },
+                { "id": 10, "job": "Director", "title": "A" }
+            ],
+            "cast": [
+                { "id": 20, "character": "Jack", "title": "C" },
+                { "id": 21, "character": "Himself", "title": "D" },
+                { "id": 22, "character": "Waiter (uncredited)", "title": "E" },
+                { "id": 23, "character": "Selfridge", "title": "F" },
+                { "id": 24, "character": "Jack", "title": "G", "video": true }
+            ]
+        });
+        let ids = |v: Vec<Value>| v.iter().map(|p| p["id"].as_i64().unwrap()).collect::<Vec<_>>();
+        assert_eq!(ids(person_movies(&credits, "director")), [10]);
+        assert_eq!(ids(person_movies(&credits, "actor")), [20, 23]);
+    }
+}
+
 // TVmaze (no key): air dates of series, used when there is no TMDb key.
 const TVMAZE_BASE: &str = "https://api.tvmaze.com";
 

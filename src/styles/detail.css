@@ -1492,3 +1492,15 @@
 .rating-cell.band-4 { background: color-mix(in srgb, var(--accent) 66%, var(--surface-2)); }
 .rating-cell.band-5 { background: color-mix(in srgb, var(--accent) 88%, var(--surface-2)); color: var(--bg, #fff); }
 .rating-chart-note { margin: 0; font-size: 11px; color: var(--text-dim); }
+
+/* Filmography of a director or actor */
+.filmography { display: flex; flex-direction: column; gap: 10px; }
+.filmography-people { display: flex; flex-wrap: wrap; gap: 6px; }
+.filmography-count { margin: 0; color: var(--text-dim); font-size: 13px; }
+.filmography-seen {
+  position: absolute; top: 4px; right: 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); color: var(--bg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}

@@ -2,7 +2,7 @@
 
 import type { AnyItem } from '../types'
 
-export interface CollectionPart { id: number; title: string; releaseDate?: string | null; posterPath?: string | null; overview?: string | null }
+export interface CollectionPart { id: number; title: string; originalTitle?: string | null; releaseDate?: string | null; posterPath?: string | null; overview?: string | null }
 export interface TmdbCollection { id: number; name: string; parts: CollectionPart[] }
 
 export const partYear = (p: CollectionPart) => p.releaseDate?.slice(0, 4) || undefined
@@ -12,10 +12,10 @@ const norm = (s?: string) => (s ?? '').toLowerCase().normalize('NFKD').replace(/
 
 /** The movie in the library that is this part, by title (and year when both know it). */
 export function ownedPart(part: CollectionPart, movies: AnyItem[]): AnyItem | undefined {
-  const title = norm(part.title)
+  const titles = [part.title, part.originalTitle].filter((x): x is string => !!x).map(norm)
   const year = partYear(part)
   return movies.find((m) => {
-    if (norm(m.title) !== title && !(m.alternativeTitles ?? []).some((a) => norm(a) === title)) return false
+    if (![m.title, ...(m.alternativeTitles ?? [])].some((a) => titles.includes(norm(a)))) return false
     const mine = m.releaseYear ?? m.releaseDate?.slice(0, 4)
     return !year || !mine || mine === year
   })
