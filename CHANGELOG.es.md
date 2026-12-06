@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Mando.** Omnio se puede usar con un mando: la cruceta o el stick izquierdo te mueven por la pantalla, A selecciona, B vuelve atrás, X abre el menú de un título, LB y RB cambian de biblioteca, Y abre la búsqueda, Start va a Inicio y el stick derecho desplaza. Se puede desactivar en Ajustes › Comportamiento.
 - **Tier lists.** Ordena los títulos de una biblioteca (o de todas) en filas, de S a D por defecto, con nombres y colores que puedes cambiar. Arrastra los títulos a su sitio, o haz clic en uno y luego en su fila; "Rellenar por puntuación" coloca los que ya tienen nota. Guarda el resultado como PNG o cópialo. Las tier lists se guardan con tu biblioteca y se sincronizan. Ábrelas desde Ajustes › Datos › Compartir tu biblioteca o desde la paleta de comandos.
 - **Dónde verlo.** Con una clave de TMDb configurada, las fichas de películas y series muestran dónde se puede ver cada título en streaming, gratis, en alquiler o en compra, con un selector de país que se recuerda. Datos de TMDb y JustWatch.
 - **Openings y endings.** Las fichas de anime y donghua tienen una pestaña "Openings y endings" con cada tema, su canción, artistas y episodios, desde AnimeThemes. Se pueden ver ahí mismo; los videos se reproducen desde su sitio y no se guarda nada.

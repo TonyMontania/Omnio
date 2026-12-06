@@ -62,6 +62,8 @@ export interface Settings {
   motion: MotionMode
   // More contrast for faint text and borders; auto follows the system setting.
   contrast?: 'auto' | 'more'
+  // Game controller navigation; on unless turned off.
+  gamepad?: boolean
   startupCategory: StartupCategoryMode
   /** The library ('library') or view ('view') to open on startup. */
   startupTarget?: string

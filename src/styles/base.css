@@ -146,3 +146,10 @@ a:focus-visible, summary:focus-visible, [tabindex]:not([tabindex="-1"]):focus-vi
   box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   z-index: 200;
 }
+
+/* Focus moved by a game controller: always visible, since the browser
+   doesn't treat it as keyboard focus. Cleared on the next mouse press. */
+body.gamepad-nav .app :focus:not(.item-card):not(.detail-page) { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.gamepad-nav .item-card:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+body.gamepad-nav .list.grid .item-card:focus { box-shadow: none; }
+body.gamepad-nav .list.grid .item-card:focus .cover-wrap { outline: 2px solid var(--accent); outline-offset: 1px; transform: translateY(-2px); }

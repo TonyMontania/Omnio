@@ -118,6 +118,14 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
         />
       </SettingsGroup>
 
+      <SettingsGroup title={t('Game controller')}>
+        <SettingsRow
+          label={t('Use a game controller')}
+          hint={t('With a controller connected, the d-pad or left stick moves around, A selects, B goes back, X opens a title\'s menu, LB and RB switch library, Y opens search, Start goes Home and the right stick scrolls.')}
+          control={<YesNo value={settings.gamepad !== false} onChange={(v) => set({ gamepad: v })} />}
+        />
+      </SettingsGroup>
+
       <PinLockSettings settings={settings} setSettings={setSettings} setToast={setToast} />
 
       <SettingsGroup title={t('Notifications')}>

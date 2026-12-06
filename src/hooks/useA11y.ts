@@ -7,9 +7,9 @@
 
 import { useEffect } from 'react'
 
-const OVERLAYS = '.modal-overlay, .modal-backdrop, .panel-backdrop, .es-backdrop, .cmdk-backdrop, .lightbox-overlay, .folder-backdrop'
+export const OVERLAYS = '.modal-overlay, .modal-backdrop, .panel-backdrop, .es-backdrop, .cmdk-backdrop, .lightbox-overlay, .folder-backdrop'
 const CONTROLS = 'input:not([type=hidden]):not([type=file]), select, textarea'
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+export const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
 
 let seq = 0
 const ensureId = (el: Element, prefix: string) => {
@@ -47,7 +47,7 @@ function markDialog(overlay: Element): void {
   }
 }
 
-const visible = (el: HTMLElement) => el.offsetParent !== null || el.getClientRects().length > 0
+export const visible = (el: HTMLElement) => el.offsetParent !== null || el.getClientRects().length > 0
 
 export function useA11y(): void {
   useEffect(() => {

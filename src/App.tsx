@@ -163,6 +163,7 @@ import { orderWeek, setDatePrefs } from './utils/datePrefs'
 import { customAccentVars } from './app/accent'
 import { useCustomCss } from './hooks/useCustomCss'
 import { useA11y } from './hooks/useA11y'
+import { useGamepad } from './hooks/useGamepad'
 
 // Views that publish their own top-bar meta (like plugins do).
 // Date#getDay() index → the weekday values used by `airingDay`.
@@ -584,6 +585,13 @@ function App() {
       setSettings((s) => ({ ...s, customCssEnabled: on }))
       setToast(on ? t('Custom CSS on') : t('Custom CSS off'))
     },
+  })
+
+  // A game controller moves around the app (see hooks/useGamepad.ts).
+  useGamepad(loaded && settings.gamepad !== false, {
+    onSearch: () => setSearchOpen(true),
+    onHome: () => { setSpecialView('home'); closePanel(); closeAllDetailViews() },
+    onFirstUse: () => setToast(t('Controller ready: the d-pad moves, A selects, B goes back.')),
   })
 
   // Next episodes and new-episode notifications (see hooks/useAiringSync.ts).
