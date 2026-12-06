@@ -1728,6 +1728,7 @@ function App() {
       genericImport: openImporter('genericImport'),
       genreNormalizer: openToolModal('genreNormalizer'),
       gogGalaxy: openImporter('gogGalaxy'),
+      playnite: openImporter('playnite'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
       imdb: openImporter('imdb'),

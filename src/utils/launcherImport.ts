@@ -2,7 +2,7 @@
 // turned into Games items. Shared by the launcher importers.
 
 import type { AnyItem, Item } from '../types'
-import type { StoreLink, StoreSlug } from '../types/entities'
+import type { GameStatus, StoreLink, StoreSlug } from '../types/entities'
 
 export interface LauncherGame {
   key: string
@@ -18,6 +18,11 @@ export interface LauncherGame {
   rating?: number | null
   minutes?: number
   tags?: string[]
+  /** Store names, when there are no release keys (Playnite's sources). */
+  stores?: string[]
+  platforms?: string[]
+  status?: GameStatus
+  favorite?: boolean
 }
 
 const STORES: Record<string, { slug: StoreSlug; label: string }> = {
@@ -46,7 +51,7 @@ export function storeOf(releaseKey: string): { slug: StoreSlug; label: string; i
 }
 
 export function storeLabels(game: LauncherGame): string[] {
-  return [...new Set((game.releaseKeys ?? []).map((k) => storeOf(k).label))]
+  return [...new Set([...(game.releaseKeys ?? []).map((k) => storeOf(k).label), ...(game.stores ?? [])])]
 }
 
 function storeLinks(game: LauncherGame): StoreLink[] {
@@ -62,7 +67,8 @@ function yearOf(d: LauncherGame['releaseDate']): string | undefined {
   if (d == null || d === '') return undefined
   const date = typeof d === 'number' ? new Date(d * 1000) : new Date(d)
   const y = date.getUTCFullYear()
-  return Number.isFinite(y) && y > 1970 ? String(y) : undefined
+  if (Number.isFinite(y) && y > 1970) return String(y)
+  return typeof d === 'string' ? /\b(19|20)\d{2}\b/.exec(d)?.[0] : undefined
 }
 
 const simplify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
@@ -87,8 +93,10 @@ export function launcherGameToItem(game: LauncherGame, now = Date.now()): Item {
     title: game.title,
     createdAt: now,
     ownership: 'owned',
-    gameStatus: hours ? 'played' : 'backlog',
+    gameStatus: game.status ?? (hours ? 'played' : 'backlog'),
   }
+  if (game.favorite) item.favorite = true
+  if (game.platforms?.length) item.platforms = game.platforms
   const year = yearOf(game.releaseDate)
   if (year) item.releaseYear = year
   if (hours) item.playTime = hours

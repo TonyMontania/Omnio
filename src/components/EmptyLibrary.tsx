@@ -20,6 +20,7 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
     { tool: 'steam', service: 'steam', label: 'Steam profile' },
     { tool: 'installScan', service: 'steam', label: 'Installed games (Steam / GOG / Epic)' },
     { tool: 'gogGalaxy', service: 'gog', label: 'GOG Galaxy' },
+    { tool: 'playnite', service: 'csv', label: 'Playnite' },
     { tool: 'backloggd', service: 'backloggd', label: 'Backloggd' },
   ],
   peliculas: [{ tool: 'letterboxd', service: 'letterboxd', label: 'Letterboxd' }, IMDB, TRAKT, MEDIA_SERVER],

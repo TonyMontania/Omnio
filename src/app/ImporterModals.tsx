@@ -14,6 +14,7 @@ const SteamImporter     = lazy(() => import('../SteamImporter'))
 const LetterboxdImporter = lazy(() => import('../LetterboxdImporter'))
 const BackloggdImporter  = lazy(() => import('../BackloggdImporter'))
 const GogGalaxyImporter  = lazy(() => import('../GogGalaxyImporter'))
+const PlayniteImporter   = lazy(() => import('../PlayniteImporter'))
 const StoryGraphImporter = lazy(() => import('../StoryGraphImporter'))
 const ImdbImporter       = lazy(() => import('../ImdbImporter'))
 const RymImporter        = lazy(() => import('../RymImporter'))
@@ -42,6 +43,7 @@ export type ImporterId =
   | 'discogsImport'
   | 'backloggd'
   | 'gogGalaxy'
+  | 'playnite'
   | 'storyGraph'
   | 'imdb'
   | 'rym'
@@ -140,6 +142,19 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
             onImport={(newItems) => {
               setItems((all) => [...all, ...newItems])
               setToast(plural(newItems.length, 'Imported {n} game from GOG Galaxy', 'Imported {n} games from GOG Galaxy'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'playnite' && (
+        <Suspense fallback={null}>
+          <PlayniteImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} game from Playnite', 'Imported {n} games from Playnite'))
             }}
             onClose={onClose}
           />

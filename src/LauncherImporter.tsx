@@ -11,21 +11,24 @@ import { findExistingGame, hoursLabel, launcherGameToItem, storeLabels, type Lau
 interface Props {
   title: string
   intro: ReactNode
+  /** Desktop: reads the library from disk; `path` is empty for the default location. Throws a message to show. */
+  load?: (path: string) => Promise<LauncherGame[]>
   /** Placeholder for the optional file path. */
-  pathPlaceholder: string
-  /** Reads the library; `path` is empty for the default location. Throws a message to show. */
-  load: (path: string) => Promise<LauncherGame[]>
+  pathPlaceholder?: string
+  /** Instead of `load`: the player picks an exported file. */
+  file?: { accept: string; parse: (text: string) => LauncherGame[] }
   existingItems: AnyItem[]
   onImport: (items: Item[]) => void
   onClose: () => void
 }
 
-export default function LauncherImporter({ title, intro, pathPlaceholder, load, existingItems, onImport, onClose }: Props) {
+export default function LauncherImporter({ title, intro, pathPlaceholder, load, file, existingItems, onImport, onClose }: Props) {
   const [path, setPath] = useState('')
   const [games, setGames] = useState<LauncherGame[]>([])
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fileName, setFileName] = useState('')
   const desktop = isTauriHost()
 
   const matches = useMemo(() => {
@@ -35,10 +38,10 @@ export default function LauncherImporter({ title, intro, pathPlaceholder, load, 
   }, [games, existingItems])
   const dupeCount = games.reduce((n, g) => (matches.get(g.key) ? n + 1 : n), 0)
 
-  const read = async () => {
+  const read = (source: () => Promise<LauncherGame[]>) => async () => {
     setBusy(true); setError(null)
     try {
-      const list = [...await load(path.trim())].sort((a, b) => a.title.localeCompare(b.title))
+      const list = [...await source()].sort((a, b) => a.title.localeCompare(b.title))
       if (list.length === 0) { setError(t('No games found in that library.')); return }
       setGames(list)
       setSelected(new Set(list.filter((g) => !findExistingGame(existingItems, g.title)).map((g) => g.key)))
@@ -67,18 +70,35 @@ export default function LauncherImporter({ title, intro, pathPlaceholder, load, 
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>{intro}</p>
-          {!desktop
+          {file
+            ? (
+              <div className="importer-dropzone">
+                <input type="file" accept={file.accept} style={{ display: 'none' }} id="launcher-import-file"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    e.target.value = ''
+                    if (!f) return
+                    setFileName(f.name)
+                    void read(async () => file.parse(await f.text()))()
+                  }} />
+                <label htmlFor="launcher-import-file" className="importer-file-btn">
+                  {games.length > 0 ? t('Pick different file') : t('+ Pick CSV')}
+                </label>
+                {fileName && <span className="importer-file-list">{fileName}</span>}
+              </div>
+            )
+            : !desktop || !load
             ? <p className="hint">{t('This import reads files on your computer, so it works in the desktop app.')}</p>
             : (
               <div className="fetch-search-row">
                 <input
                   value={path}
                   onChange={(e) => setPath(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') void read() }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') void read(() => load(path.trim()))() }}
                   placeholder={pathPlaceholder}
                   aria-label={t('Library file (optional)')}
                 />
-                <button type="button" className="secondary-btn" onClick={read} disabled={busy}>
+                <button type="button" className="secondary-btn" onClick={read(() => load(path.trim()))} disabled={busy}>
                   {busy ? t('Reading…') : games.length > 0 ? t('Read again') : t('Read library')}
                 </button>
               </div>

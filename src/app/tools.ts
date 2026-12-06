@@ -12,6 +12,7 @@ export type ToolId =
   | 'genericImport'
   | 'genreNormalizer'
   | 'gogGalaxy'
+  | 'playnite'
   | 'highlightsImport'
   | 'imageGuide'
   | 'imdb'
