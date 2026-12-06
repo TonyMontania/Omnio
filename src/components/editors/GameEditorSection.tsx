@@ -297,7 +297,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
         setAchievementsList(next)
         // The quick counter follows the list once there is one.
         if (next.length > 0) setAchievementsUnlocked(String(next.filter((a) => a.unlockedAt).length))
-      }} steamAppId={steamAppIdFromLinks(storeLinks)} storeLinks={storeLinks} accounts={achievementAccounts} onTotalChange={(n) => setAchievementsTotal(String(n))} />
+      }} steamAppId={steamAppIdFromLinks(storeLinks)} storeLinks={storeLinks} accounts={achievementAccounts} gameTitle={title} onTotalChange={(n) => setAchievementsTotal(String(n))} />
       <PcgwSavePaths
         gameTitle={title}
         pcgwPage={pcgwPage}

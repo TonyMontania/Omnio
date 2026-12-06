@@ -2596,3 +2596,10 @@ body.pointer-dragging * { user-select: none; cursor: grabbing !important; }
 .skip-link:focus { top: 8px; }
 main.content:focus,
 [role="dialog"][tabindex="-1"]:focus { outline: none; }
+
+/* PlayStation trophy grade next to the rarity. */
+.trophy-grade { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .03em; text-transform: uppercase; margin-right: 8px; }
+.trophy-platinum { color: #9fc3e8; }
+.trophy-gold { color: #e0b54a; }
+.trophy-silver { color: #b8bcc4; }
+.trophy-bronze { color: #c7875a; }

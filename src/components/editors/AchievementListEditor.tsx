@@ -15,6 +15,7 @@ import { getLanguage, plural, t } from '../../i18n'
 import { AchievementIcon, AchievementRarity } from '../AchievementParts'
 import { CheckIcon, TrashIcon } from '../../icons'
 import { fetchSteamAchievements, groupAchievements, isSpoiler, mergeSteamAchievements, parseSteamAppId } from '../../utils/steamAchievements'
+import { consoleGames, hasPsnAccount, hasXboxAccount, importFromConsole, psnGameFrom, rankConsoleGames, xboxGameFrom, type ConsoleGame, type ConsoleKind } from '../../utils/achievementSync'
 import { hasRaAccount, hasSteamAccount, importFromRetroAchievements, parseRaGameId, raGameIdFrom, syncAchievementUnlocks, syncErrorText, type AchievementAccounts } from '../../utils/achievementSync'
 
 type Props = {
@@ -27,9 +28,11 @@ type Props = {
   /** The player's Steam / RetroAchievements accounts, for their unlocks. */
   accounts?: AchievementAccounts
   storeLinks?: StoreLink[]
+  /** The game's title, to put the matching console game first. */
+  gameTitle?: string
 }
 
-export default function AchievementListEditor({ entries, onChange, steamAppId, onTotalChange, accounts, storeLinks }: Props) {
+export default function AchievementListEditor({ entries, onChange, steamAppId, onTotalChange, accounts, storeLinks, gameTitle }: Props) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [manualAppId, setManualAppId] = useState('')
@@ -122,6 +125,43 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
     }
   }
 
+  // Trophies / achievements from the player's PlayStation or Xbox account.
+  const psnGame = psnGameFrom(entries)
+  const xboxGame = xboxGameFrom(entries)
+  const [pick, setPick] = useState<{ kind: ConsoleKind; games: ConsoleGame[]; chosen: string } | null>(null)
+  const consoleName = (kind: ConsoleKind) => (kind === 'psn' ? 'PlayStation' : 'Xbox')
+  const importConsole = async (kind: ConsoleKind, game: { id: string; service?: string }) => {
+    setImporting(true)
+    setStatus(null)
+    try {
+      const next = await importFromConsole(entries, kind, game, accounts ?? {}, getLanguage())
+      onChange(next)
+      onTotalChange?.(next.length)
+      setPick(null)
+      setStatus({ error: false, text: plural(next.length, 'Imported {n} achievement from {source}.', 'Imported {n} achievements from {source}.', { source: consoleName(kind) }) })
+    } catch (e) {
+      setStatus({ error: true, text: syncErrorText(e, t) })
+    } finally {
+      setImporting(false)
+    }
+  }
+  const startConsole = async (kind: ConsoleKind) => {
+    const linked = kind === 'psn' ? psnGame : xboxGame ? { id: xboxGame } : null
+    if (linked) { await importConsole(kind, linked); return }
+    setImporting(true)
+    setStatus(null)
+    try {
+      const games = rankConsoleGames(await consoleGames(kind, accounts ?? {}), gameTitle ?? '')
+      if (games.length === 0) setStatus({ error: true, text: t('No games with achievements on this account.') })
+      else setPick({ kind, games, chosen: games[0].id })
+    } catch (e) {
+      setStatus({ error: true, text: syncErrorText(e, t) })
+    } finally {
+      setImporting(false)
+    }
+  }
+  const showConsoles = hasPsnAccount(accounts) || hasXboxAccount(accounts)
+
   const unlockedCount = entries.filter((e) => e.unlockedAt).length
   const sections = groupAchievements(entries)
   const sectionNames = sections.map((sec) => sec.group).filter((g): g is string => !!g)
@@ -134,9 +174,9 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
           <input placeholder={t('Steam app ID or store URL')} value={manualAppId} onChange={(e) => setManualAppId(e.target.value)} />
         )}
         <button type="button" className="secondary-btn" onClick={importFromSteam} disabled={importing}>
-          {importing ? t('Importing…') : entries.some((e) => e.apiName) ? t('Update from Steam') : t('Import from Steam')}
+          {importing ? t('Importing…') : entries.some((e) => e.apiName && !/^(ra|psn|xbox):/.test(e.apiName)) ? t('Update from Steam') : t('Import from Steam')}
         </button>
-        {hasSteamAccount(accounts) && !raGame && (
+        {hasSteamAccount(accounts) && !raGame && !psnGame && !xboxGame && (
           <button type="button" className="secondary-btn" onClick={syncUnlocks} disabled={importing}>{t('Sync my unlocks')}</button>
         )}
       </div>
@@ -148,6 +188,36 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
           {raGame ? t('Update from RetroAchievements') : t('Import from RetroAchievements')}
         </button>
       </div>
+      {showConsoles && (
+        <div className="achievement-steam-row">
+          {hasPsnAccount(accounts) && !xboxGame && (
+            <button type="button" className="secondary-btn" onClick={() => startConsole('psn')} disabled={importing}>
+              {psnGame ? t('Update from PlayStation') : t('Import from PlayStation')}
+            </button>
+          )}
+          {hasXboxAccount(accounts) && !psnGame && (
+            <button type="button" className="secondary-btn" onClick={() => startConsole('xbox')} disabled={importing}>
+              {xboxGame ? t('Update from Xbox') : t('Import from Xbox')}
+            </button>
+          )}
+        </div>
+      )}
+      {pick && (
+        <div className="achievement-steam-row">
+          <select value={pick.chosen} onChange={(e) => setPick({ ...pick, chosen: e.target.value })} aria-label={t('Game on your {source} account', { source: consoleName(pick.kind) })}>
+            {pick.games.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}{g.platform ? ` (${g.platform})` : ''}{g.total ? ` · ${g.earned ?? 0}/${g.total}` : ''}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="secondary-btn" disabled={importing} onClick={() => {
+            const game = pick.games.find((g) => g.id === pick.chosen)
+            if (game) void importConsole(pick.kind, game)
+          }}>{importing ? t('Importing…') : t('Import')}</button>
+          <button type="button" className="secondary-btn" onClick={() => setPick(null)}>{t('Cancel')}</button>
+        </div>
+      )}
       {status && <p className={status.error ? 'hint sync-error' : 'hint'}>{status.text}</p>}
       <div className="achievement-add-row">
         <input placeholder={t('Achievement name')} value={name} onChange={(e) => setName(e.target.value)} />

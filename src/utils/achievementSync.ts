@@ -3,14 +3,16 @@
 // steam_player_achievements) adds unlock times to a list imported from
 // Steam; RetroAchievements (ra_game_progress) brings the list and the
 // progress in one go. The source is told apart by Steam's internal names:
-// RetroAchievements entries are stored as "ra:<game>:<id>".
+// RetroAchievements entries are stored as "ra:<game>:<id>", PlayStation
+// trophies as "psn:<game>@<service>:<id>" and Xbox achievements as
+// "xbox:<title>:<id>" (handlers/console_achievements.rs).
 
 import type { Settings } from '../app/settings'
 import type { Achievement, StoreLink } from '../types'
 import type { Language } from '../i18n'
 import { fetchSteamAchievements, mergeSteamAchievements, steamAppIdFromLinks, type SteamAchievement } from './steamAchievements'
 
-export type AchievementAccounts = Pick<Settings, 'steamApiKey' | 'steamProfile' | 'raUsername' | 'raApiKey'>
+export type AchievementAccounts = Pick<Settings, 'steamApiKey' | 'steamProfile' | 'raUsername' | 'raApiKey' | 'psnNpsso' | 'xboxApiKey'>
 
 export interface SteamUnlock {
   apiName: string
@@ -26,6 +28,86 @@ export function hasSteamAccount(a: AchievementAccounts | undefined): boolean {
 export function hasRaAccount(a: AchievementAccounts | undefined): boolean {
   return !!a?.raUsername?.trim() && !!a.raApiKey?.trim()
 }
+
+export function hasPsnAccount(a: AchievementAccounts | undefined): boolean {
+  return !!a?.psnNpsso?.trim()
+}
+
+export function hasXboxAccount(a: AchievementAccounts | undefined): boolean {
+  return !!a?.xboxApiKey?.trim()
+}
+
+export type ConsoleKind = 'psn' | 'xbox'
+
+/** A game with trophies / achievements on the player's console account. */
+export interface ConsoleGame {
+  id: string
+  name: string
+  platform?: string
+  /** PlayStation only: "trophy" before PS5, "trophy2" on PS5. */
+  service?: string
+  earned?: number
+  total?: number
+}
+
+/** The PlayStation game a list was imported from, if any. */
+export function psnGameFrom(list: Achievement[]): { id: string; service: string } | null {
+  for (const a of list) {
+    const m = a.apiName?.match(/^psn:([^@:]+)@([^:]*):/)
+    if (m) return { id: m[1], service: m[2] }
+  }
+  return null
+}
+
+/** The Xbox title a list was imported from, if any. */
+export function xboxGameFrom(list: Achievement[]): string | null {
+  for (const a of list) {
+    const m = a.apiName?.match(/^xbox:([^:]+):/)
+    if (m) return m[1]
+  }
+  return null
+}
+
+const simplify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+
+/** Titles that look like `title` first (exact, then containing it), the rest by name. */
+export function rankConsoleGames(games: ConsoleGame[], title: string): ConsoleGame[] {
+  const want = simplify(title)
+  const score = (g: ConsoleGame) => {
+    const name = simplify(g.name)
+    if (!want) return 2
+    if (name === want) return 0
+    return name.includes(want) || want.includes(name) ? 1 : 2
+  }
+  return [...games].sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name))
+}
+
+type Envelope<T> = { ok: true; data: T } | { ok: false; error: string }
+
+/** The games on the player's PlayStation or Xbox account. */
+export async function consoleGames(kind: ConsoleKind, accounts: AchievementAccounts): Promise<ConsoleGame[]> {
+  const r = (kind === 'psn'
+    ? await window.ipcRenderer.invoke('psn:titles', accounts.psnNpsso?.trim())
+    : await window.ipcRenderer.invoke('xbox:titles', accounts.xboxApiKey?.trim())) as Envelope<{ titles: ConsoleGame[] }>
+  if (!r?.ok) throw toSyncError(r && 'error' in r ? r.error : 'not available')
+  return r.data.titles.filter((g) => g.id && g.name)
+}
+
+/** Imports (or refreshes) a game's trophies / achievements from a console account, with the player's unlocks. */
+export async function importFromConsole(
+  list: Achievement[], kind: ConsoleKind, game: { id: string; service?: string }, accounts: AchievementAccounts, language: Language,
+): Promise<Achievement[]> {
+  const lang = LANGUAGE_TAGS[language]
+  const r = (kind === 'psn'
+    ? await window.ipcRenderer.invoke('psn:trophies', accounts.psnNpsso?.trim(), game.id, game.service ?? '', lang)
+    : await window.ipcRenderer.invoke('xbox:achievements', accounts.xboxApiKey?.trim(), game.id, lang)) as
+    Envelope<{ achievements: (SteamAchievement & { unlockedAt?: string | null })[] }>
+  if (!r?.ok) throw toSyncError(r && 'error' in r ? r.error : 'not available')
+  const fetched = r.data.achievements
+  return applyRaUnlocks(mergeSteamAchievements(list, fetched, () => crypto.randomUUID()), fetched)
+}
+
+const LANGUAGE_TAGS: Record<Language, string> = { en: 'en-US', es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR' }
 
 /** A RetroAchievements game id from a game URL or a bare number. */
 export function parseRaGameId(input: string): string | null {
@@ -108,6 +190,16 @@ export async function importFromRetroAchievements(list: Achievement[], gameId: s
 export async function syncAchievementUnlocks(
   list: Achievement[], storeLinks: StoreLink[] | undefined, accounts: AchievementAccounts, language: Language,
 ): Promise<Achievement[]> {
+  const psnGame = psnGameFrom(list)
+  if (psnGame) {
+    if (!hasPsnAccount(accounts)) throw new AchievementSyncError('missing-account', 'missing-account')
+    return importFromConsole(list, 'psn', psnGame, accounts, language)
+  }
+  const xboxGame = xboxGameFrom(list)
+  if (xboxGame) {
+    if (!hasXboxAccount(accounts)) throw new AchievementSyncError('missing-account', 'missing-account')
+    return importFromConsole(list, 'xbox', { id: xboxGame }, accounts, language)
+  }
   const raGame = raGameIdFrom(list)
   if (raGame) {
     if (!hasRaAccount(accounts)) throw new AchievementSyncError('missing-account', 'missing-account')
@@ -130,7 +222,7 @@ export function achievementsChanged(a: Achievement[], b: Achievement[]): boolean
 export function syncErrorText(e: unknown, t: (s: string, v?: Record<string, unknown>) => string): string {
   if (e instanceof AchievementSyncError) {
     if (e.code === 'missing-account') return t('Add your account in Settings → Integrations first.')
-    if (e.code === 'invalid-key') return t('The API key was rejected. Check it in Settings → Integrations.')
+    if (e.code === 'invalid-key') return t('The API key or token was rejected. Check it in Settings → Integrations.')
     if (e.code === 'not-public') return t('Your Steam profile\'s game details are private. Set them to public in Steam\'s privacy settings.')
     if (e.code === 'no-source') return t('Add the game\'s Steam store link first.')
   }

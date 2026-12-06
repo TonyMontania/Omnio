@@ -110,6 +110,9 @@ export interface Settings {
   steamProfile?: string
   raUsername?: string
   raApiKey?: string
+  /** PlayStation NPSSO token (unofficial trophy API) and OpenXBL key, for trophies and Xbox achievements. */
+  psnNpsso?: string
+  xboxApiKey?: string
   achievementAutoSync?: boolean
   tmdbApiKey?: string
   omdbApiKey?: string

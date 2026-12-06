@@ -6,6 +6,7 @@ pub mod data;
 pub mod animethemes;
 pub mod mediaserver;
 pub mod deals;
+pub mod console_achievements;
 pub mod discord;
 pub mod desktop;
 pub mod fetchers;

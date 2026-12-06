@@ -3,6 +3,7 @@
 // language, or English where the game has no translation.
 
 import type { Achievement, StoreLink } from '../types'
+import type { TrophyGrade } from '../types/entities'
 import type { Language } from '../i18n'
 
 export interface SteamAchievement {
@@ -15,6 +16,8 @@ export interface SteamAchievement {
   percent?: number
   /** DLC the achievement belongs to, when the developer grouped them on Steam. */
   group?: string | null
+  /** PlayStation trophy grade. */
+  grade?: TrophyGrade | null
 }
 
 /** True when the description would give away a hidden, still-locked achievement. */
@@ -76,6 +79,7 @@ export function mergeSteamAchievements(existing: Achievement[], fetched: SteamAc
       // Steam rarely says which DLC an achievement comes from; when it
       // doesn't, a section set by hand is kept.
       group: s.group ?? prev?.group,
+      grade: s.grade ?? prev?.grade,
     }
   })
   return [...merged, ...existing.filter((a) => !used.has(a.id))]

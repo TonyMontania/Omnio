@@ -222,6 +222,8 @@ export interface Highlight {
 
 // Full per-achievement record — coexists with the summary
 // achievementsUnlocked / achievementsTotal fields for a quick "12/40".
+export type TrophyGrade = 'bronze' | 'silver' | 'gold' | 'platinum'
+
 export interface Achievement {
   id: string
   name: string
@@ -237,6 +239,8 @@ export interface Achievement {
   percent?: number
   // Section it belongs to, e.g. a DLC's name; none means the base game.
   group?: string
+  // PlayStation trophies only: bronze, silver, gold or platinum.
+  grade?: TrophyGrade
 }
 
 // Another cover for the same game (another region, the physical box, fan

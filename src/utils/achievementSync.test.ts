@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { achievementsChanged, applyRaUnlocks, applySteamUnlocks, hasRaAccount, hasSteamAccount, parseRaGameId, raGameIdFrom } from './achievementSync'
+import { achievementsChanged, applyRaUnlocks, applySteamUnlocks, hasRaAccount, hasSteamAccount, parseRaGameId, psnGameFrom, raGameIdFrom, rankConsoleGames, xboxGameFrom } from './achievementSync'
 
 describe('applySteamUnlocks', () => {
   it('sets the exact unlock time and keeps dates Steam does not confirm', () => {
@@ -49,5 +49,28 @@ describe('accounts and changes', () => {
     const a = [{ id: '1', name: 'A' }]
     expect(achievementsChanged(a, [{ id: '1', name: 'A' }])).toBe(false)
     expect(achievementsChanged(a, [{ id: '1', name: 'A', unlockedAt: '2026-01-01' }])).toBe(true)
+  })
+})
+
+describe('console sources', () => {
+  const a = (apiName: string) => ({ id: apiName, name: apiName, apiName })
+
+  it('tells PlayStation and Xbox lists apart by their ids', () => {
+    expect(psnGameFrom([a('psn:NPWR12345_00@trophy2:7')])).toEqual({ id: 'NPWR12345_00', service: 'trophy2' })
+    expect(psnGameFrom([a('psn:NPWR1_00@:1')])).toEqual({ id: 'NPWR1_00', service: '' })
+    expect(xboxGameFrom([a('xbox:1915865634:12')])).toBe('1915865634')
+    expect(psnGameFrom([a('ra:1:2')])).toBeNull()
+    expect(xboxGameFrom([a('CHEEVO_1')])).toBeNull()
+  })
+
+  it('puts the account games that match the title first', () => {
+    const games = [
+      { id: '1', name: 'Astro Bot' },
+      { id: '2', name: 'Hollow Knight: Voidheart Edition' },
+      { id: '3', name: 'Pokémon Legends' },
+      { id: '4', name: 'Hollow Knight' },
+    ]
+    expect(rankConsoleGames(games, 'Hollow Knight').map((g) => g.id)).toEqual(['4', '2', '1', '3'])
+    expect(rankConsoleGames(games, 'pokemon legends')[0].id).toBe('3')
   })
 })

@@ -51,7 +51,7 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
   const keysSet = [
     filled(settings.igdbClientId, settings.igdbClientSecret), filled(settings.sgdbApiKey), filled(settings.steamApiKey, settings.steamProfile),
     filled(settings.raUsername, settings.raApiKey), filled(settings.tmdbApiKey), filled(settings.omdbApiKey), filled(settings.anidbClient),
-    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.itadApiKey),
+    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
   ]
 
   return (
@@ -95,9 +95,15 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
             <SecretInput placeholder={t('Web API key…')} {...field('raApiKey')} />
           </div>,
           <>{t('The key is under')}{' '}<code>retroachievements.org/settings</code>{' '}{t('(Keys → Web API Key).')}</>)}
+        {service('PlayStation', t("Brings over your trophies and when you earned them. Sony has no public API: this uses the PlayStation app's, which is unofficial and may stop working."), filled(settings.psnNpsso), null,
+          <SecretInput placeholder={t('Paste your NPSSO token…')} {...field('psnNpsso')} />,
+          <>{t('Sign in at playstation.com, then open')}{' '}<code>ca.account.sony.com/api/v1/ssocookie</code>{' '}{t('and copy the npsso value. It expires after about two months; paste a new one then.')}</>)}
+        {service('Xbox', t('Brings over your Xbox achievements and when you unlocked them, through OpenXBL.'), filled(settings.xboxApiKey), null,
+          <SecretInput placeholder={t('Paste your OpenXBL API key…')} {...field('xboxApiKey')} />,
+          <>{t('Sign in with your Xbox account at')}{' '}<code>xbl.io</code>{' '}{t('and create a free API key on your profile page.')}</>)}
         <SettingsRow
           label={t('Refresh unlocks when opening a game')}
-          hint={t('When a game linked to Steam or RetroAchievements opens, Omnio checks for new unlocks in the background (at most every few hours per game).')}
+          hint={t('When a game linked to Steam, RetroAchievements, PlayStation or Xbox opens, Omnio checks for new unlocks in the background (at most every few hours per game).')}
           control={<YesNo value={settings.achievementAutoSync !== false} onChange={(v) => setSettings((s) => ({ ...s, achievementAutoSync: v }))} />}
         />
       </SettingsGroup>

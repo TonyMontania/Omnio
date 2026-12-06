@@ -2,7 +2,7 @@ import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import type { Settings } from '../app/settings'
 import { getLanguage, plural, t } from '../i18n'
 import type { AnyItem } from '../types'
-import { achievementsChanged, hasRaAccount, hasSteamAccount, raGameIdFrom, syncAchievementUnlocks, syncErrorText } from '../utils/achievementSync'
+import { achievementsChanged, hasPsnAccount, hasRaAccount, hasSteamAccount, hasXboxAccount, psnGameFrom, raGameIdFrom, syncAchievementUnlocks, syncErrorText, xboxGameFrom } from '../utils/achievementSync'
 import { steamAppIdFromLinks } from '../utils/steamAchievements'
 
 const AUTO_EVERY_MS = 6 * 60 * 60 * 1000
@@ -11,6 +11,8 @@ const AUTO_EVERY_MS = 6 * 60 * 60 * 1000
 export function canSyncAchievements(item: AnyItem, settings: Settings): boolean {
   if (item.categoryId !== 'videojuegos') return false
   const list = item.achievements ?? []
+  if (psnGameFrom(list)) return hasPsnAccount(settings)
+  if (xboxGameFrom(list)) return hasXboxAccount(settings)
   if (raGameIdFrom(list)) return hasRaAccount(settings)
   return hasSteamAccount(settings) && !!steamAppIdFromLinks(item.storeLinks) && list.some((a) => a.apiName)
 }
