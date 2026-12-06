@@ -135,6 +135,7 @@ pub fn run() {
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,
             handlers::gog_galaxy::gog_galaxy_library,
+            handlers::steam_screenshots::steam_screenshots,
             handlers::discord::discord_set_activity,
             handlers::discord::discord_disconnect,
             handlers::images::asset_blob_delete,

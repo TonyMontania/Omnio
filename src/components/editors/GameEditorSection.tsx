@@ -357,6 +357,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
         categoryId={activeCategory}
         screenshots={screenshots}
         onChange={setScreenshots}
+        steamAppId={steamAppIdFromLinks(storeLinks)}
       />
 
       <div className="form-section-header" data-belongs-to="overview">

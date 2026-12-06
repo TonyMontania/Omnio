@@ -7,17 +7,21 @@ import { useRef, useState } from 'react'
 import type { Screenshot } from '../../types'
 import { assetSrc } from '../../types'
 import ImageLightbox from '../ImageLightbox'
-import { t } from '../../i18n'
+import { plural, t } from '../../i18n'
 import { baseName, dropZoneRef, nativeDropActive, pickFilesNatively } from '../../utils/nativeDrop'
+import { isTauriHost } from '../../utils/ipc-shim'
+import { importSteamShots, listSteamShots, newShots } from '../../utils/steamScreenshots'
 
 type Props = {
   gameTitle: string
   categoryId: string
   screenshots: Screenshot[]
   onChange: (next: Screenshot[]) => void
+  /** Offers to bring in the screenshots Steam took of this game. */
+  steamAppId?: string | null
 }
 
-export default function ScreenshotsGallery({ gameTitle, categoryId, screenshots, onChange }: Props) {
+export default function ScreenshotsGallery({ gameTitle, categoryId, screenshots, onChange, steamAppId }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -75,6 +79,26 @@ export default function ScreenshotsGallery({ gameTitle, categoryId, screenshots,
     }
   }
 
+  const [steamNote, setSteamNote] = useState('')
+  const fromSteam = async () => {
+    if (!steamAppId) return
+    if (!gameTitle.trim()) { setError(t('Give the game a title before adding screenshots.')); return }
+    setBusy(true); setError(null); setSteamNote('')
+    try {
+      const fresh = newShots(await listSteamShots(steamAppId), screenshots)
+      if (fresh.length === 0) { setSteamNote(t('No new Steam screenshots for this game.')); return }
+      const { added, failed } = await importSteamShots(fresh, categoryId, gameTitle.trim())
+      if (added.length > 0) onChange([...added, ...screenshots])
+      setSteamNote(plural(added.length, '{n} screenshot brought in from Steam.', '{n} screenshots brought in from Steam.')
+        + (failed > 0 ? ' ' + plural(failed, "{n} file couldn't be copied.", "{n} files couldn't be copied.") : ''))
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      setError(msg === 'no-steam' ? t("Steam wasn't found on this computer.") : msg)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const remove = async (entry: Screenshot) => {
     const ok = await window.ipcRenderer.invoke('asset-blob:delete', entry.path) as boolean
     if (ok) onChange(screenshots.filter((s) => s.id !== entry.id))
@@ -112,8 +136,12 @@ export default function ScreenshotsGallery({ gameTitle, categoryId, screenshots,
           {busy ? t('Uploading…') : t('+ Add screenshots')}
         </button>
         <span className="save-files-hint">{t('Drag images here · multiple accepted · any image format')}</span>
+        {steamAppId && isTauriHost() && (
+          <button type="button" className="secondary-btn compact" onClick={fromSteam} disabled={busy}>{t('Bring in from Steam')}</button>
+        )}
       </div>
       {error && <p className="save-files-error">{error}</p>}
+      {steamNote && <p className="hint">{steamNote}</p>}
       {screenshots.length > 0 && (
         <div className="screenshots-grid">
           {screenshots.map((s, i) => (

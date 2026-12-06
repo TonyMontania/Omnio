@@ -110,6 +110,11 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
           hint={t('When a game linked to Steam, RetroAchievements, PlayStation or Xbox opens, Omnio checks for new unlocks in the background (at most every few hours per game).')}
           control={<YesNo value={settings.achievementAutoSync !== false} onChange={(v) => setSettings((s) => ({ ...s, achievementAutoSync: v }))} />}
         />
+        <SettingsRow
+          label={t('Bring in Steam screenshots when opening a game')}
+          hint={t("When a game with a Steam store link opens, the screenshots Steam took of it (F12) that aren't in its gallery yet are copied in. Each game's gallery also has a button to do it by hand.")}
+          control={<YesNo value={!!settings.steamScreenshotsAuto} onChange={(v) => setSettings((s) => ({ ...s, steamScreenshotsAuto: v }))} />}
+        />
       </SettingsGroup>
 
       <SettingsGroup title={t('Movies and series')}>

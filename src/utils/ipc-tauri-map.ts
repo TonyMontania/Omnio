@@ -18,6 +18,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],
   'gog-galaxy:library': ['path'],
+  'steam:screenshots': ['appid'],
   'discord:set-activity': ['clientId', 'activity'],
   'discord:disconnect': [],
   'asset-blob:save-from-path': ['kind', 'categoryId', 'title', 'sourcePath'],

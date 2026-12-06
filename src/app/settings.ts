@@ -116,6 +116,8 @@ export interface Settings {
   speedrunUser?: string
   xboxApiKey?: string
   achievementAutoSync?: boolean
+  /** Opening a Steam-linked game copies in the screenshots Steam took of it. Off by default. */
+  steamScreenshotsAuto?: boolean
   tmdbApiKey?: string
   omdbApiKey?: string
   /** IsThereAnyDeal key: wishlist prices from more stores, in the currency of priceCountry. */

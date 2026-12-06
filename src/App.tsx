@@ -59,6 +59,7 @@ import { guideSteps as getGuideSteps, showGuide } from './home/guideSteps'
 import SyncSettings from './settings/SyncSettings'
 import { useSyncServer } from './hooks/useSyncServer'
 import { canSyncAchievements, useAchievementSync } from './hooks/useAchievementSync'
+import { useSteamScreenshotSync } from './hooks/useSteamScreenshotSync'
 import { usePlaytimeWatcher } from './hooks/usePlaytimeWatcher'
 import { isPhoneApp } from './sync/syncWithPc'
 import Toast from './Toast'
@@ -427,6 +428,7 @@ function App() {
   const { toast, setToast } = useToast()
   // A phone wrote a merged library to this PC: show it.
   const { syncAchievements } = useAchievementSync(viewing, settings, setItems, setViewing, setToast)
+  useSteamScreenshotSync(viewing, settings, setItems, setViewing, setToast)
   usePlaytimeWatcher(items, setItems, setToast)
   const syncServerInfo = useSyncServer(loaded, settings.syncServer, () => {
     void loadFromDisk({ applySettings: false }).then(() => setToast(t('Library synced with your phone')))
