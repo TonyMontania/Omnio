@@ -134,6 +134,7 @@ pub fn run() {
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,
+            handlers::gog_galaxy::gog_galaxy_library,
             handlers::discord::discord_set_activity,
             handlers::discord::discord_disconnect,
             handlers::images::asset_blob_delete,

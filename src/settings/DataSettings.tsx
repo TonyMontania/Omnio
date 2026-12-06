@@ -156,6 +156,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
           <Tiles>
             <Tile service="steam" label={t('Steam profile')} onClick={() => openTool('steam')} />
             <Tile service="steam" label={t('Installed games (Steam / GOG / Epic)')} onClick={() => openTool('installScan')} />
+            <Tile service="gog" label="GOG Galaxy" onClick={() => openTool('gogGalaxy')} />
             <Tile service="backloggd" label="Backloggd" onClick={() => openTool('backloggd')} />
           </Tiles>
         </SettingsRow>

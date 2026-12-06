@@ -8,6 +8,7 @@ pub mod mediaserver;
 pub mod deals;
 pub mod compat;
 pub mod speedrun;
+pub mod gog_galaxy;
 pub mod console_achievements;
 pub mod discord;
 pub mod desktop;

@@ -51,6 +51,9 @@ sha1 = "0.10"
 # publishes for every release asset before anything is installed.
 sha2 = "0.10"
 
+# Reads GOG Galaxy 2's local library database (read-only).
+rusqlite = { version = "0.32", features = ["bundled"] }
+
 # Unpacks the Windows portable ZIP during an in-app update.
 zip = { version = "2", default-features = false, features = ["deflate"] }
 

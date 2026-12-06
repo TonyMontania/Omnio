@@ -11,6 +11,7 @@ export type ToolId =
   | 'dup'
   | 'genericImport'
   | 'genreNormalizer'
+  | 'gogGalaxy'
   | 'highlightsImport'
   | 'imageGuide'
   | 'imdb'

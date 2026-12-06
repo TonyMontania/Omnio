@@ -1727,6 +1727,7 @@ function App() {
       dup: openToolModal('dup'),
       genericImport: openImporter('genericImport'),
       genreNormalizer: openToolModal('genreNormalizer'),
+      gogGalaxy: openImporter('gogGalaxy'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
       imdb: openImporter('imdb'),
