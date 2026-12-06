@@ -11,6 +11,7 @@ import { t } from '../../i18n'
 import { formatDay } from '../../utils/format'
 import { isTauriHost } from '../../utils/ipc-shim'
 import { formatPrice, lookupPrices, priceLine, type PriceSettings } from '../../utils/priceWatch'
+import { steamAppIdFromLinks } from '../../utils/steamAchievements'
 
 interface Props {
   storeLinks: StoreLink[]
@@ -86,6 +87,26 @@ export default function GameStoreEditor({
     }
   }
   const openDeal = (url: string) => { void window.ipcRenderer.invoke('updates:open-url', url) }
+
+  // -- Deck / ProtonDB from the game's Steam app id ----------------
+  const steamAppId = steamAppIdFromLinks(storeLinks)
+  const [compatBusy, setCompatBusy] = useState(false)
+  const [compatNote, setCompatNote] = useState('')
+  const lookUpCompat = async () => {
+    if (!steamAppId) return
+    setCompatBusy(true)
+    setCompatNote('')
+    try {
+      const r = await window.ipcRenderer.invoke('compat:lookup', Number(steamAppId)) as { proton: ProtonRating | null; deck: DeckCompat | null }
+      if (r.deck) onDeckCompatChange(r.deck)
+      if (r.proton) onProtonRatingChange(r.proton)
+      if (!r.deck && !r.proton) setCompatNote(t('Neither ProtonDB nor Steam has a rating for this game yet.'))
+    } catch (err) {
+      setCompatNote(t("Couldn't look it up: {error}", { error: String(err) }))
+    } finally {
+      setCompatBusy(false)
+    }
+  }
 
 
   // -- Store links -----------------------------------------------
@@ -211,6 +232,15 @@ export default function GameStoreEditor({
           </select>
         </div>
       </div>
+      {isTauriHost() && (
+        <div className="price-watch">
+          <button type="button" className="secondary-btn compact" onClick={lookUpCompat} disabled={compatBusy || !steamAppId}>
+            {compatBusy ? t('Checking…') : t('Look up on Steam and ProtonDB')}
+          </button>
+          <span className="hint">{steamAppId ? t("Fills in both from the game's Steam store link.") : t("Add the game's Steam store link first.")}</span>
+          {compatNote && <p className="hint">{compatNote}</p>}
+        </div>
+      )}
     </div>
   )
 }

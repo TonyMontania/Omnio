@@ -132,6 +132,7 @@ pub fn run() {
             handlers::animethemes::animethemes_lookup,
             handlers::mediaserver::mediaserver_library,
             handlers::deals::deals_prices,
+            handlers::compat::compat_lookup,
             handlers::discord::discord_set_activity,
             handlers::discord::discord_disconnect,
             handlers::images::asset_blob_delete,

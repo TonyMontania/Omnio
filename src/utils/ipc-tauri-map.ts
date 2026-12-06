@@ -15,6 +15,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'animethemes:lookup': ['anilistId', 'title'],
   'mediaserver:library': ['kind', 'url', 'token', 'user', 'password'],
   'deals:prices': ['games', 'itadKey', 'country'],
+  'compat:lookup': ['appid'],
   'discord:set-activity': ['clientId', 'activity'],
   'discord:disconnect': [],
   'asset-blob:save-from-path': ['kind', 'categoryId', 'title', 'sourcePath'],
