@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Series air dates without a TMDb key.** Series you're watching now get their next episode from TVmaze when there's no TMDb key, so the countdown, the weekly schedule and new-episode notifications work for them out of the box. With a TMDb key, TMDb is still used.
 - **Up next, one click away.** Each card in Home's *Continue where you left off* has a check button that marks the next episode, chapter or page as done without opening the title. An anime whose next episode hasn't aired yet shows the day it airs instead.
 - **Cinema tickets in the viewing log.** A movie viewing marked *Theater / cinema* also takes the screen (IMAX, 3D, Dolby Cinema, 4DX…), your seat and the ticket price. The viewing log now shows on the movie's page too, in a *Watch log* tab next to its rewatches, and its rows fit the editor without scrolling sideways.
 - **Trailers.** Movie and series pages have a *Trailer* button that opens the trailer on YouTube in your browser. With a TMDb key it goes straight to the official trailer, in your language when there is one; without a key it opens a YouTube search for it.

@@ -2,7 +2,7 @@ import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateA
 import type { AnyItem } from '../types'
 import type { Settings } from '../app/settings'
 import { newEpisodes, noticeMessages } from '../utils/episodeNotices'
-import { syncAiring, syncSeriesAiring, type AiringApi, type SeriesApi, type TmdbShow } from '../utils/airingSync'
+import { syncAiring, syncSeriesAiring, tvmazeToShow, type AiringApi, type SeriesApi, type TmdbShow, type TvmazeShow } from '../utils/airingSync'
 import type { AniListMedia } from '../utils/anilist'
 import { syncChapters, type ChapterApi, type ChapterNotice } from '../utils/chapterSync'
 import { t } from '../i18n'
@@ -18,7 +18,7 @@ interface Options {
 
 /**
  * Every 15 minutes while Omnio is open: refreshes the next episode of
- * airing anime (AniList) and series (TMDb, when a key is set) and the
+ * airing anime (AniList) and series (TMDb with a key, TVmaze without) and the
  * latest chapter of manga you're reading (MangaUpdates) and critics'
  * scores of movies and series (OMDb, when a key is set), and sends
  * desktop notifications for new episodes and chapters if they're turned
@@ -48,6 +48,18 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
       details: (id) => window.ipcRenderer.invoke('tmdb:details', key, 'tv', id) as Promise<{ ok: true; data: TmdbShow } | { ok: false; error: string }>,
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     })
+    type Env<T> = { ok: true; data: T } | { ok: false; error: string }
+    const tvmazeApi: SeriesApi = {
+      search: async (title) => {
+        const r = await window.ipcRenderer.invoke('tvmaze:search', title) as Env<TvmazeShow[]>
+        return r?.ok ? { ok: true, data: r.data.map(tvmazeToShow) } : { ok: false, error: r?.error ?? 'unavailable' }
+      },
+      details: async (id) => {
+        const r = await window.ipcRenderer.invoke('tvmaze:show', id) as Env<TvmazeShow>
+        return r?.ok ? { ok: true, data: tvmazeToShow(r.data) } : { ok: false, error: r?.error ?? 'unavailable' }
+      },
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    }
     const chapterApi: ChapterApi = {
       search: (title) => window.ipcRenderer.invoke('mangaupdates:search', title),
       series: (id) => window.ipcRenderer.invoke('mangaupdates:series', id),
@@ -73,6 +85,7 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
         const patches = await syncAiring(itemsRef.current, api)
         const key = tmdbKeyRef.current?.trim()
         if (key) patches.push(...await syncSeriesAiring(itemsRef.current, seriesApi(key)))
+        else patches.push(...await syncSeriesAiring(itemsRef.current, tvmazeApi, { source: 'tvmaze' }))
         const chapters = await syncChapters(itemsRef.current, chapterApi)
         patches.push(...chapters.patches)
         const omdbKey = omdbKeyRef.current?.trim()

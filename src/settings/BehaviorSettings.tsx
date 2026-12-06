@@ -131,7 +131,7 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
       <SettingsGroup title={t('Notifications')}>
         <SettingsRow
           label={t('Desktop notifications for new episodes and chapters')}
-          hint={<>{t('While Omnio is open, it lets you know when a new episode of an anime, donghua or series you\'re watching comes out. Air times come from AniList, and from TMDb for series (needs your TMDb key in Integrations).')}{' '}{t("Manga, manhwa and manhua you're reading get one when MangaUpdates lists a new chapter.")}</>}
+          hint={<>{t("While Omnio is open, it lets you know when a new episode of an anime, donghua or series you're watching comes out. Air times come from AniList, and for series from TMDb when you have a key, or TVmaze without one.")}{' '}{t("Manga, manhwa and manhua you're reading get one when MangaUpdates lists a new chapter.")}</>}
           control={<YesNo value={!!settings.notifyNewEpisodes} onChange={(v) => set({ notifyNewEpisodes: v })} />}
         >
           <div>

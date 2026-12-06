@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { AnyItem } from '../types'
 import type { AniListMedia } from './anilist'
 import { formatCountdown, matchAniListMedia } from './anilist'
-import { airingPatchFor, seriesPatchFor, syncAiring, syncSeriesAiring, tracksAiring, type AiringApi, type SeriesApi, type TmdbShow } from './airingSync'
+import { airingPatchFor, seriesPatchFor, syncAiring, syncSeriesAiring, tracksAiring, tvmazeToShow, type AiringApi, type SeriesApi, type TmdbShow } from './airingSync'
 
 const NOW = Date.UTC(2026, 9, 15, 12)
 const anime = (fields: Partial<AnyItem>): AnyItem => ({ id: 'a', categoryId: 'anime', title: 'Frieren', createdAt: 0, airingStatus: 'airing', ...fields }) as AnyItem
@@ -120,6 +120,21 @@ describe('syncSeriesAiring', () => {
   it('raises the episode total when TMDb lists more', () => {
     expect(seriesPatchFor(series({ totalEpisodes: '9' }), { ...show, number_of_episodes: 19 }, NOW).totalEpisodes).toBe('19')
     expect(seriesPatchFor(series({ totalEpisodes: '20' }), { ...show, number_of_episodes: 19 }, NOW).totalEpisodes).toBeUndefined()
+  })
+
+  it('links through TVmaze without touching the TMDb link', async () => {
+    const { a } = api([{ ...show, id: 44933 }], show)
+    const [p] = await syncSeriesAiring([series({})], a, { now: NOW, source: 'tvmaze' })
+    expect(p.patch.tvmazeId).toBe(44933)
+    expect(p.patch.tvmazeCheckedAt).toBe(NOW)
+    expect(p.patch.tmdbId).toBeUndefined()
+    expect(p.patch.nextAiring).toMatchObject({ episode: 4, season: 3 })
+  })
+
+  it('reads TVmaze shows in the TMDb shape', () => {
+    expect(tvmazeToShow({ id: 83, name: 'The Simpsons', premiered: '1989-12-17', status: 'Running', _embedded: { nextepisode: { season: 38, number: 10, airdate: '2026-12-06' } } }))
+      .toEqual({ id: 83, name: 'The Simpsons', first_air_date: '1989-12-17', status: 'Running', next_episode_to_air: { air_date: '2026-12-06', episode_number: 10, season_number: 38 } })
+    expect(tvmazeToShow({ id: 1, status: 'Ended' }).next_episode_to_air).toBeNull()
   })
 
   it('clears the countdown when the show ends', async () => {

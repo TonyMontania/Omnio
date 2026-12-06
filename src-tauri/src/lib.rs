@@ -212,6 +212,8 @@ pub fn run() {
             handlers::fetchers::tmdb_collection,
             handlers::fetchers::tmdb_watch_providers,
             handlers::fetchers::tmdb_trailer,
+            handlers::fetchers::tvmaze_search,
+            handlers::fetchers::tvmaze_show,
             handlers::fetchers::setlistfm_search,
             handlers::notify::notify_desktop,
             handlers::playtime::playtime_watch,

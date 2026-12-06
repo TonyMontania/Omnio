@@ -106,6 +106,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'tmdb:collection': ['apiKey', 'name'],
   'tmdb:watch-providers': ['apiKey', 'kind', 'id', 'title', 'year'],
   'tmdb:trailer': ['apiKey', 'kind', 'id', 'title', 'year', 'language'],
+  'tvmaze:search': ['title'],
+  'tvmaze:show': ['id'],
   'setlistfm:search': ['apiKey', 'artist', 'date'],
   'notify:desktop': ['title', 'body'],
   'desktop:set-tray': ['enabled', 'labels'],

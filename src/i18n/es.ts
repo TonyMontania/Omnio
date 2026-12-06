@@ -10,6 +10,7 @@ const es: Record<string, string> = {
   'Music': 'Música',
   'Visual Novels': 'Novelas Visuales',
   'Western Comics': 'Cómics Occidentales',
+  'While Omnio is open, it lets you know when a new episode of an anime, donghua or series you\'re watching comes out. Air times come from AniList, and for series from TMDb when you have a key, or TVmaze without one.': 'Mientras Omnio está abierto, te avisa cuando sale un episodio nuevo de un anime, donghua o serie que estés viendo. Los horarios de emisión vienen de AniList y, para las series, de TMDb si tienes clave o de TVmaze si no.',
   'airs {date}': 'sale el {date}',
   'of {total}': 'de {total}',
   '{title}: episode {n} watched.': '{title}: episodio {n} visto.',
@@ -3952,7 +3953,6 @@ const es: Record<string, string> = {
   'Partners': 'Compañeras',
   'Standard summon': 'Invocación estándar',
   'Burst Skill': 'Habilidad Burst',
-  'While Omnio is open, it lets you know when a new episode of an anime, donghua or series you\'re watching comes out. Air times come from AniList, and from TMDb for series (needs your TMDb key in Integrations).': 'Mientras Omnio está abierto, te avisa cuando sale un episodio nuevo de un anime, donghua o serie que estés viendo. Los horarios de emisión vienen de AniList y, para las series, de TMDb (necesita tu clave de TMDb en Integraciones).',
   'Start with': 'Empieza con',
   'to': 'en',
 }

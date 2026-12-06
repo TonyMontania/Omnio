@@ -465,6 +465,9 @@ export interface AnyItem {
   // TMDb link for series, resolved the same way.
   tmdbId?: number
   tmdbCheckedAt?: number
+  // TVmaze link for series, used for air dates when there is no TMDb key.
+  tvmazeId?: number
+  tvmazeCheckedAt?: number
   // Next episode as reported by AniList or TMDb (unix seconds). TMDb only
   // knows the day, so `dateOnly` marks a local-midnight timestamp.
   nextAiring?: { episode: number; airingAt: number; checkedAt: number; season?: number; dateOnly?: boolean }

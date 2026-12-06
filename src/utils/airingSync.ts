@@ -89,7 +89,7 @@ export async function syncAiring(items: AnyItem[], api: AiringApi, opts: { now?:
   return Array.from(patches, ([id, patch]) => ({ id, patch }))
 }
 
-// ---- Series via TMDb ----
+// ---- Series via TMDb (or TVmaze, shaped like TMDb) ----
 
 export interface TmdbShow {
   id: number
@@ -148,26 +148,36 @@ function pickShow(results: TmdbShow[], item: AnyItem): TmdbShow | undefined {
   return matches.find((r) => year && r.first_air_date?.startsWith(year)) ?? (matches.length === 1 ? matches[0] : undefined)
 }
 
-export async function syncSeriesAiring(items: AnyItem[], api: SeriesApi, opts: { now?: number; maxRequests?: number } = {}): Promise<ItemPatch[]> {
+/** Which service the series are linked to: TMDb with a key, TVmaze without one. */
+export type SeriesSource = 'tmdb' | 'tvmaze'
+const LINK = {
+  tmdb: { id: 'tmdbId', checked: 'tmdbCheckedAt' },
+  tvmaze: { id: 'tvmazeId', checked: 'tvmazeCheckedAt' },
+} as const
+
+export async function syncSeriesAiring(items: AnyItem[], api: SeriesApi, opts: { now?: number; maxRequests?: number; source?: SeriesSource } = {}): Promise<ItemPatch[]> {
   const now = opts.now ?? Date.now()
   let budget = opts.maxRequests ?? 20
+  const link = LINK[opts.source ?? 'tmdb']
   const patches: ItemPatch[] = []
   for (const item of items.filter(tracksSeries)) {
     if (budget <= 0) break
-    let id = item.tmdbId
+    const linked = item[link.id]
+    const checkedAt = item[link.checked]
+    let id = linked
     const patch: Partial<AnyItem> = {}
     if (!id) {
-      if (id === 0 && item.tmdbCheckedAt && now - item.tmdbCheckedAt < LOOKUP_RETRY_MS) continue
+      if (id === 0 && checkedAt && now - checkedAt < LOOKUP_RETRY_MS) continue
       budget--
       const r = await api.search(item.title)
       if (!r.ok) break
       const show = pickShow(r.data, item)
-      patch.tmdbId = show?.id ?? 0
-      patch.tmdbCheckedAt = now
+      patch[link.id] = show?.id ?? 0
+      patch[link.checked] = now
       id = show?.id
       await api.sleep(TMDB_GAP_MS)
     }
-    if (id && (!item.tmdbId || isStale(item, now)) && budget > 0) {
+    if (id && (!linked || isStale(item, now)) && budget > 0) {
       budget--
       const r = await api.details(id)
       if (r.ok) Object.assign(patch, seriesPatchFor(item, r.data, now))
@@ -176,4 +186,24 @@ export async function syncSeriesAiring(items: AnyItem[], api: SeriesApi, opts: {
     if (Object.keys(patch).length > 0) patches.push({ id: item.id, patch })
   }
   return patches
+}
+
+// TVmaze's shows, in the shape TMDb's take above.
+export interface TvmazeShow {
+  id: number
+  name?: string
+  premiered?: string | null
+  status?: string
+  _embedded?: { nextepisode?: { season?: number; number?: number | null; airdate?: string } }
+}
+
+export function tvmazeToShow(s: TvmazeShow): TmdbShow {
+  const next = s._embedded?.nextepisode
+  return {
+    id: s.id,
+    name: s.name,
+    first_air_date: s.premiered ?? undefined,
+    status: s.status,
+    next_episode_to_air: next?.airdate && next.number ? { air_date: next.airdate, episode_number: next.number, season_number: next.season } : null,
+  }
 }

@@ -2540,6 +2540,38 @@ pub async fn tmdb_watch_providers(apiKey: String, kind: String, id: Option<i64>,
     }
 }
 
+// TVmaze (no key): air dates of series, used when there is no TMDb key.
+const TVMAZE_BASE: &str = "https://api.tvmaze.com";
+
+/// Shows matching a title: the `show` objects of TVmaze's search.
+#[command]
+pub async fn tvmaze_search(title: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let term = title.trim();
+    if term.is_empty() { return Ok(err("Missing title")); }
+    let client = get_http_client(&state);
+    let url = format!("{TVMAZE_BASE}/search/shows?q={}", url_encode(term));
+    let opts = ProxyJsonOptions { headers: vec![("User-Agent", OMNIO_UA)], http_error_prefix: "TVmaze", ..ProxyJsonOptions::default() };
+    match proxy_json(&client, &url, opts).await {
+        Ok(v) => {
+            let shows: Vec<Value> = v.as_array().cloned().unwrap_or_default().into_iter().filter_map(|r| r.get("show").cloned()).collect();
+            Ok(ok(Value::Array(shows)))
+        }
+        Err(e) => Ok(err(e)),
+    }
+}
+
+/// A show with its next episode embedded.
+#[command]
+pub async fn tvmaze_show(id: i64, state: State<'_, AppState>) -> Result<Value, ()> {
+    let client = get_http_client(&state);
+    let url = format!("{TVMAZE_BASE}/shows/{id}?embed=nextepisode");
+    let opts = ProxyJsonOptions { headers: vec![("User-Agent", OMNIO_UA)], http_error_prefix: "TVmaze", ..ProxyJsonOptions::default() };
+    match proxy_json(&client, &url, opts).await {
+        Ok(v) => Ok(ok(v)),
+        Err(e) => Ok(err(e)),
+    }
+}
+
 /// The best YouTube trailer TMDb lists: an official trailer in the
 /// player's language first, then any trailer, then a teaser.
 fn pick_trailer(videos: &[Value], lang: &str) -> Option<Value> {

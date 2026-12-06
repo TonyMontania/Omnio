@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Fechas de emisión de series sin clave de TMDb.** Si no hay clave de TMDb, las series que estás viendo ahora toman su próximo episodio de TVmaze, así que la cuenta regresiva, la agenda semanal y los avisos de episodios nuevos funcionan sin configurar nada. Con clave de TMDb se sigue usando TMDb.
 - **Lo siguiente, a un clic.** Cada tarjeta de *Sigue donde quedaste* en Inicio tiene un botón para marcar como hecho el siguiente episodio, capítulo o página sin abrir el título. Si el próximo episodio de un anime todavía no salió, muestra el día en que sale.
 - **Entradas de cine en el registro de visionados.** Un visionado marcado como *Cine* también guarda la pantalla (IMAX, 3D, Dolby Cinema, 4DX…), tu butaca y el precio de la entrada. El registro de visionados ahora también se ve en la página de la película, en una pestaña *Historial* junto a sus revisionados, y sus filas entran en el editor sin desplazarse hacia los costados.
 - **Tráileres.** Las páginas de películas y series tienen un botón *Tráiler* que abre el tráiler en YouTube, en tu navegador. Con una clave de TMDb va directo al tráiler oficial, en tu idioma si lo hay; sin clave abre la búsqueda en YouTube.
