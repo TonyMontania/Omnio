@@ -70,7 +70,7 @@ function glyphFor(categoryId: string) {
           <rect x="13" y="16" width="8" height="4" rx="0.5" />
         </>
       )
-    case 'libros': // open book with spine crease
+    case 'libros': case 'light_novels': // open book with spine crease
       return (
         <>
           <path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z" />

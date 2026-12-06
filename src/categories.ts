@@ -44,6 +44,7 @@ export const CATEGORIES = [
   category('series',        'Series',         'series'),
   category('visual_novels', 'Visual Novels',  'visual novel'),
   category('comics_west',   'Western Comics', 'comic'),
+  category('light_novels',  'Light Novels',   'light novel'),
 ] as const
 
 function sortCategories(): void {
@@ -60,7 +61,7 @@ export const CATEGORY_ID_LIST: readonly CategoryId[] = CATEGORIES.map((c) => c.i
 // Family groupings — must stay in sync with the MangaCategoryId /
 // AnimeCategoryId unions in types/items.ts. Typed as readonly tuples of
 // the strict family type so pushing a wrong id here is a compile error.
-export const COMIC_CATEGORY_IDS = ['manga', 'manhwa', 'manhua', 'comics_west'] as const satisfies readonly MangaCategoryId[]
+export const COMIC_CATEGORY_IDS = ['manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'] as const satisfies readonly MangaCategoryId[]
 export const COMIC_GROUP_LABEL = 'Comics & Manga'
 
 export const ANIME_CATEGORY_IDS = ['anime', 'donghua'] as const satisfies readonly AnimeCategoryId[]

@@ -39,7 +39,7 @@ const STATUS_VALUES: Partial<Record<CategoryId, Record<StatusTone, string>>> = {
 const COMICS = { planned: 'plan_to_read', progress: 'reading', done: 'completed', paused: 'paused', dropped: 'dropped' }
 
 export function statusFields(category: CategoryId, tone: StatusTone): Partial<AnyItem> {
-  const values = STATUS_VALUES[category] ?? (['manga', 'manhwa', 'manhua', 'comics_west'].includes(category) ? COMICS : undefined)
+  const values = STATUS_VALUES[category] ?? (['manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'].includes(category) ? COMICS : undefined)
   return values ? patchItemStatus(category, values[tone]) : {}
 }
 
@@ -58,7 +58,7 @@ function progressFields(category: CategoryId, n?: number): Partial<AnyItem> {
   if (!n || n <= 0) return {}
   const v = String(n)
   if (category === 'anime' || category === 'series') return { episodesWatched: v }
-  if (['manga', 'manhwa', 'manhua', 'comics_west'].includes(category)) return { chaptersRead: v }
+  if (['manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'].includes(category)) return { chaptersRead: v }
   return {}
 }
 

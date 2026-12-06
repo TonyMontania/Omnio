@@ -19,10 +19,10 @@ describe('AniList lists', () => {
     expect(item).toMatchObject({ categoryId: 'anime', watchStatus: 'watching', episodesWatched: '12', rating: 4.25, startDate: '2024-03-05', anilistId: 1 })
   })
 
-  it('sends Korean and Chinese comics to their libraries and leaves novels out', () => {
+  it('sends Korean and Chinese comics and light novels to their libraries', () => {
     expect(fromAniList(entry({ format: 'MANGA', countryOfOrigin: 'KR', chapters: 100 }, { status: 'PLANNING' }), 'manga')).toMatchObject({ category: 'manhwa', status: 'Plan to Read', readChapters: '12' })
     expect(toItem(fromAniList(entry({ format: 'MANGA', countryOfOrigin: 'CN' }), 'manga')!).categoryId).toBe('manhua')
-    expect(fromAniList(entry({ format: 'NOVEL' }), 'manga')).toBeNull()
+    expect(fromAniList(entry({ format: 'NOVEL' }), 'manga')?.category).toBe('light_novels')
     expect(comicCategory('TW')).toBe('manhua')
     expect(comicCategory(undefined)).toBe('manga')
   })
@@ -42,10 +42,10 @@ describe('MyAnimeList lists', () => {
     expect(toItem(e)).toMatchObject({ watchStatus: 'completed', totalEpisodes: '26', rating: 3.5 })
   })
 
-  it('reads manga, manhwa and leaves light novels out', () => {
+  it('reads manga, manhwa and light novels', () => {
     const m = (type: string, status = 1) => fromMal({ status, score: 0, num_read_chapters: 28, num_read_volumes: 0, manga_title: 'X', manga_english: 'Y', manga_num_chapters: 178, manga_num_volumes: 19, manga_id: 5, manga_media_type_string: type }, 'manga')
     expect(m('Manga')).toMatchObject({ category: 'manga', readChapters: '28', readVolumes: undefined, totalVolumes: '19', status: 'Reading', score: undefined, altTitles: ['Y'] })
     expect(m('Manhwa', 6)).toMatchObject({ category: 'manhwa', status: 'Plan to Read' })
-    expect(m('Light Novel')).toBeNull()
+    expect(m('Light Novel')).toMatchObject({ category: 'light_novels' })
   })
 })

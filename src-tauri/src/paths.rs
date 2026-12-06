@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use tauri::{AppHandle, Manager};
 
-// -- The 12 category ids -------------------------------------------
+// -- The 13 category ids -------------------------------------------
 //
 // Mirrors CATEGORY_IDS in electron/paths.ts. Kept in the same order
 // the TS side lists them so per-slice save/load loops write files in a
@@ -33,7 +33,7 @@ use tauri::{AppHandle, Manager};
 pub const CATEGORY_IDS: &[&str] = &[
     "videojuegos", "musica", "peliculas", "series",
     "anime", "donghua",
-    "manga", "manhwa", "manhua", "comics_west",
+    "manga", "manhwa", "manhua", "comics_west", "light_novels",
     "libros",
     "visual_novels",
 ];
@@ -54,6 +54,7 @@ pub fn category_filename(cat: &str) -> &'static str {
         "manhwa"        => "manhwa",
         "manhua"        => "manhua",
         "comics_west"   => "comics_west",
+        "light_novels"  => "light_novels",
         "libros"        => "books",
         "visual_novels" => "visual_novels",
         // Unknown category id — return an empty stem so the caller's

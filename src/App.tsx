@@ -1367,7 +1367,7 @@ function App() {
         void _h
         next = bookHighlights.length > 0 ? { ...rest, bookHighlights } as AnyItem : rest as AnyItem
       }
-      if (it.categoryId === 'manga' || it.categoryId === 'manhwa' || it.categoryId === 'manhua' || it.categoryId === 'comics_west') {
+      if (it.categoryId === 'manga' || it.categoryId === 'manhwa' || it.categoryId === 'manhua' || it.categoryId === 'comics_west' || it.categoryId === 'light_novels') {
         const { bookmarkChapter: _c, bookmarkNote: _n, ...rest } = next
         void _c; void _n
         const patched = { ...rest } as AnyItem

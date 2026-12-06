@@ -185,7 +185,7 @@ const STATUS_ALIASES: Record<string, Record<string, string>> = {
 function mapStatus(raw: string, categoryId: string): string | undefined {
   const n = raw.toLowerCase().trim()
   if (!n) return undefined
-  const aliasMap = STATUS_ALIASES[categoryId] ?? STATUS_ALIASES[categoryId === 'donghua' ? 'anime' : categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' ? 'manga' : '']
+  const aliasMap = STATUS_ALIASES[categoryId] ?? STATUS_ALIASES[categoryId === 'donghua' ? 'anime' : categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' || categoryId === 'light_novels' ? 'manga' : '']
   if (aliasMap && aliasMap[n]) return aliasMap[n]
   const opts = categoryId === 'videojuegos' ? GAME_STATUS_OPTIONS
     : categoryId === 'anime' || categoryId === 'donghua' ? ANIME_STATUS_OPTIONS

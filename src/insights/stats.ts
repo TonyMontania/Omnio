@@ -74,7 +74,7 @@ export function getCategoryStats(categoryId: string, list: Item[]): { label: str
     base.push({ label: t('Episodes watched'), value: String(epsWatched) })
     if (totalMin > 0) base.push({ label: t('Total watch time'), value: formatMinutes(totalMin) })
     base.push({ label: t('Completed'), value: `${pct}%` })
-  } else if (categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west') {
+  } else if (categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' || categoryId === 'light_novels') {
     const totalChaptersRead = list.reduce((acc, i) => {
       if (i.hasChapters && i.chapters) return acc + i.chapters.filter((c) => c.read).length
       return acc + parseInt(i.chaptersRead || '0', 10)
@@ -197,7 +197,7 @@ export function getDistribution(categoryId: string, list: Item[]): DistSlice[] {
       { label: categoryId === 'musica' ? t('Not listened') : t('Not watched'), value: list.length - done, color: 'var(--status-backlog)' },
     ]
   }
-  if (categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west') {
+  if (categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' || categoryId === 'light_novels') {
     return MANGA_STATUS_OPTIONS.map((s) => ({
       label: s.label,
       value: list.filter((i) => (i.mangaStatus || 'plan_to_read') === s.value).length,
@@ -243,7 +243,7 @@ function vnPlayMinutes(v?: string): number {
   return parseFloat(m[1].replace(',', '.')) * 60 + (m[2] ? parseInt(m[2], 10) : 0)
 }
 
-const MANGA_LIKE = new Set(['manga', 'manhwa', 'manhua', 'comics_west'])
+const MANGA_LIKE = new Set(['manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'])
 
 // Running totals per library. Time where it's known; for libraries
 // that only count progress (chapters, pages) the unit count instead.

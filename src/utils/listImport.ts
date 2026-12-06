@@ -1,13 +1,13 @@
 // Anime and manga lists brought over from MyAnimeList and AniList: their
 // XML exports, and a user's public list read by username. Every source is
 // turned into the same entries, then into library items. Manga from Korea
-// or China go to Manhwa or Manhua; novels are left out (they aren't comics).
+// or China go to Manhwa or Manhua, and light novels to Light Novels.
 
 import type { AnimeStatus, Item, MangaStatus } from '../types'
 import { formatFuzzyDate, type FuzzyDate } from './anilist'
 
 export type ListKind = 'anime' | 'manga'
-export type ListCategory = 'anime' | 'manga' | 'manhwa' | 'manhua'
+export type ListCategory = 'anime' | 'manga' | 'manhwa' | 'manhua' | 'light_novels'
 
 export interface ListEntry {
   kind: ListKind
@@ -82,10 +82,9 @@ const ANILIST_STATUS: Record<string, Parameters<typeof statusWords>[1]> = {
   CURRENT: 'current', REPEATING: 'current', COMPLETED: 'completed', PAUSED: 'paused', DROPPED: 'dropped', PLANNING: 'planning',
 }
 
-/** An AniList list entry (MediaListCollection), or null for a novel. */
+/** An AniList list entry (MediaListCollection), or null when it has no title. */
 export function fromAniList(e: Json, kind: ListKind): ListEntry | null {
   const media = obj(e.media)
-  if (kind === 'manga' && media.format === 'NOVEL') return null
   const title = obj(media.title)
   const name = str(title.english) ?? str(title.romaji) ?? str(title.native)
   if (!name) return null
@@ -96,7 +95,7 @@ export function fromAniList(e: Json, kind: ListKind): ListEntry | null {
     .map(str).filter((t): t is string => !!t && t !== name)
   return {
     kind,
-    category: kind === 'anime' ? 'anime' : comicCategory(str(media.countryOfOrigin)),
+    category: kind === 'anime' ? 'anime' : media.format === 'NOVEL' ? 'light_novels' : comicCategory(str(media.countryOfOrigin)),
     id: typeof media.idMal === 'number' ? media.idMal : undefined,
     anilistId: typeof media.id === 'number' ? media.id : undefined,
     title: name,
@@ -120,14 +119,13 @@ export function fromAniList(e: Json, kind: ListKind): ListEntry | null {
 const MAL_STATUS: Record<number, Parameters<typeof statusWords>[1]> = { 1: 'current', 2: 'completed', 3: 'paused', 4: 'dropped', 6: 'planning' }
 
 /**
- * A MyAnimeList list entry as its list page loads it, or null for a novel.
+ * A MyAnimeList list entry as its list page loads it, or null when it has no title.
  * Its dates are written the way the user set them up to show, so they're
  * left out rather than guessed.
  */
 export function fromMal(e: Json, kind: ListKind): ListEntry | null {
   const p = kind === 'anime' ? 'anime' : 'manga'
   const type = str(e[`${p}_media_type_string`]) ?? ''
-  if (/novel/i.test(type)) return null
   const name = str(e[`${p}_title`])
   if (!name) return null
   const english = str(e[kind === 'anime' ? 'anime_title_eng' : 'manga_english'])
@@ -135,7 +133,7 @@ export function fromMal(e: Json, kind: ListKind): ListEntry | null {
   const image = str(e[`${p}_image_path`])
   return {
     kind,
-    category: kind === 'anime' ? 'anime' : type === 'Manhwa' ? 'manhwa' : type === 'Manhua' ? 'manhua' : 'manga',
+    category: kind === 'anime' ? 'anime' : /novel/i.test(type) ? 'light_novels' : type === 'Manhwa' ? 'manhwa' : type === 'Manhua' ? 'manhua' : 'manga',
     id: typeof e[`${p}_id`] === 'number' ? (e[`${p}_id`] as number) : undefined,
     title: name,
     altTitles: english && english !== name ? [english] : [],

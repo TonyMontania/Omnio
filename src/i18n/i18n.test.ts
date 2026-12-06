@@ -55,7 +55,7 @@ describe('library order', () => {
     setLanguage('es')
     expect(CATEGORIES.map((c) => c.label)).toEqual([
       'Anime', 'Cómics Occidentales', 'Donghua', 'Juegos', 'Libros', 'Manga',
-      'Manhua', 'Manhwa', 'Música', 'Novelas Visuales', 'Películas', 'Series',
+      'Manhua', 'Manhwa', 'Música', 'Novelas Ligeras', 'Novelas Visuales', 'Películas', 'Series',
     ])
     setLanguage('en')
     expect(CATEGORIES[1].label).toBe('Books')

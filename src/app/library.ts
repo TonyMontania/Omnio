@@ -177,7 +177,8 @@ export function sortOptionsFor(categoryId: CategoryId, inCollection: boolean): {
     case 'manga':
     case 'manhwa':
     case 'manhua':
-    case 'comics_west': return [...base, { value: 'mangaStatus', label: tk('Status') }, { value: 'chapters', label: tk('Chapters read') }]
+    case 'comics_west':
+    case 'light_novels': return [...base, { value: 'mangaStatus', label: tk('Status') }, { value: 'chapters', label: tk('Chapters read') }]
     default: return base
   }
 }

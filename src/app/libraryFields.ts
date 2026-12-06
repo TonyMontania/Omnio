@@ -139,6 +139,7 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
   manhwa: [...PUBLICATION, ...NOTES],
   manhua: [...PUBLICATION, ...NOTES],
   comics_west: [...PUBLICATION, ...NOTES],
+  light_novels: [...PUBLICATION, ...NOTES],
   libros: [
     { tab: 'overview', label: tk('Status') }, { tab: 'overview', label: tk('Rating') }, { tab: 'overview', label: tk('Completion date') },
     { tab: 'identity', label: tk('Authors') }, { tab: 'identity', label: tk('Format') }, { tab: 'identity', label: tk('Publication status') },

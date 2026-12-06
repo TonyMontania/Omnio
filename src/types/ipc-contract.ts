@@ -266,7 +266,7 @@ export type IpcContract = {
   'tmdb:details':
     { args: [apiKey: string, kind: 'movie' | 'tv', id: number | string]; result: FetcherObjectEnvelope }
   'anilist:search':
-    { args: [term: string, kind: 'ANIME' | 'MANGA']; result: FetcherHitsEnvelope }
+    { args: [term: string, kind: 'ANIME' | 'MANGA' | 'NOVEL']; result: FetcherHitsEnvelope }
   'anilist:airing':
     { args: [ids: number[]]; result: Envelope<AniListMedia[]> }
   'desktop:set-tray':

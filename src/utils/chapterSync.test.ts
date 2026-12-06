@@ -29,6 +29,12 @@ describe('MangaUpdates chapter check', () => {
     expect(tracksChapters(item({ categoryId: 'libros' }))).toBe(false)
   })
 
+  it('picks the novel for a light novel, and leaves novels out for manga', () => {
+    const hits = [...HITS, { id: 4, title: 'Chainsaw Man', hit: 'Chainsaw Man', type: 'Novel', year: '2021' }]
+    expect(pickSeries(hits, item({ categoryId: 'light_novels' }))?.id).toBe(4)
+    expect(pickSeries(hits, item())?.id).toBe(2)
+  })
+
   it('picks the series, not fan works named after it', () => {
     expect(pickSeries(HITS, item())?.id).toBe(2)
     expect(pickSeries(HITS, item({ title: 'Something Else' }))).toBeUndefined()

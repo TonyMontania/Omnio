@@ -136,6 +136,15 @@ const RULES_PER_CATEGORY: Record<string, Rule[]> = {
     { key: 'totalChapters', label: t('Total issues'), missing: (i) => isEmptyString(i.totalChapters) },
     { key: 'genres', label: t('Genres'), missing: (i) => isEmptyArr(i.genres) },
   ],
+  light_novels: [
+    { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
+    { key: 'rating', label: t('Rating'), missing: (i) => !i.rating },
+    { key: 'mangaStatus', label: t('Reading status'), missing: (i) => isEmptyString(i.mangaStatus) },
+    { key: 'pubStatus', label: t('Publication status'), missing: (i) => isEmptyString(i.pubStatus) },
+    { key: 'authors', label: t('Authors'), missing: (i) => isEmptyArr(i.authors) },
+    { key: 'totalChapters', label: t('Total chapters'), missing: (i) => isEmptyString(i.totalChapters) },
+    { key: 'genres', label: t('Genres'), missing: (i) => isEmptyArr(i.genres) },
+  ],
   libros: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
     { key: 'rating', label: t('Rating'), missing: (i) => !i.rating },

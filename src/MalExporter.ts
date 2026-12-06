@@ -55,7 +55,8 @@ export function buildAnimeMalXml(items: Item[]): string {
 }
 
 export function buildMangaMalXml(items: Item[]): string {
-  const manga = items.filter((i) => i.categoryId === 'manga' || i.categoryId === 'manhwa' || i.categoryId === 'manhua')
+  // MAL keeps light novels on the manga list too.
+  const manga = items.filter((i) => i.categoryId === 'manga' || i.categoryId === 'manhwa' || i.categoryId === 'manhua' || i.categoryId === 'light_novels')
   const lines = [
     '<?xml version="1.0" encoding="UTF-8" ?>',
     '<myanimelist>',

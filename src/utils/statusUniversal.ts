@@ -54,6 +54,7 @@ export function getUniversalStatusOptions(categoryId: string): UniversalStatusOp
     case 'manhwa':
     case 'manhua':
     case 'comics_west':
+    case 'light_novels':
       return MANGA_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
     case 'libros':
       return BOOK_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
@@ -81,6 +82,7 @@ export function getUniversalStatusValue(item: AnyItem): string {
     case 'manhwa':
     case 'manhua':
     case 'comics_west':
+    case 'light_novels':
       return item.mangaStatus ?? 'plan_to_read'
     case 'libros':
       return item.bookStatus ?? 'plan_to_read'
@@ -110,6 +112,7 @@ export function patchItemStatus(categoryId: CategoryId, value: string): Partial<
     case 'manhwa':
     case 'manhua':
     case 'comics_west':
+    case 'light_novels':
       return { mangaStatus: value as AnyItem['mangaStatus'] }
     case 'libros':
       return { bookStatus: value as AnyItem['bookStatus'] }

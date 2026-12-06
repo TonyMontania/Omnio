@@ -11,7 +11,7 @@ import {
 } from './utils/anilist'
 import { t } from './i18n'
 
-type MediaType = 'ANIME' | 'MANGA'
+type MediaType = 'ANIME' | 'MANGA' | 'NOVEL'
 
 interface Props {
   initialQuery: string
@@ -44,11 +44,11 @@ export default function AniListFetcher({ initialQuery, kind, categoryId, onApply
 
   return (
     <FetcherModal<Media>
-      title={kind === 'ANIME' ? t('AniList · Anime') : t('AniList · Manga')}
+      title={kind === 'ANIME' ? t('AniList · Anime') : kind === 'NOVEL' ? t('AniList · Light novels') : t('AniList · Manga')}
       hint={
         <>{t('AniList is free and needs no API key. Applying overwrites the standard fields (title, description, cover, banner, dates, episodes/chapters, studios, source, genres). Rating, notes, watch/read status and personal history stay as they are.')}</>
       }
-      placeholder={t('Search {value}…', { value: kind === 'ANIME' ? 'anime' : 'manga' })}
+      placeholder={t('Search {value}…', { value: kind === 'ANIME' ? 'anime' : kind === 'NOVEL' ? t('light novels') : 'manga' })}
       initialQuery={initialQuery}
       onSearch={search}
       onApply={apply}

@@ -75,6 +75,17 @@ function WesternComicIcon() {
   )
 }
 
+// A closed paperback with lines of text: light and web novels.
+function LightNovelIcon() {
+  return (
+    <Icon>
+      <path d="M6 3h11a1 1 0 011 1v16a1 1 0 01-1 1H6a2 2 0 01-2-2V5a2 2 0 012-2z" />
+      <path d="M4 19a2 2 0 012-2h12" />
+      <path d="M8 7h6M8 10h6M8 13h3" />
+    </Icon>
+  )
+}
+
 function VisualNovelIcon() {
   return (
     <Icon>
@@ -112,6 +123,7 @@ export function CategoryIcon({ id }: { id: string }) {
     case 'videojuegos': return <GamesIcon />
     case 'manga': case 'manhwa': case 'manhua': return <MangaIcon />
     case 'comics_west': return <WesternComicIcon />
+    case 'light_novels': return <LightNovelIcon />
     case 'peliculas': return <MoviesIcon />
     case 'musica': return <MusicNoteIcon />
     case 'series': return <SeriesIcon />

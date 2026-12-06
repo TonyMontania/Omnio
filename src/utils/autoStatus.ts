@@ -68,7 +68,8 @@ export function applyAutoStatus(prev: AnyItem | null, next: AnyItem, opts: AutoS
     case 'manga':
     case 'manhwa':
     case 'manhua':
-    case 'comics_west': {
+    case 'comics_west':
+    case 'light_novels': {
       if (isUnfinishedManga(next.mangaStatus)) {
         patched.mangaStatus = 'completed'
         touched = true

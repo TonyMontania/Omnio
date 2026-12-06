@@ -302,6 +302,7 @@ export default function YearlyWrapped({ items, onClose }: Props) {
     ...(perCategory['manhwa'] ?? []),
     ...(perCategory['manhua'] ?? []),
     ...(perCategory['comics_west'] ?? []),
+    ...(perCategory['light_novels'] ?? []),
   ]
   const music = perCategory['musica'] ?? []
 

@@ -50,14 +50,15 @@ const registrations: FetcherRegistration[] = [
     // (the button was drawn unconditionally under `isMangaLike`); AniList
     // doesn't actually index western comics, so the fetch will typically
     // return no results there.
-    categories: ['anime', 'donghua', 'manga', 'manhwa', 'manhua', 'comics_west'],
+    categories: ['anime', 'donghua', 'manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'],
     auth: 'none',
     hint: (cat) => (cat === 'anime' || cat === 'donghua') ? t('Metadata + cover + banner') : t('Metadata + cover'),
     render: (ctx: FetcherContext) => suspense(
       createElement(AniListFetcher, {
         initialQuery: ctx.initialQuery,
         // AniList's GraphQL schema uses uppercase MediaType enum values.
-        kind: animeMangaKind(ctx.categoryId, ctx.kind) === 'anime' ? 'ANIME' : 'MANGA',
+        // Light novels are MANGA there, narrowed to the NOVEL format.
+        kind: ctx.categoryId === 'light_novels' ? 'NOVEL' : animeMangaKind(ctx.categoryId, ctx.kind) === 'anime' ? 'ANIME' : 'MANGA',
         categoryId: ctx.categoryId,
         onApply: ctx.onApply,
         onClose: ctx.onClose,
@@ -72,8 +73,8 @@ const registrations: FetcherRegistration[] = [
   {
     id: 'kitsu',
     label: t('Kitsu'),
-    // Kitsu tackles anime + manga proper. Western comics use ComicVine.
-    categories: ['anime', 'donghua', 'manga', 'manhwa', 'manhua'],
+    // Kitsu tackles anime, manga and light novels. Western comics use ComicVine.
+    categories: ['anime', 'donghua', 'manga', 'manhwa', 'manhua', 'light_novels'],
     auth: 'none',
     hint: t('Fallback when other sources miss it'),
     render: (ctx: FetcherContext) => suspense(

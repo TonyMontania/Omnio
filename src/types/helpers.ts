@@ -255,11 +255,11 @@ export function getTotalRuntimeMinutes(episodeDuration?: string, totalEpisodes?:
 // ---- Category predicates & labels ----
 
 export function isMangaLike(categoryId: string): boolean {
-  return categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west'
+  return categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' || categoryId === 'light_novels'
 }
 
 export function unitsLabel(categoryId: string): string {
-  return categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' ? 'Volumes' : 'Seasons'
+  return categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'light_novels' ? 'Volumes' : 'Seasons'
 }
 
 // One-line summary shown under an item's title in list views.
@@ -286,7 +286,8 @@ export function getCategoryLine(item: Item): string | null {
     case 'manga':
     case 'manhwa':
     case 'manhua':
-    case 'comics_west': {
+    case 'comics_west':
+    case 'light_novels': {
       if (!item.chaptersRead) return null
       return `Ch. ${item.chaptersRead}${item.totalChapters ? `/${item.totalChapters}` : ''}`
     }

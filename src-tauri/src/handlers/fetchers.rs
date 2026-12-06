@@ -890,7 +890,7 @@ const ANILIST_MEDIA_FIELDS: &str = r#"
 
 fn anilist_query() -> String {
     format!(
-        "query ($search: String, $type: MediaType) {{ Page(page: 1, perPage: 12) {{ media(search: $search, type: $type) {{ {ANILIST_MEDIA_FIELDS} }} }} }}"
+        "query ($search: String, $type: MediaType, $format: MediaFormat) {{ Page(page: 1, perPage: 12) {{ media(search: $search, type: $type, format: $format) {{ {ANILIST_MEDIA_FIELDS} }} }} }}"
     )
 }
 
@@ -951,7 +951,9 @@ pub async fn anilist_search(term: String, kind: String, state: State<'_, AppStat
     let source = format!("anilist:{kind}");
     let key = term.clone();
     let result = cached_search(&state, &source, &key, || async {
-        anilist_post(&state, &anilist_query(), json!({ "search": term.trim(), "type": kind })).await
+        // "NOVEL" searches light novels: AniList files them as MANGA with that format.
+        let (media_type, format) = if kind == "NOVEL" { ("MANGA", json!("NOVEL")) } else { (kind.as_str(), Value::Null) };
+        anilist_post(&state, &anilist_query(), json!({ "search": term.trim(), "type": media_type, "format": format })).await
     })
     .await;
     Ok(result)

@@ -23,7 +23,7 @@ export interface ChapterApi {
 
 export interface ChapterNotice { id: string; title: string; chapter: number }
 
-const TYPE_OF: Record<string, string> = { manga: 'manga', manhwa: 'manhwa', manhua: 'manhua' }
+const TYPE_OF: Record<string, string> = { manga: 'manga', manhwa: 'manhwa', manhua: 'manhua', light_novels: 'novel' }
 // Fan works, prose and art books share names with the series they're about.
 const OTHER_WORKS = new Set(['doujinshi', 'novel', 'artbook'])
 
@@ -35,8 +35,12 @@ const norm = (s?: string) => (s ?? '').toLowerCase().normalize('NFKD').replace(/
 
 export function pickSeries(hits: MuHit[], item: AnyItem): MuHit | undefined {
   const titles = new Set([item.title, ...(item.alternativeTitles ?? [])].map(norm).filter(Boolean))
-  const matches = hits.filter((h) => !OTHER_WORKS.has((h.type ?? '').toLowerCase()) && (titles.has(norm(h.title)) || titles.has(norm(h.hit))))
-  const sameType = matches.filter((h) => (h.type ?? '').toLowerCase() === TYPE_OF[item.categoryId])
+  const own = TYPE_OF[item.categoryId]
+  const matches = hits.filter((h) => {
+    const type = (h.type ?? '').toLowerCase()
+    return (type === own || !OTHER_WORKS.has(type)) && (titles.has(norm(h.title)) || titles.has(norm(h.hit)))
+  })
+  const sameType = matches.filter((h) => (h.type ?? '').toLowerCase() === own)
   const pool = sameType.length > 0 ? sameType : matches
   const year = (item.releaseYear ?? item.startYear)?.slice(0, 4)
   return (year ? pool.find((h) => h.year === year) : undefined) ?? pool[0]

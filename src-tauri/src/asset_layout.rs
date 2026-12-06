@@ -48,6 +48,7 @@ pub fn library_folder(cat: &str, lang: Lang) -> Option<&'static str> {
         "manhwa" => ("Manhwa", "Manhwa"),
         "manhua" => ("Manhua", "Manhua"),
         "comics_west" => ("Western Comics", "Cómics occidentales"),
+        "light_novels" => ("Light Novels", "Novelas ligeras"),
         "libros" => ("Books", "Libros"),
         "visual_novels" => ("Visual Novels", "Novelas visuales"),
         "artists" => ("Artists", "Artistas"),

@@ -28,6 +28,7 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
   manhwa: [MAL],
   manhua: [MAL],
   comics_west: [],
+  light_novels: [],
   libros: [
     { tool: 'storyGraph', service: 'goodreads', label: 'Goodreads' },
     { tool: 'storyGraph', service: 'storygraph', label: 'StoryGraph' },

@@ -108,7 +108,6 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
   const [source, setSource] = useState<Source>('anilist')
   const [user, setUser] = useState('')
   const [loading, setLoading] = useState(false)
-  const [novels, setNovels] = useState(0)
 
   // Both lists of a user, anime and manga.
   const loadUser = async () => {
@@ -121,17 +120,14 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
     try {
       const read = source === 'anilist' ? fromAniList : fromMal
       const out: Parsed[] = []
-      let skipped = 0
       for (const kind of ['anime', 'manga'] as ListKind[]) {
         const r = await window.ipcRenderer.invoke(source === 'anilist' ? 'anilist:user-list' : 'mal:user-list', name, kind)
         if (!r.ok) throw new Error(r.error ?? 'No answer')
         for (const e of r.data ?? []) {
           const entry = read(e, kind)
           if (entry) out.push(entry)
-          else skipped++
         }
       }
-      setNovels(skipped)
       if (!out.length) setError(t('{user} has nothing on their list yet, or the list is private.', { user: name }))
       else setParsed(out)
     } catch (e) {
@@ -144,7 +140,7 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
   const existingTitles = useMemo(() => {
     const s = new Set<string>()
     for (const it of existingItems) {
-      if (it.categoryId === 'anime' || it.categoryId === 'manga' || it.categoryId === 'manhwa' || it.categoryId === 'manhua') {
+      if (it.categoryId === 'anime' || it.categoryId === 'manga' || it.categoryId === 'manhwa' || it.categoryId === 'manhua' || it.categoryId === 'light_novels') {
         s.add(`${it.categoryId === 'anime' ? 'anime' : 'manga'}::${it.title.toLowerCase().trim()}`)
       }
     }
@@ -157,7 +153,6 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
     const f = e.target.files?.[0]
     if (!f) return
     setFilename(f.name)
-    setNovels(0)
     const txt = await f.text()
     const r = parseXml(txt)
     if (r.error) { setError(r.error); return }
@@ -227,7 +222,7 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
               {(comicsIn('manhwa') > 0 || comicsIn('manhua') > 0) && (
                 <p className="hint">{t('{manhwa} go to Manhwa and {manhua} to Manhua, by their country.', { manhwa: comicsIn('manhwa'), manhua: comicsIn('manhua') })}</p>
               )}
-              {novels > 0 && <p className="hint">{t('{n} novels left out: they aren\'t comics.', { n: novels })}</p>}
+              {comicsIn('light_novels') > 0 && <p className="hint">{t('{n} light novels go to Light Novels.', { n: comicsIn('light_novels') })}</p>}
               <label className="mal-skip">
                 <input type="checkbox" checked={skipExisting} onChange={(e) => setSkipExisting(e.target.checked)} />
                 {t('Skip titles that already exist in your library (case-insensitive match)')}

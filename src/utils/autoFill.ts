@@ -30,7 +30,7 @@ export type AutoFillResult = { kind: 'found'; found: AutoFillFound } | { kind: '
 type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>
 
 const ANIME = new Set(['anime', 'donghua'])
-const MANGA = new Set(['manga', 'manhwa', 'manhua'])
+const MANGA = new Set(['manga', 'manhwa', 'manhua', 'light_novels'])
 
 /** The source a library is filled from, or null when there's none (or its key isn't set). */
 export function autoFillSource(categoryId: string, keys: AutoFillKeys): string | null {
@@ -78,7 +78,7 @@ export async function lookUp(item: AnyItem, keys: AutoFillKeys, invoke: Invoke):
   if (!source) return { kind: 'none' }
   try {
     if (source === 'AniList') {
-      const kind = ANIME.has(item.categoryId) ? 'ANIME' : 'MANGA'
+      const kind = ANIME.has(item.categoryId) ? 'ANIME' : item.categoryId === 'light_novels' ? 'NOVEL' : 'MANGA'
       const r = await invoke('anilist:search', item.title, kind) as Envelope<AniListMedia[]>
       if (!r?.ok) return { kind: 'failed' }
       const m = matchAniListMedia(r.data, [item.title])

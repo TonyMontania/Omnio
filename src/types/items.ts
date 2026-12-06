@@ -56,7 +56,7 @@ import type {
 // ---------------------------------------------------------------------
 export type GameCategoryId = 'videojuegos'
 export type MusicCategoryId = 'musica'
-export type MangaCategoryId = 'manga' | 'manhwa' | 'manhua' | 'comics_west'
+export type MangaCategoryId = 'manga' | 'manhwa' | 'manhua' | 'comics_west' | 'light_novels'
 export type AnimeCategoryId = 'anime' | 'donghua'
 export type MovieCategoryId = 'peliculas'
 export type SeriesCategoryId = 'series'
@@ -383,7 +383,7 @@ export function isMangaItem(item: { categoryId: string }): item is MangaItem {
   return item.categoryId === 'manga'
     || item.categoryId === 'manhwa'
     || item.categoryId === 'manhua'
-    || item.categoryId === 'comics_west'
+    || item.categoryId === 'comics_west' || item.categoryId === 'light_novels'
 }
 
 export function isAnimeItem(item: { categoryId: string }): item is AnimeItem {

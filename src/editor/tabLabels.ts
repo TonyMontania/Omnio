@@ -37,6 +37,7 @@ const BY_LIBRARY: Partial<Record<CategoryId, Partial<Record<EditorTab, string>>>
   manhwa: PUBLICATION,
   manhua: PUBLICATION,
   comics_west: PUBLICATION,
+  light_novels: PUBLICATION,
   visual_novels: { progress: tk('Release & length'), media: tk('Gallery'), history: tk('Replays') },
 }
 
