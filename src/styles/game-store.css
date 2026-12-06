@@ -112,3 +112,33 @@
 .price-watch-line { margin: 0; flex: 1 1 260px; }
 .price-watch-line a { font-weight: 600; color: var(--accent); text-decoration: none; }
 .price-watch-line a:hover { text-decoration: underline; }
+
+/* Physical copies: console, region, format, contents, condition, note. */
+/* Two lines of three, with the remove button beside both. */
+.game-purchase.physical-copy {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 30px;
+}
+.game-purchase.physical-copy > .game-store-remove {
+  grid-column: 4;
+  grid-row: 1 / span 2;
+}
+.game-purchase.physical-copy select {
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 12.5px;
+  min-width: 0;
+}
+
+/* Physical collection window: one section per console. */
+.physical-shelf { margin-top: 16px; }
+.physical-shelf h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.physical-shelf h3 .hint { margin: 0; }

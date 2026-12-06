@@ -20,6 +20,7 @@ const CatalogPdfModal = lazy(() => import('../components/CatalogPdfModal'))
 const DiscographyChecker = lazy(() => import('../DiscographyChecker'))
 const LocalInstallScanner = lazy(() => import('../LocalInstallScanner'))
 const TierListsModal = lazy(() => import('../TierListsModal'))
+const PhysicalCollectionModal = lazy(() => import('../PhysicalCollectionModal'))
 
 export type ToolModalId =
   | 'dup'
@@ -34,6 +35,7 @@ export type ToolModalId =
   | 'discographyChecker'
   | 'wrapped'
   | 'tierLists'
+  | 'physicalCollection'
 
 type Props = {
   open: ToolModalId | null
@@ -61,6 +63,10 @@ export default function ToolModals({ open, onClose, items, setItems, collections
           onOpenItem={onOpenItem}
           onClose={onClose}
         />
+      )}
+
+      {open === 'physicalCollection' && (
+        <PhysicalCollectionModal items={items} onOpenItem={onOpenItem} onClose={onClose} />
       )}
 
       {open === 'audit' && (

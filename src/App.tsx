@@ -92,7 +92,7 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
-  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon,
+  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon, ArchiveIcon,
   StackIcon, XIcon,
 } from './icons'
 
@@ -527,7 +527,7 @@ function App() {
     releaseDate, setReleaseDate, bannerImage, setBannerImage, logoImage, setLogoImage, description, setDescription,
     platforms, setPlatforms, ownership, setOwnership, gameStatus, setGameStatus, playTime, setPlayTime,
     playthroughs, setPlaythroughs, vnEndings, setVnEndings, storeLinks, setStoreLinks, purchases, setPurchases,
-    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, viewings, setViewings, bookHighlights, setBookHighlights,
+    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, viewings, setViewings, bookHighlights, setBookHighlights,
     bookmarkChapter, setBookmarkChapter, bookmarkNote, setBookmarkNote, listeningNote, setListeningNote, hasDlc, setHasDlc,
     dlcList, setDlcList, hasAddons, setHasAddons, addonsList, setAddonsList, isBundle, setIsBundle,
     bundleContents, setBundleContents, saveFiles, setSaveFiles, achievementsList, setAchievementsList, screenshots, setScreenshots,
@@ -762,7 +762,7 @@ function App() {
     resetFormImpl(formSetters)
     setLibraryCustomValues({})
     setPlaythroughs([]); setVnEndings([])
-    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined); setSpeedruns([])
+    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined); setSpeedruns([]); setPhysicalCopies([])
     setViewings([]); setBookHighlights([])
     setBookmarkChapter(''); setBookmarkNote(''); setListeningNote('')
     setSuggestedTags([])
@@ -929,6 +929,7 @@ function App() {
     setWishlist(!!item.wishlist)
     setPriceWatch(item.priceWatch)
     setSpeedruns(item.speedruns ?? [])
+    setPhysicalCopies(item.physicalCopies ?? [])
     setViewings(item.viewings ?? [])
     setBookHighlights(item.bookHighlights ?? [])
     setBookmarkChapter(item.bookmarkChapter ?? '')
@@ -1368,10 +1369,10 @@ function App() {
     const withGamePolish = (it: AnyItem): AnyItem => {
       if (it.categoryId !== 'videojuegos') return it
       const {
-        storeLinks: _s, purchases: _p, deckCompat: _d, protonRating: _r, wishlist: _w, priceWatch: _pw, speedruns: _sr,
+        storeLinks: _s, purchases: _p, deckCompat: _d, protonRating: _r, wishlist: _w, priceWatch: _pw, speedruns: _sr, physicalCopies: _pc,
         ...rest
       } = it
-      void _s; void _p; void _d; void _r; void _w; void _pw; void _sr
+      void _s; void _p; void _d; void _r; void _w; void _pw; void _sr; void _pc
       const next = { ...rest } as AnyItem
       if (storeLinks.length > 0) next.storeLinks = storeLinks
       if (purchases.length > 0) next.purchases = purchases
@@ -1380,6 +1381,7 @@ function App() {
       if (wishlist) next.wishlist = true
       if (wishlist && priceWatch) next.priceWatch = priceWatch
       if (speedruns.length > 0) next.speedruns = speedruns
+      if (physicalCopies.length > 0) next.physicalCopies = physicalCopies
       return next
     }
     const withEfinishPolish = (it: AnyItem): AnyItem => {
@@ -1728,6 +1730,7 @@ function App() {
       genericImport: openImporter('genericImport'),
       genreNormalizer: openToolModal('genreNormalizer'),
       gogGalaxy: openImporter('gogGalaxy'),
+      physicalCollection: openToolModal('physicalCollection'),
       playnite: openImporter('playnite'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
@@ -1950,6 +1953,7 @@ function App() {
         views={activeCollectionId ? [] : [
           { label: tk('Groups'), icon: <FolderIcon />, onClick: () => { setSubView('groups'); resetListControls() } },
           ...(activeCategory === 'musica' ? [{ label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } }] : []),
+          ...(activeCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }] : []),
         ]}
         deleteMode={deleteMode}
         onToggleDelete={() => setDeleteMode((v) => !v)}

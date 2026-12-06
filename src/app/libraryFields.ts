@@ -82,7 +82,7 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'identity', label: tk('Description') }, { tab: 'identity', label: tk('Platforms') }, { tab: 'identity', label: tk('Copy type') },
     { tab: 'identity', label: tk('Alternative titles') }, { tab: 'identity', label: tk('Genres') }, { tab: 'identity', label: tk('Source') },
     { tab: 'identity', label: tk('Age rating') }, { tab: 'identity', label: tk('Franchise') }, { tab: 'identity', label: tk('Store links') },
-    { tab: 'identity', label: tk('On my wishlist') }, { tab: 'identity', label: tk('Purchase log') }, { tab: 'identity', label: tk('Steam Deck compatibility') }, { tab: 'identity', label: tk('ProtonDB rating') },
+    { tab: 'identity', label: tk('On my wishlist') }, { tab: 'identity', label: tk('Purchase log') }, { tab: 'identity', label: tk('Physical copies') }, { tab: 'identity', label: tk('Steam Deck compatibility') }, { tab: 'identity', label: tk('ProtonDB rating') },
     { tab: 'progress', label: tk('Status') }, { tab: 'progress', label: tk('Time played (hours.minutes)') }, { tab: 'progress', label: tk('Achievements unlocked') },
     { tab: 'progress', label: tk('Achievements total') }, { tab: 'progress', label: tk('Achievement list') }, { tab: 'progress', label: tk('Save files') },
     { tab: 'progress', label: tk('Playthroughs / runs') }, { tab: 'progress', label: tk('Speedruns') },

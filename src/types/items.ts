@@ -170,6 +170,7 @@ export interface GameFields {
   wishlist?: boolean
   priceWatch?: import('./entities').PriceWatch
   speedruns?: import('./entities').SpeedrunRecord[]
+  physicalCopies?: import('./entities').PhysicalCopy[]
 }
 
 export interface MusicFields {

@@ -509,6 +509,7 @@ export interface AnyItem {
   wishlist?: boolean
   priceWatch?: PriceWatch
   speedruns?: SpeedrunRecord[]
+  physicalCopies?: PhysicalCopy[]
   viewings?: MovieViewing[]
   bookHighlights?: BookHighlight[]
   bookmarkChapter?: string
@@ -705,6 +706,22 @@ export interface Purchase {
   discount?: string
   note?: string
   createdAt: number
+}
+
+// A boxed copy of a game on the shelf (utils/physicalCopies.ts).
+export type CopyRegion = 'ntsc-u' | 'pal' | 'ntsc-j' | 'ntsc-c' | 'asia' | 'region-free' | 'other'
+export type CopyFormat = 'disc' | 'cartridge' | 'card' | 'floppy' | 'other'
+export type CopyCompleteness = 'sealed' | 'cib' | 'no-manual' | 'loose' | 'box-only'
+export type CopyCondition = 'mint' | 'very-good' | 'good' | 'fair' | 'poor'
+export interface PhysicalCopy {
+  id: string
+  platform?: string
+  region?: CopyRegion
+  format?: CopyFormat
+  completeness?: CopyCompleteness
+  /** Condition of the box. */
+  condition?: CopyCondition
+  note?: string
 }
 
 // A personal best from speedrun.com (utils/speedruns.ts).

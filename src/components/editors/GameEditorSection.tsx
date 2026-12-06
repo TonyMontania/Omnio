@@ -29,7 +29,8 @@ import ScreenshotsGallery from './ScreenshotsGallery'
 import AnimeItemPicker from './AnimeItemPicker'
 import PlaythroughsEditor from './PlaythroughsEditor'
 import GameStoreEditor from './GameStoreEditor'
-import type { PriceWatch, SpeedrunRecord } from '../../types/entities'
+import type { PhysicalCopy, PriceWatch, SpeedrunRecord } from '../../types/entities'
+import PhysicalCopiesEditor from './PhysicalCopiesEditor'
 import SpeedrunsEditor from './SpeedrunsEditor'
 import type { PriceSettings } from '../../utils/priceWatch'
 import { t } from '../../i18n'
@@ -91,6 +92,7 @@ export interface GameEditorSectionProps {
   priceWatch?: PriceWatch;              setPriceWatch: (v: PriceWatch | undefined) => void
   priceSettings: PriceSettings
   speedruns: SpeedrunRecord[];          setSpeedruns: (v: SpeedrunRecord[]) => void
+  physicalCopies: PhysicalCopy[];       setPhysicalCopies: (v: PhysicalCopy[]) => void
   speedrunUser?: string
 }
 
@@ -136,7 +138,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
     deckCompat, setDeckCompat,
     protonRating, setProtonRating,
     wishlist, setWishlist, priceWatch, setPriceWatch, priceSettings,
-    speedruns, setSpeedruns, speedrunUser,
+    speedruns, setSpeedruns, speedrunUser, physicalCopies, setPhysicalCopies,
   } = props
 
   return (
@@ -242,7 +244,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
 
       <div className="form-section-header" data-belongs-to="identity">
         <span className="form-section-title">{t('Ownership')}</span>
-        <span className="form-section-hint">{t('Store links · purchases · Deck & Proton compat')}</span>
+        <span className="form-section-hint">{t('Store links · purchases · physical copies · Deck & Proton compat')}</span>
       </div>
       <GameStoreEditor
         storeLinks={storeLinks}
@@ -260,6 +262,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
         onPriceWatchChange={setPriceWatch}
         priceSettings={priceSettings}
       />
+      <PhysicalCopiesEditor copies={physicalCopies} onChange={setPhysicalCopies} platforms={platforms} />
 
       <div className="form-section-header" data-belongs-to="progress">
         <span className="form-section-title">{t('Play & achievements')}</span>

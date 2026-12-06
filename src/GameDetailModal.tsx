@@ -1,5 +1,6 @@
 import { priceLine } from './utils/priceWatch'
 import { formatRunTime } from './utils/speedruns'
+import { copySummary } from './utils/physicalCopies'
 import { useCustomStatusName } from './app/customStatuses'
 import { useState } from 'react'
 import RatingText from './components/RatingText'
@@ -78,6 +79,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
     [t('Franchise'), item.franchise],
     [t('Source'), item.gameSource ? getGameSourceLabel(item.gameSource) : null],
     [t('Ownership'), item.ownership ? getOwnershipLabel(item.ownership) : null],
+    [t('Physical copies'), item.physicalCopies?.length ? item.physicalCopies.map((c) => copySummary(c, t) || t('Physical copy')).join(' / ') : null],
     [t('On my wishlist'), item.wishlist ? (item.priceWatch ? priceLine(item.priceWatch) : t('Yes')) : null],
     [t('Age rating'), item.ageRating ? getAgeRatingLabel(item.ageRating) : null],
     [t('Steam Deck'), item.deckCompat && item.deckCompat !== 'unknown' ? <span className={`deck-chip deck-${item.deckCompat}`} style={{ textTransform: 'capitalize' }}>◆ {item.deckCompat}</span> : null],
