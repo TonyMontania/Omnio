@@ -3,6 +3,7 @@ import RatingText from './components/RatingText'
 import type { Item, AnyItem, MovieItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
 import { formatDay } from './utils/format'
+import { viewingSummary } from './utils/viewings'
 import { exportItemAsJson } from './utils/files'
 import DetailCoverStrip from './components/detail/DetailCoverStrip'
 import CustomFieldsView from './components/CustomFieldsView'
@@ -108,10 +109,28 @@ export default function MovieDetailModal({ item, groups, allMovies, allItems, on
         },
         {
           id: 'history',
-          label: t('Rewatches'),
-          count: item.rewatches?.length,
-          hidden: !item.rewatches || item.rewatches.length === 0,
-          content: <DetailHistoryTable label={t('Rewatch history')} entries={item.rewatches ?? []} />,
+          label: item.viewings?.length ? t('Watch log') : t('Rewatches'),
+          count: (item.viewings?.length ?? 0) + (item.rewatches?.length ?? 0),
+          hidden: !item.viewings?.length && !item.rewatches?.length,
+          content: (
+            <>
+              {item.viewings && item.viewings.length > 0 && (
+                <DetailSection title={t('Viewings')}>
+                  <ul className="detail-viewings">
+                    {[...item.viewings].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).map((v) => (
+                      <li key={v.id}>
+                        <span className="detail-viewing-date">{v.date ? formatDay(v.date) : '—'}</span>
+                        <span>{viewingSummary(v, t) || t('Watched')}</span>
+                        {v.companions && <span className="hint">{t('with {who}', { who: v.companions })}</span>}
+                        {v.note && <span className="hint">{v.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </DetailSection>
+              )}
+              {item.rewatches && item.rewatches.length > 0 && <DetailHistoryTable label={t('Rewatch history')} entries={item.rewatches} />}
+            </>
+          ),
         },
         {
           id: 'related',

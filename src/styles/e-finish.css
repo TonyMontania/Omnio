@@ -25,7 +25,7 @@
 }
 .movie-viewing {
   display: grid;
-  grid-template-columns: 140px 150px 140px 140px minmax(160px, 1fr) 30px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 30px;
   gap: 6px;
   align-items: center;
   padding: 8px 10px;
@@ -174,3 +174,21 @@
   align-self: flex-start;
 }
 .movie-times-chip { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); background: var(--accent-soft); }
+
+/* Cinema ticket details under a theater viewing. */
+.movie-viewing > .movie-viewing-remove {
+  grid-column: 4;
+  grid-row: 1 / span 2;
+}
+.movie-viewing-ticket {
+  grid-column: 1 / 4;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Viewing log on a movie's page. */
+.detail-viewings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.detail-viewings li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.detail-viewings .hint { margin: 0; }
+.detail-viewing-date { font-variant-numeric: tabular-nums; color: var(--text-dim); min-width: 110px; }

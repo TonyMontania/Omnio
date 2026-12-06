@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Entradas de cine en el registro de visionados.** Un visionado marcado como *Cine* también guarda la pantalla (IMAX, 3D, Dolby Cinema, 4DX…), tu butaca y el precio de la entrada. El registro de visionados ahora también se ve en la página de la película, en una pestaña *Historial* junto a sus revisionados, y sus filas entran en el editor sin desplazarse hacia los costados.
 - **Tráileres.** Las páginas de películas y series tienen un botón *Tráiler* que abre el tráiler en YouTube, en tu navegador. Con una clave de TMDb va directo al tráiler oficial, en tu idioma si lo hay; sin clave abre la búsqueda en YouTube.
 - **Capturas de Steam en la galería del juego.** Un juego con link de la tienda de Steam tiene un botón *Traer de Steam* en su galería de capturas (pestaña Imágenes): copia las capturas que Steam sacó de él (F12) y que todavía no están. Para que pase solo, activa *Traer las capturas de Steam al abrir un juego* en Configuración → Integraciones. Solo en la app de escritorio.
 - **Colección física de juegos.** Los juegos tienen una lista nueva de *Copias físicas* (Detalles → Propiedad): una fila por copia en caja, con su consola, región (NTSC-U, PAL, NTSC-J…), formato, qué incluye (sellado, completo en caja, suelto…) y el estado de la caja. *Colección física*, en el menú ⋯ de la biblioteca de Juegos, muestra todas las copias estante por estante, agrupadas por consola. El campo se puede apagar en Campos de la biblioteca.

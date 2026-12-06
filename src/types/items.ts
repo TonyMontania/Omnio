@@ -247,6 +247,7 @@ export interface ExternalRatings { imdb?: string; rottenTomatoes?: string; metac
 
 export interface MovieFields {
   movieSource?: MovieSource
+  viewings?: import('./entities').MovieViewing[]
   movieReview?: string
   movieDescription?: string
   consumed?: boolean

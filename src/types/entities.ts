@@ -754,11 +754,18 @@ export type DeckCompat = 'verified' | 'playable' | 'unsupported' | 'unknown'
 export type ProtonRating = 'platinum' | 'gold' | 'silver' | 'bronze' | 'borked'
 
 export type MovieFormat = 'theater' | 'streaming' | 'bluray' | 'dvd' | 'download' | 'other'
+/** Screen of a cinema showing. */
+export type ScreenFormat = 'standard' | 'imax' | '3d' | 'imax-3d' | 'dolby' | '4dx' | 'screenx' | '70mm' | 'other'
+
 export interface MovieViewing {
   id: string
   date?: string
   format?: MovieFormat
   location?: string
+  /** Cinema ticket details, when format is 'theater'. */
+  screen?: ScreenFormat
+  seat?: string
+  price?: string
   companions?: string
   note?: string
   createdAt: number

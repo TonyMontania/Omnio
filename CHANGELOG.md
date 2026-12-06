@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Cinema tickets in the viewing log.** A movie viewing marked *Theater / cinema* also takes the screen (IMAX, 3D, Dolby Cinema, 4DX…), your seat and the ticket price. The viewing log now shows on the movie's page too, in a *Watch log* tab next to its rewatches, and its rows fit the editor without scrolling sideways.
 - **Trailers.** Movie and series pages have a *Trailer* button that opens the trailer on YouTube in your browser. With a TMDb key it goes straight to the official trailer, in your language when there is one; without a key it opens a YouTube search for it.
 - **Steam screenshots in the game's gallery.** A game with a Steam store link gets a *Bring in from Steam* button in its screenshot gallery (Images tab): it copies in the screenshots Steam took of it (F12) that aren't there yet. To have it happen on its own, turn on *Bring in Steam screenshots when opening a game* in Settings → Integrations. Desktop app only.
 - **Physical game collection.** Games have a new *Physical copies* list (Details → Ownership): one row per boxed copy, with its console, region (NTSC-U, PAL, NTSC-J…), format, what's included (sealed, complete in box, loose…) and the box's condition. *Physical collection* in the Games library's ⋯ menu shows every copy shelf by shelf, one group per console. The field can be switched off in Library fields.
