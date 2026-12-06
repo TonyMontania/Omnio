@@ -29,6 +29,8 @@ import ScreenshotsGallery from './ScreenshotsGallery'
 import AnimeItemPicker from './AnimeItemPicker'
 import PlaythroughsEditor from './PlaythroughsEditor'
 import GameStoreEditor from './GameStoreEditor'
+import type { PriceWatch } from '../../types/entities'
+import type { PriceSettings } from '../../utils/priceWatch'
 import { t } from '../../i18n'
 
 type Setter<T> = (updater: T | ((prev: T) => T)) => void
@@ -84,6 +86,9 @@ export interface GameEditorSectionProps {
   purchases: Purchase[];                setPurchases: Setter<Purchase[]>
   deckCompat?: DeckCompat;              setDeckCompat: (v: DeckCompat | undefined) => void
   protonRating?: ProtonRating;          setProtonRating: (v: ProtonRating | undefined) => void
+  wishlist: boolean;                    setWishlist: (v: boolean) => void
+  priceWatch?: PriceWatch;              setPriceWatch: (v: PriceWatch | undefined) => void
+  priceSettings: PriceSettings
 }
 
 export default function GameEditorSection(props: GameEditorSectionProps) {
@@ -127,6 +132,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
     purchases, setPurchases,
     deckCompat, setDeckCompat,
     protonRating, setProtonRating,
+    wishlist, setWishlist, priceWatch, setPriceWatch, priceSettings,
   } = props
 
   return (
@@ -243,6 +249,12 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
         onDeckCompatChange={setDeckCompat}
         protonRating={protonRating}
         onProtonRatingChange={setProtonRating}
+        title={props.title}
+        wishlist={wishlist}
+        onWishlistChange={setWishlist}
+        priceWatch={priceWatch}
+        onPriceWatchChange={setPriceWatch}
+        priceSettings={priceSettings}
       />
 
       <div className="form-section-header" data-belongs-to="progress">

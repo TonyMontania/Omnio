@@ -166,6 +166,9 @@ export interface GameFields {
   purchases?: import('./entities').Purchase[]
   deckCompat?: import('./entities').DeckCompat
   protonRating?: import('./entities').ProtonRating
+  // On the wishlist: its price is checked once a day.
+  wishlist?: boolean
+  priceWatch?: import('./entities').PriceWatch
 }
 
 export interface MusicFields {

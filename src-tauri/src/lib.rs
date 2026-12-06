@@ -131,7 +131,7 @@ pub fn run() {
             handlers::images::image_fetch_url,
             handlers::animethemes::animethemes_lookup,
             handlers::mediaserver::mediaserver_library,
-            handlers::deals::deals_lookup,
+            handlers::deals::deals_prices,
             handlers::discord::discord_set_activity,
             handlers::discord::discord_disconnect,
             handlers::images::asset_blob_delete,

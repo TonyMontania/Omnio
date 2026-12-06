@@ -8,6 +8,7 @@ import { CATEGORIES } from '../categories'
 import { isTauriHost } from '../utils/ipc-shim'
 import { invoke } from '../utils/ipc'
 import { dealCandidates, waitingForRelease } from './listWidgetData'
+import { formatPrice, lookupPrices, type DealResult } from '../utils/priceWatch'
 import { registerHomeWidget, type HomeContext, type WidgetSize } from './registry'
 import { locale, plural, t } from '../i18n'
 
@@ -61,39 +62,37 @@ registerHomeWidget({
 
 // ── Deals ────────────────────────────────────────────────────────────
 
-type Deal = { title: string; salePrice: string; normalPrice: string; savings: string; dealID: string }
-type DealCache = { at: number; titles: string[]; deals: (Deal | null)[] }
+type DealCache = { at: number; ids: string[]; results: DealResult[] }
 
-const CACHE_KEY = 'omnio-deals-cache'
+const CACHE_KEY = 'omnio-deals-cache-v2'
 const CACHE_MS = 12 * 3600_000
 
 function readCache(): DealCache | null {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as DealCache | null
-    return c && Date.now() - c.at < CACHE_MS ? c : null
+    return c && Array.isArray(c.ids) && Date.now() - c.at < CACHE_MS ? c : null
   } catch {
     return null
   }
 }
 
-const dealUrl = (d: Deal) => `https://www.cheapshark.com/redirect?dealID=${d.dealID}`
-
 export function DealsWidget({ ctx, size }: { ctx: HomeContext; size: WidgetSize }) {
   const games = dealCandidates(ctx.items)
-  const titles = games.map((g) => g.title)
   const [cache, setCache] = useState<DealCache | null>(readCache)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  if (games.length === 0) return <p className="hint">{t('Games in your backlog that you don\'t own yet get their best current price here.')}</p>
+  if (games.length === 0) return <p className="hint">{t('Games on your wishlist, or in your backlog without owning them, get their best current price here.')}</p>
   if (!isTauriHost()) return <p className="hint">{t('Prices can be checked from the desktop app.')}</p>
 
+  // Games without a fresh price of their own (wishlist games keep theirs).
+  const toCheck = games.filter((g) => !g.wishlist || !g.priceWatch)
   const check = async () => {
     setBusy(true)
     setFailed(false)
     try {
-      const deals = await window.ipcRenderer.invoke('deals:lookup', titles) as (Deal | null)[]
-      const next = { at: Date.now(), titles, deals: Array.isArray(deals) ? deals : [] }
+      const results = await lookupPrices(toCheck, ctx.priceSettings ?? {})
+      const next = { at: Date.now(), ids: toCheck.map((g) => g.id), results }
       localStorage.setItem(CACHE_KEY, JSON.stringify(next))
       setCache(next)
     } catch {
@@ -103,44 +102,52 @@ export function DealsWidget({ ctx, size }: { ctx: HomeContext; size: WidgetSize 
     }
   }
 
-  const found = cache
-    ? games.flatMap((g) => {
-      const d = cache.deals[cache.titles.indexOf(g.title)]
-      return d && Number(d.savings) >= 1 ? [{ game: g, deal: d }] : []
-    }).sort((a, b) => Number(b.deal.savings) - Number(a.deal.savings))
-    : []
+  const priceOf = (g: (typeof games)[number]): DealResult => {
+    if (g.wishlist && g.priceWatch) return g.priceWatch
+    const i = cache ? cache.ids.indexOf(g.id) : -1
+    return i >= 0 ? cache!.results[i] ?? null : null
+  }
+  const found = games.flatMap((g) => {
+    const d = priceOf(g)
+    return d && (d.cut ?? 0) >= 1 ? [{ game: g, deal: d }] : []
+  }).sort((a, b) => (b.deal.cut ?? 0) - (a.deal.cut ?? 0))
+  const known = games.some((g) => priceOf(g))
   const cap = size === 'small' ? 3 : size === 'medium' ? 5 : 10
 
   return (
     <>
-      {!cache && <p className="hint">{t('Look up the best current price for {n} games from your backlog that you don\'t own yet. Only their titles are sent to CheapShark.', { n: games.length })}</p>}
-      {cache && found.length === 0 && <p className="hint">{t('None of them is on sale right now.')}</p>}
+      {!known && <p className="hint">{t('Look up the best current price for {n} games from your wishlist and backlog. Only their titles and Steam ids are sent.', { n: games.length })}</p>}
+      {known && found.length === 0 && <p className="hint">{t('None of them is on sale right now.')}</p>}
       {found.length > 0 && (
         <ul className="home-1cc-list home-deals">
           {found.slice(0, cap).map(({ game, deal }) => (
             <li key={game.id}>
-              <a href={dealUrl(deal)} onClick={(e) => { e.preventDefault(); openUrl(dealUrl(deal)) }}>
+              <a href={deal.url ?? '#'} onClick={(e) => { e.preventDefault(); if (deal.url) openUrl(deal.url); else ctx.onOpenItem(game) }}>
                 <span className="home-1cc-logo">
                   {game.cover ? <img {...adultCover(game)} src={thumbSrc(game.cover)} alt="" loading="lazy" /> : <span>{game.title.slice(0, 2).toUpperCase()}</span>}
                 </span>
                 <span className="home-1cc-body">
                   <span className="home-1cc-title">{game.title}</span>
                   <span className="home-1cc-meta">
-                    <b>${deal.salePrice}</b> <s>${deal.normalPrice}</s>
+                    <b>{formatPrice(deal.price, deal.currency)}</b>{' '}
+                    {deal.regular != null && <s>{formatPrice(deal.regular, deal.currency)}</s>}
+                    {deal.shop && <>{' · '}{deal.shop}</>}
                   </span>
                 </span>
-                <span className="home-deal-off">−{Math.round(Number(deal.savings))}%</span>
+                <span className="home-deal-off">−{Math.round(deal.cut ?? 0)}%</span>
               </a>
             </li>
           ))}
         </ul>
       )}
-      {failed && <p className="hint">{t('CheapShark couldn\'t be reached. Try again later.')}</p>}
+      {failed && <p className="hint">{t("The price service couldn't be reached. Try again later.")}</p>}
       <div className="home-deals-foot">
-        <button type="button" className="ghost-btn" onClick={check} disabled={busy}>
-          {busy ? t('Checking…') : cache ? t('Check again') : t('Check prices')}
-        </button>
-        <span className="hint">{t('Prices from CheapShark, in US dollars.')}</span>
+        {toCheck.length > 0 && (
+          <button type="button" className="ghost-btn" onClick={check} disabled={busy}>
+            {busy ? t('Checking…') : cache ? t('Check again') : t('Check prices')}
+          </button>
+        )}
+        <span className="hint">{ctx.priceSettings?.itadApiKey?.trim() ? t('Prices from IsThereAnyDeal.') : t('Prices from CheapShark, in US dollars.')}</span>
       </div>
     </>
   )
@@ -149,7 +156,7 @@ export function DealsWidget({ ctx, size }: { ctx: HomeContext; size: WidgetSize 
 registerHomeWidget({
   id: 'game-deals',
   label: t('Game deals'),
-  description: t('Price drops on games in your backlog that you don\'t own yet. Checked only when you ask.'),
+  description: t("Price drops on your wishlist games, and on backlog games you don't own yet."),
   defaultSize: 'medium',
   sizesSupported: ['small', 'medium', 'large'],
   libraryFilter: false,

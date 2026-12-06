@@ -141,6 +141,11 @@ export default function BehaviorSettings({ settings, setSettings, setToast }: Pr
             }}>{t('Send a test notification')}</button>
           </div>
         </SettingsRow>
+        <SettingsRow
+          label={t('Price drops on your wishlist')}
+          hint={t('Once a day while Omnio is open, the games on your wishlist get their best current price, and you get a desktop notification when one is cheaper than the last time.')}
+          control={<YesNo value={settings.notifyPriceDrops !== false} onChange={(v) => set({ notifyPriceDrops: v })} />}
+        />
       </SettingsGroup>
 
       {hasDesktopShell() && (

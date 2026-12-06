@@ -51,7 +51,7 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
   const keysSet = [
     filled(settings.igdbClientId, settings.igdbClientSecret), filled(settings.sgdbApiKey), filled(settings.steamApiKey, settings.steamProfile),
     filled(settings.raUsername, settings.raApiKey), filled(settings.tmdbApiKey), filled(settings.omdbApiKey), filled(settings.anidbClient),
-    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey),
+    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.itadApiKey),
   ]
 
   return (
@@ -77,6 +77,12 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
         {service('SteamGridDB', t('Covers, banners and logos for games.'), filled(settings.sgdbApiKey), 'sgdb',
           <SecretInput placeholder={t('Paste your SteamGridDB key…')} {...field('sgdbApiKey')} />,
           <>{t('Free key at')}{' '}<code>steamgriddb.com/profile/preferences/api</code>.</>)}
+        {service('IsThereAnyDeal', t("Wishlist prices from more stores, in your country's currency. Without a key, prices come from CheapShark in US dollars."), filled(settings.itadApiKey), null,
+          <div className="settings-row-pair">
+            <SecretInput placeholder={t('Paste your IsThereAnyDeal API key…')} {...field('itadApiKey')} />
+            <input type="text" maxLength={2} placeholder={t('Country (US, AR, ES…)')} aria-label={t('Country for prices')} {...inputProps(field('priceCountry'))} />
+          </div>,
+          <>{t('Free key at')}{' '}<code>isthereanydeal.com/apps/my/</code>{' '}{t('(register an app; only the API key is needed).')}</>)}
         {service('Steam', t('Brings over which achievements you unlocked and exactly when.'), filled(settings.steamApiKey, settings.steamProfile), null,
           <div className="settings-row-pair">
             <SecretInput placeholder={t('Steam Web API key…')} {...field('steamApiKey')} />

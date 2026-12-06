@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type {
   Achievement, AgeRating, AiringStatus, AlbumEdition, AltCover, AnimeFormat, AnimeSeason, AnimeSource,
   AnimeStatus, BookFormat, BookHighlight, BookSource, BookStatus, BundleGame, Chapter,
-  ChapterNote, CustomField, DeckCompat, Demographic, DlcEntry, Episode, GameSource,
+  ChapterNote, CustomField, DeckCompat, PriceWatch, Demographic, DlcEntry, Episode, GameSource,
   GameStatus, MangaSource, MangaStatus, MangaVolume, MediaOwnership, MovieSource,
   MovieViewing, MusicSource, MusicType, Ownership, Platform, Playthrough, ProtonRating,
   PublicationStatus, Purchase, RelatedItem, RewatchEntry, SaveFile, Screenshot, Season,
@@ -44,6 +44,8 @@ export function useItemFormState() {
   const [purchases, setPurchases] = useState<Purchase[]>([])
   const [deckCompat, setDeckCompat] = useState<DeckCompat | undefined>(undefined)
   const [protonRating, setProtonRating] = useState<ProtonRating | undefined>(undefined)
+  const [wishlist, setWishlist] = useState(false)
+  const [priceWatch, setPriceWatch] = useState<PriceWatch | undefined>(undefined)
   const [viewings, setViewings] = useState<MovieViewing[]>([])
   const [bookHighlights, setBookHighlights] = useState<BookHighlight[]>([])
   const [bookmarkChapter, setBookmarkChapter] = useState('')
@@ -217,6 +219,8 @@ export function useItemFormState() {
     purchases, setPurchases,
     deckCompat, setDeckCompat,
     protonRating, setProtonRating,
+    wishlist, setWishlist,
+    priceWatch, setPriceWatch,
     viewings, setViewings,
     bookHighlights, setBookHighlights,
     bookmarkChapter, setBookmarkChapter,

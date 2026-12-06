@@ -113,6 +113,12 @@ export interface Settings {
   achievementAutoSync?: boolean
   tmdbApiKey?: string
   omdbApiKey?: string
+  /** IsThereAnyDeal key: wishlist prices from more stores, in the currency of priceCountry. */
+  itadApiKey?: string
+  /** Two-letter country for IsThereAnyDeal prices ("US", "AR"…). */
+  priceCountry?: string
+  /** Desktop notification when a wishlist game gets cheaper. On unless set to false. */
+  notifyPriceDrops?: boolean
   /** The Plex / Jellyfin / Kodi server the watched sync last read from. */
   mediaServer?: MediaServerConnection
   notifyNewEpisodes?: boolean

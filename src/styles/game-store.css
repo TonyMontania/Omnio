@@ -100,3 +100,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Wishlist price under the Yes / No toggle. */
+.price-watch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+.price-watch-line { margin: 0; flex: 1 1 260px; }
+.price-watch-line a { font-weight: 600; color: var(--accent); text-decoration: none; }
+.price-watch-line a:hover { text-decoration: underline; }

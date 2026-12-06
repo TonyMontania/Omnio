@@ -38,9 +38,11 @@ export function waitingForRelease(items: Item[], now = new Date()): { item: Item
 }
 
 /** Games on the list that aren't marked as owned, newest additions first. */
+/** Wishlist games first, then backlog games you don't own yet. */
 export function dealCandidates(items: Item[]): Item[] {
-  return items
-    .filter((it) => it.categoryId === 'videojuegos' && planned(it) && !it.ownership)
-    .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
-    .slice(0, MAX_TITLES)
+  const games = items.filter((it) => it.categoryId === 'videojuegos')
+  const newest = (a: Item, b: Item) => (b.createdAt ?? 0) - (a.createdAt ?? 0)
+  const wished = games.filter((it) => it.wishlist).sort(newest)
+  const backlog = games.filter((it) => !it.wishlist && planned(it) && !it.ownership).sort(newest)
+  return [...wished, ...backlog].slice(0, Math.max(MAX_TITLES, wished.length))
 }

@@ -42,6 +42,8 @@ interface Props {
   onOpenSearch: () => void
   onOpenRandomizer?: () => void
   onQuickAdd?: (categoryId: CategoryId, title: string) => void
+  /** IsThereAnyDeal key and country, for the deals widget. */
+  priceSettings?: { itadApiKey?: string; priceCountry?: string }
   setPageMeta: (meta: PluginPageMeta | null) => void
   /** The getting started card; null when it's hidden. */
   guide?: { steps: GuideStep[]; actions: Omit<GuideActions, 'editHome'>; onHide: () => void } | null
@@ -57,7 +59,7 @@ export default function HomeBoard(props: Props) {
   const {
     items, arcadeGames, gachaGames, enabledCategories, layout, onSaveLayout,
     onOpenCategory, onOpenItem, onOpenCalendar, onOpenStats, onOpenArcade, onOpenGacha,
-    onQuickAdd, setPageMeta, guide,
+    onQuickAdd, setPageMeta, guide, priceSettings,
   } = props
 
   const [editing, setEditing] = useState(false)
@@ -103,6 +105,7 @@ export default function HomeBoard(props: Props) {
     items, arcadeGames, gachaGames, enabledCategories: cats,
     onOpenItem, onOpenCategory, onOpenCalendar, onOpenStats, onOpenArcade, onOpenGacha,
     onQuickAdd,
+    priceSettings,
   }
   const libraryOptions = CATEGORIES.filter((c) => cats.includes(c.id))
   const ctxFor = (slot: HomeWidgetSlot): HomeContext => {

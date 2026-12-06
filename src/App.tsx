@@ -110,6 +110,7 @@ import { useUpdater } from './hooks/useUpdater'
 import { useToast } from './hooks/useToast'
 import { useHistory } from './hooks/useHistory'
 import { useAiringSync } from './hooks/useAiringSync'
+import { usePriceWatch } from './hooks/usePriceWatch'
 import { useAutoFill } from './hooks/useAutoFill'
 import { useDesktopShell } from './hooks/useDesktopShell'
 import { autoFillSource } from './utils/autoFill'
@@ -526,7 +527,7 @@ function App() {
     releaseDate, setReleaseDate, bannerImage, setBannerImage, logoImage, setLogoImage, description, setDescription,
     platforms, setPlatforms, ownership, setOwnership, gameStatus, setGameStatus, playTime, setPlayTime,
     playthroughs, setPlaythroughs, vnEndings, setVnEndings, storeLinks, setStoreLinks, purchases, setPurchases,
-    deckCompat, setDeckCompat, protonRating, setProtonRating, viewings, setViewings, bookHighlights, setBookHighlights,
+    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, viewings, setViewings, bookHighlights, setBookHighlights,
     bookmarkChapter, setBookmarkChapter, bookmarkNote, setBookmarkNote, listeningNote, setListeningNote, hasDlc, setHasDlc,
     dlcList, setDlcList, hasAddons, setHasAddons, addonsList, setAddonsList, isBundle, setIsBundle,
     bundleContents, setBundleContents, saveFiles, setSaveFiles, achievementsList, setAchievementsList, screenshots, setScreenshots,
@@ -606,6 +607,8 @@ function App() {
 
   // Next episodes and new-episode notifications (see hooks/useAiringSync.ts).
   useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
+  // Wishlist prices, once a day (hooks/usePriceWatch.ts).
+  usePriceWatch({ loaded, items, settings, setItems, skipHistoryRef })
   // Titles added with just a name get looked up and filled in (hooks/useAutoFill.ts).
   useAutoFill({ loaded, items, settings, setItems, skipHistoryRef, setToast })
   // Tray icon and the system-wide Quick add shortcut (hooks/useDesktopShell.ts).
@@ -759,7 +762,7 @@ function App() {
     resetFormImpl(formSetters)
     setLibraryCustomValues({})
     setPlaythroughs([]); setVnEndings([])
-    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined)
+    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined)
     setViewings([]); setBookHighlights([])
     setBookmarkChapter(''); setBookmarkNote(''); setListeningNote('')
     setSuggestedTags([])
@@ -923,6 +926,8 @@ function App() {
     setPurchases(item.purchases ?? [])
     setDeckCompat(item.deckCompat)
     setProtonRating(item.protonRating)
+    setWishlist(!!item.wishlist)
+    setPriceWatch(item.priceWatch)
     setViewings(item.viewings ?? [])
     setBookHighlights(item.bookHighlights ?? [])
     setBookmarkChapter(item.bookmarkChapter ?? '')
@@ -1362,15 +1367,17 @@ function App() {
     const withGamePolish = (it: AnyItem): AnyItem => {
       if (it.categoryId !== 'videojuegos') return it
       const {
-        storeLinks: _s, purchases: _p, deckCompat: _d, protonRating: _r,
+        storeLinks: _s, purchases: _p, deckCompat: _d, protonRating: _r, wishlist: _w, priceWatch: _pw,
         ...rest
       } = it
-      void _s; void _p; void _d; void _r
+      void _s; void _p; void _d; void _r; void _w; void _pw
       const next = { ...rest } as AnyItem
       if (storeLinks.length > 0) next.storeLinks = storeLinks
       if (purchases.length > 0) next.purchases = purchases
       if (deckCompat) next.deckCompat = deckCompat
       if (protonRating) next.protonRating = protonRating
+      if (wishlist) next.wishlist = true
+      if (wishlist && priceWatch) next.priceWatch = priceWatch
       return next
     }
     const withEfinishPolish = (it: AnyItem): AnyItem => {
@@ -2345,6 +2352,7 @@ function App() {
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenRandomizer={() => setRandomizerOpen(true)}
                 onQuickAdd={(categoryId, title) => addStub(categoryId as CategoryId, title)}
+                priceSettings={{ itadApiKey: settings.itadApiKey, priceCountry: settings.priceCountry }}
                 guide={homeGuide}
               />
             </Suspense>

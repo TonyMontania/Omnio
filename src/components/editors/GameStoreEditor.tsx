@@ -4,8 +4,13 @@
 // they all describe "where does this game live and how well does it
 // run there" — one visual home makes it easier to skim.
 
-import type { StoreLink, StoreSlug, Purchase, DeckCompat, ProtonRating } from '../../types/entities'
+import { useState } from 'react'
+import type { StoreLink, StoreSlug, Purchase, DeckCompat, ProtonRating, PriceWatch } from '../../types/entities'
+import type { AnyItem } from '../../types'
 import { t } from '../../i18n'
+import { formatDay } from '../../utils/format'
+import { isTauriHost } from '../../utils/ipc-shim'
+import { formatPrice, lookupPrices, priceLine, type PriceSettings } from '../../utils/priceWatch'
 
 interface Props {
   storeLinks: StoreLink[]
@@ -16,6 +21,12 @@ interface Props {
   onDeckCompatChange: (next: DeckCompat | undefined) => void
   protonRating?: ProtonRating
   onProtonRatingChange: (next: ProtonRating | undefined) => void
+  title: string
+  wishlist: boolean
+  onWishlistChange: (next: boolean) => void
+  priceWatch?: PriceWatch
+  onPriceWatchChange: (next: PriceWatch | undefined) => void
+  priceSettings: PriceSettings
 }
 
 const STORE_OPTIONS: { value: StoreSlug; label: string }[] = [
@@ -55,7 +66,28 @@ export default function GameStoreEditor({
   purchases, onPurchasesChange,
   deckCompat, onDeckCompatChange,
   protonRating, onProtonRatingChange,
+  title, wishlist, onWishlistChange, priceWatch, onPriceWatchChange, priceSettings,
 }: Props) {
+  // -- Wishlist price ----------------------------------------------
+  const [checking, setChecking] = useState(false)
+  const [priceNote, setPriceNote] = useState('')
+  const checkPrice = async () => {
+    setChecking(true)
+    setPriceNote('')
+    try {
+      const game = { id: '', categoryId: 'videojuegos', title, storeLinks } as AnyItem
+      const [r] = await lookupPrices([game], priceSettings)
+      if (r && typeof r.price === 'number') onPriceWatchChange({ ...r, checkedAt: Date.now() })
+      else setPriceNote(t("No store sells it right now, or the title wasn't found. A Steam store link helps."))
+    } catch (err) {
+      setPriceNote(t("Couldn't check the price: {error}", { error: String(err) }))
+    } finally {
+      setChecking(false)
+    }
+  }
+  const openDeal = (url: string) => { void window.ipcRenderer.invoke('updates:open-url', url) }
+
+
   // -- Store links -----------------------------------------------
   const addStore = () => {
     onStoreLinksChange([...storeLinks, { id: crypto.randomUUID(), store: 'steam', url: '' }])
@@ -76,6 +108,35 @@ export default function GameStoreEditor({
 
   return (
     <div className="game-store-editor">
+      <div className="field-group">
+        <label>{t('On my wishlist')}</label>
+        <div className="yesno">
+          <button type="button" className={wishlist ? 'pill active' : 'pill'} onClick={() => onWishlistChange(true)}>{t('Yes')}</button>
+          <button type="button" className={!wishlist ? 'pill active' : 'pill'} onClick={() => onWishlistChange(false)}>{t('No')}</button>
+        </div>
+        {wishlist && (
+          <div className="price-watch">
+            {priceWatch ? (
+              <p className="price-watch-line">
+                {priceWatch.url
+                  ? <a href={priceWatch.url} onClick={(e) => { e.preventDefault(); openDeal(priceWatch.url!) }}>{priceLine(priceWatch)}</a>
+                  : priceLine(priceWatch)}
+                {priceWatch.lowest != null && <span className="hint">{' · '}{t('Lowest ever: {price}', { price: formatPrice(priceWatch.lowest, priceWatch.currency) })}</span>}
+                <span className="hint">{' · '}{t('Checked {date}', { date: formatDay(new Date(priceWatch.checkedAt).toISOString()) })}</span>
+              </p>
+            ) : (
+              <p className="hint">{t('Once a day while Omnio is open, its best current price is looked up, and you get a notification when it drops.')}</p>
+            )}
+            {isTauriHost() && (
+              <button type="button" className="secondary-btn compact" onClick={checkPrice} disabled={checking || !title.trim()}>
+                {checking ? t('Checking…') : t('Check the price now')}
+              </button>
+            )}
+            {priceNote && <p className="hint">{priceNote}</p>}
+          </div>
+        )}
+      </div>
+
       <div className="field-group">
         <div className="game-store-head">
           <label>{t('Store links')}</label>

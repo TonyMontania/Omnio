@@ -502,6 +502,8 @@ export interface AnyItem {
   purchases?: Purchase[]
   deckCompat?: DeckCompat
   protonRating?: ProtonRating
+  wishlist?: boolean
+  priceWatch?: PriceWatch
   viewings?: MovieViewing[]
   bookHighlights?: BookHighlight[]
   bookmarkChapter?: string
@@ -698,6 +700,20 @@ export interface Purchase {
   discount?: string
   note?: string
   createdAt: number
+}
+
+// Best current price of a wishlist game (utils/priceWatch.ts).
+export interface PriceWatch {
+  price: number
+  regular?: number
+  /** Discount in percent. */
+  cut?: number
+  /** Lowest price the service has seen. */
+  lowest?: number
+  shop?: string
+  url?: string
+  currency: string
+  checkedAt: number
 }
 
 export type DeckCompat = 'verified' | 'playable' | 'unsupported' | 'unknown'

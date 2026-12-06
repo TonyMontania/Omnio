@@ -29,6 +29,7 @@ export interface HomeContext {
   // widget uses it to skip the full Add panel for fast entry. App.tsx
   // wires this to a lightweight `setItems` push.
   onQuickAdd?: (categoryId: CategoryId, title: string) => void
+  priceSettings?: { itadApiKey?: string; priceCountry?: string }
 }
 
 export interface HomeWidget {
