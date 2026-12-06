@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Trailers.** Movie and series pages have a *Trailer* button that opens the trailer on YouTube in your browser. With a TMDb key it goes straight to the official trailer, in your language when there is one; without a key it opens a YouTube search for it.
 - **Steam screenshots in the game's gallery.** A game with a Steam store link gets a *Bring in from Steam* button in its screenshot gallery (Images tab): it copies in the screenshots Steam took of it (F12) that aren't there yet. To have it happen on its own, turn on *Bring in Steam screenshots when opening a game* in Settings → Integrations. Desktop app only.
 - **Physical game collection.** Games have a new *Physical copies* list (Details → Ownership): one row per boxed copy, with its console, region (NTSC-U, PAL, NTSC-J…), format, what's included (sealed, complete in box, loose…) and the box's condition. *Physical collection* in the Games library's ⋯ menu shows every copy shelf by shelf, one group per console. The field can be switched off in Library fields.
 - **Import from Playnite.** Export your Playnite library with its *Library Exporter Advanced* add-on and pick the CSV in the new Playnite importer (Settings → Data → Import from other apps, or the empty Games library). Play time, completion status, your score, sources, platforms, genres, tags and favorites come along, whichever columns you exported. Games already in your library start unticked.

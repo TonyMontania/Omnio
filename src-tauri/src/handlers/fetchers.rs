@@ -2540,6 +2540,84 @@ pub async fn tmdb_watch_providers(apiKey: String, kind: String, id: Option<i64>,
     }
 }
 
+/// The best YouTube trailer TMDb lists: an official trailer in the
+/// player's language first, then any trailer, then a teaser.
+fn pick_trailer(videos: &[Value], lang: &str) -> Option<Value> {
+    let score = |v: &Value| -> i32 {
+        let kind = v["type"].as_str().unwrap_or_default();
+        let mut s = match kind { "Trailer" => 0, "Teaser" => 20, _ => 100 };
+        if v["official"].as_bool() != Some(true) { s += 5; }
+        if v["iso_639_1"].as_str() != Some(lang) { s += 10; }
+        s
+    };
+    videos
+        .iter()
+        .filter(|v| v["site"].as_str() == Some("YouTube") && v["key"].as_str().is_some_and(|k| !k.is_empty()))
+        .filter(|v| score(v) < 100)
+        .min_by_key(|v| score(v))
+        .map(|v| json!({ "key": v["key"], "name": v["name"] }))
+}
+
+// TMDb trailer for a movie or show (YouTube key), found by id or by
+// title and year. `{ ok, data: { key, name } | null }`.
+#[command]
+#[allow(non_snake_case)]
+pub async fn tmdb_trailer(apiKey: String, kind: String, id: Option<i64>, title: String, year: Option<String>, language: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let key = apiKey.trim().to_string();
+    let kind = if kind == "tv" { "tv" } else { "movie" };
+    if key.is_empty() { return Ok(err("Missing API key")); }
+    let client = get_http_client(&state);
+    let id = match id.filter(|i| *i > 0) {
+        Some(i) => i,
+        None => {
+            let term = title.trim();
+            if term.is_empty() { return Ok(err("Missing title")); }
+            let year_param = match year.as_deref().map(str::trim).filter(|y| y.len() == 4) {
+                Some(y) if kind == "movie" => format!("&year={y}"),
+                Some(y) => format!("&first_air_date_year={y}"),
+                None => String::new(),
+            };
+            let url = format!("{TMDB_BASE}/search/{kind}?api_key={}&query={}&include_adult=false{year_param}", url_encode(&key), url_encode(term));
+            match proxy_json(&client, &url, ProxyJsonOptions::default()).await {
+                Ok(v) => match v.get("results").and_then(|r| r.as_array()).and_then(|r| r.first()).and_then(|r| r.get("id")).and_then(|i| i.as_i64()) {
+                    Some(i) => i,
+                    None => return Ok(ok(Value::Null)),
+                },
+                Err(e) => return Ok(err(e)),
+            }
+        }
+    };
+    let lang: String = language.chars().take(2).collect::<String>().to_lowercase();
+    let lang = if lang.len() == 2 { lang } else { "en".to_string() };
+    let url = format!("{TMDB_BASE}/{kind}/{id}/videos?api_key={}&include_video_language={lang},en,null", url_encode(&key));
+    match proxy_json(&client, &url, ProxyJsonOptions::default()).await {
+        Ok(v) => {
+            let list = v.get("results").and_then(|r| r.as_array()).cloned().unwrap_or_default();
+            Ok(ok(pick_trailer(&list, &lang).unwrap_or(Value::Null)))
+        }
+        Err(e) => Ok(err(e)),
+    }
+}
+
+#[cfg(test)]
+mod trailer_tests {
+    use super::*;
+
+    #[test]
+    fn prefers_official_trailers_in_the_players_language() {
+        let videos = vec![
+            json!({ "site": "YouTube", "key": "teaser", "type": "Teaser", "official": true, "iso_639_1": "es" }),
+            json!({ "site": "YouTube", "key": "en-trailer", "type": "Trailer", "official": true, "iso_639_1": "en" }),
+            json!({ "site": "YouTube", "key": "es-trailer", "type": "Trailer", "official": true, "iso_639_1": "es" }),
+            json!({ "site": "Vimeo", "key": "vimeo", "type": "Trailer", "official": true, "iso_639_1": "es" }),
+            json!({ "site": "YouTube", "key": "clip", "type": "Clip", "official": true, "iso_639_1": "es" }),
+        ];
+        assert_eq!(pick_trailer(&videos, "es").unwrap()["key"], "es-trailer");
+        assert_eq!(pick_trailer(&videos, "en").unwrap()["key"], "en-trailer");
+        assert!(pick_trailer(&videos[3..], "es").is_none());
+    }
+}
+
 // setlist.fm: the shows an artist played on a day (date as YYYY-MM-DD),
 // each with its venue and songs. Needs the user's key.
 #[command]

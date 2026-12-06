@@ -91,6 +91,7 @@
 .hero-actions { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; flex-shrink: 0; }
 .hero-actions .add-btn { height: 32px; padding: 0 14px; }
 .hero-actions .icon-btn { height: 32px; min-width: 32px; }
+.hero-actions .secondary-btn { height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
 .hero-logo {
   position: absolute; left: 24px; top: 18px; z-index: 1;
   max-width: min(38%, 340px); max-height: 38%; object-fit: contain;

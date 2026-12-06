@@ -10,6 +10,7 @@ import DetailFranchiseTimeline from './components/detail/DetailFranchiseTimeline
 import DetailHistoryTable from './components/detail/DetailHistoryTable'
 import DetailReview from './components/detail/DetailReview'
 import DetailWatchProviders from './components/detail/DetailWatchProviders'
+import TrailerButton from './components/detail/TrailerButton'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { ratingsLine } from './utils/ratingsSync'
@@ -71,6 +72,7 @@ export default function MovieDetailModal({ item, groups, allMovies, allItems, on
         [t('Times watched'), item.timesWatched ? t('{timesWatched}×', { timesWatched: item.timesWatched }) : null],
         [t('Watched on'), item.finishedAt ? formatDay(item.finishedAt) : null],
       ]}
+      actions={<TrailerButton item={item} kind="movie" year={item.releaseYear} apiKey={tmdbApiKey} />}
       onEdit={onEdit}
       onDuplicate={onDuplicate}
       onExport={() => exportItemAsJson(item as unknown as Record<string, unknown>, item.title)}

@@ -9,6 +9,8 @@ const pt: Record<string, string> = {
   'Music': 'Música',
   'Visual Novels': 'Visual novels',
   'Western Comics': 'Quadrinhos ocidentais',
+  'Opens the trailer on YouTube': 'Abre o trailer no YouTube',
+  'Trailer': 'Trailer',
   '{n} file couldn\'t be copied.': '{n} arquivo não pôde ser copiado.',
   '{n} files couldn\'t be copied.': '{n} arquivos não puderam ser copiados.',
   'No new Steam screenshots for this game.': 'Não há capturas novas da Steam para este jogo.',

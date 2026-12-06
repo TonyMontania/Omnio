@@ -36,9 +36,11 @@ interface Props {
   onExport: () => void
   /** Other covers of the item, shown as thumbnails under the main one. */
   altCovers?: string[]
+  /** Extra buttons before Edit (a movie's trailer). */
+  actions?: ReactNode
 }
 
-export default function DetailShell({ item, coverShape = 'poster', banner = item.bannerImage, chips, subtitle, meta, stats, tabs, onEdit, onDuplicate, onExport, altCovers }: Props) {
+export default function DetailShell({ item, coverShape = 'poster', banner = item.bannerImage, chips, subtitle, meta, stats, tabs, onEdit, onDuplicate, onExport, altCovers, actions }: Props) {
   // Hovering a cover thumbnail previews it in the main slot.
   const [previewCover, setPreviewCover] = useState<string | null>(null)
   const covers = item.cover && altCovers && altCovers.length > 0 ? [item.cover, ...altCovers] : []
@@ -103,6 +105,7 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
             {meta && <p className="hero-meta">{meta}</p>}
           </div>
           <div className="hero-actions">
+            {actions}
             <button type="button" className="add-btn" onClick={onEdit}><PencilIcon size={14} />{t('Edit')}</button>
             <div className="pop-wrap" ref={menuRef}>
               <button type="button" className={`icon-btn${menuOpen ? ' on' : ''}`} aria-label={t('More actions')} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><MoreIcon /></button>

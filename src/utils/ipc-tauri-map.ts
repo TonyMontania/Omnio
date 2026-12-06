@@ -105,6 +105,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'omdb:ratings': ['apiKey', 'imdbId', 'title', 'year', 'kind'],
   'tmdb:collection': ['apiKey', 'name'],
   'tmdb:watch-providers': ['apiKey', 'kind', 'id', 'title', 'year'],
+  'tmdb:trailer': ['apiKey', 'kind', 'id', 'title', 'year', 'language'],
   'setlistfm:search': ['apiKey', 'artist', 'date'],
   'notify:desktop': ['title', 'body'],
   'desktop:set-tray': ['enabled', 'labels'],

@@ -14,6 +14,7 @@ import DetailFranchiseTimeline from './components/detail/DetailFranchiseTimeline
 import DetailHistoryTable from './components/detail/DetailHistoryTable'
 import DetailReview from './components/detail/DetailReview'
 import DetailWatchProviders from './components/detail/DetailWatchProviders'
+import TrailerButton from './components/detail/TrailerButton'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { numColumnWidth } from './utils/numColumn'
@@ -74,6 +75,7 @@ export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onD
         [t('Seasons'), item.unitCount || (seasonCount ? String(seasonCount) : null)],
         [t('Finished'), item.finishedAt ? formatDay(item.finishedAt) : null],
       ]}
+      actions={<TrailerButton item={item} kind="tv" year={item.startYear} apiKey={tmdbApiKey} />}
       onEdit={onEdit}
       onDuplicate={onDuplicate}
       onExport={() => exportItemAsJson(item as unknown as Record<string, unknown>, item.title)}
