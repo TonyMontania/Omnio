@@ -18,6 +18,8 @@ import TrailerButton from './components/detail/TrailerButton'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { numColumnWidth } from './utils/numColumn'
+import DetailRatingChart from './components/detail/DetailRatingChart'
+import { seasonBars, ratingRows, hasChart } from './utils/seasonRatings'
 import { t } from './i18n'
 
 const timelineSortKey = (i: Item) => i.airedFrom || i.startYear || i.releaseYear || ''
@@ -60,6 +62,9 @@ export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onD
 
   const relatedCount = relatedEntries.length + recommendedEntries.length + Math.max(0, franchiseItems.length - 1)
   const seasonCount = item.hasSeasons ? item.seasons?.length ?? 0 : 0
+  const ratingSeasons = item.hasSeasons ? item.seasons ?? [] : []
+  const bars = seasonBars(ratingSeasons)
+  const rows = ratingRows(ratingSeasons.map((s) => ({ id: s.id, label: t('S{number}', { number: s.number }), episodes: s.episodes })))
   const credits = [item.showrunners?.join(', '), item.network].filter(Boolean).join(' · ')
 
   return (
@@ -116,6 +121,11 @@ export default function SeriesDetailModal({ item, groups, allSeries, onEdit, onD
           count: seasonCount,
           hidden: seasonCount === 0,
           content: <>
+          {hasChart(bars, rows) && (
+            <DetailSection title={t('Ratings by season')}>
+              <DetailRatingChart bars={bars} rows={rows} />
+            </DetailSection>
+          )}
           {item.hasSeasons && item.seasons && item.seasons.length > 0 && (
             <div className="field-group">
               <label>{t('Seasons')}</label>

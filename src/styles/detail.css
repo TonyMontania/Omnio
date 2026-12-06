@@ -1466,3 +1466,29 @@
 .watch-logo img { width: 100%; height: 100%; object-fit: cover; }
 .watch-logo:hover, .watch-logo:focus-visible { border-color: var(--accent); }
 .watch-credit { margin-top: 8px; }
+
+/* Ratings by season / episode */
+.rating-chart { display: flex; flex-direction: column; gap: 14px; }
+.rating-bars { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.rating-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 28px; flex: 0 0 auto; }
+.rating-bar-value { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.rating-bar-track { display: flex; align-items: flex-end; width: 18px; height: 96px; border-radius: var(--radius-sm); background: var(--surface-2); overflow: hidden; }
+.rating-bar-fill { width: 100%; background: var(--accent); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.rating-bar-fill.averaged { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.rating-bar-label { font-size: 11px; color: var(--text-dim); }
+.rating-grid { display: flex; flex-direction: column; gap: 4px; overflow-x: auto; }
+.rating-grid-row { display: flex; align-items: center; gap: 8px; }
+.rating-grid-label { flex: 0 0 auto; min-width: 32px; font-size: 11px; color: var(--text-dim); }
+.rating-grid-cells { display: flex; gap: 3px; }
+.rating-cell {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 22px; flex: 0 0 auto;
+  border-radius: 4px; font-size: 10px; font-variant-numeric: tabular-nums;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+}
+.rating-cell.band-1 { background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); }
+.rating-cell.band-2 { background: color-mix(in srgb, var(--accent) 28%, var(--surface-2)); }
+.rating-cell.band-3 { background: color-mix(in srgb, var(--accent) 46%, var(--surface-2)); }
+.rating-cell.band-4 { background: color-mix(in srgb, var(--accent) 66%, var(--surface-2)); }
+.rating-cell.band-5 { background: color-mix(in srgb, var(--accent) 88%, var(--surface-2)); color: var(--bg, #fff); }
+.rating-chart-note { margin: 0; font-size: 11px; color: var(--text-dim); }

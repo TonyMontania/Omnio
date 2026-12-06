@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Ratings chart for seasons and episodes.** A series' Seasons tab now shows a bar per season and a grid of your episode ratings, so you can see at a glance which seasons held up. A season without its own rating uses the average of its rated episodes. Anime and donghua get the episode grid in their Episodes tab. Both can be hidden in Library fields.
 - **Series air dates without a TMDb key.** Series you're watching now get their next episode from TVmaze when there's no TMDb key, so the countdown, the weekly schedule and new-episode notifications work for them out of the box. With a TMDb key, TMDb is still used.
 - **Up next, one click away.** Each card in Home's *Continue where you left off* has a check button that marks the next episode, chapter or page as done without opening the title. An anime whose next episode hasn't aired yet shows the day it airs instead.
 - **Cinema tickets in the viewing log.** A movie viewing marked *Theater / cinema* also takes the screen (IMAX, 3D, Dolby Cinema, 4DX…), your seat and the ticket price. The viewing log now shows on the movie's page too, in a *Watch log* tab next to its rewatches, and its rows fit the editor without scrolling sideways.

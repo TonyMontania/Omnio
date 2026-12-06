@@ -61,7 +61,7 @@ const ANIME: LibraryField[] = [
   { tab: 'progress', label: tk('Watch status') }, { tab: 'progress', label: tk('Airing status') }, { tab: 'progress', label: tk('Episodes watched') },
   { tab: 'progress', label: tk('Total episodes (if known)') }, { tab: 'progress', label: tk('Start date') }, { tab: 'progress', label: tk('Finished on') },
   { tab: 'media', label: tk('Cover') }, { tab: 'media', label: tk('Banner image') },
-  { tab: 'history', label: tk('Watch history') }, { tab: 'history', label: tk('Episode list?') },
+  { tab: 'history', label: tk('Watch history') }, { tab: 'history', label: tk('Episode list?') }, { tab: 'history', label: tk('Ratings by episode') },
   { tab: 'related', label: tk('Related anime') }, { tab: 'related', label: tk('Recommendations') },
   { tab: 'notes', label: tk('Franchise') },
 ]
@@ -129,7 +129,7 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'progress', label: tk('Last season year') }, { tab: 'progress', label: tk('Aired from') }, { tab: 'progress', label: tk('Aired to') },
     { tab: 'progress', label: tk('Start date') }, { tab: 'progress', label: tk('Completion date') }, { tab: 'progress', label: tk('Franchise') },
     { tab: 'media', label: tk('Cover') }, { tab: 'media', label: tk('Backdrop image') },
-    { tab: 'history', label: tk('Watch history') }, { tab: 'history', label: tk('Season list?') },
+    { tab: 'history', label: tk('Watch history') }, { tab: 'history', label: tk('Season list?') }, { tab: 'history', label: tk('Ratings by season') },
     { tab: 'related', label: tk('Related series') }, { tab: 'related', label: tk('Recommendations') },
     ...NOTES,
   ],

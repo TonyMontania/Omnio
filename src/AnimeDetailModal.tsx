@@ -16,6 +16,8 @@ import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import DetailAnimeThemes from './components/detail/DetailAnimeThemes'
 import { numColumnWidth } from './utils/numColumn'
+import DetailRatingChart from './components/detail/DetailRatingChart'
+import { ratingRows, hasChart } from './utils/seasonRatings'
 import { t } from './i18n'
 
 interface Props {
@@ -118,6 +120,14 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
           count: episodeCount,
           hidden: episodeCount === 0,
           content: <>
+          {item.hasEpisodes && (() => {
+            const rows = ratingRows([{ id: 'eps', label: t('Ep.'), episodes: (item.episodes ?? []).filter((e) => /^\d/.test(e.number)) }])
+            return hasChart([], rows) ? (
+              <DetailSection title={t('Ratings by episode')}>
+                <DetailRatingChart bars={[]} rows={rows} />
+              </DetailSection>
+            ) : null
+          })()}
           {item.hasEpisodes && item.episodes && item.episodes.length > 0 && (() => {
             // Sprint I — visually group by AniDB prefix (S / C / T / P
             // / O) in the read-only view so a list with specials and
