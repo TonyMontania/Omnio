@@ -4,6 +4,7 @@
 
 pub mod data;
 pub mod animethemes;
+pub mod mediaserver;
 pub mod deals;
 pub mod discord;
 pub mod desktop;

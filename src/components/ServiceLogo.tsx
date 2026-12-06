@@ -56,6 +56,7 @@ export type ServiceName =
   | 'notion' | 'csv'
   | 'itch'
   | 'yamtrack' | 'tonkatsu'
+  | 'plex' | 'jellyfin' | 'kodi'
 
 // Real-logo entries: URL to the bundled SVG + the brand's primary
 // colour (used as the badge background). The SVG is rendered white
@@ -161,6 +162,12 @@ export default function ServiceLogo({ service, size = 18, style }: Props) {
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#4f46e5" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">Y</text></svg>
     case 'tonkatsu':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#c2410c" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">T</text></svg>
+    case 'plex':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#1f1f1f" /><path d="M12 7 L21 16 L12 25" fill="none" stroke="#e5a00d" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    case 'jellyfin':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#101a2c" /><path d="M16 7 L26 24 L6 24 Z" fill="none" stroke="#aa5cc3" strokeWidth="2.6" strokeLinejoin="round" /><path d="M16 14 L20.5 21.5 L11.5 21.5 Z" fill="#00a4dc" /></svg>
+    case 'kodi':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#17b2e7" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">K</text></svg>
     case 'csv':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#1e7d3a" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="10" fill="#fff">{t('CSV')}</text></svg>
     default:

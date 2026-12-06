@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Sync from Plex, Jellyfin or Kodi.** Reads which movies and series you watched on your own media server and brings that over: movies are marked as watched with their date and rating, series get the episodes you saw, and titles you don't have yet can be added. Nothing changes on the server, and you choose what to apply. The connection is remembered for the next sync. Find it under Settings → Data → Import from other apps.
 - **Portuguese and French.** The interface is now available in Brazilian Portuguese and French: pick it under Settings → Appearance → Language. Dates and numbers follow the language, and Steam achievements come in it too.
 - **Discord Rich Presence.** Your Discord profile can show the game you're playing while Omnio counts its play time, or also the title you have open and the library you're in. Titles marked 18+ are never shown. Off by default; turn it on in Settings › Integrations & network › Discord.
 - **Game controller.** Omnio can be used with a gamepad: the d-pad or left stick moves around the screen, A selects, B goes back, X opens a title's menu, LB and RB switch library, Y opens search, Start goes Home and the right stick scrolls. It can be turned off in Settings › Behavior.

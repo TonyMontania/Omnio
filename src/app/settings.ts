@@ -14,6 +14,7 @@ import {
 import type { LibraryCustomFieldDef } from '../types/customFields'
 import type { PinLock } from '../utils/pinLock'
 import type { DateOrder, WeekStart } from '../utils/datePrefs'
+import type { MediaServerConnection } from '../utils/mediaServer'
 import { t, type Language } from '../i18n'
 import type { Layout } from './library'
 
@@ -112,6 +113,8 @@ export interface Settings {
   achievementAutoSync?: boolean
   tmdbApiKey?: string
   omdbApiKey?: string
+  /** The Plex / Jellyfin / Kodi server the watched sync last read from. */
+  mediaServer?: MediaServerConnection
   notifyNewEpisodes?: boolean
   /** Quick add looks the title up and fills in what's empty. On unless set to false. */
   autoFillOnAdd?: boolean

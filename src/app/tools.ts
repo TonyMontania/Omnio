@@ -19,6 +19,7 @@ export type ToolId =
   | 'lastfmImport'
   | 'letterboxd'
   | 'mal'
+  | 'mediaServer'
   | 'musicScan'
   | 'roleNormalizer'
   | 'rym'

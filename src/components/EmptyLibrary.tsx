@@ -13,6 +13,7 @@ const CSV: Importer = { tool: 'genericImport', service: 'csv', label: 'Excel / C
 const MAL: Importer = { tool: 'mal', service: 'mal', label: 'MyAnimeList / AniList' }
 const TRAKT: Importer = { tool: 'traktImport', service: 'trakt', label: 'Trakt.tv' }
 const IMDB: Importer = { tool: 'imdb', service: 'imdb', label: 'IMDb' }
+const MEDIA_SERVER: Importer = { tool: 'mediaServer', service: 'plex', label: 'Plex / Jellyfin / Kodi' }
 
 const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
   videojuegos: [
@@ -20,8 +21,8 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
     { tool: 'installScan', service: 'steam', label: 'Installed games (Steam / GOG / Epic)' },
     { tool: 'backloggd', service: 'backloggd', label: 'Backloggd' },
   ],
-  peliculas: [{ tool: 'letterboxd', service: 'letterboxd', label: 'Letterboxd' }, IMDB, TRAKT],
-  series: [{ tool: 'serializd', service: 'serializd', label: 'Serializd' }, TRAKT, IMDB],
+  peliculas: [{ tool: 'letterboxd', service: 'letterboxd', label: 'Letterboxd' }, IMDB, TRAKT, MEDIA_SERVER],
+  series: [{ tool: 'serializd', service: 'serializd', label: 'Serializd' }, TRAKT, IMDB, MEDIA_SERVER],
   anime: [MAL, { tool: 'appsImport', service: 'yamtrack', label: 'Yamtrack' }],
   donghua: [MAL],
   manga: [MAL],

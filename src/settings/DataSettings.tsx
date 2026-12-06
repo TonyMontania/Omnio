@@ -163,6 +163,9 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
           <Tiles>
             <Tile service="letterboxd" label="Letterboxd" onClick={() => openTool('letterboxd')} />
             <Tile service="trakt" label="Trakt.tv" onClick={() => openTool('traktImport')} />
+            <Tile service="plex" label="Plex" onClick={() => openTool('mediaServer')} />
+            <Tile service="jellyfin" label="Jellyfin / Emby" onClick={() => openTool('mediaServer')} />
+            <Tile service="kodi" label="Kodi" onClick={() => openTool('mediaServer')} />
             <Tile service="imdb" label="IMDb" onClick={() => openTool('imdb')} />
             <Tile service="serializd" label="Serializd" onClick={() => openTool('serializd')} />
           </Tiles>

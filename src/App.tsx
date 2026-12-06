@@ -1735,6 +1735,7 @@ function App() {
       storyGraph: openImporter('storyGraph'),
       tagHierarchy: openToolModal('tagHierarchy'),
       traktImport: openImporter('traktImport'),
+      mediaServer: openImporter('mediaServer'),
       appsImport: openImporter('appsImport'),
       vndbImport: openImporter('vndbImport'),
       wrapped: openToolModal('wrapped'),
@@ -2824,7 +2825,7 @@ function App() {
         })
       })()}
 
-      <ImporterModals open={importer} onClose={() => setImporter(null)} items={items} setItems={setItems} setToast={setToast} settings={settings} />
+      <ImporterModals open={importer} onClose={() => setImporter(null)} items={items} setItems={setItems} setToast={setToast} settings={settings} setSettings={setSettings} />
 
       {backupPassword && (
         <Suspense fallback={null}>

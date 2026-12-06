@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Sincronizar desde Plex, Jellyfin o Kodi.** Lee qué películas y series viste en tu propio servidor multimedia y lo trae: las películas se marcan como vistas con su fecha y nota, las series reciben los episodios que viste, y los títulos que todavía no tienes se pueden agregar. En el servidor no cambia nada, y eliges qué aplicar. La conexión se recuerda para la próxima vez. Está en Configuración → Datos → Importar desde otras apps.
 - **Portugués y francés.** La interfaz ahora está disponible en portugués de Brasil y en francés: elígelo en Configuración → Apariencia → Idioma. Las fechas y los números siguen el idioma, y los logros de Steam también llegan en él.
 - **Discord Rich Presence.** Tu perfil de Discord puede mostrar el juego al que estás jugando mientras Omnio cuenta su tiempo, o también el título que tienes abierto y la biblioteca en la que estás. Los títulos marcados como +18 nunca se muestran. Viene desactivado; actívalo en Ajustes › Integraciones y red › Discord.
 - **Mando.** Omnio se puede usar con un mando: la cruceta o el stick izquierdo te mueven por la pantalla, A selecciona, B vuelve atrás, X abre el menú de un título, LB y RB cambian de biblioteca, Y abre la búsqueda, Start va a Inicio y el stick derecho desplaza. Se puede desactivar en Ajustes › Comportamiento.

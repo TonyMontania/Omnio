@@ -13,6 +13,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'image:read-path': ['path'],
   'image:fetch-url': ['url'],
   'animethemes:lookup': ['anilistId', 'title'],
+  'mediaserver:library': ['kind', 'url', 'token', 'user', 'password'],
   'deals:lookup': ['titles'],
   'discord:set-activity': ['clientId', 'activity'],
   'discord:disconnect': [],

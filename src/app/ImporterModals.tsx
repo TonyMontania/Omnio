@@ -23,6 +23,7 @@ const SpotifyImporter    = lazy(() => import('../SpotifyImporter'))
 const HighlightsImporter = lazy(() => import('../HighlightsImporter'))
 const LastfmImporter    = lazy(() => import('../LastfmImporter'))
 const TraktImporter     = lazy(() => import('../TraktImporter'))
+const MediaServerSync   = lazy(() => import('../MediaServerSync'))
 const VndbListImporter = lazy(() => import('../VndbListImporter'))
 const DiscogsImporter   = lazy(() => import('../DiscogsImporter'))
 
@@ -35,6 +36,7 @@ export type ImporterId =
   | 'highlightsImport'
   | 'lastfmImport'
   | 'traktImport'
+  | 'mediaServer'
   | 'vndbImport'
   | 'discogsImport'
   | 'backloggd'
@@ -53,9 +55,10 @@ type Props = {
   setItems: Dispatch<SetStateAction<AnyItem[]>>
   setToast: (message: string) => void
   settings: Settings
+  setSettings: Dispatch<SetStateAction<Settings>>
 }
 
-export default function ImporterModals({ open, onClose, items, setItems, setToast, settings }: Props) {
+export default function ImporterModals({ open, onClose, items, setItems, setToast, settings, setSettings }: Props) {
   if (!open) return null
   return (
     <Suspense fallback={null}>
@@ -258,6 +261,19 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
             })
             const total = movieUpdates.size + movieCreates.length + seriesUpdates.size + seriesCreates.length
             setToast(plural(total, 'Applied Trakt data to {n} item', 'Applied Trakt data to {n} items'))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'mediaServer' && (
+        <MediaServerSync
+          existingItems={items}
+          connection={settings.mediaServer}
+          onSaveConnection={(mediaServer) => setSettings((s) => ({ ...s, mediaServer }))}
+          onImport={({ updates, creates }) => {
+            setItems((all) => [...all.map((it) => (updates.has(it.id) ? { ...it, ...updates.get(it.id) } as AnyItem : it)), ...creates])
+            setToast(plural(updates.size + creates.length, 'Synced {n} title from your media server', 'Synced {n} titles from your media server'))
           }}
           onClose={onClose}
         />
