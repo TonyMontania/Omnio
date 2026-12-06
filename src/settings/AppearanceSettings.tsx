@@ -7,7 +7,7 @@ import type { DateOrder, WeekStart } from '../utils/datePrefs'
 import { hasDesktopShell } from '../app/desktop'
 import { accentTooDark, DEFAULT_CUSTOM_ACCENT } from '../app/accent'
 import CustomCssSettings from './CustomCssSettings'
-import { SettingsGroup, SettingsRow, YesNo } from './SettingsLayout'
+import { Choice, SettingsGroup, SettingsRow, YesNo } from './SettingsLayout'
 
 interface Props {
   settings: Settings
@@ -19,17 +19,6 @@ interface Props {
 
 const SAMPLE = new Date(2026, 0, 31)
 const UI_SCALES = [0.9, 1, 1.1, 1.25, 1.4]
-
-/** A row of pills where exactly one is on. */
-function Choice<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div className="yesno" role="group">
-      {options.map((o) => (
-        <button key={o.value} type="button" className={value === o.value ? 'pill active' : 'pill'} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>
-      ))}
-    </div>
-  )
-}
 
 export default function AppearanceSettings({ settings, setSettings, setLayout, switchLanguage, cardSize }: Props) {
   return (

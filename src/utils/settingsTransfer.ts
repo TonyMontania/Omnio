@@ -4,7 +4,7 @@
 
 const MACHINE_FIELDS = [
   'lastCategory', 'welcomeShown', 'autoBackupTarget', 'autoBackupLastAt', 'lastExportFolder',
-  'unlockedPlugins', 'hiddenPlugins', 'pluginCardFields', 'pinLock', 'pinLockAfter', 'uiScale', 'gamepad',
+  'unlockedPlugins', 'hiddenPlugins', 'pluginCardFields', 'pinLock', 'pinLockAfter', 'uiScale', 'gamepad', 'discordPresence',
 ] as const
 
 export const SECRET_FIELDS = [

@@ -64,6 +64,10 @@ export interface Settings {
   contrast?: 'auto' | 'more'
   // Game controller navigation; on unless turned off.
   gamepad?: boolean
+  // Discord Rich Presence: off (default), only games running, or also what's open.
+  discordPresence?: 'off' | 'playing' | 'all'
+  // A Discord application id of the user's own, instead of Omnio's.
+  discordAppId?: string
   startupCategory: StartupCategoryMode
   /** The library ('library') or view ('view') to open on startup. */
   startupTarget?: string

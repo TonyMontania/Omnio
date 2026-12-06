@@ -5,7 +5,10 @@ import { type UpdateInfo } from '../app/updates'
 import { type ApiGuideId } from '../components/ApiRegistrationGuide'
 import { t } from '../i18n'
 import { invoke } from '../utils/ipc'
-import { ReadyBadge, SecretInput, SettingsGroup, SettingsRow, YesNo } from './SettingsLayout'
+import { Choice, ReadyBadge, SecretInput, SettingsGroup, SettingsRow, YesNo } from './SettingsLayout'
+import { OMNIO_DISCORD_APP_ID } from '../hooks/useDiscordPresence'
+import { presenceActivity } from '../utils/discordPresence'
+import { isTauriHost } from '../utils/ipc-shim'
 
 interface Props {
   settings: Settings
@@ -122,6 +125,40 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
           <SecretInput placeholder={t('Paste your setlist.fm API key…')} {...field('setlistFmApiKey')} />,
           <>{t('Free key at')}{' '}<code>api.setlist.fm</code>{' '}{t('(log in and apply for a key; non-commercial use).')}</>)}
       </SettingsGroup>
+
+      {isTauriHost() && (
+        <SettingsGroup title={t('Discord')}>
+          <SettingsRow
+            label={t('Show on your Discord profile')}
+            hint={t('While Omnio is open, your Discord profile can show the game you\'re playing (when it\'s linked to its .exe), or also the title you have open and the library you\'re in. Titles marked 18+ are never shown. It talks only to the Discord app on this computer.')}
+            control={<Choice
+              value={settings.discordPresence ?? 'off'}
+              options={[{ value: 'off', label: t('Off') }, { value: 'playing', label: t('Games I play') }, { value: 'all', label: t('Everything') }]}
+              onChange={(v) => setSettings((s) => ({ ...s, discordPresence: v }))}
+            />}
+          >
+            <div className="settings-row-pair">
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder={OMNIO_DISCORD_APP_ID ? t('Discord application ID (optional)') : t('Discord application ID')}
+                aria-label={t('Discord application ID')}
+                {...inputProps(field('discordAppId'))}
+              />
+              <button type="button" className="secondary-btn compact" onClick={() => {
+                const id = settings.discordAppId?.trim() || OMNIO_DISCORD_APP_ID
+                const activity = presenceActivity({ mode: 'all', library: null, openedAt: Date.now() })
+                window.ipcRenderer.invoke('discord:set-activity', id, activity)
+                  .then(() => setToast(t('Discord shows Omnio on your profile now.')))
+                  .catch((e: unknown) => setToast(t('Discord couldn\'t be reached: {error}', { error: String(e) })))
+              }}>{t('Test')}</button>
+            </div>
+            <p className="settings-row-note">{OMNIO_DISCORD_APP_ID
+              ? t('Leave it empty to show up as Omnio.')
+              : <>{t('Create an application at')}{' '}<code>discord.com/developers/applications</code>{' '}{t('named Omnio and paste its Application ID here. Add an image named "omnio" under Rich Presence › Art Assets to show the logo.')}</>}</p>
+          </SettingsRow>
+        </SettingsGroup>
+      )}
 
       <SettingsGroup title={t('Network')}>
         <SettingsRow

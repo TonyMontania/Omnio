@@ -164,6 +164,7 @@ import { customAccentVars } from './app/accent'
 import { useCustomCss } from './hooks/useCustomCss'
 import { useA11y } from './hooks/useA11y'
 import { useGamepad } from './hooks/useGamepad'
+import { useDiscordPresence } from './hooks/useDiscordPresence'
 
 // Views that publish their own top-bar meta (like plugins do).
 // Date#getDay() index → the weekday values used by `airingDay`.
@@ -592,6 +593,15 @@ function App() {
     onSearch: () => setSearchOpen(true),
     onHome: () => { setSpecialView('home'); closePanel(); closeAllDetailViews() },
     onFirstUse: () => setToast(t('Controller ready: the d-pad moves, A selects, B goes back.')),
+  })
+
+  // What Discord shows on the profile (see hooks/useDiscordPresence.ts).
+  useDiscordPresence({
+    mode: settings.discordPresence ?? 'off',
+    appId: settings.discordAppId,
+    items,
+    viewing,
+    library: specialView === 'none' ? activeCategory : null,
   })
 
   // Next episodes and new-episode notifications (see hooks/useAiringSync.ts).

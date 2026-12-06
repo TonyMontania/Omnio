@@ -14,6 +14,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'image:fetch-url': ['url'],
   'animethemes:lookup': ['anilistId', 'title'],
   'deals:lookup': ['titles'],
+  'discord:set-activity': ['clientId', 'activity'],
+  'discord:disconnect': [],
   'asset-blob:save-from-path': ['kind', 'categoryId', 'title', 'sourcePath'],
   'export:site': ['targetDir', 'htmlContent', 'feed'],
   'export:csv': ['targetDir', 'files'],

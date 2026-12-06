@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Discord Rich Presence.** Your Discord profile can show the game you're playing while Omnio counts its play time, or also the title you have open and the library you're in. Titles marked 18+ are never shown. Off by default; turn it on in Settings › Integrations & network › Discord.
 - **Game controller.** Omnio can be used with a gamepad: the d-pad or left stick moves around the screen, A selects, B goes back, X opens a title's menu, LB and RB switch library, Y opens search, Start goes Home and the right stick scrolls. It can be turned off in Settings › Behavior.
 - **Tier lists.** Rank the titles of a library (or of all of them) into rows, S to D by default with names and colours you can change. Drag titles into place, or click one and then its row; "Fill from ratings" places the rated ones for you. Save the result as a PNG or copy it. Tier lists are saved with your library and synced. Open them from Settings › Data › Share your library or the command palette.
 - **Where to watch.** With a TMDb key set, movie and series pages show where each title streams, can be watched free, rented or bought, with a country picker that's remembered. Data from TMDb and JustWatch.

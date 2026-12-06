@@ -5,6 +5,7 @@
 pub mod data;
 pub mod animethemes;
 pub mod deals;
+pub mod discord;
 pub mod desktop;
 pub mod fetchers;
 pub mod gacha;

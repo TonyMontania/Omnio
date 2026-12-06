@@ -49,6 +49,17 @@ export function YesNo({ value, onChange }: { value: boolean; onChange: (v: boole
   )
 }
 
+/** A row of pills where exactly one is on. */
+export function Choice<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="yesno" role="group">
+      {options.map((o) => (
+        <button key={o.value} type="button" className={value === o.value ? 'pill active' : 'pill'} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>{o.label}</button>
+      ))}
+    </div>
+  )
+}
+
 /** A text box for a key or password, hidden until you ask to see it. */
 export function SecretInput({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder?: string; label?: string }) {
   const [shown, setShown] = useState(false)
