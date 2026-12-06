@@ -1202,3 +1202,24 @@
   .getting-started li { grid-template-columns: 20px minmax(0, 1fr); }
   .getting-started-actions { grid-column: 2; justify-content: flex-start; }
 }
+
+/* "Mark as watched / read" beside a continue card. */
+.home-continue-slot { position: relative; display: flex; }
+.home-continue-slot > .home-continue-card { flex: 1; min-width: 0; padding-right: 44px; }
+.home-continue-done {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.home-continue-done:hover { border-color: var(--accent); color: var(--accent); }

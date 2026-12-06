@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Up next, one click away.** Each card in Home's *Continue where you left off* has a check button that marks the next episode, chapter or page as done without opening the title. An anime whose next episode hasn't aired yet shows the day it airs instead.
 - **Cinema tickets in the viewing log.** A movie viewing marked *Theater / cinema* also takes the screen (IMAX, 3D, Dolby Cinema, 4DX…), your seat and the ticket price. The viewing log now shows on the movie's page too, in a *Watch log* tab next to its rewatches, and its rows fit the editor without scrolling sideways.
 - **Trailers.** Movie and series pages have a *Trailer* button that opens the trailer on YouTube in your browser. With a TMDb key it goes straight to the official trailer, in your language when there is one; without a key it opens a YouTube search for it.
 - **Steam screenshots in the game's gallery.** A game with a Steam store link gets a *Bring in from Steam* button in its screenshot gallery (Images tab): it copies in the screenshots Steam took of it (F12) that aren't there yet. To have it happen on its own, turn on *Bring in Steam screenshots when opening a game* in Settings → Integrations. Desktop app only.

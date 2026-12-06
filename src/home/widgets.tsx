@@ -8,7 +8,7 @@ import type { Item, Weekday } from '../types'
 import { thumbSrc, WEEKDAY_OPTIONS } from '../types'
 import { airingWeekday, isCurrentlyAiring } from '../utils/airing'
 import { CATEGORIES } from '../categories'
-import { CalendarIcon } from '../icons'
+import { CalendarIcon, CheckIcon } from '../icons'
 import { registerHomeWidget, type WidgetSize } from './registry'
 import { RUN_FLAG_OPTIONS } from '../types/arcade'
 import { buildRoster } from '../gacha/roster'
@@ -16,6 +16,7 @@ import { upcomingBirthdays, type Birthday } from '../gacha/calendar'
 import FillGrid from './FillGrid'
 import { locale, plural, t } from '../i18n'
 import { orderWeek, shortDate } from '../utils/datePrefs'
+import { markNextDone, nextUnit, type NextUnit } from '../utils/upNext'
 
 function recencyScore(it: Item): number {
   const f = it.finishedAt ? new Date(it.finishedAt).getTime() : 0
@@ -370,38 +371,22 @@ registerHomeWidget({
   },
 })
 
-// "Continue where you left off" — for each in-progress series/anime/manga/book
-// with numeric progress + a total, computes the next unit (episode / chapter /
-// page) and surfaces it as a compact actionable card. Sorted by recency so
-// what you actually touched last comes first.
-function nextUnitFor(it: Item): { label: string; sub?: string } | null {
-  const parseNum = (s?: string): number | null => {
-    if (!s) return null
-    const n = parseInt(s, 10)
-    return isNaN(n) ? null : n
-  }
-  const ep = parseNum(it.episodesWatched)
-  const totEp = parseNum(it.totalEpisodes)
-  if (ep !== null && ep >= 0) {
-    const next = ep + 1
-    if (totEp !== null && totEp > 0 && next > totEp) return null
-    return { label: t('Episode {next}', { next: next }), sub: totEp ? `of ${totEp}` : undefined }
-  }
-  const ch = parseNum(it.chaptersRead)
-  const totCh = parseNum(it.totalChapters)
-  if (ch !== null && ch >= 0) {
-    const next = ch + 1
-    if (totCh !== null && totCh > 0 && next > totCh) return null
-    return { label: t('Chapter {next}', { next: next }), sub: totCh ? `of ${totCh}` : undefined }
-  }
-  const pg = parseNum(it.pagesRead)
-  const totPg = parseNum(it.totalPages)
-  if (pg !== null && pg >= 0) {
-    const next = pg + 1
-    if (totPg !== null && totPg > 0 && next > totPg) return null
-    return { label: t('Page {next}', { next: next }), sub: totPg ? `of ${totPg}` : undefined }
-  }
-  return null
+// "Continue where you left off": for each in-progress series, anime,
+// manga or book, the next episode / chapter / page (utils/upNext.ts),
+// with a button that marks it done. Sorted by recency.
+function unitLabel(next: NextUnit): { label: string; sub?: string } {
+  const label = next.unit === 'episode' ? t('Episode {next}', { next: next.number })
+    : next.unit === 'chapter' ? t('Chapter {next}', { next: next.number })
+    : t('Page {next}', { next: next.number })
+  const sub = next.airsAt ? t('airs {date}', { date: shortDate(new Date(next.airsAt)) })
+    : next.total ? t('of {total}', { total: next.total }) : undefined
+  return { label, sub }
+}
+function doneMessage(item: Item, next: NextUnit): string {
+  const vars = { title: item.title, n: next.number }
+  return next.unit === 'episode' ? t('{title}: episode {n} watched.', vars)
+    : next.unit === 'chapter' ? t('{title}: chapter {n} read.', vars)
+    : t('{title}: page {n} read.', vars)
 }
 
 registerHomeWidget({
@@ -411,22 +396,26 @@ registerHomeWidget({
   defaultSize: 'large',
   sizesSupported: ['medium', 'large'],
   render: (ctx) => {
-    const rows: { item: Item; next: { label: string; sub?: string } }[] = []
+    const now = Date.now()
+    const rows: { item: Item; unit: NextUnit; next: { label: string; sub?: string } }[] = []
     for (const it of ctx.items) {
       if (!inProgressLabel(it)) continue
-      const next = nextUnitFor(it)
-      if (!next) continue
-      rows.push({ item: it, next })
+      const unit = nextUnit(it, now)
+      if (!unit) continue
+      rows.push({ item: it, unit, next: unitLabel(unit) })
     }
     rows.sort((a, b) => recencyScore(b.item) - recencyScore(a.item))
     if (rows.length === 0) return <p className="hint">{t('Nothing with a next-unit set yet. Fill in')}{' '}<b>{t('Episodes watched')}</b> / <b>{t('Chapters read')}</b> / <b>{t('Pages read')}</b>{' '}{t('to see resumable items here.')}</p>
     return (
       <FillGrid items={rows} minWidth={240} gap={12} rows={2} stretch className="home-continue-grid">
-        {({ item, next }) => {
+        {({ item, unit, next }) => {
           const cat = CATEGORIES.find((c) => c.id === item.categoryId)?.label
+          const doneLabel = unit.unit === 'episode' ? t('Mark episode {n} watched', { n: unit.number })
+            : unit.unit === 'chapter' ? t('Mark chapter {n} read', { n: unit.number })
+            : t('Mark page {n} read', { n: unit.number })
           return (
+            <div key={item.id} className="home-continue-slot">
             <button
-              key={item.id}
               type="button"
               className="home-continue-card"
               onClick={() => ctx.onOpenItem(item)}
@@ -446,6 +435,16 @@ registerHomeWidget({
                 {cat && <div className="home-continue-cat">{cat}</div>}
               </div>
             </button>
+            {ctx.onPatchItem && !unit.airsAt && (
+              <button
+                type="button"
+                className="home-continue-done"
+                onClick={() => ctx.onPatchItem!(item, markNextDone(unit), doneMessage(item, unit))}
+                title={doneLabel}
+                aria-label={doneLabel}
+              ><CheckIcon size={14} /></button>
+            )}
+            </div>
           )
         }}
       </FillGrid>

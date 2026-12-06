@@ -2363,6 +2363,10 @@ function App() {
                 onOpenRandomizer={() => setRandomizerOpen(true)}
                 onQuickAdd={(categoryId, title) => addStub(categoryId as CategoryId, title)}
                 priceSettings={{ itadApiKey: settings.itadApiKey, priceCountry: settings.priceCountry }}
+                onPatchItem={(item, patch, message) => {
+                  setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, ...patch } as AnyItem : i)))
+                  setToast(message)
+                }}
                 guide={homeGuide}
               />
             </Suspense>

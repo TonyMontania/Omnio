@@ -30,6 +30,8 @@ export interface HomeContext {
   // wires this to a lightweight `setItems` push.
   onQuickAdd?: (categoryId: CategoryId, title: string) => void
   priceSettings?: { itadApiKey?: string; priceCountry?: string }
+  /** Saves a change to an item from a widget (marking the next episode watched). */
+  onPatchItem?: (item: Item, patch: Partial<Item>, message: string) => void
 }
 
 export interface HomeWidget {
