@@ -16,6 +16,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'mediaserver:library': ['kind', 'url', 'token', 'user', 'password'],
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
+  'speedrun:pbs': ['user'],
   'discord:set-activity': ['clientId', 'activity'],
   'discord:disconnect': [],
   'asset-blob:save-from-path': ['kind', 'categoryId', 'title', 'sourcePath'],

@@ -29,7 +29,8 @@ import ScreenshotsGallery from './ScreenshotsGallery'
 import AnimeItemPicker from './AnimeItemPicker'
 import PlaythroughsEditor from './PlaythroughsEditor'
 import GameStoreEditor from './GameStoreEditor'
-import type { PriceWatch } from '../../types/entities'
+import type { PriceWatch, SpeedrunRecord } from '../../types/entities'
+import SpeedrunsEditor from './SpeedrunsEditor'
 import type { PriceSettings } from '../../utils/priceWatch'
 import { t } from '../../i18n'
 
@@ -89,6 +90,8 @@ export interface GameEditorSectionProps {
   wishlist: boolean;                    setWishlist: (v: boolean) => void
   priceWatch?: PriceWatch;              setPriceWatch: (v: PriceWatch | undefined) => void
   priceSettings: PriceSettings
+  speedruns: SpeedrunRecord[];          setSpeedruns: (v: SpeedrunRecord[]) => void
+  speedrunUser?: string
 }
 
 export default function GameEditorSection(props: GameEditorSectionProps) {
@@ -133,6 +136,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
     deckCompat, setDeckCompat,
     protonRating, setProtonRating,
     wishlist, setWishlist, priceWatch, setPriceWatch, priceSettings,
+    speedruns, setSpeedruns, speedrunUser,
   } = props
 
   return (
@@ -313,6 +317,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
         playthroughs={playthroughs}
         onChange={setPlaythroughs}
       />
+      <SpeedrunsEditor gameTitle={title} runs={speedruns} onChange={setSpeedruns} user={speedrunUser} />
 
       <div className="form-section-header" data-belongs-to="media">
         <span className="form-section-title">{t('Covers')}</span>

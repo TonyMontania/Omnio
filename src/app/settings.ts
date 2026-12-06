@@ -112,6 +112,8 @@ export interface Settings {
   raApiKey?: string
   /** PlayStation NPSSO token (unofficial trophy API) and OpenXBL key, for trophies and Xbox achievements. */
   psnNpsso?: string
+  /** speedrun.com username, for personal bests. */
+  speedrunUser?: string
   xboxApiKey?: string
   achievementAutoSync?: boolean
   tmdbApiKey?: string

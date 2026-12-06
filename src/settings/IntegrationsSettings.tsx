@@ -52,6 +52,7 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
     filled(settings.igdbClientId, settings.igdbClientSecret), filled(settings.sgdbApiKey), filled(settings.steamApiKey, settings.steamProfile),
     filled(settings.raUsername, settings.raApiKey), filled(settings.tmdbApiKey), filled(settings.omdbApiKey), filled(settings.anidbClient),
     filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
+    filled(settings.speedrunUser),
   ]
 
   return (
@@ -101,6 +102,9 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
         {service('Xbox', t('Brings over your Xbox achievements and when you unlocked them, through OpenXBL.'), filled(settings.xboxApiKey), null,
           <SecretInput placeholder={t('Paste your OpenXBL API key…')} {...field('xboxApiKey')} />,
           <>{t('Sign in with your Xbox account at')}{' '}<code>xbl.io</code>{' '}{t('and create a free API key on your profile page.')}</>)}
+        {service('speedrun.com', t('Brings over your personal bests: time, place and category, with a link to each run.'), filled(settings.speedrunUser), null,
+          <input type="text" placeholder={t('Your speedrun.com username')} aria-label={t('Your speedrun.com username')} {...inputProps(field('speedrunUser'))} />,
+          <>{t('No key needed; only the username is sent.')}</>)}
         <SettingsRow
           label={t('Refresh unlocks when opening a game')}
           hint={t('When a game linked to Steam, RetroAchievements, PlayStation or Xbox opens, Omnio checks for new unlocks in the background (at most every few hours per game).')}

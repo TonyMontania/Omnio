@@ -169,6 +169,7 @@ export interface GameFields {
   // On the wishlist: its price is checked once a day.
   wishlist?: boolean
   priceWatch?: import('./entities').PriceWatch
+  speedruns?: import('./entities').SpeedrunRecord[]
 }
 
 export interface MusicFields {

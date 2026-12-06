@@ -1,4 +1,5 @@
 import { priceLine } from './utils/priceWatch'
+import { formatRunTime } from './utils/speedruns'
 import { useCustomStatusName } from './app/customStatuses'
 import { useState } from 'react'
 import RatingText from './components/RatingText'
@@ -83,7 +84,7 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
     ['ProtonDB', item.protonRating ? <span style={{ textTransform: 'capitalize' }}>{item.protonRating}</span> : null],
     [t('Groups'), groups.length > 0 ? groups.map((g) => g.name).join(', ') : null],
   ]
-  const playLogCount = (item.playthroughs?.length ?? 0) + (item.saveFiles?.length ?? 0) + (item.rewatches?.length ?? 0) + (item.purchases?.length ?? 0)
+  const playLogCount = (item.speedruns?.length ?? 0) + (item.playthroughs?.length ?? 0) + (item.saveFiles?.length ?? 0) + (item.rewatches?.length ?? 0) + (item.purchases?.length ?? 0)
   const relatedCount = relatedEntries.length + recommendedEntries.length + derivedWorks.length + (originalWork ? 1 : 0) + Math.max(0, franchiseItems.length - 1)
 
   return (
@@ -251,6 +252,25 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
               </div>
             )
           })()}
+
+          {item.speedruns && item.speedruns.length > 0 && (
+            <DetailSection title={t('Speedruns')}>
+              <ul className="speedrun-list">
+                {item.speedruns.map((r) => (
+                  <li key={r.id} className="speedrun-row">
+                    <span className="speedrun-category">{r.category}</span>
+                    <span className="speedrun-time">
+                      {r.url
+                        ? <a href={r.url} onClick={(e) => { e.preventDefault(); void window.ipcRenderer.invoke('updates:open-url', r.url) }}>{formatRunTime(r.seconds)}</a>
+                        : formatRunTime(r.seconds)}
+                    </span>
+                    {r.place != null && <span className="hint">{t('Place {n}', { n: r.place })}</span>}
+                    {r.date && <span className="hint">{formatDay(r.date)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </DetailSection>
+          )}
 
           {item.saveFiles && item.saveFiles.length > 0 && (
             <div className="field-group">

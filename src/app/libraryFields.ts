@@ -85,7 +85,7 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'identity', label: tk('On my wishlist') }, { tab: 'identity', label: tk('Purchase log') }, { tab: 'identity', label: tk('Steam Deck compatibility') }, { tab: 'identity', label: tk('ProtonDB rating') },
     { tab: 'progress', label: tk('Status') }, { tab: 'progress', label: tk('Time played (hours.minutes)') }, { tab: 'progress', label: tk('Achievements unlocked') },
     { tab: 'progress', label: tk('Achievements total') }, { tab: 'progress', label: tk('Achievement list') }, { tab: 'progress', label: tk('Save files') },
-    { tab: 'progress', label: tk('Playthroughs / runs') },
+    { tab: 'progress', label: tk('Playthroughs / runs') }, { tab: 'progress', label: tk('Speedruns') },
     { tab: 'media', label: tk('Cover') }, { tab: 'media', label: tk('Banner image') }, { tab: 'media', label: tk('Logo image') },
     { tab: 'media', label: tk('Covers') }, { tab: 'media', label: tk('Editions') }, { tab: 'media', label: tk('Screenshots') },
     { tab: 'history', label: tk('Play history') },

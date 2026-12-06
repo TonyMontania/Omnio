@@ -527,7 +527,7 @@ function App() {
     releaseDate, setReleaseDate, bannerImage, setBannerImage, logoImage, setLogoImage, description, setDescription,
     platforms, setPlatforms, ownership, setOwnership, gameStatus, setGameStatus, playTime, setPlayTime,
     playthroughs, setPlaythroughs, vnEndings, setVnEndings, storeLinks, setStoreLinks, purchases, setPurchases,
-    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, viewings, setViewings, bookHighlights, setBookHighlights,
+    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, viewings, setViewings, bookHighlights, setBookHighlights,
     bookmarkChapter, setBookmarkChapter, bookmarkNote, setBookmarkNote, listeningNote, setListeningNote, hasDlc, setHasDlc,
     dlcList, setDlcList, hasAddons, setHasAddons, addonsList, setAddonsList, isBundle, setIsBundle,
     bundleContents, setBundleContents, saveFiles, setSaveFiles, achievementsList, setAchievementsList, screenshots, setScreenshots,
@@ -762,7 +762,7 @@ function App() {
     resetFormImpl(formSetters)
     setLibraryCustomValues({})
     setPlaythroughs([]); setVnEndings([])
-    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined)
+    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined); setSpeedruns([])
     setViewings([]); setBookHighlights([])
     setBookmarkChapter(''); setBookmarkNote(''); setListeningNote('')
     setSuggestedTags([])
@@ -928,6 +928,7 @@ function App() {
     setProtonRating(item.protonRating)
     setWishlist(!!item.wishlist)
     setPriceWatch(item.priceWatch)
+    setSpeedruns(item.speedruns ?? [])
     setViewings(item.viewings ?? [])
     setBookHighlights(item.bookHighlights ?? [])
     setBookmarkChapter(item.bookmarkChapter ?? '')
@@ -1367,10 +1368,10 @@ function App() {
     const withGamePolish = (it: AnyItem): AnyItem => {
       if (it.categoryId !== 'videojuegos') return it
       const {
-        storeLinks: _s, purchases: _p, deckCompat: _d, protonRating: _r, wishlist: _w, priceWatch: _pw,
+        storeLinks: _s, purchases: _p, deckCompat: _d, protonRating: _r, wishlist: _w, priceWatch: _pw, speedruns: _sr,
         ...rest
       } = it
-      void _s; void _p; void _d; void _r; void _w; void _pw
+      void _s; void _p; void _d; void _r; void _w; void _pw; void _sr
       const next = { ...rest } as AnyItem
       if (storeLinks.length > 0) next.storeLinks = storeLinks
       if (purchases.length > 0) next.purchases = purchases
@@ -1378,6 +1379,7 @@ function App() {
       if (protonRating) next.protonRating = protonRating
       if (wishlist) next.wishlist = true
       if (wishlist && priceWatch) next.priceWatch = priceWatch
+      if (speedruns.length > 0) next.speedruns = speedruns
       return next
     }
     const withEfinishPolish = (it: AnyItem): AnyItem => {

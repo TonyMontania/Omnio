@@ -508,6 +508,7 @@ export interface AnyItem {
   protonRating?: ProtonRating
   wishlist?: boolean
   priceWatch?: PriceWatch
+  speedruns?: SpeedrunRecord[]
   viewings?: MovieViewing[]
   bookHighlights?: BookHighlight[]
   bookmarkChapter?: string
@@ -704,6 +705,18 @@ export interface Purchase {
   discount?: string
   note?: string
   createdAt: number
+}
+
+// A personal best from speedrun.com (utils/speedruns.ts).
+export interface SpeedrunRecord {
+  /** speedrun.com run id. */
+  id: string
+  /** Category, with the level first for individual-level runs. */
+  category: string
+  seconds: number
+  place?: number
+  date?: string
+  url?: string
 }
 
 // Best current price of a wishlist game (utils/priceWatch.ts).
