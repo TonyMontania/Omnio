@@ -39,7 +39,7 @@ export default function MaintenanceSettings({ setSettings, setItems, setCollecti
         <Task label={t('Find duplicates')} hint={t('Fuzzy-matches titles across every library and lets you merge or delete duplicates.')} action={t('Find similar titles')} onClick={() => openTool('dup')} />
         <Task
           label={t('Genre normalizer')}
-          hint={<>{t('Merge variants that spell the same concept differently ("Sci-Fi" / "Science Fiction" / "Ciencia ficción"). Applies only to')}{' '}<code>genres[]</code>; <code>tags[]</code> untouched.</>}
+          hint={<>{t('Merge variants that spell the same concept differently ("Sci-Fi" / "Science Fiction" / "Ciencia ficción"). Applies only to')}{' '}<code>genres[]</code>; <code>tags[]</code>{' '}{t('stay as they are.')}</>}
           action={t('Merge genres')}
           onClick={() => openTool('genreNormalizer')}
         />

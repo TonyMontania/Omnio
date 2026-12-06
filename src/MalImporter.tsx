@@ -205,7 +205,7 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
           <p className="hint">{t('Or from an export file.')}</p>
           <p className="hint" style={{ marginTop: 0 }}>
             {t('Works with the native MyAnimeList export (Profile → Export) and with the AniList scraper\'s')}{' '}<code>_anilistanime</code> / <code>_anilistmanga</code>{' '}{t('XML. Unzip the')}
-            <code>.gz</code>{' '}{t('if you got one and pick the')}{' '}<code>.xml</code>{' '}{t('here. Imported items land in the')}{' '}<em>{t('Anime')}</em> and <em>{t('Manga')}</em>{' '}{t('libraries with title, episodes/chapters, rating, status, start/finish dates, tags and notes filled in. Covers and descriptions can be added afterwards using the AniList metadata fetcher.')}
+            <code>.gz</code>{' '}{t('if you got one and pick the')}{' '}<code>.xml</code>{' '}{t('here. Imported items land in the')}{' '}<em>{t('Anime')}</em>{' '}{t('and')}{' '}<em>{t('Manga')}</em>{' '}{t('libraries with title, episodes/chapters, rating, status, start/finish dates, tags and notes filled in. Covers and descriptions can be added afterwards using the AniList metadata fetcher.')}
           </p>
           <label className="upload-btn" style={{ alignSelf: 'flex-start', cursor: 'pointer' }}>
             {filename ? t('Selected: {filename}', { filename: filename }) : t('Choose XML file…')}

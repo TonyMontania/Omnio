@@ -331,7 +331,7 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
                 {t('Actions:')}{' '}<code>{t('open home')}</code>, <code>{t('open calendar')}</code>, <code>{t('open games')}</code>{t(',  ')}<code>{t('library music')}</code>, <code>{t('add game Hollow Knight')}</code>.
               </p>
               <p style={{ margin: '6px 0 0', fontSize: 11.5 }}>
-                {t('Type')}{' '}<code>&gt;</code>{' '}{t('to list every command: importers, tools, views and quick settings.')}
+                {t('Start with')}{' '}<code>&gt;</code>{' '}{t('to list every command: importers, tools, views and quick settings.')}
               </p>
             </div>
           )}
@@ -389,9 +389,9 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
           ))}
         </div>
         <div className="cmdk-foot">
-          <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
-          <span><kbd>{t('Enter')}</kbd> open</span>
-          <span><kbd>{t('Esc')}</kbd> close</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd>{' '}{t('navigate')}</span>
+          <span><kbd>{t('Enter')}</kbd>{' '}{t('open')}</span>
+          <span><kbd>{t('Esc')}</kbd>{' '}{t('close')}</span>
         </div>
       </div>
     </div>

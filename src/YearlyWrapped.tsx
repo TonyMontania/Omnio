@@ -399,8 +399,7 @@ export default function YearlyWrapped({ items, onClose }: Props) {
         <div className="modal-body">
           {finishedInYear.length === 0 ? (
             <p className="hint">
-              {t('You didn\'t mark anything as finished in {year}. Fill in the', { year: year })}{' '}<em>{t('Completion date')}</em>
-              or <em>{t('Listened on')}</em>{' '}{t('field on your items and come back.')}
+              {t('You didn\'t mark anything as finished in {year}. Fill in the', { year: year })}{' '}<em>{t('Completion date')}</em>{' '}{t('or')}{' '}<em>{t('Listened on')}</em>{' '}{t('field on your items and come back.')}
             </p>
           ) : (
             <>

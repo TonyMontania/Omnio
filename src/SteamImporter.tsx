@@ -126,7 +126,7 @@ export default function SteamImporter({ onImport, onClose }: Props) {
                 <button type="button" className="secondary-btn" onClick={onClose}>{t('Cancel')}</button>
                 <button type="button" className="primary" onClick={doImport} disabled={selected.size === 0}>{plural(selected.size, 'Import {n} game', 'Import {n} games')}</button>
               </div>
-              <p className="hint" style={{ marginTop: 12 }}>{t('Playtime and status are pre-filled. Covers are not — after importing, open any item and click')}{' '}<strong>{t('↗ IGDB')}</strong> or <strong>{t('↗ SteamGridDB')}</strong>{' '}{t('to fetch metadata and artwork.')}</p>
+              <p className="hint" style={{ marginTop: 12 }}>{t('Playtime and status are pre-filled. Covers are not — after importing, open any item and click')}{' '}<strong>{t('↗ IGDB')}</strong>{' '}{t('or')}{' '}<strong>{t('↗ SteamGridDB')}</strong>{' '}{t('to fetch metadata and artwork.')}</p>
             </>
           )}
         </div>

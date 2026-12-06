@@ -2262,7 +2262,7 @@ function App() {
               <div className="content-scroll">
                 {airing.length === 0 && (
                   <p className="empty">
-                    {t('No airing shows with a weekday set. In the editor, set')}{' '}<b>{t('Airing status')}</b> to
+                    {t('No airing shows with a weekday set. In the editor, set')}{' '}<b>{t('Airing status')}</b>{' '}{t('to')}
                     <em>{' '}{t('Airing')}</em>{' '}{t('and pick a weekday under')}{' '}<b>{t('Airs on')}</b>{' '}{t('for anything you\'re currently watching this season.')}
                   </p>
                 )}

@@ -336,7 +336,7 @@ export default function AnimeEditorSection(props: AnimeEditorSectionProps) {
             <code>{t('C')}</code>{' '}{t('credits (opening/ending) ·')}
             <code>{t('T')}</code>{' '}{t('trailer / PV ·')}
             <code>{t('P')}</code>{' '}{t('parody ·')}
-            <code>{t('O')}</code> other
+            <code>{t('O')}</code>{' '}{t('other')}
           </div>
         )}
         {hasEpisodes && (

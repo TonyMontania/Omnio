@@ -251,7 +251,7 @@ export default function DiscogsImporter({ existingItems, onImport, onClose }: Pr
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>
-            {t('Reads your Discogs collection (folder 0 — "All"). Public collections work with just your username. Private collections need a')}{' '}<b>{t('Personal Access Token')}</b> from
+            {t('Reads your Discogs collection (folder 0 — "All"). Public collections work with just your username. Private collections need a')}{' '}<b>{t('Personal Access Token')}</b>{' '}{t('from')}
             <b> discogs.com/settings/developers</b>{' '}{t('(click "Generate new token", paste it below). Cover URLs stay remote — re-fetch on-disk copies later via MusicBrainz if you want them portable.')}
           </p>
 

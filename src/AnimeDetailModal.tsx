@@ -189,7 +189,7 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
                     <code>{t('C')}</code>{' '}{t('credits (opening/ending) ·')}
                     <code>{t('T')}</code>{' '}{t('trailer / PV ·')}
                     <code>{t('P')}</code>{' '}{t('parody ·')}
-                    <code>{t('O')}</code> other
+                    <code>{t('O')}</code>{' '}{t('other')}
                   </div>
                 )}
                 <table className="track-table episode-table">
