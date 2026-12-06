@@ -11,11 +11,13 @@
 // Each dictionary loads only when its language is used: the app waits for
 // the remembered one before it starts (loadLanguage in main.tsx).
 
-export type Language = 'en' | 'es'
+export type Language = 'en' | 'es' | 'pt' | 'fr'
 
 export const LANGUAGES: { value: Language; label: string }[] = [
   { value: 'en', label: 'English' },
   { value: 'es', label: 'Español' },
+  { value: 'pt', label: 'Português' },
+  { value: 'fr', label: 'Français' },
 ]
 
 type Dictionary = Record<string, string>
@@ -23,6 +25,8 @@ type Dictionary = Record<string, string>
 const LOADERS: Record<Language, () => Promise<Dictionary>> = {
   en: async () => ({}),
   es: () => import('./es').then((m) => m.default),
+  pt: () => import('./pt').then((m) => m.default),
+  fr: () => import('./fr').then((m) => m.default),
 }
 const DICTIONARIES: Partial<Record<Language, Dictionary>> = { en: {} }
 
@@ -32,7 +36,7 @@ export async function loadLanguage(language: Language = current): Promise<void> 
 }
 
 // Locale used for dates and numbers in each language.
-const LOCALES: Record<Language, string> = { en: 'en-US', es: 'es-AR' }
+const LOCALES: Record<Language, string> = { en: 'en-US', es: 'es-AR', pt: 'pt-BR', fr: 'fr-FR' }
 
 // Remembered between launches so strings built when a module loads (option
 // tables, default labels) come out in the right language from the start.
@@ -41,7 +45,7 @@ const STORAGE_KEY = 'omnio.language'
 function storedLanguage(): Language {
   try {
     const v = globalThis.localStorage?.getItem(STORAGE_KEY)
-    return v === 'es' ? 'es' : 'en'
+    return v === 'es' || v === 'pt' || v === 'fr' ? v : 'en'
   } catch {
     return 'en'
   }

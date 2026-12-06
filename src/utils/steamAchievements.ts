@@ -24,7 +24,14 @@ export function isSpoiler(achievement: Achievement): boolean {
 
 /** Steam's language name for the app's language. */
 export function steamLanguage(language: Language): string {
-  return language === 'es' ? 'spanish' : 'english'
+  return STEAM_LANGUAGES[language]
+}
+
+const STEAM_LANGUAGES: Record<Language, string> = {
+  en: 'english',
+  es: 'spanish',
+  pt: 'brazilian',
+  fr: 'french',
 }
 
 /** The Steam app id in a store URL or a bare number, or null. */

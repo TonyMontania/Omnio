@@ -25,6 +25,8 @@ describe('steamLanguage', () => {
   it('maps the app language', () => {
     expect(steamLanguage('es')).toBe('spanish')
     expect(steamLanguage('en')).toBe('english')
+    expect(steamLanguage('pt')).toBe('brazilian')
+    expect(steamLanguage('fr')).toBe('french')
   })
 })
 

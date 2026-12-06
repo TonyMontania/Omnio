@@ -1,5 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import es from './es'
+import fr from './fr'
 import { getLanguage, loadLanguage, locale, plural, setLanguage, t } from './index'
+import pt from './pt'
 
 beforeAll(() => loadLanguage('es'))
 
@@ -45,6 +48,29 @@ describe('i18n', () => {
     setLanguage('es')
     expect(getLanguage()).toBe('es')
     expect(locale()).toBe('es-AR')
+  })
+})
+
+describe('dictionaries', () => {
+  const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',')
+
+  it.each([['pt', pt], ['fr', fr]])('%s covers every Spanish key and keeps its placeholders', (_, other) => {
+    expect(Object.keys(other).sort()).toEqual(Object.keys(es).sort())
+    for (const [key, value] of Object.entries(other)) {
+      expect(value.length, key).toBeGreaterThan(0)
+      expect(placeholders(value), key).toBe(placeholders(key))
+    }
+  })
+
+  it('loads Portuguese and French with their own locale', async () => {
+    await loadLanguage('pt')
+    await loadLanguage('fr')
+    setLanguage('pt')
+    expect(t('Language')).not.toBe('Language')
+    expect(locale()).toBe('pt-BR')
+    setLanguage('fr')
+    expect(t('Language')).not.toBe('Language')
+    expect(locale()).toBe('fr-FR')
   })
 })
 

@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Portugués y francés.** La interfaz ahora está disponible en portugués de Brasil y en francés: elígelo en Configuración → Apariencia → Idioma. Las fechas y los números siguen el idioma, y los logros de Steam también llegan en él.
 - **Discord Rich Presence.** Tu perfil de Discord puede mostrar el juego al que estás jugando mientras Omnio cuenta su tiempo, o también el título que tienes abierto y la biblioteca en la que estás. Los títulos marcados como +18 nunca se muestran. Viene desactivado; actívalo en Ajustes › Integraciones y red › Discord.
 - **Mando.** Omnio se puede usar con un mando: la cruceta o el stick izquierdo te mueven por la pantalla, A selecciona, B vuelve atrás, X abre el menú de un título, LB y RB cambian de biblioteca, Y abre la búsqueda, Start va a Inicio y el stick derecho desplaza. Se puede desactivar en Ajustes › Comportamiento.
 - **Tier lists.** Ordena los títulos de una biblioteca (o de todas) en filas, de S a D por defecto, con nombres y colores que puedes cambiar. Arrastra los títulos a su sitio, o haz clic en uno y luego en su fila; "Rellenar por puntuación" coloca los que ya tienen nota. Guarda el resultado como PNG o cópialo. Las tier lists se guardan con tu biblioteca y se sincronizan. Ábrelas desde Ajustes › Datos › Compartir tu biblioteca o desde la paleta de comandos.
