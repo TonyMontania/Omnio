@@ -3588,6 +3588,7 @@ const fr: Record<string, string> = {
   '{minor} within {n}': '{minor} en {n} max',
   '{n} pull': '{n} tirage',
   '{n} pulls': '{n} tirages',
+  'name.fandom.com or name.wiki.gg': 'nom.fandom.com ou nom.wiki.gg',
   '{n} game': '{n} jeu',
   '{n} games': '{n} jeux',
   '{n} to guaranteed {top}': '{n} avant le {top} garanti',

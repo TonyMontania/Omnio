@@ -3598,6 +3598,7 @@ const es: Record<string, string> = {
   '{minor} within {n}': '{minor} en {n}',
   '{n} pull': '{n} tirada',
   '{n} pulls': '{n} tiradas',
+  'name.fandom.com or name.wiki.gg': 'nombre.fandom.com o nombre.wiki.gg',
   '{n} game': '{n} juego',
   '{n} games': '{n} juegos',
   '{n} to guaranteed {top}': 'faltan {n} para el {top} seguro',

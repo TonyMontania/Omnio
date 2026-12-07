@@ -88,7 +88,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
           <div className="field-group">
             <label>{t('Wiki')}</label>
             <div className="gacha-wiki-input">
-              <input value={wiki ? wikiHost(wiki) : ''} onChange={(e) => setWiki(e.target.value)} onBlur={() => setWiki(parseWiki(wiki))} placeholder="genshin-impact.fandom.com" />
+              <input value={wiki ? wikiHost(wiki) : ''} onChange={(e) => setWiki(e.target.value)} onBlur={() => setWiki(parseWiki(wiki))} placeholder={t('name.fandom.com or name.wiki.gg')} />
             </div>
             <p className="hint">{t('Portraits are looked up there by name. Paste the wiki\'s address or just its name.')}</p>
           </div>
