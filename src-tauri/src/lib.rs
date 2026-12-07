@@ -154,6 +154,7 @@ pub fn run() {
             handlers::fetchers::sgdb_assets,
             handlers::fetchers::jikan_search,
             handlers::fetchers::kitsu_search,
+            handlers::fetchers::bangumi_search,
             handlers::fetchers::mangadex_search,
             handlers::fetchers::mangadex_covers,
             handlers::fetchers::comicvine_search,

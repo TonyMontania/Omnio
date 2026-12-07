@@ -14,6 +14,7 @@ const AniListFetcher     = lazy(() => import('../AniListFetcher'))
 const ComicVineFetcher   = lazy(() => import('../ComicVineFetcher'))
 const IgdbFetcher        = lazy(() => import('../IgdbFetcher'))
 const KitsuFetcher       = lazy(() => import('../KitsuFetcher'))
+const BangumiFetcher     = lazy(() => import('../BangumiFetcher'))
 const MangaDexFetcher    = lazy(() => import('../MangaDexFetcher'))
 const MusicBrainzFetcher = lazy(() => import('../MusicBrainzFetcher'))
 const OpenLibraryFetcher = lazy(() => import('../OpenLibraryFetcher'))
@@ -79,6 +80,22 @@ const registrations: FetcherRegistration[] = [
     hint: t('Fallback when other sources miss it'),
     render: (ctx: FetcherContext) => suspense(
       createElement(KitsuFetcher, {
+        initialQuery: ctx.initialQuery,
+        kind: animeMangaKind(ctx.categoryId, ctx.kind),
+        categoryId: ctx.categoryId,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  },
+  {
+    id: 'bangumi',
+    label: t('Bangumi'),
+    categories: ['anime', 'donghua', 'manga', 'manhwa', 'manhua', 'light_novels'],
+    auth: 'none',
+    hint: t('Best for donghua and manhua · Chinese / Japanese names'),
+    render: (ctx: FetcherContext) => suspense(
+      createElement(BangumiFetcher, {
         initialQuery: ctx.initialQuery,
         kind: animeMangaKind(ctx.categoryId, ctx.kind),
         categoryId: ctx.categoryId,

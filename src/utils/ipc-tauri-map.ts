@@ -72,6 +72,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'sgdb:assets': ['apiKey', 'kind', 'gameId'],
   'jikan:search': ['term', 'kind'],
   'kitsu:search': ['term', 'kind'],
+  'bangumi:search': ['term', 'kind'],
   'mangadex:search': ['term'],
   'mangadex:covers': ['mangaId'],
   'comicvine:search': ['apiKey', 'term'],

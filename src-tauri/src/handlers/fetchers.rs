@@ -230,6 +230,39 @@ pub async fn kitsu_search(term: String, kind: String, state: State<'_, AppState>
 }
 
 // ===================================================================
+// Bangumi (bgm.tv) — no key. The deepest catalogue for donghua and
+// Chinese animation, manhua and novels; names are Japanese / Chinese.
+// ===================================================================
+const BANGUMI_BASE: &str = "https://api.bgm.tv/v0";
+
+/// Subjects matching a name: `kind` "anime" searches animation, anything
+/// else searches books (manga, manhua, novels).
+#[command]
+pub async fn bangumi_search(term: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let term = term.trim().to_string();
+    if term.is_empty() { return Ok(err("Missing search term")); }
+    let subject_type = if kind == "anime" { 2 } else { 1 };
+    let source = format!("bangumi:{subject_type}");
+    let key = term.clone();
+    let result = cached_search(&state, &source, &key, || async {
+        let client = get_http_client(&state);
+        let body = json!({ "keyword": term, "sort": "match", "filter": { "type": [subject_type], "nsfw": false } });
+        let opts = ProxyJsonOptions {
+            method: Method::POST,
+            headers: vec![("User-Agent", OMNIO_UA), ("Content-Type", "application/json")],
+            body: Some(body.to_string()),
+            http_error_prefix: "Bangumi",
+        };
+        match proxy_json(&client, &format!("{BANGUMI_BASE}/search/subjects?limit=15"), opts).await {
+            Ok(v) => ok(v.get("data").cloned().unwrap_or(json!([]))),
+            Err(e) => err(e),
+        }
+    })
+    .await;
+    Ok(result)
+}
+
+// ===================================================================
 // MangaDex — no key. `includes[]` joins cover_art/author/artist so one
 // search returns everything needed to build a patch.
 // ===================================================================

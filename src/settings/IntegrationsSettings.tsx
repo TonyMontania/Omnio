@@ -23,7 +23,7 @@ interface Props {
 }
 
 /** Sources that work with nothing to set up. */
-const KEYLESS = ['AniList', 'Kitsu', 'MangaDex', 'MangaUpdates', 'MusicBrainz', 'MyAnimeList', 'Open Library', 'TVmaze', 'VGMdb', 'VNDB']
+const KEYLESS = ['AniList', 'Bangumi', 'Kitsu', 'MangaDex', 'MangaUpdates', 'MusicBrainz', 'MyAnimeList', 'Open Library', 'TVmaze', 'VGMdb', 'VNDB']
 
 const filled = (...values: (string | undefined)[]) => values.every((v) => !!v?.trim())
 

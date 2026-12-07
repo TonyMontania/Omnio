@@ -241,6 +241,8 @@ export type IpcContract = {
     { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
   'kitsu:search':
     { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
+  'bangumi:search':
+    { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
   'mangadex:search':
     { args: [term: string]; result: FetcherHitsEnvelope }
   'mangadex:covers':
