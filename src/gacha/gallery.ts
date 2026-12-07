@@ -13,6 +13,7 @@ import { presetOf } from './presets'
 import { wikiHost, wikisOf } from './wikiImages'
 import { madImage, MAD_SOURCE, madTables } from './makeDrama'
 import { loadArkModels, loadNikkeModels } from './models'
+import { keepOffline } from './webMirror'
 
 export interface GalleryItem {
   /** The picture or clip at full size. */
@@ -81,12 +82,39 @@ export const touchAnimation = (list: string[]) =>
 /** Animations worth picking: mouth shapes only move the lips for voice lines. */
 export const playableAnimations = (list: string[]) => list.filter((a) => !/^mouth\//.test(a))
 
+/**
+ * A model's files, kept for offline the first time it opens: the copies
+ * are used once all the files it needs are kept, the web otherwise.
+ */
 export async function loadSpineInfo(version: SpineVersion, background: boolean): Promise<SpineInfo> {
   // Named files: the animations are read off the model once it loads.
-  if (version.skel && version.atlas) return { skel: version.skel, atlas: version.atlas, animations: [] }
-  const r = await fetch(`${version.base}/spine.json`)
+  if (version.skel && version.atlas) return keptSpine({ skel: version.skel, atlas: version.atlas, animations: [] })
+  const described = `${version.base}/spine.json`
+  const kept = await keepOffline([described], true)
+  const r = await fetch(kept.get(described) ?? described)
   if (!r.ok) throw new Error(`The model isn't there (${r.status})`)
-  return readSpineInfo(obj(await r.json()), version.base, background)
+  return keptSpine(readSpineInfo(obj(await r.json()), version.base, background))
+}
+
+async function keptSpine(info: SpineInfo): Promise<SpineInfo> {
+  const kept = await keepOffline([info.skel, info.atlas, info.background], true)
+  const skel = kept.get(info.skel)
+  const atlas = kept.get(info.atlas)
+  if (!skel || !atlas) return info
+  return { ...info, skel, atlas, background: info.background ? kept.get(info.background) ?? info.background : undefined }
+}
+
+/** Every picture and clip address in a gallery. */
+export const galleryUrls = (g: Gallery): string[] => g.sections.flatMap((s) => s.items.flatMap((i) => [i.url, i.thumb ?? '']))
+
+/** The gallery with each address swapped by `swap` (to its kept copy). */
+export function swapGallery(g: Gallery, swap: (u?: string) => string | undefined): Gallery {
+  return { ...g, sections: g.sections.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, url: swap(i.url) ?? i.url, thumb: swap(i.thumb) })) })) }
+}
+
+/** Where a character's gallery is kept for offline. */
+export function galleryKey(game: Pick<GachaGame, 'preset' | 'wiki' | 'wikis'>, name: string, id?: string): string {
+  return `gallery-${presetOf(game)?.id ?? 'custom'}-${wikisOf(game).join('+')}-${id ?? name}`
 }
 
 type Json = Record<string, unknown>

@@ -41,6 +41,10 @@ pub fn run() {
         .register_asynchronous_uri_scheme_protocol("omnio-thumb", |_ctx, req, responder| {
             tauri::async_runtime::spawn_blocking(move || responder.respond(thumbs::handle(req)));
         })
+        // Offline copies of the gacha pages' web files, keeping their folders.
+        .register_asynchronous_uri_scheme_protocol("omnio-web", |_ctx, req, responder| {
+            tauri::async_runtime::spawn_blocking(move || responder.respond(handlers::web_mirror::handle(req)));
+        })
         .setup(|app| {
             // Storage-root + on-disk layout has to wait until the
             // AppHandle exists (only then can we ask Tauri for
@@ -156,6 +160,9 @@ pub fn run() {
             handlers::fetchers::kitsu_search,
             handlers::fetchers::bangumi_search,
             handlers::fetchers::shikimori_search,
+            handlers::web_mirror::gacha_mirror,
+            handlers::web_mirror::gacha_offline_save,
+            handlers::web_mirror::gacha_offline_load,
             handlers::fetchers::mangadex_search,
             handlers::fetchers::mangadex_covers,
             handlers::fetchers::comicvine_search,

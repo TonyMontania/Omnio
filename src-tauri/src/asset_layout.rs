@@ -248,7 +248,9 @@ async fn all_asset_files() -> Vec<(String, u64, Option<std::time::SystemTime>)> 
             let p = e.path();
             let Ok(meta) = e.metadata().await else { continue };
             if meta.is_dir() {
-                if !(dir == root && e.file_name() == "plugins") {
+                // Plugins' files and the offline copies of web files aren't the library's.
+                let offline = p.strip_prefix(&root).is_ok_and(|r| r.to_string_lossy().replace('\\', "/") == crate::handlers::web_mirror::MIRROR_DIR);
+                if !(dir == root && e.file_name() == "plugins") && !offline {
                     stack.push(p);
                 }
             } else if let Ok(rel) = p.strip_prefix(&root) {

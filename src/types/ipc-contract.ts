@@ -245,6 +245,12 @@ export type IpcContract = {
     { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
   'shikimori:search':
     { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
+  'gacha:mirror':
+    { args: [urls: string[], download: boolean]; result: Record<string, string> }
+  'gacha:offline-save':
+    { args: [key: string, data: unknown]; result: boolean }
+  'gacha:offline-load':
+    { args: [key: string]; result: unknown }
   'mangadex:search':
     { args: [term: string]; result: FetcherHitsEnvelope }
   'mangadex:covers':

@@ -24,3 +24,4 @@ pub mod storage;
 pub mod sync;
 pub mod system;
 pub mod updates;
+pub mod web_mirror;

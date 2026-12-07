@@ -196,6 +196,10 @@ pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
         if rel.starts_with("plugins/") {
             continue;
         }
+        // Offline copies of web files: nothing in the library points to them.
+        if rel.starts_with(&format!("{}/", crate::handlers::web_mirror::MIRROR_DIR)) {
+            continue;
+        }
         if referenced.contains(&rel) {
             continue;
         }

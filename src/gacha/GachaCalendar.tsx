@@ -13,6 +13,7 @@ import { calendarNotForServer, calendarSource, daysTo, fetchCalendar, hasCalenda
 import { buildRoster, unitKey } from './roster'
 import { assetSrc } from '../types'
 import GachaImagePicker from './GachaImagePicker'
+import { useKeptUrls } from './webMirror'
 
 interface Props {
   game: GachaGame
@@ -52,6 +53,9 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
     // Once per account opened, and again when its server changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.id, game.server])
+
+  // Event art, saved for offline the first time it shows.
+  const keptArt = useKeptUrls((game.events ?? []).map((e) => e.image))
 
   // Portraits of featured names already on the roster, and the wanted ones.
   const roster = useMemo(() => buildRoster(game), [game])
@@ -95,7 +99,7 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
       : phase === 'soon' ? plural(daysTo(e.startAt!, now), 'Starts in {n} day', 'Starts in {n} days') : t('Ended')
     return (
       <article key={e.id} className={`gacha-event ${e.kind} ${phase}`}>
-        {e.image && <img className="gacha-event-art" src={assetSrc(e.image)} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.hidden = true }} />}
+        {e.image && <img className="gacha-event-art" src={assetSrc(keptArt(e.image))} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.hidden = true }} />}
         <div className="gacha-event-body">
           <div className="gacha-event-top">
             <span className="gacha-event-kind">{t(KIND_LABEL[e.kind])}</span>
