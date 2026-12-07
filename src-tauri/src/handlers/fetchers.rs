@@ -1305,6 +1305,89 @@ pub async fn shikimori_user_list(user: String, kind: String, state: State<'_, Ap
     }
 }
 
+const KITSU_API: &str = "https://kitsu.io/api/edge";
+
+/// Each library entry with its anime or manga (from `included`) under `media`.
+fn kitsu_join(page: &Value, kind: &str) -> Vec<Value> {
+    let included = page.get("included").and_then(|i| i.as_array()).cloned().unwrap_or_default();
+    page.get("data").and_then(|d| d.as_array()).map(|entries| entries.iter().filter_map(|e| {
+        let id = e.pointer(&format!("/relationships/{kind}/data/id"))?.as_str()?;
+        let media = included.iter().find(|m| m.get("type").and_then(|t| t.as_str()) == Some(kind) && m.get("id").and_then(|i| i.as_str()) == Some(id))?;
+        let mut out = e.get("attributes").cloned().unwrap_or(json!({}));
+        out["media"] = media.get("attributes").cloned().unwrap_or(json!({}));
+        Some(out)
+    }).collect()).unwrap_or_default()
+}
+
+// A user's public Kitsu library of one kind, found by profile name or the
+// name in their profile's address. 500 entries a page.
+#[command]
+pub async fn kitsu_user_list(user: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let name = user.trim();
+    if name.is_empty() { return Ok(err("Missing Kitsu username")); }
+    let kind = if kind.eq_ignore_ascii_case("manga") { "manga" } else { "anime" };
+    let client = get_http_client(&state);
+    let get = |url: String| {
+        let client = client.clone();
+        async move {
+            let opts = ProxyJsonOptions {
+                method: Method::GET,
+                headers: vec![("Accept", "application/vnd.api+json"), ("User-Agent", OMNIO_UA)],
+                body: None,
+                http_error_prefix: "Kitsu",
+            };
+            proxy_json(&client, &url, opts).await
+        }
+    };
+    let mut user_id: Option<String> = None;
+    for filter in ["slug", "name"] {
+        let url = format!("{KITSU_API}/users?filter%5B{filter}%5D={}&fields%5Busers%5D=name", url_encode(name));
+        match get(url).await {
+            Ok(v) => {
+                if let Some(id) = v.pointer("/data/0/id").and_then(|i| i.as_str()) { user_id = Some(id.to_string()); break; }
+            }
+            Err(e) => return Ok(err(e)),
+        }
+    }
+    let Some(uid) = user_id else { return Ok(err(format!("No Kitsu user named \"{name}\""))) };
+    let fields = if kind == "anime" {
+        "fields%5Banime%5D=canonicalTitle,titles,abbreviatedTitles,episodeCount,posterImage,subtype"
+    } else {
+        "fields%5Bmanga%5D=canonicalTitle,titles,abbreviatedTitles,chapterCount,volumeCount,posterImage,subtype"
+    };
+    let mut entries: Vec<Value> = Vec::new();
+    for page in 0..40 {
+        let url = format!(
+            "{KITSU_API}/library-entries?filter%5BuserId%5D={uid}&filter%5Bkind%5D={kind}&include={kind}&{fields}&fields%5BlibraryEntries%5D=status,progress,volumesOwned,ratingTwenty,notes,startedAt,finishedAt,reconsumeCount,{kind}&page%5Blimit%5D=500&page%5Boffset%5D={}",
+            page * 500
+        );
+        let v = match get(url).await { Ok(v) => v, Err(e) => return Ok(err(e)) };
+        let n = v.get("data").and_then(|d| d.as_array()).map(|d| d.len()).unwrap_or(0);
+        entries.extend(kitsu_join(&v, kind));
+        if n < 500 { break; }
+    }
+    Ok(ok(Value::Array(entries)))
+}
+
+#[cfg(test)]
+mod kitsu_tests {
+    use super::*;
+
+    #[test]
+    fn joins_entries_with_their_media() {
+        let page = json!({
+            "data": [
+                { "attributes": { "status": "completed" }, "relationships": { "anime": { "data": { "type": "anime", "id": "1" } } } },
+                { "attributes": { "status": "planned" }, "relationships": { "anime": { "data": null } } }
+            ],
+            "included": [{ "type": "anime", "id": "1", "attributes": { "canonicalTitle": "Cowboy Bebop" } }]
+        });
+        let out = kitsu_join(&page, "anime");
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0]["status"], "completed");
+        assert_eq!(out[0]["media"]["canonicalTitle"], "Cowboy Bebop");
+    }
+}
 
 // A user's public VNDB list. Accepts a username or a `u123` id.
 #[command]

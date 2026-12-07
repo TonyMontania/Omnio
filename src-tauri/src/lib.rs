@@ -210,6 +210,7 @@ pub fn run() {
             handlers::fetchers::anilist_user_list,
             handlers::fetchers::mal_user_list,
             handlers::fetchers::shikimori_user_list,
+            handlers::fetchers::kitsu_user_list,
             handlers::fetchers::mangaupdates_search,
             handlers::fetchers::mangaupdates_series,
             handlers::fetchers::omdb_ratings,

@@ -301,6 +301,8 @@ export type IpcContract = {
     { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
   'shikimori:user-list':
     { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
+  'kitsu:user-list':
+    { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
   'vndb:user-list':
     { args: [user: string]; result: Envelope<{ user: string; entries: import('../utils/vndbList').VndbListEntry[] }> }
   'anilist:season':

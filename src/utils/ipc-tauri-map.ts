@@ -104,6 +104,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'anilist:user-list': ['user', 'kind'],
   'mal:user-list': ['user', 'kind'],
   'shikimori:user-list': ['user', 'kind'],
+  'kitsu:user-list': ['user', 'kind'],
   'mangaupdates:search': ['title'],
   'mangaupdates:series': ['id'],
   'omdb:ratings': ['apiKey', 'imdbId', 'title', 'year', 'kind'],

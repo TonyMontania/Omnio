@@ -1,5 +1,5 @@
-// Anime and manga lists brought over from MyAnimeList, AniList and
-// Shikimori: MAL and AniList's XML exports, and a user's public list read
+// Anime and manga lists brought over from MyAnimeList, AniList, Shikimori
+// and Kitsu: MAL and AniList's XML exports, and a user's public list read
 // by username. Every source is turned into the same entries, then into
 // library items. Manga from Korea or China go to Manhwa or Manhua, and
 // light novels to Light Novels.
@@ -158,7 +158,7 @@ const SHIKIMORI_STATUS: Record<string, Parameters<typeof statusWords>[1]> = {
 }
 const SHIKIMORI_SITE = 'https://shikimori.io'
 
-/** Which comics library a Shikimori kind goes to. */
+/** Which comics library a Shikimori or Kitsu kind goes to. */
 function comicKind(kind?: string): ListCategory {
   const k = (kind ?? '').toLowerCase()
   return /novel/.test(k) ? 'light_novels' : k === 'manhwa' ? 'manhwa' : k === 'manhua' ? 'manhua' : 'manga'
@@ -189,6 +189,42 @@ export function fromShikimori(e: Json, kind: ListKind): ListEntry | null {
     status: status ? statusWords(kind, status) : undefined,
     timesConsumed: typeof e.rewatches === 'number' && e.rewatches > 0 ? e.rewatches : undefined,
     notes: str(e.text),
+  }
+}
+
+const KITSU_STATUS: Record<string, Parameters<typeof statusWords>[1]> = {
+  current: 'current', completed: 'completed', on_hold: 'paused', dropped: 'dropped', planned: 'planning',
+}
+
+/** A Kitsu library entry with its anime or manga under `media`, or null when it has no title. */
+export function fromKitsu(e: Json, kind: ListKind): ListEntry | null {
+  const media = obj(e.media)
+  const titles = obj(media.titles)
+  const name = str(titles.en) ?? str(media.canonicalTitle) ?? str(titles.en_jp) ?? str(titles.ja_jp)
+  if (!name) return null
+  const alt = [media.canonicalTitle, titles.en_jp, titles.ja_jp, ...(Array.isArray(media.abbreviatedTitles) ? media.abbreviatedTitles : [])]
+    .map(str).filter((t): t is string => !!t && t !== name)
+  const poster = obj(media.posterImage)
+  const status = KITSU_STATUS[String(e.status)]
+  const twenty = typeof e.ratingTwenty === 'number' && e.ratingTwenty > 0 ? e.ratingTwenty : undefined
+  return {
+    kind,
+    category: kind === 'anime' ? 'anime' : comicKind(str(media.subtype)),
+    title: name,
+    altTitles: [...new Set(alt)],
+    cover: str(poster.large) ?? str(poster.original) ?? str(poster.medium),
+    totalEpisodes: count(media.episodeCount),
+    watched: kind === 'anime' ? count(e.progress) : undefined,
+    totalChapters: count(media.chapterCount),
+    totalVolumes: count(media.volumeCount),
+    readChapters: kind === 'manga' ? count(e.progress) : undefined,
+    // Kitsu rates out of 20.
+    score: twenty ? twenty / 2 : undefined,
+    status: status ? statusWords(kind, status) : undefined,
+    startDate: normalizeDate(str(e.startedAt)),
+    finishDate: status === 'completed' ? normalizeDate(str(e.finishedAt)) : undefined,
+    timesConsumed: typeof e.reconsumeCount === 'number' && e.reconsumeCount > 0 ? e.reconsumeCount : undefined,
+    notes: str(e.notes),
   }
 }
 

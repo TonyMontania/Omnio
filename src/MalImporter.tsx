@@ -1,5 +1,5 @@
 // Import a MyAnimeList / AniList list into the anime and comics libraries:
-// from a user's public list by username (Shikimori too), or from
+// from a user's public list by username (Shikimori and Kitsu too), or from
 // an XML export. MAL uses
 // `<myanimelist>` as the root; each entry lives under either `<anime>` or
 // `<manga>`. AniList's export uses the same shape so the same parser covers
@@ -8,7 +8,7 @@
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { t } from './i18n'
-import { fromAniList, fromMal, fromShikimori, toItem, type ListEntry, type ListKind } from './utils/listImport'
+import { fromAniList, fromKitsu, fromMal, fromShikimori, toItem, type ListEntry, type ListKind } from './utils/listImport'
 
 interface Props {
   existingItems: Item[]
@@ -17,12 +17,13 @@ interface Props {
 }
 
 type Parsed = ListEntry
-type Source = 'anilist' | 'mal' | 'shikimori'
+type Source = 'anilist' | 'mal' | 'shikimori' | 'kitsu'
 
-const SOURCES: { id: Source; label: string; channel: 'anilist:user-list' | 'mal:user-list' | 'shikimori:user-list'; read: typeof fromMal }[] = [
+const SOURCES: { id: Source; label: string; channel: 'anilist:user-list' | 'mal:user-list' | 'shikimori:user-list' | 'kitsu:user-list'; read: typeof fromMal }[] = [
   { id: 'anilist', label: 'AniList', channel: 'anilist:user-list', read: fromAniList },
   { id: 'mal', label: 'MyAnimeList', channel: 'mal:user-list', read: fromMal },
   { id: 'shikimori', label: 'Shikimori', channel: 'shikimori:user-list', read: fromShikimori },
+  { id: 'kitsu', label: 'Kitsu', channel: 'kitsu:user-list', read: fromKitsu },
 ]
 
 function text(node: Element | null, selector: string): string | undefined {
@@ -195,7 +196,7 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-panel fetch-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>{t('Import from MyAnimeList, AniList or Shikimori')}</h2>
+          <h2>{t('Import from MyAnimeList, AniList, Shikimori or Kitsu')}</h2>
           <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
@@ -211,6 +212,7 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
           </form>
           {source === 'mal' && <p className="hint">{t('MyAnimeList shows its dates in each user\'s own format, so they aren\'t brought over.')}</p>}
           {source === 'shikimori' && <p className="hint">{t('Shikimori doesn\'t share when you started or finished a title, so dates aren\'t brought over.')}</p>}
+          {source === 'kitsu' && <p className="hint">{t('The name in your Kitsu profile\'s address, or the name it shows.')}</p>}
           <p className="hint">{t('Or from an export file.')}</p>
           <p className="hint" style={{ marginTop: 0 }}>
             {t('Works with the native MyAnimeList export (Profile → Export) and with the AniList scraper\'s')}{' '}<code>_anilistanime</code> / <code>_anilistmanga</code>{' '}{t('XML. Unzip the')}

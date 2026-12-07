@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comicCategory, fromAniList, fromMal, fromShikimori, toItem } from './listImport'
+import { comicCategory, fromAniList, fromKitsu, fromMal, fromShikimori, toItem } from './listImport'
 
 describe('AniList lists', () => {
   const entry = (media: Record<string, unknown>, rest: Record<string, unknown> = {}) => ({
@@ -68,5 +68,26 @@ describe('Shikimori lists', () => {
     expect(fromShikimori(rate('manhwa'), 'manga')).toMatchObject({ category: 'manhwa', readChapters: '3', status: 'Plan to Read', cover: undefined, score: undefined })
     expect(fromShikimori(rate('light_novel'), 'manga')?.category).toBe('light_novels')
     expect(fromShikimori({ manga: {} }, 'manga')).toBeNull()
+  })
+})
+
+describe('Kitsu lists', () => {
+  it('reads a library entry with its media', () => {
+    const e = fromKitsu({
+      status: 'completed', progress: 26, ratingTwenty: 17, startedAt: '2020-01-02T10:00:00.000Z', finishedAt: '2020-02-03T10:00:00.000Z', reconsumeCount: 0, notes: null,
+      media: { canonicalTitle: 'Cowboy Bebop', titles: { en: 'Cowboy Bebop', ja_jp: 'カウボーイビバップ' }, episodeCount: 26, posterImage: { large: 'https://media.kitsu.app/anime/1/large.jpg' }, subtype: 'TV' },
+    }, 'anime')!
+    expect(e).toMatchObject({
+      category: 'anime', title: 'Cowboy Bebop', altTitles: ['カウボーイビバップ'], cover: 'https://media.kitsu.app/anime/1/large.jpg',
+      watched: '26', score: 8.5, status: 'Completed', startDate: '2020-01-02', finishDate: '2020-02-03',
+    })
+    expect(toItem(e)).toMatchObject({ watchStatus: 'completed', rating: 4.25, finishedAt: '2020-02-03' })
+  })
+
+  it('places manga by subtype', () => {
+    const m = (subtype: string) => fromKitsu({ status: 'current', progress: 40, media: { canonicalTitle: 'Y', titles: {}, subtype } }, 'manga')
+    expect(m('manhua')).toMatchObject({ category: 'manhua', readChapters: '40', status: 'Reading' })
+    expect(m('novel')?.category).toBe('light_novels')
+    expect(m('manga')?.category).toBe('manga')
   })
 })
