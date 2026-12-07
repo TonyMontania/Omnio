@@ -13,7 +13,7 @@ import { plural, t } from '../i18n'
 import { buildRoster, dupeLevel, dupeNamesOf, kindLabel, kindsLabel, kindsOf, raritiesOf, rarityClass, rarityLabel, ROSTER_SORTS, sortRoster, unitKey, type RosterEntry, type RosterSort } from './roster'
 import GachaNameInput from './GachaNameInput'
 import GachaImagePicker from './GachaImagePicker'
-import { fetchPortraits, wikiHost, wikiOf, withPortraits } from './wikiImages'
+import { fetchPortraits, wikiHost, wikisOf, withPortraits } from './wikiImages'
 import { thumbSrc } from '../types'
 import GachaUnitPage from './GachaUnitPage'
 import { hasUnitInfo, loadUnitInfo } from './unitInfo'
@@ -66,7 +66,8 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const wantedCount = roster.filter((e) => e.unit?.wanted).length
   const names = dupeNamesOf(game)
   const kinds = kindsOf(game)
-  const wiki = wikiOf(game)
+  const wikis = wikisOf(game)
+  const wiki = wikis[0]
   const [lookup, setLookup] = useState<{ done: number; total: number } | null>(null)
   const [lookupNote, setLookupNote] = useState('')
   const missing = roster.filter((e) => !e.unit?.portrait)
@@ -75,7 +76,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     if (!wiki || missing.length === 0) return
     setLookupNote('')
     setLookup({ done: 0, total: missing.length })
-    const { found, error } = await fetchPortraits(wiki, missing, (done, total) => setLookup({ done, total }))
+    const { found, error } = await fetchPortraits(wikis, missing, (done, total) => setLookup({ done, total }))
     setLookup(null)
     if (found.length > 0) onUpdate((g) => ({ units: withPortraits(g, buildRoster(g), found) }))
     setLookupNote(error
@@ -86,7 +87,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const findOne = async (name: string) => {
     if (!wiki || !name.trim()) return
     const key = unitKey(name)
-    const { found, error } = await fetchPortraits(wiki, [{ key, name: name.trim(), kind: draft.kind, rarity: draft.rarity, copies: 0, pulled: 0 }])
+    const { found, error } = await fetchPortraits(wikis, [{ key, name: name.trim(), kind: draft.kind, rarity: draft.rarity, copies: 0, pulled: 0 }])
     if (found[0]) setDraft((d) => ({ ...d, portrait: found[0].path }))
     else setLookupNote(error ? t('Couldn\'t reach the wiki: {error}', { error }) : t('No image for "{name}" on the wiki.', { name: name.trim() }))
   }
@@ -305,7 +306,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
             </button>
           )}
           {wiki && missing.length > 0 && (
-            <button type="button" className="secondary-btn compact" disabled={!!lookup} onClick={() => void findAll()} title={t('From {wiki}', { wiki: wikiHost(wiki) })}>
+            <button type="button" className="secondary-btn compact" disabled={!!lookup} onClick={() => void findAll()} title={t('From {wiki}', { wiki: wikis.map(wikiHost).join(', ') })}>
               {lookup ? t('Looking up… {done}/{total}', lookup) : plural(missing.length, 'Find {n} portrait', 'Find {n} portraits')}
             </button>
           )}

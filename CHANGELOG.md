@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Several wikis per gacha game.** Portraits are looked up on each in order, and what the first doesn't have is looked up on the next. The wiki field also takes the address of any of its pages, and works with wikis outside Fandom and wiki.gg.
 - **Import from Kitsu.** Your public Kitsu library comes over by username, anime and manga, with covers, statuses, scores, progress, start and finish dates, rewatches and notes. Manhwa, manhua and novels go to their own libraries.
 - **Shikimori as a metadata source and list import.** Anime, donghua, manga, manhwa, manhua and light novels can fill in their details from Shikimori, free and with no key, with Russian names alongside romaji and English. Your public Shikimori list can also be imported by username, with statuses, scores, progress, rewatches and notes.
 - **Same-studio works and studio averages for anime and donghua.** The Related tab shows the other entries in your library from the same studio, with the studio's average rating. In Stats, Top studios now shows each studio's average, and a new Best-rated studios list ranks studios with at least two rated entries.

@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+- **Varias wikis por juego de gacha.** Los retratos se buscan en cada una en orden, y lo que no está en la primera se busca en la siguiente. El campo de la wiki también acepta la dirección de cualquiera de sus páginas, y funciona con wikis fuera de Fandom y wiki.gg.
 - **Importar desde Kitsu.** Tu biblioteca pública de Kitsu se trae con tu nombre de usuario, anime y manga, con portadas, estados, notas, progreso, fechas de inicio y fin, revisionados y comentarios. Los manhwa, manhua y novelas van a sus propias bibliotecas.
 - **Shikimori como fuente de datos e importación de listas.** Anime, donghua, manga, manhwa, manhua y novelas ligeras pueden completar sus datos desde Shikimori, gratis y sin clave, con los nombres en ruso además de romaji e inglés. También puedes importar tu lista pública de Shikimori con tu nombre de usuario, con estados, notas, progreso, revisionados y comentarios.
 - **Obras del mismo estudio y nota promedio por estudio en anime y donghua.** La pestaña Relacionados muestra las demás obras de tu biblioteca de cada estudio, con la nota promedio del estudio. En Estadísticas, Estudios destacados ahora muestra el promedio de cada uno, y una nueva lista de Estudios mejor puntuados ordena los que tienen al menos dos obras puntuadas.

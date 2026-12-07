@@ -533,24 +533,68 @@ pub async fn wikipedia_wikitext(title: String, state: State<'_, AppState>) -> Re
     }
 }
 
+/// Where a wiki's API may be: a bare name is a Fandom wiki, a wiki.gg host
+/// has it at the root, any other host at /api.php or /w/api.php.
+fn wiki_api_candidates(wiki: &str) -> Option<Vec<String>> {
+    let label_ok = |l: &str| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    if label_ok(wiki) {
+        return Some(vec![format!("https://{wiki}.fandom.com/api.php")]);
+    }
+    let labels: Vec<&str> = wiki.split('.').collect();
+    if labels.len() < 2 || !labels.iter().all(|l| label_ok(l)) {
+        return None;
+    }
+    if wiki.ends_with(".fandom.com") || wiki.ends_with(".wiki.gg") {
+        return Some(vec![format!("https://{wiki}/api.php")]);
+    }
+    Some(vec![format!("https://{wiki}/api.php"), format!("https://{wiki}/w/api.php")])
+}
+
+#[cfg(test)]
+mod wiki_api_tests {
+    use super::wiki_api_candidates;
+
+    #[test]
+    fn finds_the_api_for_each_kind_of_wiki() {
+        assert_eq!(wiki_api_candidates("genshin-impact").unwrap(), vec!["https://genshin-impact.fandom.com/api.php"]);
+        assert_eq!(wiki_api_candidates("arknights.wiki.gg").unwrap(), vec!["https://arknights.wiki.gg/api.php"]);
+        assert_eq!(wiki_api_candidates("bluearchive.wiki").unwrap().len(), 2);
+        assert!(wiki_api_candidates("evil.com/../x").is_none());
+        assert!(wiki_api_candidates("").is_none());
+    }
+}
+
 // Main image of each page on a game wiki, for gacha portraits. `wiki` is
-// a Fandom subdomain ("genshin-impact") or a wiki.gg host
-// ("arknights.wiki.gg"). Pages with no main image fall back to the file
-// "<title> icon.png", the name several wikis give character icons.
+// a Fandom subdomain ("genshin-impact"), a wiki.gg host
+// ("arknights.wiki.gg") or any other MediaWiki host. Pages with no main
+// image fall back to the file "<title> icon.png", the name several wikis
+// give character icons.
 // Answers { images: { <title as asked>: <url> } }, leaving out misses.
 #[command]
 pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<'_, AppState>) -> Result<Value, ()> {
     let wiki = wiki.trim().to_lowercase();
-    let label_ok = |l: &str| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
-    let api = if label_ok(&wiki) {
-        format!("https://{wiki}.fandom.com/api.php")
-    } else if wiki.strip_suffix(".wiki.gg").is_some_and(label_ok) {
-        format!("https://{wiki}/api.php")
-    } else {
-        return Ok(err("Not a Fandom or wiki.gg wiki"));
+    let Some(candidates) = wiki_api_candidates(&wiki) else {
+        return Ok(err("That isn't a wiki address"));
     };
     let titles: Vec<String> = titles.into_iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
     let client = get_http_client(&state);
+    // Other MediaWiki sites keep the API at /api.php or /w/api.php: the first that answers.
+    let mut api = candidates[0].clone();
+    if candidates.len() > 1 {
+        let mut reached = false;
+        for c in &candidates {
+            let probe = format!("{c}?action=query&meta=siteinfo&format=json");
+            let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("User-Agent", OMNIO_UA), ("Accept", "application/json")], body: None, http_error_prefix: "HTTP" };
+            if proxy_json(&client, &probe, opts).await.is_ok_and(|v| v.pointer("/query/general").is_some()) {
+                api = c.clone();
+                reached = true;
+                break;
+            }
+        }
+        if !reached {
+            return Ok(err("No wiki answered at that address"));
+        }
+    }
     let mut images = serde_json::Map::new();
     for chunk in titles.chunks(50) {
         let url = format!(

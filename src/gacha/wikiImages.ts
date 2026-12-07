@@ -1,29 +1,41 @@
-// Portraits from the game's Fandom wiki: the main image of the page with
-// the character's or weapon's name (a card, splash art or icon), saved
-// like any other image so it works offline afterwards.
+// Portraits from the game's wikis (Fandom, wiki.gg or another MediaWiki):
+// the main image of the page with the character's or weapon's name (a
+// card, splash art or icon), saved like any other image so it works
+// offline afterwards.
 
 import type { GachaGame, GachaUnit } from '../types/gacha'
 import { GACHA_PRESETS } from './presets'
 import { assetBasename } from '../utils/files'
 import { unitKey, type RosterEntry } from './roster'
 
-/** Subdomain of the game's wiki on fandom.com, if known. */
-export function wikiOf(game: GachaGame): string | undefined {
-  const own = game.wiki?.trim()
-  if (own) return own
-  return GACHA_PRESETS.find((p) => p.id === game.preset)?.wiki
+/** The game's wikis, in the order they're tried: its own, or its preset's. */
+export function wikisOf(game: GachaGame): string[] {
+  const own = (game.wikis?.length ? game.wikis : [game.wiki]).map((w) => w?.trim()).filter((w): w is string => !!w)
+  if (own.length) return own
+  const preset = GACHA_PRESETS.find((p) => p.id === game.preset)?.wiki
+  return preset ? [preset] : []
 }
 
+/** The first wiki, if the game has one. */
+export const wikiOf = (game: GachaGame): string | undefined => wikisOf(game)[0]
+
 /**
- * A pasted address or name → what the lookup takes: the subdomain for
- * Fandom ("genshin-impact"), the whole host for wiki.gg ("arknights.wiki.gg").
+ * A pasted address (the wiki's or any of its pages') or name → what the
+ * lookup takes: the subdomain for Fandom ("genshin-impact"), the whole
+ * host for wiki.gg and other wikis ("arknights.wiki.gg").
  */
 export function parseWiki(input: string): string {
-  const v = input.trim().toLowerCase().replace(/^https?:\/\//, '')
-  const gg = /^([a-z0-9-]+\.wiki\.gg)/.exec(v)
-  if (gg) return gg[1]
-  const fandom = /^([a-z0-9-]+)\.fandom\.com/.exec(v)
-  return fandom ? fandom[1] : v.replace(/[^a-z0-9-]/g, '')
+  const v = input.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '')
+  const host = v.split(/[/?#]/)[0].replace(/:\d+$/, '')
+  const fandom = /^([a-z0-9-]+)\.fandom\.com$/.exec(host)
+  if (fandom) return fandom[1]
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) return host
+  return host.replace(/[^a-z0-9-]/g, '')
+}
+
+/** Several addresses, one per line or separated by commas → the wikis, without repeats. */
+export function parseWikis(input: string): string[] {
+  return [...new Set(input.split(/[\n,]+/).map(parseWiki).filter(Boolean))]
 }
 
 /** Address of the wiki, for showing. */
@@ -32,14 +44,25 @@ export const wikiHost = (wiki: string) => (wiki.includes('.') ? wiki : `${wiki}.
 interface Found { key: string; path: string }
 
 /**
- * Looks up and saves a portrait for each entry. Returns the saved paths
- * by roster key, and an error message when the wiki couldn't be reached.
+ * Looks up and saves a portrait for each entry, trying each wiki in turn
+ * for what the earlier ones didn't have. Returns the saved paths by roster
+ * key, and an error message when no wiki could be reached.
  */
-export async function fetchPortraits(wiki: string, entries: RosterEntry[], onProgress?: (done: number, total: number) => void): Promise<{ found: Found[]; error?: string }> {
-  const names = entries.map((e) => e.name)
-  const res = await window.ipcRenderer.invoke('fandom:page-images', wiki, names) as { ok: boolean; data?: { images: Record<string, string> }; error?: string }
-  if (!res?.ok) return { found: [], error: res?.error ?? 'No answer' }
-  const images = res.data?.images ?? {}
+export async function fetchPortraits(wikis: string | string[], entries: RosterEntry[], onProgress?: (done: number, total: number) => void): Promise<{ found: Found[]; error?: string }> {
+  const list = (Array.isArray(wikis) ? wikis : [wikis]).filter(Boolean)
+  if (entries.length === 0) return { found: [] }
+  const images: Record<string, string> = {}
+  let reachError = ''
+  let reached = false
+  for (const wiki of list) {
+    const left = entries.filter((e) => !images[e.name]).map((e) => e.name)
+    if (left.length === 0) break
+    const res = await window.ipcRenderer.invoke('fandom:page-images', wiki, left) as { ok: boolean; data?: { images: Record<string, string> }; error?: string }
+    if (!res?.ok) { reachError = res?.error ?? 'No answer'; continue }
+    reached = true
+    for (const [name, url] of Object.entries(res.data?.images ?? {})) if (!images[name]) images[name] = url
+  }
+  if (!reached) return { found: [], error: reachError || 'No answer' }
   const found: Found[] = []
   let failed = ''
   let done = 0

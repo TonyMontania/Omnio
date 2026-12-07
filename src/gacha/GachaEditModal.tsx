@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import type { GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
 import { bannerGives, dupeScaleOf, kindsLabel, kindsOf, rarityLabel } from './roster'
-import { parseWiki, wikiHost, wikiOf } from './wikiImages'
+import { parseWiki, parseWikis, wikiHost, wikisOf } from './wikiImages'
 import GachaImagePicker from './GachaImagePicker'
 import { plural, t } from '../i18n'
 import { XIcon } from '../icons'
@@ -24,7 +24,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const [title, setTitle] = useState(game.title)
   const [color, setColor] = useState(game.color ?? '#c9a227')
   const [cover, setCover] = useState(game.cover)
-  const [wiki, setWiki] = useState(wikiOf(game) ?? '')
+  const [wikis, setWikis] = useState<string[]>(() => { const w = wikisOf(game); return w.length ? w : [''] })
   const [banners, setBanners] = useState<GachaBanner[]>(game.banners)
   const [dupes, setDupes] = useState(game.dupeNames ?? { character: 'C', weapon: 'R' })
   const [scale, setScale] = useState(dupeScaleOf(game))
@@ -36,9 +36,18 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
     setBanners((list) => list.filter((x) => x.id !== b.id))
   }
   const add = () => setBanners((list) => [...list, { id: crypto.randomUUID(), name: t('New banner'), hardPity: 90, topRarity: 5, guarantee: true, minorPity: 10 }])
+  // A pasted list (several lines or commas) splits into one row each.
+  const setWikiAt = (i: number, v: string) => setWikis((list) => {
+    const parts = /[\n,]/.test(v) ? parseWikis(v) : [v]
+    return [...list.slice(0, i), ...(parts.length ? parts : ['']), ...list.slice(i + 1)]
+  })
+  const savedWikis = () => {
+    const list = [...new Set(wikis.map(parseWiki).filter(Boolean))]
+    return { wiki: list[0], wikis: list.length ? list : undefined }
+  }
   const save = () => {
     const ids = new Set(banners.map((b) => b.id))
-    onSave({ title: title.trim() || game.title, color, cover, wiki: parseWiki(wiki) || undefined, banners, dupeNames: { ...dupes, character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
+    onSave({ title: title.trim() || game.title, color, cover, ...savedWikis(), banners, dupeNames: { ...dupes, character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
     onClose()
   }
 
@@ -87,10 +96,22 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
           <p className="hint" style={{ marginTop: -6 }}>{t('Letter and range of the duplicate level: C0–C6 for characters, R1–R5 for weapons, or whatever the game uses.')}</p>
           <div className="field-group">
             <label>{t('Wiki')}</label>
-            <div className="gacha-wiki-input">
-              <input value={wiki ? wikiHost(wiki) : ''} onChange={(e) => setWiki(e.target.value)} onBlur={() => setWiki(parseWiki(wiki))} placeholder={t('name.fandom.com or name.wiki.gg')} />
-            </div>
-            <p className="hint">{t('Portraits are looked up there by name. Paste the wiki\'s address or just its name.')}</p>
+            {wikis.map((w, i) => (
+              <div key={i} className="gacha-wiki-input">
+                <input
+                  value={w && !/[/:]/.test(w) ? wikiHost(w) : w}
+                  onChange={(e) => setWikiAt(i, e.target.value)}
+                  onBlur={() => setWikis((list) => list.map((x, j) => (j === i ? parseWiki(x) : x)))}
+                  placeholder={t('name.fandom.com or name.wiki.gg')}
+                  aria-label={t('Wiki {n}', { n: i + 1 })}
+                />
+                {wikis.length > 1 && (
+                  <button type="button" className="icon-btn" onClick={() => setWikis((list) => list.filter((_, j) => j !== i))} aria-label={t('Remove')} title={t('Remove')}><XIcon size={14} /></button>
+                )}
+              </div>
+            ))}
+            <button type="button" className="secondary-btn compact gacha-add-banner" onClick={() => setWikis((list) => [...list, ''])}>{t('+ Add wiki')}</button>
+            <p className="hint">{t('Portraits are looked up by name on each wiki in order: what the first doesn\'t have is looked up on the next. Paste the wiki\'s address, any of its pages, or just its name.')}</p>
           </div>
           <div className="field-group">
             <label>{t('Banners')}</label>

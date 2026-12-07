@@ -113,8 +113,10 @@ export interface GachaGame {
   color?: string
   /** Saved image path: the game's icon or key art. */
   cover?: string
-  /** Subdomain of its wiki on fandom.com, where portraits are looked up. */
+  /** Its first wiki: a Fandom subdomain, a wiki.gg host or another wiki's host. */
   wiki?: string
+  /** Every wiki portraits are looked up on, in order; `wiki` is the first. */
+  wikis?: string[]
   /** Where the game is installed, once found, so the next history import looks there first. */
   installDir?: string
   /**
