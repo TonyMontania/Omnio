@@ -9,7 +9,7 @@ import { assetBasename } from '../utils/files'
 import { unitKey, type RosterEntry } from './roster'
 
 /** The game's wikis, in the order they're tried: its own, or its preset's. */
-export function wikisOf(game: GachaGame): string[] {
+export function wikisOf(game: Pick<GachaGame, 'wiki' | 'wikis' | 'preset'>): string[] {
   const own = (game.wikis?.length ? game.wikis : [game.wiki]).map((w) => w?.trim()).filter((w): w is string => !!w)
   if (own.length) return own
   const preset = GACHA_PRESETS.find((p) => p.id === game.preset)?.wiki
@@ -17,7 +17,7 @@ export function wikisOf(game: GachaGame): string[] {
 }
 
 /** The first wiki, if the game has one. */
-export const wikiOf = (game: GachaGame): string | undefined => wikisOf(game)[0]
+export const wikiOf = (game: Pick<GachaGame, 'wiki' | 'wikis' | 'preset'>): string | undefined => wikisOf(game)[0]
 
 /**
  * A pasted address (the wiki's or any of its pages') or name → what the

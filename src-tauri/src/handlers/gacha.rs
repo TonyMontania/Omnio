@@ -575,12 +575,22 @@ const INFO_HOSTS: &[&str] = &["gi.yatta.moe", "sr.yatta.moe", "api.encore.moe", 
 const INFO_PREFIXES: &[&str] = &["https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/"];
 const INFO_UA: &str = concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)");
 
+/// "host/api.php?…" or "host/w/api.php?…" on a plain host name.
+fn is_wiki_api(rest: &str) -> bool {
+    let path = rest.split(['?', '#']).next().unwrap_or("");
+    let Some((host, tail)) = path.split_once('/') else { return false };
+    let host_ok = host.contains('.') && host.split('.').all(|l| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'));
+    host_ok && (tail == "api.php" || tail == "w/api.php")
+}
+
 fn host_allowed(url: &str) -> bool {
     let Some(rest) = url.strip_prefix("https://") else { return false };
     let host = rest.split(['/', '?', '#']).next().unwrap_or("");
     INFO_HOSTS.contains(&host)
         || host.ends_with(".fandom.com")
         || host.ends_with(".wiki.gg")
+        // Any MediaWiki's API, for wikis the player adds themselves.
+        || is_wiki_api(rest)
         || (INFO_PREFIXES.iter().any(|p| url.starts_with(p)) && !url.contains(".."))
 }
 
@@ -710,4 +720,18 @@ pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Res
         .find_map(|tid| tables.teams.pointer(&format!("/{tid}/powerName")).cloned())
         .unwrap_or(Value::Null);
     Ok(serde_json::json!({ "ok": true, "data": { "id": id, "char": ch, "skills": skills, "handbook": handbook, "branch": branch, "faction": faction } }))
+}
+
+#[cfg(test)]
+mod wiki_api_host_tests {
+    use super::host_allowed;
+
+    #[test]
+    fn any_mediawiki_api_is_allowed_but_nothing_else() {
+        assert!(host_allowed("https://bluearchive.wiki/w/api.php?action=parse"));
+        assert!(host_allowed("https://some.wiki.example.org/api.php?x=1"));
+        assert!(!host_allowed("https://example.org/data.json"));
+        assert!(!host_allowed("https://example.org/a/api.php"));
+        assert!(!host_allowed("http://bluearchive.wiki/w/api.php"));
+    }
 }

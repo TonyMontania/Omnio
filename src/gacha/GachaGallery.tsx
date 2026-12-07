@@ -37,7 +37,7 @@ export default function GachaGallery({ game, name, id }: Props) {
       .then((g) => { if (live) setGallery(g) })
       .catch((e: unknown) => { if (live) setError(e instanceof Error ? e.message : String(e)) })
     return () => { live = false }
-  }, [game.preset, name, id, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game.preset, game.wiki, (game.wikis ?? []).join(','), name, id, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) {
     return (

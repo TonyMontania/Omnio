@@ -111,7 +111,15 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
               </div>
             ))}
             <button type="button" className="secondary-btn compact gacha-add-banner" onClick={() => setWikis((list) => [...list, ''])}>{t('+ Add wiki')}</button>
-            <p className="hint">{t('Portraits are looked up by name on each wiki in order: what the first doesn\'t have is looked up on the next. Paste the wiki\'s address, any of its pages, or just its name.')}</p>
+            <div className="hint gacha-wiki-help">
+              <p>{t('Paste the wiki\'s address, any of its pages, or just its name. All of these work:')}</p>
+              <ul>
+                <li><code>genshin-impact.fandom.com</code></li>
+                <li><code>https://arknights.wiki.gg/wiki/Amiya</code></li>
+                <li><code>genshin-impact</code> {t('(a Fandom wiki by its name)')}</li>
+              </ul>
+              <p>{t('Each character\'s portrait comes from its page on the wiki, and its gallery from the "Name/Gallery" or "Name/Media" page, looked up by the exact name. Use the wiki in the language the names are in (usually English). With several wikis, what the first doesn\'t have is looked up on the next.')}</p>
+            </div>
           </div>
           <div className="field-group">
             <label>{t('Banners')}</label>

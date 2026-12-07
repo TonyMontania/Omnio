@@ -137,6 +137,9 @@
 .gacha-wiki-input input { flex: 1; min-width: 0; font-family: var(--font-mono); }
 .gacha-wiki-input + .gacha-wiki-input { margin-top: 6px; }
 .gacha-wiki-input ~ .gacha-add-banner { margin-top: 8px; align-self: flex-start; }
+.gacha-wiki-help p { margin: 6px 0 0; }
+.gacha-wiki-help ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.gacha-wiki-help code { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
 
 /* History import */
 .gacha-import-modal { width: min(560px, 94vw); }

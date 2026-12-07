@@ -10,7 +10,7 @@
 
 import type { GachaGame, GachaUnitKind } from '../types/gacha'
 import { presetOf } from './presets'
-import { wikiHost } from './wikiImages'
+import { wikiHost, wikisOf } from './wikiImages'
 import { madImage, MAD_SOURCE, madTables } from './makeDrama'
 import { loadArkModels, loadNikkeModels } from './models'
 
@@ -203,12 +203,31 @@ export function galleryTitles(preset: string | undefined, name: string): string[
   ]
 }
 
+// Fandom and wiki.gg keep the API at the root; other wikis often under /w/.
+async function wikiApi(host: string, q: URLSearchParams): Promise<Json> {
+  try {
+    return await fetchJson(`https://${host}/api.php?${q}`)
+  } catch (e) {
+    if (/\.(fandom\.com|wiki\.gg)$/.test(host)) throw e
+    return fetchJson(`https://${host}/w/api.php?${q}`)
+  }
+}
+
+/** The first of the wikis with a gallery for the character. */
+async function firstWikiGallery(hosts: string[], titles: string[]): Promise<Gallery> {
+  let last: unknown = new Error('This game has no gallery source yet')
+  for (const host of hosts) {
+    try { return await wikiGallery(host, titles) } catch (e) { last = e }
+  }
+  throw last
+}
+
 async function wikiGallery(host: string, titles: string[]): Promise<Gallery> {
   let lastError = ''
   for (const title of titles) {
     const q = new URLSearchParams({ action: 'parse', page: title, prop: 'text', redirects: '1', format: 'json', formatversion: '2' })
     try {
-      const d = await fetchJson(`https://${host}/api.php?${q}`)
+      const d = await wikiApi(host, q)
       const html = str(obj(d.parse).text)
       if (!html) { lastError = str(obj(d.error).info); continue }
       const sections = readWikiGallery(html, host)
@@ -297,10 +316,9 @@ async function madGallery(name: string, code?: string): Promise<Gallery> {
   return { sections, page: `https://${MAD_SOURCE}/characters/` }
 }
 
-export function hasGallery(game: Pick<GachaGame, 'preset'>, kind: GachaUnitKind): boolean {
+export function hasGallery(game: Pick<GachaGame, 'preset' | 'wiki' | 'wikis'>, kind: GachaUnitKind): boolean {
   if (kind !== 'character') return false
-  const preset = presetOf(game)
-  return !!preset && (preset.id === 'makedrama' || !!preset.wiki)
+  return presetOf(game)?.id === 'makedrama' || wikisOf(game).length > 0
 }
 
 /**
@@ -329,13 +347,15 @@ async function galleryWithModels(wiki: Promise<Gallery>, models: Promise<Gallery
 const cache = new Map<string, Promise<Gallery>>()
 
 /** A character's gallery, once a session. */
-export function loadGallery(game: Pick<GachaGame, 'preset'>, name: string, id?: string): Promise<Gallery> {
+export function loadGallery(game: Pick<GachaGame, 'preset' | 'wiki' | 'wikis'>, name: string, id?: string): Promise<Gallery> {
   const preset = presetOf(game)
-  const key = `${preset?.id}:${id ?? name}`
+  const hosts = wikisOf(game).map(wikiHost)
+  const key = `${preset?.id}:${hosts.join(',')}:${id ?? name}`
   let p = cache.get(key)
   if (!p) {
-    const wiki = () => preset?.wiki
-      ? wikiGallery(wikiHost(preset.wiki), galleryTitles(preset.id, preset.id === 'zzz' || preset.id === 'endfield' || preset.id === 'nikke' ? id ?? name : name))
+    // The game's own wikis first, then its preset's.
+    const wiki = () => hosts.length
+      ? firstWikiGallery(hosts, galleryTitles(preset?.id, preset?.id === 'zzz' || preset?.id === 'endfield' || preset?.id === 'nikke' ? id ?? name : name))
       : Promise.reject(new Error('This game has no gallery source yet'))
     p = preset?.id === 'makedrama'
       ? madGallery(name, id)
