@@ -49,7 +49,10 @@ export default function GachaGamePicker({ groups, current, title, onChoose, onNe
     <div className="gacha-picker" ref={box}>
       <button type="button" className="gacha-picker-toggle" aria-haspopup="listbox" aria-expanded={open} onClick={toggle} title={t('Change game')}>
         <h2>{title}</h2>
-        <ChevronIcon open={open} />
+        <span className="gacha-picker-pill">
+          {groups.length > 1 ? plural(groups.length, '{n} game', '{n} games') : t('Change game')}
+          <ChevronIcon open />
+        </span>
       </button>
       {open && (
         <div className="gacha-picker-menu" role="listbox" style={{ top: at.top, left: at.left }}>

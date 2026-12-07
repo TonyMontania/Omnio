@@ -3588,6 +3588,8 @@ const fr: Record<string, string> = {
   '{minor} within {n}': '{minor} en {n} max',
   '{n} pull': '{n} tirage',
   '{n} pulls': '{n} tirages',
+  '{n} game': '{n} jeu',
+  '{n} games': '{n} jeux',
   '{n} to guaranteed {top}': '{n} avant le {top} garanti',
   'Character event': 'Événement de personnage',
   'Chronicled wish': 'Vœu chronique',
