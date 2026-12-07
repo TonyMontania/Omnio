@@ -136,6 +136,7 @@ Gacha pages work offline: galleries with their pictures and clips, animated mode
 
 ### Fixed
 
+Make Drama: MAD portraits come from mad.altterisk.cc, the game's fan database, before any wiki, so they fill in although the game has no wiki the app can read.
 Animated models play again instead of standing still, scene backgrounds load and line up with the model, recent Arknights operators show up with their details, picture controls no longer sit under the window buttons, and the game name drops its arrow now that games are tabs.
 - **Import and export buttons in Settings no longer cut off long names.** The text wraps inside the button.
 - **Covers and pictures no longer break after switching languages a few times in a row.** Saves now wait for each other while files move to the new language's folders, and pictures whose files ended up in the other language's folders are found and put back on the next start.

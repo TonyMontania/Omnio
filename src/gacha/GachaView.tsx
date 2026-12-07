@@ -21,7 +21,7 @@ import GachaCalendar from './GachaCalendar'
 import GachaStats from './GachaStats'
 import { fiftyFifty } from './stats'
 import { buildRoster, rarityClass, rarityLabel, unitKey } from './roster'
-import { fetchPortraits, wikisOf, withPortraits } from './wikiImages'
+import { fetchPortraits, hasPortraitSource, withPortraits } from './wikiImages'
 import GachaImportModal from './GachaImportModal'
 import { HISTORY_SOURCES } from './historyImport'
 import { GACHA_PRESETS, newGachaGame, presetOf, presetUpdate } from './presets'
@@ -205,13 +205,12 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
     if (!game) return
     const next: GachaGame = { ...game, pulls: [...game.pulls, { ...pull, id: crypto.randomUUID(), bannerId, createdAt: Date.now() }] }
     onUpdate(game.id, { pulls: next.pulls })
-    // A name with no portrait yet gets one from the wiki in the background.
-    const wikis = wikisOf(game)
+    // A name with no portrait yet gets one (fan database or wiki) in the background.
     const key = pull.name ? unitKey(pull.name) : ''
-    if (!wikis.length || !key || pull.rarity <= 0) return
+    if (!hasPortraitSource(game) || !key || pull.rarity <= 0) return
     const entry = buildRoster(next).find((e) => e.key === key)
     if (!entry || entry.unit?.portrait) return
-    void fetchPortraits(wikis, [entry]).then(({ found }) => {
+    void fetchPortraits(game, [entry]).then(({ found }) => {
       if (found.length > 0) onUpdate(game.id, (g) => ({ units: withPortraits(g, buildRoster(g), found) }))
     })
   }

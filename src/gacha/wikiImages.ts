@@ -43,17 +43,48 @@ export const wikiHost = (wiki: string) => (wiki.includes('.') ? wiki : `${wiki}.
 
 interface Found { key: string; path: string }
 
+type PortraitGame = Pick<GachaGame, 'wiki' | 'wikis' | 'preset'>
+
 /**
- * Looks up and saves a portrait for each entry, trying each wiki in turn
- * for what the earlier ones didn't have. Returns the saved paths by roster
- * key, and an error message when no wiki could be reached.
+ * Games whose own fan database has every character's picture (Make Drama
+ * has no MediaWiki wiki): looked up there before any wiki. Each answers
+ * the pictures by name as asked, leaving out the ones it doesn't have.
  */
-export async function fetchPortraits(wikis: string | string[], entries: RosterEntry[], onProgress?: (done: number, total: number) => void): Promise<{ found: Found[]; error?: string }> {
-  const list = (Array.isArray(wikis) ? wikis : [wikis]).filter(Boolean)
+const PRESET_PORTRAITS: Record<string, { host: string; load: (names: string[]) => Promise<Record<string, string>> }> = {
+  makedrama: { host: 'mad.altterisk.cc', load: async (names) => (await import('./makeDrama')).madPortraits(names) },
+}
+
+/** Where the game's portraits come from, in order, for showing. */
+export const portraitSourcesOf = (game: PortraitGame): string[] => {
+  const own = game.preset ? PRESET_PORTRAITS[game.preset]?.host : undefined
+  return [...(own ? [own] : []), ...wikisOf(game).map(wikiHost)]
+}
+
+/** Whether portraits can be looked up for the game at all. */
+export const hasPortraitSource = (game: PortraitGame) => portraitSourcesOf(game).length > 0
+
+/**
+ * Looks up and saves a portrait for each entry: from the game's own fan
+ * database when it has one, then each wiki in turn for what the earlier
+ * ones didn't have. Returns the saved paths by roster key, and an error
+ * message when no source could be reached.
+ */
+export async function fetchPortraits(from: string | string[] | PortraitGame, entries: RosterEntry[], onProgress?: (done: number, total: number) => void): Promise<{ found: Found[]; error?: string }> {
+  const game = typeof from === 'object' && !Array.isArray(from) ? from : null
+  const list = (game ? wikisOf(game) : Array.isArray(from) ? from : [from]).filter(Boolean)
   if (entries.length === 0) return { found: [] }
   const images: Record<string, string> = {}
   let reachError = ''
   let reached = false
+  const own = game?.preset ? PRESET_PORTRAITS[game.preset] : undefined
+  if (own) {
+    try {
+      Object.assign(images, await own.load(entries.map((e) => e.name)))
+      reached = true
+    } catch (e) {
+      reachError = e instanceof Error ? e.message : String(e)
+    }
+  }
   for (const wiki of list) {
     const left = entries.filter((e) => !images[e.name]).map((e) => e.name)
     if (left.length === 0) break

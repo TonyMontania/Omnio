@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nikkeTime, readNikkeCatalog, readNikkeEvents, readNikkePage } from './nikke'
-import { readMadCalendar, readMadCatalog, readMadCharacter } from './makeDrama'
+import { readMadCalendar, readMadCatalog, readMadCharacter, readMadPortraits } from './makeDrama'
 import { newGachaGame } from './presets'
 import { buildRoster, dupeLevel, rarityClass, rarityLabel } from './roster'
 import { pityOf, pullsLeft, sparkLeft } from './pity'
@@ -143,6 +143,10 @@ describe('Make Drama: MAD', () => {
 
   it('reads the playable characters', () => {
     expect(readMadCatalog(data)).toEqual([{ id: 'CH0001', name: 'Lucia', kind: 'character', rarity: 2 }])
+  })
+
+  it('finds portraits by name, as the roster spells them', () => {
+    expect(readMadPortraits(data, ['LUCIA ', 'Nobody'])).toEqual({ 'LUCIA ': 'https://mad.altterisk.cc/icons/char/Icon_CH0001.webp' })
   })
 
   it('reads a character at its top star level', () => {

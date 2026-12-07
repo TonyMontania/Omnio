@@ -43,6 +43,19 @@ export function readMadCatalog(data: Json): CatalogEntry[] {
 
 export const loadMadCatalog = async () => readMadCatalog(await madTables())
 
+/** Each named character's icon, by the name as asked; names it doesn't have are left out. */
+export function readMadPortraits(data: Json, names: string[]): Record<string, string> {
+  const icons = new Map(playable(data).map((c) => [str(c.nameEn).trim().toLowerCase(), madImage('char', c.iconPath)]))
+  const out: Record<string, string> = {}
+  for (const n of names) {
+    const url = icons.get(n.trim().toLowerCase())
+    if (url) out[n] = url
+  }
+  return out
+}
+
+export const madPortraits = async (names: string[]) => readMadPortraits(await madTables(), names)
+
 const typeName = (data: Json, group: string, id: unknown) => str(obj(obj(obj(data.types)[group])[str(id)]).en)
 
 /** Skill kinds: what `categorize` stands for. */
