@@ -272,6 +272,9 @@ pub async fn write_split_data(
     state: &State<'_, AppState>,
     payload: &Map<String, Value>,
 ) -> std::io::Result<Vec<Rewrite>> {
+    // One save at a time: overlapping saves (a language change moves every
+    // file) would move the same files in opposite directions.
+    let _guard = SAVE_LOCK.lock().await;
     let data_dir = &paths::get().data_dir;
     fs::create_dir_all(data_dir).await?;
 
@@ -687,6 +690,9 @@ async fn relocate(
     Some(new_rel)
 }
 
+/// Held while the library is written or read, so a load never sees a save half done.
+pub static SAVE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 static STRAYS_CHECKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 // -- Commands -------------------------------------------------------
@@ -711,7 +717,10 @@ pub async fn data_save(
 
 #[command]
 pub async fn data_load(state: State<'_, AppState>) -> Result<Option<Map<String, Value>>, String> {
-    let split = read_split_data(&state).await.map_err(|e| e.to_string())?;
+    let split = {
+        let _guard = SAVE_LOCK.lock().await;
+        read_split_data(&state).await.map_err(|e| e.to_string())?
+    };
     if let Some(ref data) = split {
         if data.get("items").and_then(|v| v.as_array()).map_or(false, |a| !a.is_empty()) {
             return Ok(split);

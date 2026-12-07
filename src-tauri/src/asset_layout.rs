@@ -350,25 +350,52 @@ async fn journal_loaded() {
     }
 }
 
-/// Where a path that no longer exists was moved to, if that file is there.
-pub async fn moved_to(rel: &str) -> Option<String> {
-    journal_loaded().await;
+/// Paths the journal links to `rel`: its later moves first, then any path
+/// moved into one of those. Moves can go back and forth (two saves that
+/// overlapped while the language changed), so this stops on a repeat
+/// instead of following a loop.
+fn journal_neighbours(map: &HashMap<String, String>, rel: &str) -> Vec<String> {
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut order: Vec<String> = Vec::new();
+    seen.insert(rel.to_string());
     let mut cur = rel.to_string();
-    {
-        let j = JOURNAL.lock().ok()?;
-        let map = j.as_ref()?;
-        for _ in 0..32 {
-            match map.get(&cur) {
-                Some(next) if next != &cur => cur = next.clone(),
-                _ => break,
+    while let Some(next) = map.get(&cur) {
+        if !seen.insert(next.clone()) {
+            break;
+        }
+        order.push(next.clone());
+        cur = next.clone();
+    }
+    let mut i = 0;
+    let mut queue: Vec<String> = std::iter::once(rel.to_string()).chain(order.iter().cloned()).collect();
+    while i < queue.len() && order.len() < 64 {
+        let at = queue[i].clone();
+        i += 1;
+        for (from, to) in map {
+            if to == &at && seen.insert(from.clone()) {
+                order.push(from.clone());
+                queue.push(from.clone());
             }
         }
     }
-    if cur == rel {
-        return None;
+    order
+}
+
+/// Where a path that no longer exists was moved to, if that file is there.
+pub async fn moved_to(rel: &str) -> Option<String> {
+    journal_loaded().await;
+    let candidates = {
+        let j = JOURNAL.lock().ok()?;
+        journal_neighbours(j.as_ref()?, rel)
+    };
+    for c in candidates {
+        if let Some(abs) = safe_relative(&c) {
+            if file_exists(&abs).await {
+                return Some(c);
+            }
+        }
     }
-    let abs = safe_relative(&cur)?;
-    if file_exists(&abs).await { Some(cur) } else { None }
+    None
 }
 
 /// Remembers a batch of moves (old path → new path).
@@ -398,6 +425,18 @@ pub async fn record_moves(moves: &[(String, String)]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn journal_loops_still_lead_somewhere() {
+        let mut map = HashMap::new();
+        map.insert("games/cover/a.png".to_string(), "Juegos/A/Portadas/a.png".to_string());
+        map.insert("Juegos/A/Portadas/a.png".to_string(), "Games/A/Covers/a.png".to_string());
+        map.insert("Games/A/Covers/a.png".to_string(), "Juegos/A/Portadas/a.png".to_string());
+        let n = journal_neighbours(&map, "Juegos/A/Portadas/a.png");
+        assert_eq!(n[0], "Games/A/Covers/a.png");
+        assert!(n.contains(&"games/cover/a.png".to_string()));
+        assert!(!n.contains(&"Juegos/A/Portadas/a.png".to_string()));
+    }
 
     #[test]
     fn folders_follow_the_language() {
