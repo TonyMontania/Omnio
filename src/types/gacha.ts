@@ -73,6 +73,8 @@ export interface GachaUnit {
   sourceId?: string
   /** Character or weapon level, from the account's profile. */
   level?: number
+  /** Modules you have (Arknights), by module id: the level reached, 1 to 3. */
+  modules?: Record<string, number>
   createdAt: number
 }
 
@@ -216,6 +218,20 @@ export interface GachaUnitInfo {
   birthday?: string
   /** Everything ascension takes, added up. */
   materials?: GachaMaterial[]
+  /** Modules (Arknights): gear that raises stats and changes the trait or a talent. */
+  modules?: GachaModule[]
+}
+
+export interface GachaModule {
+  id: string
+  name: string
+  /** "SWO-X": the branch's code and the module's letter. */
+  type: string
+  /** The module type's icon, then its picture; web addresses until saved. */
+  icon?: string
+  art?: string
+  /** Level 1 to 3: what each adds. */
+  levels: { level: number; stats: { label: string; value: string }[]; changes: string[] }[]
 }
 
 export interface GachaMaterial {

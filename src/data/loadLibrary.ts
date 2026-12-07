@@ -4,6 +4,7 @@
 // Also the rename helpers used when the backend renames asset files.
 
 import type { AnyItem, Item, MusicArtist, Collection } from '../types'
+import type { GachaGame } from '../types/gacha'
 import {
   DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS,
   DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS,
@@ -166,6 +167,27 @@ export function renameArtistAssets(a: MusicArtist, swap: AssetSwap): MusicArtist
 
 export function renameCollectionAssets(g: Collection, swap: AssetSwap): Collection {
   return { ...g, cover: swap(g.cover) }
+}
+
+/**
+ * Every image a gacha game holds: its icon and cover, pull screenshots,
+ * event art, and each unit's portrait, art and skill, duplicate and
+ * material icons. A page left pointing at a moved file shows it broken.
+ */
+export function renameGachaAssets(g: GachaGame, swap: AssetSwap): GachaGame {
+  const icons = <T extends { icon?: string }>(list?: T[]) => list?.map((e) => ({ ...e, icon: swap(e.icon) }))
+  return {
+    ...g,
+    cover: swap(g.cover),
+    poster: swap(g.poster),
+    pulls: g.pulls.map((p) => (p.image ? { ...p, image: swap(p.image) } : p)),
+    events: g.events?.map((e) => (e.image ? { ...e, image: swap(e.image) } : e)),
+    units: g.units?.map((u) => ({
+      ...u,
+      portrait: swap(u.portrait),
+      info: u.info && { ...u.info, portrait: swap(u.info.portrait), skills: icons(u.info.skills)!, dupes: icons(u.info.dupes)!, materials: icons(u.info.materials), modules: u.info.modules?.map((m) => ({ ...m, icon: swap(m.icon), art: swap(m.art) })) },
+    })),
+  }
 }
 
 /** Builds the swap function from the renames the backend reports. */

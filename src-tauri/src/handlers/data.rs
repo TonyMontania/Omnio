@@ -588,13 +588,14 @@ async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &
             let Some(info) = obj.get_mut("info").and_then(|v| v.as_object_mut()) else { continue };
             place_scalar(info, "portrait", dir.clone(), &format!("{name} art"), rewrites).await;
             let skills = owner.dir("skills");
-            for list in ["skills", "dupes", "materials"] {
+            for list in ["skills", "dupes", "materials", "modules"] {
                 let Some(entries) = info.get_mut(list).and_then(|v| v.as_array_mut()) else { continue };
                 for e in entries {
                     let Some(e) = e.as_object_mut() else { continue };
                     let what = sanitize_asset_name(e.get("name").and_then(|v| v.as_str()).unwrap_or(""));
                     if !what.is_empty() {
                         place_scalar(e, "icon", skills.clone(), &format!("{name} - {what}"), rewrites).await;
+                        place_scalar(e, "art", skills.clone(), &format!("{name} - {what} art"), rewrites).await;
                     }
                 }
             }

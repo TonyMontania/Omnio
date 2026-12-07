@@ -2,10 +2,34 @@ import { describe, expect, it } from 'vitest'
 import type { AnyItem, MusicArtist } from '../types'
 import {
   assetSwap, mergeSavedSettings, migrateArtists, migrateItems, moveConcertsToArtists,
-  renameItemAssets, stripHowLongToBeat,
+  renameGachaAssets, renameItemAssets, stripHowLongToBeat,
 } from './loadLibrary'
+import type { GachaGame } from '../types/gacha'
 
 const item = (over: Partial<AnyItem>): AnyItem => ({ id: 'x', categoryId: 'videojuegos', title: 'Game', createdAt: 0, ...over } as AnyItem)
+
+describe('renameGachaAssets', () => {
+  it('follows every gacha image the backend moved', () => {
+    const swap = assetSwap([
+      { from: 'Gacha/skills/Gin - Ice.webp', to: 'Gacha/MAD/Habilidades/Gin - Ice.webp' },
+      { from: 'Gacha/portrait/Gin art.webp', to: 'Gacha/MAD/Retratos/Gin art.webp' },
+      { from: 'Gacha/pulls/p.png', to: 'Gacha/MAD/Tiradas/p.png' },
+    ])
+    const game = {
+      id: 'g', title: 'MAD', banners: [], pulls: [{ id: 'p', bannerId: 'b', count: 1, rarity: 5, createdAt: 0, image: 'Gacha/pulls/p.png' }],
+      units: [{ id: 'u', name: 'Gin', kind: 'character', rarity: 3, baseCopies: 0, createdAt: 0, info: {
+        source: 's', fetchedAt: 0, attributes: [], portrait: 'Gacha/portrait/Gin art.webp',
+        skills: [{ kind: 'Skill', name: 'Ice', description: '', icon: 'Gacha/skills/Gin - Ice.webp' }], dupes: [{ level: 1, kind: '', name: 'x', description: '', icon: 'https://web/x.png' }],
+      } }],
+    } as unknown as GachaGame
+    const out = renameGachaAssets(game, swap)
+    const info = out.units![0].info!
+    expect(info.skills[0].icon).toBe('Gacha/MAD/Habilidades/Gin - Ice.webp')
+    expect(info.portrait).toBe('Gacha/MAD/Retratos/Gin art.webp')
+    expect(info.dupes[0].icon).toBe('https://web/x.png')
+    expect(out.pulls[0].image).toBe('Gacha/MAD/Tiradas/p.png')
+  })
+})
 
 describe('migrateItems', () => {
   it('moves inline images to files and keeps everything else', async () => {

@@ -560,3 +560,16 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 }
 .gacha-poster-field .gacha-image-drop { width: 46px; height: 69px; border-radius: 8px; }
 .gacha-back-row { display: flex; margin-bottom: 10px; }
+
+/* ---- Modules (Arknights): each with the level you have and what every level adds ---- */
+.gacha-module-body { flex: 1; min-width: 0; }
+.gacha-module-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.gacha-module-levels { display: flex; gap: 4px; }
+.gacha-module-levels .pill { min-width: 30px; justify-content: center; }
+.gacha-module-art { display: block; max-width: 220px; max-height: 120px; object-fit: contain; margin: 8px 0 4px; }
+.gacha-module-steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.gacha-module-steps li { padding: 7px 10px; border-radius: var(--radius-sm); background: var(--surface-2); opacity: .7; }
+.gacha-module-steps li.reached { opacity: 1; box-shadow: inset 2px 0 0 var(--g, var(--accent)); }
+.gacha-module-steps b { font-size: 12px; margin-right: 8px; }
+.gacha-module-stats { font-size: 12px; color: var(--g-text, var(--accent)); }
+.gacha-module-steps p { margin: 4px 0 0; }

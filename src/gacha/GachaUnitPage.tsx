@@ -10,7 +10,7 @@
 // with the entry, its images saved locally.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { GachaGame, GachaInfoEntry, GachaUnitInfo } from '../types/gacha'
+import type { GachaGame, GachaInfoEntry, GachaModule, GachaUnitInfo } from '../types/gacha'
 import type { RosterEntry } from './roster'
 import { dupeLevel, dupeScaleOf, dupeText, kindLabel, kindsLabel, rarityClass, rarityLabel, unitKey } from './roster'
 import { presetOf } from './presets'
@@ -33,9 +33,11 @@ interface Props {
   onToggleWanted: () => void
   onEdit: () => void
   onBack: () => void
+  /** Sets how far a module is upgraded: 0 for not had, 1 to 3. */
+  onModuleLevel: (id: string, level: number) => void
 }
 
-type Tab = 'summary' | 'skills' | 'talents' | 'dupes' | 'materials' | 'lore' | 'gallery'
+type Tab = 'summary' | 'skills' | 'talents' | 'dupes' | 'modules' | 'materials' | 'lore' | 'gallery'
 
 const birthdayLabel = (mmdd: string) => {
   const [m, d] = mmdd.split('-').map(Number)
@@ -43,6 +45,54 @@ const birthdayLabel = (mmdd: string) => {
 }
 const day = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const isTalent = (s: GachaInfoEntry) => /talent/i.test(s.kind ?? '')
+
+/**
+ * Each module: its type icon, name and code, whether you have it and to
+ * what level, and what every level adds (stats, trait or talent).
+ */
+function ModuleList({ list, owned, onLevel }: { list: GachaModule[]; owned: Record<string, number>; onLevel: (id: string, level: number) => void }) {
+  const had = list.filter((m) => (owned[m.id] ?? 0) > 0).length
+  return (
+    <div className="gacha-modules">
+      <p className="hint">{t('You have {had} of {total}. Mark how far each is upgraded.', { had, total: list.length })}</p>
+      <ul className="gacha-skill-list">
+        {list.map((m) => {
+          const level = owned[m.id] ?? 0
+          return (
+            <li key={m.id} className={level > 0 ? 'gacha-skill gacha-module unlocked' : 'gacha-skill gacha-module locked'}>
+              <span className="gacha-skill-icon">{m.icon ? <img src={assetSrc(m.icon)} alt="" loading="lazy" /> : <b>{m.type.slice(-1)}</b>}</span>
+              <div className="gacha-module-body">
+                <div className="gacha-module-head">
+                  <div>
+                    <small>{m.type}{level > 0 ? ` · ${t('Level {n}', { n: level })}` : ` · ${t('Not had')}`}</small>
+                    <strong>{m.name}</strong>
+                  </div>
+                  <div className="gacha-module-levels" role="group" aria-label={t('Level reached')}>
+                    {[0, 1, 2, 3].map((n) => (
+                      <button key={n} type="button" className={n === level ? 'pill active' : 'pill'} aria-pressed={n === level} onClick={() => onLevel(m.id, n)} title={n === 0 ? t('Not had') : t('Level {n}', { n })}>
+                        {n === 0 ? '–' : n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {m.art && <img className="gacha-module-art" src={assetSrc(m.art)} alt="" loading="lazy" />}
+                <ol className="gacha-module-steps">
+                  {m.levels.map((l) => (
+                    <li key={l.level} className={l.level <= level ? 'reached' : ''}>
+                      <b>{t('Level {n}', { n: l.level })}</b>
+                      {l.stats.length > 0 && <span className="gacha-module-stats">{l.stats.map((s) => `${t(s.label)} ${s.value}`).join(' · ')}</span>}
+                      {l.changes.map((c, i) => <p key={i}>{c}</p>)}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
 
 function SkillList({ list }: { list: GachaInfoEntry[] }) {
   return (
@@ -61,7 +111,7 @@ function SkillList({ list }: { list: GachaInfoEntry[] }) {
   )
 }
 
-export default function GachaUnitPage({ game, entry, loading, error, onLoad, onToggleWanted, onEdit, onBack }: Props) {
+export default function GachaUnitPage({ game, entry, loading, error, onLoad, onToggleWanted, onEdit, onBack, onModuleLevel }: Props) {
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.scrollIntoView({ block: 'start' }) }, [entry.key])
 
@@ -86,6 +136,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
       { id: 'skills' as Tab, label: t(weapon ? 'Effect' : preset?.tabs.skills ?? 'Skills'), n: skills.length },
       { id: 'talents' as Tab, label: t(preset?.tabs.talents ?? 'Talents'), n: talents.length },
       { id: 'dupes' as Tab, label: t(dupeTitle), n: info.dupes.length },
+      { id: 'modules' as Tab, label: t('Modules'), n: info.modules?.length ?? 0 },
       { id: 'materials' as Tab, label: t('Materials'), n: info.materials?.length ?? 0 },
       { id: 'lore' as Tab, label: t(weapon ? 'Story' : preset?.tabs.story ?? 'Story'), n: info.lore.length },
     ].filter((x) => x.n > 0) : []),
@@ -247,6 +298,8 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
             })}
           </ul>
         )}
+
+        {active === 'modules' && info?.modules && <ModuleList list={info.modules} owned={entry.unit?.modules ?? {}} onLevel={onModuleLevel} />}
 
         {active === 'materials' && info?.materials && (
           <ul className="gacha-materials">

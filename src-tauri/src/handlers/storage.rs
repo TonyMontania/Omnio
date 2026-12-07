@@ -398,10 +398,13 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
                     if let Some(v) = info.get("portrait") {
                         push_ref(v, &mut refs);
                     }
-                    for list in ["skills", "dupes", "materials"] {
+                    for list in ["skills", "dupes", "materials", "modules"] {
                         for e in info.get(list).and_then(|v| v.as_array()).into_iter().flatten() {
-                            if let Some(v) = e.get("icon") {
-                                push_ref(v, &mut refs);
+                            // Modules keep their picture under `art` too.
+                            for key in ["icon", "art"] {
+                                if let Some(v) = e.get(key) {
+                                    push_ref(v, &mut refs);
+                                }
                             }
                         }
                     }

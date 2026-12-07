@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Las fichas de Arknights muestran los módulos del operador: cada uno con su ícono, lo que suma cada nivel a las estadísticas y cómo cambia el rasgo o un talento, y puedes marcar cuáles tienes y hasta qué nivel. Las potenciales muestran sus íconos de estrellas.
 Gacha abre con tus juegos en una grilla de portadas, como las demás bibliotecas, y cada uno abre su propia página. Un juego puede tener una portada vertical además de su ícono; si no la tiene, su tarjeta muestra el ícono sobre el color del juego.
 Las páginas de gacha funcionan sin conexión: las galerías con sus imágenes y clips, los modelos animados y el arte de los eventos se guardan en tu computadora a medida que cargan, y un botón guarda de una vez todos los modelos animados de un personaje.
 - **Varias wikis por juego de gacha.** Los retratos se buscan en cada una en orden, y lo que no está en la primera se busca en la siguiente. El campo de la wiki también acepta la dirección de cualquiera de sus páginas, funciona con wikis fuera de Fandom y wiki.gg, explica con ejemplos qué acepta, y la galería de los personajes ahora también usa tus wikis.
@@ -134,6 +135,7 @@ Las páginas de gacha funcionan sin conexión: las galerías con sus imágenes y
 
 ### Correcciones
 
+Los íconos de habilidades, potenciales y materiales de las fichas ya no se ven rotos después de que la app los ordena en la carpeta del juego, y las imágenes de Arknights salen de una fuente que se mantiene al día con los operadores nuevos.
 Los retratos de Make Drama: MAD salen de mad.altterisk.cc, la base de datos de fans del juego, antes que de cualquier wiki, así que se completan aunque el juego no tenga una wiki que la app pueda leer.
 Los modelos animados vuelven a moverse en vez de quedarse quietos, los fondos de las escenas cargan y quedan alineados con el modelo, los operadores recientes de Arknights aparecen con sus datos, los controles de las imágenes ya no quedan debajo de los botones de la ventana y el nombre del juego pierde la flecha ahora que los juegos son pestañas.
 - **Los botones de importar y exportar en Configuración ya no cortan los nombres largos.** El texto pasa a la línea siguiente dentro del botón.

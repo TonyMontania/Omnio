@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atRank, cleanText, cleanWiki, infobox, templates, zzzClean, zzzSkillTable } from './unitInfo'
+import { atRank, cleanText, cleanWiki, infobox, infoOutdated, readArknightsModules, templates, zzzClean, zzzSkillTable } from './unitInfo'
 
 const page = `{{Operator infobox
 |name = Perlica
@@ -50,5 +50,35 @@ describe('wiki reading', () => {
 
   it('picks one refinement level out of "a/b/c/d/e" values', () => {
     expect(atRank('Energy Regen +12.8%/16%/19.2%/22.4%/25.6%. Stacks 3/3/3/3/3 times, at 1/2/3.', 1)).toBe('Energy Regen +16%. Stacks 3 times, at 1/2/3.')
+  })
+})
+
+describe('Arknights modules', () => {
+  it('reads each level\'s stats and what it changes', () => {
+    const [m] = readArknightsModules([{
+      uniEquipId: 'uniequip_002_chen', uniEquipName: 'Rhodes Island Standard Combat Sword', uniEquipIcon: 'uniequip_002_chen',
+      typeIcon: 'swo-x', typeName1: 'SWO', typeName2: 'X',
+      phases: [
+        { equipLevel: 1, attributeBlackboard: [{ key: 'atk', value: 50 }, { key: 'attack_speed', value: 5 }], parts: [
+          { target: 'TRAIT', overrideTraitDataBundle: { candidates: [{ additionalDescription: 'Deals <@ba.vup>{value:0%}</> more damage with skills', blackboard: [{ key: 'value', value: 0.1 }] }] }, addOrOverrideTalentDataBundle: { candidates: null } },
+        ] },
+        { equipLevel: 2, attributeBlackboard: [{ key: 'atk', value: 65 }], parts: [
+          { target: 'TALENT_DATA_ONLY', overrideTraitDataBundle: { candidates: null }, addOrOverrideTalentDataBundle: { candidates: [{ name: 'Scolding', upgradeDescription: 'Restores {sp} SP every {interval} seconds.', blackboard: [{ key: 'sp', value: 1 }, { key: 'interval', value: 3 }] }] } },
+        ] },
+      ],
+    }])
+    expect(m.type).toBe('SWO-X')
+    expect(m.icon).toMatch(/ui\/uniequiptype\/swo-x\.png$/)
+    expect(m.levels[0].stats).toEqual([{ label: 'ATK', value: '+50' }, { label: 'ASPD', value: '+5' }])
+    expect(m.levels[0].changes).toEqual(['Trait: Deals 10% more damage with skills'])
+    expect(m.levels[1].changes).toEqual(['Scolding: Restores 1 SP every 3 seconds.'])
+  })
+
+  it('reloads pages saved before modules or with the old pictures', () => {
+    const base = { source: 's', fetchedAt: 0, attributes: [], skills: [], dupes: [], lore: [] }
+    expect(infoOutdated('arknights', base)).toBe(true)
+    expect(infoOutdated('arknights', { ...base, modules: [] })).toBe(false)
+    expect(infoOutdated('arknights', { ...base, modules: [], portrait: 'https://raw.githubusercontent.com/Aceship/Arknight-Images/main/avatars/x.png' })).toBe(true)
+    expect(infoOutdated('genshin', base)).toBe(false)
   })
 })

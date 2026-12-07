@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Arknights character pages show the operator's modules: each with its icon, what every level adds to the stats and how it changes the trait or a talent, and you can mark which ones you have and to what level. Potentials show their star icons.
 Gacha opens on your games as a grid of covers, like the other libraries, and each opens its own page. A game can have an upright cover besides its icon; without one, its card shows the icon on the game's colour.
 Gacha pages work offline: galleries with their pictures and clips, animated models and event art are saved on your computer as they load, and a button saves every animated model of a character at once.
 - **Several wikis per gacha game.** Portraits are looked up on each in order, and what the first doesn't have is looked up on the next. The wiki field also takes the address of any of its pages, works with wikis outside Fandom and wiki.gg, explains what it takes with examples, and the character gallery now uses your wikis too.
@@ -136,6 +137,7 @@ Gacha pages work offline: galleries with their pictures and clips, animated mode
 
 ### Fixed
 
+Skill, potential and material icons on character pages no longer show broken after the app files them into the game's folder, and Arknights pictures come from a source that keeps up with new operators.
 Make Drama: MAD portraits come from mad.altterisk.cc, the game's fan database, before any wiki, so they fill in although the game has no wiki the app can read.
 Animated models play again instead of standing still, scene backgrounds load and line up with the model, recent Arknights operators show up with their details, picture controls no longer sit under the window buttons, and the game name drops its arrow now that games are tabs.
 - **Import and export buttons in Settings no longer cut off long names.** The text wraps inside the button.

@@ -16,7 +16,7 @@ import GachaImagePicker from './GachaImagePicker'
 import { fetchPortraits, portraitSourcesOf, withPortraits } from './wikiImages'
 import { thumbSrc } from '../types'
 import GachaUnitPage from './GachaUnitPage'
-import { hasUnitInfo, loadUnitInfo } from './unitInfo'
+import { hasUnitInfo, infoOutdated, loadUnitInfo } from './unitInfo'
 import type { GachaUnitInfo } from '../types/gacha'
 import { hasRemoteImages, saveInfoImages } from './offlineIcons'
 import { applyProfile, fetchProfile, hasProfile, PROFILE_SOURCE } from './profile'
@@ -169,10 +169,12 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     }
   }
   const openEntry = roster.find((e) => e.key === openKey)
-  // A page loaded before images were saved gets them saved when opened.
+  // A page loaded before images were saved gets them saved when opened;
+  // one saved before the game's data grew is loaded again.
   const open = (e: RosterEntry) => {
     setOpenKey(e.key)
     const info = e.unit?.info
+    if (info && infoOutdated(game.preset, info) && !loadingKeys.has(e.key)) { void loadInfo(e); return }
     if (info && hasRemoteImages(info) && !savingImages.has(e.key)) void saveImages(e.key, e.name, info)
   }
 
@@ -275,6 +277,13 @@ export default function GachaRoster({ game, onUpdate }: Props) {
         onToggleWanted={() => toggleWanted(openEntry)}
         onEdit={() => { setOpenKey(null); startEdit(openEntry) }}
         onBack={() => setOpenKey(null)}
+        onModuleLevel={(id, level) => {
+          const u = unitFor(openEntry)
+          const modules = { ...u.modules }
+          if (level > 0) modules[id] = level
+          else delete modules[id]
+          saveUnit({ ...u, modules: Object.keys(modules).length ? modules : undefined })
+        }}
       />
     )
   }

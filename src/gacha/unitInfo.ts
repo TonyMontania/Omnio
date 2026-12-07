@@ -24,7 +24,7 @@
 // Every game maps to the same shape (GachaUnitInfo), so the page shows
 // them alike. Labels are translation keys.
 
-import type { GachaInfoAttr, GachaInfoEntry, GachaMaterial, GachaUnitInfo, GachaUnitKind } from '../types/gacha'
+import type { GachaInfoAttr, GachaInfoEntry, GachaMaterial, GachaModule, GachaUnitInfo, GachaUnitKind } from '../types/gacha'
 import { loadMadCharacter } from './makeDrama'
 import { loadNikke } from './nikke'
 
@@ -329,7 +329,58 @@ async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo>
 // -- Arknights ------------------------------------------------------------
 
 const AK_CLASS: Record<string, string> = { PIONEER: 'Vanguard', WARRIOR: 'Guard', TANK: 'Defender', SNIPER: 'Sniper', CASTER: 'Caster', MEDIC: 'Medic', SUPPORT: 'Supporter', SPECIAL: 'Specialist' }
-const akImg = (path: string) => `https://raw.githubusercontent.com/Aceship/Arknight-Images/main/${path}`
+// The game's own pictures, kept current (the older Aceship set stopped in 2024).
+const akImg = (path: string) => `https://raw.githubusercontent.com/ArknightsAssets/ArknightsAssets2/cn/assets/dyn/arts/${path}`
+/**
+ * A page saved before its game's data grew (Arknights' modules) or that
+ * still points at pictures no longer there (the old Aceship set): it's
+ * loaded again when opened.
+ */
+export const infoOutdated = (preset: string | undefined, info: GachaUnitInfo) =>
+  preset === 'arknights' && (info.modules === undefined || JSON.stringify(info).includes('Aceship/Arknight-Images'))
+
+/** The potential icons (the stars that fill in one by one), from the wiki. */
+const akPotential = (rank: number) => `https://arknights.wiki.gg/wiki/Special:FilePath/Potential_${rank}.png`
+
+const AK_STAT: Record<string, string> = {
+  max_hp: 'Max HP', atk: 'ATK', def: 'DEF', magic_resistance: 'RES', attack_speed: 'ASPD',
+  cost: 'DP Cost', respawn_time: 'Redeploy time', block_cnt: 'Block',
+}
+
+/** The last (highest potential) candidate of a part's bundle. */
+const lastCandidate = (bundle: unknown) => { const c = arr(obj(bundle).candidates).map(obj); return c[c.length - 1] }
+
+/**
+ * An operator's modules (the game data's equipment entries, each with its
+ * levels): what each level adds to the stats, and how it changes the
+ * trait or a talent.
+ */
+export function readArknightsModules(list: unknown): GachaModule[] {
+  return arr(list).map(obj).map((m) => ({
+    id: str(m.uniEquipId),
+    name: str(m.uniEquipName),
+    type: [str(m.typeName1), str(m.typeName2)].filter(Boolean).join('-'),
+    icon: str(m.typeIcon) ? akImg(`ui/uniequiptype/${str(m.typeIcon)}.png`) : undefined,
+    art: str(m.uniEquipIcon) ? akImg(`ui/uniequipimg/${str(m.uniEquipIcon)}.png`) : undefined,
+    levels: arr(m.phases).map(obj).map((p) => ({
+      level: Number(p.equipLevel) || 1,
+      stats: arr(p.attributeBlackboard).map(obj).map((b) => {
+        const v = Number(b.value)
+        return { label: AK_STAT[str(b.key)] ?? titleCase(str(b.key).replace(/_/g, ' ')), value: v > 0 ? `+${v}` : String(v) }
+      }),
+      changes: arr(p.parts).map(obj).flatMap((part) => {
+        const trait = lastCandidate(part.overrideTraitDataBundle)
+        const talent = lastCandidate(part.addOrOverrideTalentDataBundle)
+        const out: string[] = []
+        const traitText = trait && (str(trait.additionalDescription) || str(trait.overrideDescripton))
+        if (traitText) out.push(`Trait: ${cleanText(fillArknights(traitText, trait.blackboard))}`)
+        const talentText = talent && (str(talent.upgradeDescription) || str(talent.description))
+        if (talentText) out.push(`${str(talent.name) || 'Talent'}: ${cleanText(fillArknights(talentText, talent.blackboard))}`)
+        return out
+      }),
+    })),
+  })).filter((m) => m.id && m.levels.length)
+}
 
 async function arknights(name: string, id?: string): Promise<GachaUnitInfo> {
   const r = await window.ipcRenderer.invoke('arknights:operator', id ?? name) as { ok: boolean; data?: Json; error?: string }
@@ -345,7 +396,7 @@ async function arknights(name: string, id?: string): Promise<GachaUnitInfo> {
     const best = cands[cands.length - 1]
     if (best && str(best.name)) skills.push({ kind: 'Talent', name: str(best.name), description: cleanText(fillArknights(str(best.description), best.blackboard)) })
   }
-  const dupes = arr(ch.potentialRanks).map(obj).map((p, i) => ({ level: i + 2, name: `Potential ${i + 2}`, description: cleanText(str(p.description)) }))
+  const dupes = arr(ch.potentialRanks).map(obj).map((p, i) => ({ level: i + 2, name: `Potential ${i + 2}`, description: cleanText(str(p.description)), icon: akPotential(i + 2) }))
   const lore = arr(obj(r.data.handbook).storyTextAudio).map(obj).map((s) => ({
     title: str(s.storyTitle), text: cleanText(arr(s.stories).map((x) => str(obj(x).storyText)).join('\n\n')),
   })).filter((s) => s.text)
@@ -363,7 +414,8 @@ async function arknights(name: string, id?: string): Promise<GachaUnitInfo> {
       { kind: 'other', label: 'Tags', value: arr(ch.tagList).map(str).join(', ') },
     ].filter((a) => a.value) as GachaInfoAttr[],
     skills, dupes, lore,
-    portrait: akImg(`avatars/${str(r.data.id)}.png`),
+    portrait: akImg(`charavatars/${str(r.data.id)}.png`),
+    modules: readArknightsModules(r.data.modules),
   }
 }
 

@@ -608,7 +608,7 @@ pub async fn gacha_fetch_json(url: String, state: State<'_, AppState>) -> Result
 
 // The YoStar mirror stopped in late 2025; this one follows each update.
 const AK_BASE: &str = "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/en/gamedata/excel/";
-const AK_TABLES: &[&str] = &["character_table", "skill_table", "handbook_info_table", "uniequip_table", "handbook_team_table"];
+const AK_TABLES: &[&str] = &["character_table", "skill_table", "handbook_info_table", "uniequip_table", "handbook_team_table", "battle_equip_table"];
 const AK_MAX_AGE: std::time::Duration = std::time::Duration::from_secs(7 * 24 * 3600);
 
 struct AkTables {
@@ -618,6 +618,8 @@ struct AkTables {
     /// Branch names (subProfDict) and faction names, by id.
     equip: Value,
     teams: Value,
+    /// Each module's levels: stats and the trait or talent it changes.
+    battle_equip: Value,
 }
 
 static AK: tokio::sync::Mutex<Option<std::sync::Arc<AkTables>>> = tokio::sync::Mutex::const_new(None);
@@ -659,8 +661,8 @@ async fn ak_tables(state: &State<'_, AppState>) -> Result<std::sync::Arc<AkTable
         }
         let mut it = loaded.into_iter();
         let mut next = || it.next().unwrap_or(Value::Null);
-        let (chars, skills, handbook, equip, teams) = (next(), next(), next(), next(), next());
-        *guard = Some(std::sync::Arc::new(AkTables { chars, skills, handbook, equip, teams }));
+        let (chars, skills, handbook, equip, teams, battle_equip) = (next(), next(), next(), next(), next(), next());
+        *guard = Some(std::sync::Arc::new(AkTables { chars, skills, handbook, equip, teams, battle_equip }));
     }
     Ok(guard.clone().expect("loaded above"))
 }
@@ -720,7 +722,24 @@ pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Res
         .filter_map(|k| ch.get(*k).and_then(|v| v.as_str()))
         .find_map(|tid| tables.teams.pointer(&format!("/{tid}/powerName")).cloned())
         .unwrap_or(Value::Null);
-    Ok(serde_json::json!({ "ok": true, "data": { "id": id, "char": ch, "skills": skills, "handbook": handbook, "branch": branch, "faction": faction } }))
+    let modules = ak_modules(&tables, id);
+    Ok(serde_json::json!({ "ok": true, "data": { "id": id, "char": ch, "skills": skills, "handbook": handbook, "branch": branch, "faction": faction, "modules": modules } }))
+}
+
+/// The operator's modules, past the original badge every operator has:
+/// each one's entry with its levels (stats and changes) alongside.
+fn ak_modules(tables: &AkTables, id: &str) -> Vec<Value> {
+    let ids = tables.equip.pointer(&format!("/charEquip/{id}")).and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    ids.iter()
+        .filter_map(|e| e.as_str())
+        .filter_map(|eid| tables.equip.pointer(&format!("/equipDict/{eid}")).map(|entry| (eid, entry)))
+        .filter(|(_, entry)| entry.get("typeIcon").and_then(|v| v.as_str()) != Some("original"))
+        .map(|(eid, entry)| {
+            let mut m = entry.clone();
+            m["phases"] = tables.battle_equip.pointer(&format!("/{eid}/phases")).cloned().unwrap_or(Value::Null);
+            m
+        })
+        .collect()
 }
 
 #[cfg(test)]
