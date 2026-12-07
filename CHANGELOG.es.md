@@ -130,6 +130,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Correcciones
 
+- **Los botones de importar y exportar en Configuración ya no cortan los nombres largos.** El texto pasa a la línea siguiente dentro del botón.
 - **Las portadas e imágenes ya no se rompen al cambiar de idioma varias veces seguidas.** Los guardados ahora se esperan entre sí mientras los archivos pasan a las carpetas del nuevo idioma, y las imágenes que quedaron en las carpetas del otro idioma se encuentran y se acomodan al abrir la app.
 - **Arrastrar en la app de escritorio de Windows.** Reordenar tarjetas en orden personalizado, arrastrar una tarjeta a una biblioteca de la barra lateral para moverla y reorganizar los widgets del inicio ahora funcionan también en la app de Windows. Mientras arrastras, una pequeña vista del título sigue al puntero, y Escape cancela.
 - Los textos de las casillas en Ajustes ahora se ven como texto normal y no en versalitas.

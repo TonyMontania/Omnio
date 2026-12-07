@@ -559,7 +559,8 @@
 
 /* A grid of service buttons (importers, exporters) inside a settings row. */
 .tool-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-.tool-tiles .importer-btn { justify-content: flex-start; text-align: left; min-height: 38px; }
+.tool-tiles .importer-btn { justify-content: flex-start; text-align: left; min-height: 38px; min-width: 0; white-space: normal; }
+.tool-tiles .importer-btn span { min-width: 0; overflow-wrap: anywhere; }
 .settings-folder { align-items: center; }
 .settings-folder-path { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--surface-2); font-family: var(--font-mono); }
 .settings-group-body { padding: 2px 0 18px; margin-top: 0; }
