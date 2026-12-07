@@ -547,3 +547,16 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 .gacha-spine-stage .spine-player { background: transparent; }
 .gacha-spine-bar .zoom-controls { background: var(--surface-2); }
 .gacha-spine-note { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; pointer-events: none; }
+
+/* ---- Games grid: covers like the libraries; the icon on the game's colour without one ---- */
+.gacha-grid { padding: 4px 0 24px; }
+.list.grid .gacha-card .gacha-card-art {
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--game) 42%, var(--surface-2)) 0%, var(--surface-2) 78%);
+  color: var(--game); font-size: 46px;
+}
+.list.grid .gacha-card img.gacha-card-icon {
+  width: 56%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 22%;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+}
+.gacha-poster-field .gacha-image-drop { width: 46px; height: 69px; border-radius: 8px; }
+.gacha-back-row { display: flex; margin-bottom: 10px; }

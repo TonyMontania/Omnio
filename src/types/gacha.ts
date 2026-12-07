@@ -113,6 +113,8 @@ export interface GachaGame {
   color?: string
   /** Saved image path: the game's icon or key art. */
   cover?: string
+  /** Saved image path: an upright cover for the games grid; the icon stands in without one. */
+  poster?: string
   /** Its first wiki: a Fandom subdomain, a wiki.gg host or another wiki's host. */
   wiki?: string
   /** Every wiki portraits are looked up on, in order; `wiki` is the first. */

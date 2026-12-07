@@ -1,6 +1,7 @@
-// Extras → Gacha: pity tracking for gacha games. The page opens with the
-// game's header (its art, colour and a few totals); its name opens the
-// list of games, and under it are the game's accounts (server and UID),
+// Extras → Gacha: pity tracking for gacha games. It opens on the games
+// as a grid of covers (GachaGameGrid), and each is a tab in the top bar.
+// A game's page starts with its header (its art, colour and a few
+// totals); under its name are the game's accounts (server and UID),
 // each with its own log. Then five tabs: the banners with their pity, the
 // top pulls so far and the full log; the roster; the pull planner; the
 // calendar of banners and events; and stats. A game can be added once;
@@ -9,10 +10,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { PluginPageMeta } from '../plugins/registry'
 import type { GachaGame, GachaPull } from '../types/gacha'
-import { CalendarIcon, DownloadIcon, GachaIcon, GridIcon, InsightsIcon, PencilIcon, PlusIcon, StarIcon, TrashIcon, XIcon } from '../icons'
+import { ArrowLeftIcon, CalendarIcon, DownloadIcon, GachaIcon, GridIcon, InsightsIcon, PencilIcon, PlusIcon, StarIcon, TrashIcon, XIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
 import GachaBannerCard from './GachaBannerCard'
 import GachaEditModal from './GachaEditModal'
+import GachaGameGrid from './GachaGameGrid'
 import GachaRoster from './GachaRoster'
 import GachaPlanner from './GachaPlanner'
 import GachaCalendar from './GachaCalendar'
@@ -137,6 +139,8 @@ function describe(p: GachaPull, game: GachaGame): string {
 export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDelete }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(() => { try { return localStorage.getItem(SELECTED_KEY) } catch { return null } })
   const [newOpen, setNewOpen] = useState(false)
+  // Gacha opens on the games grid; a game's page once one is chosen.
+  const [inGame, setInGame] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState<'add' | 'edit' | null>(null)
@@ -151,6 +155,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const taken = new Set(groups.map((g) => g.key))
   const choose = (id: string) => {
     setSelectedId(id)
+    setInGame(true)
     try { localStorage.setItem(SELECTED_KEY, id) } catch { /* not remembered */ }
   }
 
@@ -181,13 +186,13 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
           key: g.key,
           label: g.main.title,
           count: 0,
-          active: g.key === currentKey,
+          active: inGame && g.key === currentKey,
           onClick: () => choose((g.accounts.find((a) => a.id === selectedId) ?? g.accounts[0]).id),
         }))
         : undefined,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, currentKey, selectedId, setPageMeta])
+  }, [groups, currentKey, selectedId, inGame, setPageMeta])
 
   const states = useMemo(() => (game ? game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })) : []), [game])
   const roster = useMemo(() => (game ? buildRoster(game) : []), [game])
@@ -225,6 +230,15 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
     )
   }
 
+  if (!inGame) {
+    return (
+      <div className="content-scroll gacha-view">
+        <GachaGameGrid groups={groups} onOpen={(g) => choose((g.accounts.find((a) => a.id === selectedId) ?? g.accounts[0]).id)} />
+        {newOpen && <NewGameModal taken={taken} onCreate={(g) => { onCreate(g); choose(g.id) }} onClose={() => setNewOpen(false)} />}
+      </div>
+    )
+  }
+
   const accounts = group?.accounts ?? [game]
   const saveAccount = (fields: AccountFields) => {
     if (accountOpen === 'edit') {
@@ -244,7 +258,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const saveGame = (patch: Partial<GachaGame>) => {
     onUpdate(game.id, patch)
     const shared: Partial<GachaGame> = {}
-    for (const k of ['title', 'color', 'cover', 'wiki'] as const) if (k in patch) (shared as Record<string, unknown>)[k] = patch[k]
+    for (const k of ['title', 'color', 'cover', 'poster', 'wiki', 'wikis'] as const) if (k in patch) (shared as Record<string, unknown>)[k] = patch[k]
     for (const a of accounts) if (a.id !== game.id && Object.keys(shared).length) onUpdate(a.id, shared)
   }
 
@@ -265,6 +279,9 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
 
   return (
     <div className="content-scroll gacha-view" style={{ ['--game' as string]: game.color ?? 'var(--accent)' }}>
+      <div className="gacha-back-row">
+        <button type="button" className="ghost-btn compact" onClick={() => setInGame(false)}><ArrowLeftIcon size={14} />{t('All games')}</button>
+      </div>
       <header className="gacha-hero">
         {game.cover && <img className="gacha-hero-bg" src={assetSrc(game.cover)} alt="" aria-hidden />}
         <div className="gacha-hero-main">

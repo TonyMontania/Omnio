@@ -74,6 +74,8 @@ const SCALAR_ASSET_FIELDS: &[&str] = &[
     "cover", "bannerImage", "bannerImage2", "logoImage", "photo",
     // Arcade games keep their logo under `logo`.
     "logo",
+    // Gacha games keep their upright cover under `poster`.
+    "poster",
 ];
 
 // (top-level array key, sub-key holding the asset path).

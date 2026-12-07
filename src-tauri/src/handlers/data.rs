@@ -541,6 +541,7 @@ async fn rename_arcade_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: 
     }
     let owner = Owner { cat: "arcade", name: &title, lang };
     place_scalar(g, "cover", owner.dir("cover"), &format!("{title} cover"), rewrites).await;
+    place_scalar(g, "poster", owner.dir("cover"), &format!("{title} poster"), rewrites).await;
     place_scalar(g, "bannerImage", owner.dir("banner"), &format!("{title} banner"), rewrites).await;
     // Older logos are inline data URLs and stay that way; saved files move.
     place_scalar(g, "logo", owner.dir("logo"), &format!("{title} logo"), rewrites).await;

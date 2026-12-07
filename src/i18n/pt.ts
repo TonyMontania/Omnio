@@ -3588,6 +3588,8 @@ const pt: Record<string, string> = {
   '{minor} within {n}': '{minor} em até {n}',
   '{n} pull': '{n} tiragem',
   '{n} pulls': '{n} tiragens',
+  'Icon': 'Ícone',
+  'All games': 'Todos os jogos',
   'Not a wiki the app can read (Fandom, wiki.gg or another MediaWiki site)': 'não é uma wiki que o app consiga ler (Fandom, wiki.gg ou outro site MediaWiki)',
   'Saving the animated models… {done} of {total}': 'Salvando os modelos animados… {done} de {total}',
   'Animated models saved; {n} couldn\'t be, they\'ll be tried when opened.': 'Modelos animados salvos; {n} não puderam ser, serão tentados de novo ao abri-los.',

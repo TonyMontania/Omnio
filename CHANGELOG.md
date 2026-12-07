@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Gacha opens on your games as a grid of covers, like the other libraries, and each opens its own page. A game can have an upright cover besides its icon; without one, its card shows the icon on the game's colour.
 Gacha pages work offline: galleries with their pictures and clips, animated models and event art are saved on your computer as they load, and a button saves every animated model of a character at once.
 - **Several wikis per gacha game.** Portraits are looked up on each in order, and what the first doesn't have is looked up on the next. The wiki field also takes the address of any of its pages, works with wikis outside Fandom and wiki.gg, explains what it takes with examples, and the character gallery now uses your wikis too.
 - **Import from Kitsu.** Your public Kitsu library comes over by username, anime and manga, with covers, statuses, scores, progress, start and finish dates, rewatches and notes. Manhwa, manhua and novels go to their own libraries.

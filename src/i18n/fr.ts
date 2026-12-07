@@ -3588,6 +3588,8 @@ const fr: Record<string, string> = {
   '{minor} within {n}': '{minor} en {n} max',
   '{n} pull': '{n} tirage',
   '{n} pulls': '{n} tirages',
+  'Icon': 'Icône',
+  'All games': 'Tous les jeux',
   'Not a wiki the app can read (Fandom, wiki.gg or another MediaWiki site)': 'ce n\'est pas un wiki que l\'app peut lire (Fandom, wiki.gg ou un autre site MediaWiki)',
   'Saving the animated models… {done} of {total}': 'Enregistrement des modèles animés… {done} sur {total}',
   'Animated models saved; {n} couldn\'t be, they\'ll be tried when opened.': 'Modèles animés enregistrés ; {n} n\'ont pas pu l\'être, ils seront réessayés à l\'ouverture.',

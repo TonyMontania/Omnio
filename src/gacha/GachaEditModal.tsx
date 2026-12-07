@@ -24,6 +24,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const [title, setTitle] = useState(game.title)
   const [color, setColor] = useState(game.color ?? '#c9a227')
   const [cover, setCover] = useState(game.cover)
+  const [poster, setPoster] = useState(game.poster)
   const [wikis, setWikis] = useState<string[]>(() => { const w = wikisOf(game); return w.length ? w : [''] })
   const [banners, setBanners] = useState<GachaBanner[]>(game.banners)
   const [dupes, setDupes] = useState(game.dupeNames ?? { character: 'C', weapon: 'R' })
@@ -47,7 +48,7 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   }
   const save = () => {
     const ids = new Set(banners.map((b) => b.id))
-    onSave({ title: title.trim() || game.title, color, cover, ...savedWikis(), banners, dupeNames: { ...dupes, character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
+    onSave({ title: title.trim() || game.title, color, cover, poster, ...savedWikis(), banners, dupeNames: { ...dupes, character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
     onClose()
   }
 
@@ -61,8 +62,12 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
         <div className="modal-body arcade-new-form">
           <div className="field-row">
             <div className="field-group gacha-cover-field">
-              <label>{t('Image')}</label>
+              <label>{t('Icon')}</label>
               <GachaImagePicker value={cover} kind="cover" hint={title || game.title} onChange={setCover} />
+            </div>
+            <div className="field-group gacha-cover-field gacha-poster-field">
+              <label>{t('Cover')}</label>
+              <GachaImagePicker value={poster} kind="cover" hint={`${title || game.title} poster`} onChange={setPoster} />
             </div>
             <div className="field-group">
               <label>{t('Title')}</label>

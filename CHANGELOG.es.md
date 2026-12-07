@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Gacha abre con tus juegos en una grilla de portadas, como las demás bibliotecas, y cada uno abre su propia página. Un juego puede tener una portada vertical además de su ícono; si no la tiene, su tarjeta muestra el ícono sobre el color del juego.
 Las páginas de gacha funcionan sin conexión: las galerías con sus imágenes y clips, los modelos animados y el arte de los eventos se guardan en tu computadora a medida que cargan, y un botón guarda de una vez todos los modelos animados de un personaje.
 - **Varias wikis por juego de gacha.** Los retratos se buscan en cada una en orden, y lo que no está en la primera se busca en la siguiente. El campo de la wiki también acepta la dirección de cualquiera de sus páginas, funciona con wikis fuera de Fandom y wiki.gg, explica con ejemplos qué acepta, y la galería de los personajes ahora también usa tus wikis.
 - **Importar desde Kitsu.** Tu biblioteca pública de Kitsu se trae con tu nombre de usuario, anime y manga, con portadas, estados, notas, progreso, fechas de inicio y fin, revisionados y comentarios. Los manhwa, manhua y novelas van a sus propias bibliotecas.
