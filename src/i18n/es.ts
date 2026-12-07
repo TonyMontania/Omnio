@@ -3602,8 +3602,6 @@ const es: Record<string, string> = {
   'Wiki {n}': 'Wiki {n}',
   'Portraits are looked up by name on each wiki in order: what the first doesn\'t have is looked up on the next. Paste the wiki\'s address, any of its pages, or just its name.': 'Los retratos se buscan por nombre en cada wiki, en orden: lo que no está en la primera se busca en la siguiente. Pega la dirección de la wiki, cualquiera de sus páginas o solo su nombre.',
   'name.fandom.com or name.wiki.gg': 'nombre.fandom.com o nombre.wiki.gg',
-  '{n} game': '{n} juego',
-  '{n} games': '{n} juegos',
   '{n} to guaranteed {top}': 'faltan {n} para el {top} seguro',
   'Character event': 'Evento de personaje',
   'Chronicled wish': 'Gachapón crónico',

@@ -148,6 +148,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const game = games.find((g) => g.id === selectedId) ?? games[0] ?? null
   const groups = useMemo(() => groupGames(games), [games])
   const group = game ? groups.find((g) => g.key === groupKey(game)) : undefined
+  const currentKey = group?.key ?? ''
   const taken = new Set(groups.map((g) => g.key))
   const choose = (id: string) => {
     setSelectedId(id)
@@ -175,8 +176,19 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
           <button type="button" className="add-btn" onClick={() => setNewOpen(true)}>{t('+ Add game')}</button>
         </div>
       ),
+      // With more than one game, each is a tab in the top bar.
+      chips: groups.length > 1
+        ? groups.map((g) => ({
+          key: g.key,
+          label: g.main.title,
+          count: 0,
+          active: g.key === currentKey,
+          onClick: () => choose((g.accounts.find((a) => a.id === selectedId) ?? g.accounts[0]).id),
+        }))
+        : undefined,
     })
-  }, [groups.length, setPageMeta])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groups, currentKey, selectedId, setPageMeta])
 
   const states = useMemo(() => (game ? game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })) : []), [game])
   const roster = useMemo(() => (game ? buildRoster(game) : []), [game])

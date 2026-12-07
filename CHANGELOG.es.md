@@ -117,7 +117,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Cambios
 
-- **Gacha muestra cuántos juegos tienes junto al nombre del juego.** Al hacer clic se abre la lista para cambiar de juego.
+- **Los juegos de Gacha son pestañas en la barra de arriba.** Con más de un juego, cada uno tiene su pestaña para cambiar entre ellos.
 - **Ajustes de Comportamiento e Integraciones más claros.** Las dos páginas ahora están agrupadas por tema (al agregar y terminar, bibliotecas, spoilers, notificaciones, la app de escritorio; juegos, películas y series, anime y cómics, música), con cada opción en una línea y su interruptor al lado. Cada servicio muestra si está listo o si le falta la clave, las claves quedan ocultas hasta que elijas mostrarlas y arriba aparecen las fuentes que no necesitan clave. El orden, la vista y la escala de puntuación por biblioteca ahora son una tabla prolija.
 - **El resto de Ajustes sigue el mismo diseño.** Apariencia, bibliotecas, campos, atajos, copias de seguridad, sincronización y mantenimiento ahora están agrupados en tarjetas por tema, con cada opción en una línea junto a su control. Los importadores están ordenados por biblioteca (juegos, películas y series, libros, música…) en vez de ser una sola fila larga de botones, y la zona de peligro y Acerca de tienen su propia tarjeta.
 - **Las grillas cargan y se desplazan más rápido con portadas grandes.** Las tarjetas, los widgets de Inicio y las listas muestran una copia chica de cada imagen, hecha la primera vez que aparece y guardada en la carpeta de caché; la imagen completa se sigue abriendo en el detalle y en el visor.

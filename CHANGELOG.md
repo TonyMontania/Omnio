@@ -119,7 +119,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Changed
 
-- **Gacha shows how many games you have next to the game's name.** Clicking it opens the list to switch games.
+- **Gacha games are tabs in the top bar.** With more than one game, each has its own tab to switch between them.
 - **Clearer Behavior and Integrations settings.** Both pages are now grouped by topic (adding and finishing, libraries, spoilers, notifications, the desktop app; games, movies and series, anime and comics, music), with each option on one line and its switch beside it. Every service shows whether it's ready or still needs a key, keys stay hidden until you choose to show them, and the sources that need no key are listed at the top. The sort, view and rating scale per library is now a tidy table.
 - **The rest of Settings follows the same layout.** Appearance, libraries, fields, shortcuts, backups, sync and maintenance are now grouped into cards by topic, with each option on one line beside its control. The importers are sorted by library (games, movies and series, books, music…) instead of one long row of buttons, and the danger zone and About sit in their own cards.
 - **Grids load and scroll faster with big covers.** Cards, Home widgets and lists show a small copy of each picture, made the first time it's shown and kept in the cache folder; the full picture still opens in the detail and the viewer.
