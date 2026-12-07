@@ -1,7 +1,8 @@
-// Anime and manga lists brought over from MyAnimeList and AniList: their
-// XML exports, and a user's public list read by username. Every source is
-// turned into the same entries, then into library items. Manga from Korea
-// or China go to Manhwa or Manhua, and light novels to Light Novels.
+// Anime and manga lists brought over from MyAnimeList, AniList and
+// Shikimori: MAL and AniList's XML exports, and a user's public list read
+// by username. Every source is turned into the same entries, then into
+// library items. Manga from Korea or China go to Manhwa or Manhua, and
+// light novels to Light Novels.
 
 import type { AnimeStatus, Item, MangaStatus } from '../types'
 import { formatFuzzyDate, type FuzzyDate } from './anilist'
@@ -149,6 +150,45 @@ export function fromMal(e: Json, kind: ListKind): ListEntry | null {
     status: status ? statusWords(kind, status) : undefined,
     tags: str(e.tags)?.split(',').map((s) => s.trim()).filter(Boolean),
     notes: str(e.notes),
+  }
+}
+
+const SHIKIMORI_STATUS: Record<string, Parameters<typeof statusWords>[1]> = {
+  watching: 'current', rewatching: 'current', completed: 'completed', on_hold: 'paused', dropped: 'dropped', planned: 'planning',
+}
+const SHIKIMORI_SITE = 'https://shikimori.io'
+
+/** Which comics library a Shikimori kind goes to. */
+function comicKind(kind?: string): ListCategory {
+  const k = (kind ?? '').toLowerCase()
+  return /novel/.test(k) ? 'light_novels' : k === 'manhwa' ? 'manhwa' : k === 'manhua' ? 'manhua' : 'manga'
+}
+
+/** A Shikimori user rate (anime_rates / manga_rates), or null when it has no title. */
+export function fromShikimori(e: Json, kind: ListKind): ListEntry | null {
+  const media = obj(kind === 'anime' ? e.anime : e.manga)
+  const name = str(media.name)
+  if (!name) return null
+  const russian = str(media.russian)
+  const image = str(obj(media.image).original)
+  const status = SHIKIMORI_STATUS[String(e.status)]
+  return {
+    kind,
+    category: kind === 'anime' ? 'anime' : comicKind(str(media.kind)),
+    id: typeof media.id === 'number' ? media.id : undefined,
+    title: name,
+    altTitles: russian && russian !== name ? [russian] : [],
+    cover: image && !image.includes('missing') ? (image.startsWith('/') ? SHIKIMORI_SITE + image : image).replace(/\?\d+$/, '') : undefined,
+    totalEpisodes: count(media.episodes),
+    watched: kind === 'anime' ? count(e.episodes) : undefined,
+    totalChapters: count(media.chapters),
+    totalVolumes: count(media.volumes),
+    readChapters: kind === 'manga' ? count(e.chapters) : undefined,
+    readVolumes: kind === 'manga' ? count(e.volumes) : undefined,
+    score: typeof e.score === 'number' && e.score > 0 ? e.score : undefined,
+    status: status ? statusWords(kind, status) : undefined,
+    timesConsumed: typeof e.rewatches === 'number' && e.rewatches > 0 ? e.rewatches : undefined,
+    notes: str(e.text),
   }
 }
 

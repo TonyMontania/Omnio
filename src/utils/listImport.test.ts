@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comicCategory, fromAniList, fromMal, toItem } from './listImport'
+import { comicCategory, fromAniList, fromMal, fromShikimori, toItem } from './listImport'
 
 describe('AniList lists', () => {
   const entry = (media: Record<string, unknown>, rest: Record<string, unknown> = {}) => ({
@@ -47,5 +47,26 @@ describe('MyAnimeList lists', () => {
     expect(m('Manga')).toMatchObject({ category: 'manga', readChapters: '28', readVolumes: undefined, totalVolumes: '19', status: 'Reading', score: undefined, altTitles: ['Y'] })
     expect(m('Manhwa', 6)).toMatchObject({ category: 'manhwa', status: 'Plan to Read' })
     expect(m('Light Novel')).toMatchObject({ category: 'light_novels' })
+  })
+})
+
+describe('Shikimori lists', () => {
+  it('reads an anime rate', () => {
+    const e = fromShikimori({
+      score: 9, status: 'rewatching', episodes: 5, rewatches: 1, text: 'Again',
+      anime: { id: 52991, name: 'Sousou no Frieren', russian: 'Провожающая в последний путь Фрирен', kind: 'tv', episodes: 28, image: { original: '/system/animes/original/52991.jpg?1711980457' } },
+    }, 'anime')!
+    expect(e).toMatchObject({
+      category: 'anime', id: 52991, title: 'Sousou no Frieren', altTitles: ['Провожающая в последний путь Фрирен'],
+      cover: 'https://shikimori.io/system/animes/original/52991.jpg', watched: '5', totalEpisodes: '28', score: 9, status: 'Watching', timesConsumed: 1, notes: 'Again',
+    })
+    expect(toItem(e)).toMatchObject({ watchStatus: 'watching', rating: 4.5 })
+  })
+
+  it('sends manhwa and novels to their libraries and skips missing posters', () => {
+    const rate = (kind: string) => ({ score: 0, status: 'planned', chapters: 3, manga: { id: 1, name: 'X', kind, image: { original: '/assets/globals/missing_original.jpg' } } })
+    expect(fromShikimori(rate('manhwa'), 'manga')).toMatchObject({ category: 'manhwa', readChapters: '3', status: 'Plan to Read', cover: undefined, score: undefined })
+    expect(fromShikimori(rate('light_novel'), 'manga')?.category).toBe('light_novels')
+    expect(fromShikimori({ manga: {} }, 'manga')).toBeNull()
   })
 })

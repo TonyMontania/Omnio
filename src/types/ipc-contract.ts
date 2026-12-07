@@ -243,6 +243,8 @@ export type IpcContract = {
     { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
   'bangumi:search':
     { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
+  'shikimori:search':
+    { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
   'mangadex:search':
     { args: [term: string]; result: FetcherHitsEnvelope }
   'mangadex:covers':
@@ -296,6 +298,8 @@ export type IpcContract = {
   'setlistfm:search':
     { args: [apiKey: string, artist: string, date: string]; result: Envelope<SetlistFmShow[]> }
   'mal:user-list':
+    { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
+  'shikimori:user-list':
     { args: [user: string, kind: 'anime' | 'manga']; result: Envelope<Record<string, unknown>[]> }
   'vndb:user-list':
     { args: [user: string]; result: Envelope<{ user: string; entries: import('../utils/vndbList').VndbListEntry[] }> }

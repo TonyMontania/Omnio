@@ -263,6 +263,46 @@ pub async fn bangumi_search(term: String, kind: String, state: State<'_, AppStat
 }
 
 // ===================================================================
+// Shikimori — no key; its GraphQL API wants a User-Agent naming the app.
+// Ids are MyAnimeList's.
+// ===================================================================
+const SHIKIMORI_BASE: &str = "https://shikimori.io";
+
+#[command]
+pub async fn shikimori_search(term: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let term = term.trim().to_string();
+    if term.is_empty() { return Ok(err("Missing search term")); }
+    let anime = kind == "anime";
+    let source = if anime { "shikimori:anime" } else { "shikimori:manga" };
+    let key = term.clone();
+    let result = cached_search(&state, source, &key, || async {
+        let client = get_http_client(&state);
+        let query = if anime {
+            "query($s:String){animes(search:$s,limit:15){id name russian english japanese synonyms kind episodes status duration airedOn{date} releasedOn{date} genres{name} studios{name} poster{originalUrl} url}}"
+        } else {
+            "query($s:String){mangas(search:$s,limit:15){id name russian english japanese synonyms kind volumes chapters status airedOn{date} releasedOn{date} genres{name} publishers{name} poster{originalUrl} url personRoles{rolesEn person{name}}}}"
+        };
+        let body = json!({ "query": query, "variables": { "s": term } });
+        let opts = ProxyJsonOptions {
+            method: Method::POST,
+            headers: vec![("User-Agent", OMNIO_UA), ("Content-Type", "application/json"), ("Accept", "application/json")],
+            body: Some(body.to_string()),
+            http_error_prefix: "Shikimori",
+        };
+        match proxy_json(&client, &format!("{SHIKIMORI_BASE}/api/graphql"), opts).await {
+            Ok(v) => {
+                if let Some(msg) = v.pointer("/errors/0/message").and_then(|m| m.as_str()) { return err(msg); }
+                let list = v.pointer(if anime { "/data/animes" } else { "/data/mangas" }).cloned().unwrap_or(json!([]));
+                ok(list)
+            }
+            Err(e) => err(e),
+        }
+    })
+    .await;
+    Ok(result)
+}
+
+// ===================================================================
 // MangaDex — no key. `includes[]` joins cover_art/author/artist so one
 // search returns everything needed to build a patch.
 // ===================================================================
@@ -1242,6 +1282,29 @@ pub async fn mal_user_list(user: String, kind: String, state: State<'_, AppState
     }
     Ok(ok(Value::Array(entries)))
 }
+
+// A user's public Shikimori list of one kind ("anime" or "manga"). One
+// request brings the whole list.
+#[command]
+pub async fn shikimori_user_list(user: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let name = user.trim();
+    if name.is_empty() { return Ok(err("Missing Shikimori username")); }
+    let rates = if kind.eq_ignore_ascii_case("manga") { "manga_rates" } else { "anime_rates" };
+    let url = format!("{SHIKIMORI_BASE}/api/users/{}/{rates}?limit=5000", url_encode(name));
+    let client = get_http_client(&state);
+    let opts = ProxyJsonOptions {
+        method: Method::GET,
+        headers: vec![("Accept", "application/json"), ("User-Agent", OMNIO_UA)],
+        body: None,
+        http_error_prefix: "Shikimori",
+    };
+    match proxy_json(&client, &url, opts).await {
+        Ok(v) => Ok(ok(if v.is_array() { v } else { json!([]) })),
+        Err(e) if e.contains("404") => Ok(err(format!("No public Shikimori list for \"{name}\""))),
+        Err(e) => Ok(err(e)),
+    }
+}
+
 
 // A user's public VNDB list. Accepts a username or a `u123` id.
 #[command]

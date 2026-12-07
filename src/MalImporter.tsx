@@ -1,5 +1,6 @@
 // Import a MyAnimeList / AniList list into the anime and comics libraries:
-// from a user's public list by username, or from an XML export. MAL uses
+// from a user's public list by username (Shikimori too), or from
+// an XML export. MAL uses
 // `<myanimelist>` as the root; each entry lives under either `<anime>` or
 // `<manga>`. AniList's export uses the same shape so the same parser covers
 // both. Turning entries into items lives in utils/listImport.
@@ -7,7 +8,7 @@
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { t } from './i18n'
-import { fromAniList, fromMal, toItem, type ListEntry, type ListKind } from './utils/listImport'
+import { fromAniList, fromMal, fromShikimori, toItem, type ListEntry, type ListKind } from './utils/listImport'
 
 interface Props {
   existingItems: Item[]
@@ -16,7 +17,13 @@ interface Props {
 }
 
 type Parsed = ListEntry
-type Source = 'anilist' | 'mal'
+type Source = 'anilist' | 'mal' | 'shikimori'
+
+const SOURCES: { id: Source; label: string; channel: 'anilist:user-list' | 'mal:user-list' | 'shikimori:user-list'; read: typeof fromMal }[] = [
+  { id: 'anilist', label: 'AniList', channel: 'anilist:user-list', read: fromAniList },
+  { id: 'mal', label: 'MyAnimeList', channel: 'mal:user-list', read: fromMal },
+  { id: 'shikimori', label: 'Shikimori', channel: 'shikimori:user-list', read: fromShikimori },
+]
 
 function text(node: Element | null, selector: string): string | undefined {
   const el = node?.querySelector(selector)
@@ -118,10 +125,10 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
     setFilename('')
     setLoading(true)
     try {
-      const read = source === 'anilist' ? fromAniList : fromMal
+      const { channel, read } = SOURCES.find((x) => x.id === source)!
       const out: Parsed[] = []
       for (const kind of ['anime', 'manga'] as ListKind[]) {
-        const r = await window.ipcRenderer.invoke(source === 'anilist' ? 'anilist:user-list' : 'mal:user-list', name, kind)
+        const r = await window.ipcRenderer.invoke(channel, name, kind)
         if (!r.ok) throw new Error(r.error ?? 'No answer')
         for (const e of r.data ?? []) {
           const entry = read(e, kind)
@@ -188,20 +195,22 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-panel fetch-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>{t('Import from MyAnimeList / AniList')}</h2>
+          <h2>{t('Import from MyAnimeList, AniList or Shikimori')}</h2>
           <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>{t('From a public list: the username is enough.')}</p>
           <form className="mal-user-row" onSubmit={(e) => { e.preventDefault(); void loadUser() }}>
             <span className="seg" role="group" aria-label={t('Source')}>
-              <button type="button" className={source === 'anilist' ? 'on' : undefined} onClick={() => setSource('anilist')}>AniList</button>
-              <button type="button" className={source === 'mal' ? 'on' : undefined} onClick={() => setSource('mal')}>MyAnimeList</button>
+              {SOURCES.map((x) => (
+                <button key={x.id} type="button" className={source === x.id ? 'on' : undefined} onClick={() => setSource(x.id)}>{x.label}</button>
+              ))}
             </span>
             <input value={user} onChange={(e) => setUser(e.target.value)} placeholder={t('Username')} aria-label={t('Username')} />
             <button type="submit" className="secondary-btn" disabled={!user.trim() || loading}>{loading ? t('Loading…') : t('Load list')}</button>
           </form>
           {source === 'mal' && <p className="hint">{t('MyAnimeList shows its dates in each user\'s own format, so they aren\'t brought over.')}</p>}
+          {source === 'shikimori' && <p className="hint">{t('Shikimori doesn\'t share when you started or finished a title, so dates aren\'t brought over.')}</p>}
           <p className="hint">{t('Or from an export file.')}</p>
           <p className="hint" style={{ marginTop: 0 }}>
             {t('Works with the native MyAnimeList export (Profile → Export) and with the AniList scraper\'s')}{' '}<code>_anilistanime</code> / <code>_anilistmanga</code>{' '}{t('XML. Unzip the')}

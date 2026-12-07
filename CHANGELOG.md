@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+- **Shikimori as a metadata source and list import.** Anime, donghua, manga, manhwa, manhua and light novels can fill in their details from Shikimori, free and with no key, with Russian names alongside romaji and English. Your public Shikimori list can also be imported by username, with statuses, scores, progress, rewatches and notes.
 - **Same-studio works and studio averages for anime and donghua.** The Related tab shows the other entries in your library from the same studio, with the studio's average rating. In Stats, Top studios now shows each studio's average, and a new Best-rated studios list ranks studios with at least two rated entries.
 - **Franchise watch order for anime and donghua.** The Related tab now lists every season, movie, OVA and special of the franchise in release order, built from AniList. Entries you already have open their page or show as watched, the rest can be added with one click, and OVAs and specials can be hidden to see just the main story.
 - **Bangumi as a metadata source.** Anime, donghua, manga, manhwa, manhua and light novels can now fetch their details from Bangumi (bgm.tv), the most complete catalogue for donghua, manhua and Chinese novels. No key needed; search with the Chinese or Japanese name. It fills the title and alternative titles, description, cover, dates, format, episode count and studio for animation, and volumes, author, publisher and magazine for books.

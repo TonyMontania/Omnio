@@ -14,6 +14,7 @@ const AniListFetcher     = lazy(() => import('../AniListFetcher'))
 const ComicVineFetcher   = lazy(() => import('../ComicVineFetcher'))
 const IgdbFetcher        = lazy(() => import('../IgdbFetcher'))
 const KitsuFetcher       = lazy(() => import('../KitsuFetcher'))
+const ShikimoriFetcher   = lazy(() => import('../ShikimoriFetcher'))
 const BangumiFetcher     = lazy(() => import('../BangumiFetcher'))
 const MangaDexFetcher    = lazy(() => import('../MangaDexFetcher'))
 const MusicBrainzFetcher = lazy(() => import('../MusicBrainzFetcher'))
@@ -96,6 +97,22 @@ const registrations: FetcherRegistration[] = [
     hint: t('Best for donghua and manhua · Chinese / Japanese names'),
     render: (ctx: FetcherContext) => suspense(
       createElement(BangumiFetcher, {
+        initialQuery: ctx.initialQuery,
+        kind: animeMangaKind(ctx.categoryId, ctx.kind),
+        categoryId: ctx.categoryId,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  },
+  {
+    id: 'shikimori',
+    label: t('Shikimori'),
+    categories: ['anime', 'donghua', 'manga', 'manhwa', 'manhua', 'light_novels'],
+    auth: 'none',
+    hint: t('Russian names alongside romaji and English'),
+    render: (ctx: FetcherContext) => suspense(
+      createElement(ShikimoriFetcher, {
         initialQuery: ctx.initialQuery,
         kind: animeMangaKind(ctx.categoryId, ctx.kind),
         categoryId: ctx.categoryId,
