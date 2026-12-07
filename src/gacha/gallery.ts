@@ -41,18 +41,47 @@ export interface Gallery {
 }
 
 /** What a skin's model folder says about it: its files and animations ("spine.json"). */
-export interface SpineInfo { skel: string; atlas: string; animations: string[]; background?: string }
+export interface SpineInfo {
+  skel: string
+  atlas: string
+  animations: string[]
+  background?: string
+  /** Where the background sits, in the skeleton's own units; the view frames it. */
+  backgroundArea?: SpineArea
+  /** The animations the game itself rests on and reacts with. */
+  idle?: string
+  touch?: string
+}
+export interface SpineArea { x: number; y: number; width: number; height: number }
 
-/** A model folder's description, its files resolved against the folder. */
+/**
+ * A model folder's description, its files resolved against the folder.
+ * The background is the one its scene names, placed where the scene puts
+ * it; folders that don't say get the usual "<model>_bg.png".
+ */
 export function readSpineInfo(data: Json, base: string, background: boolean): SpineInfo {
   const at = (f: string) => `${base}/${f}`
   const skel = str(data.skel)
   const anims = (Array.isArray(data.animations) ? data.animations : []).map(str).filter(Boolean)
+  const playable = playableAnimations(anims)
+  const world = obj(data.world)
+  const bg = obj(world.bg)
+  const actor = obj(data.actor)
+  const named = (v: unknown) => (playable.includes(str(v)) ? str(v) : undefined)
+  // The scene's sizes are in game units; the skeleton's are those over its scale.
+  const scale = (Number(obj(world.skeleton).dataScale) || 0.01) * (Number(obj(world.skeleton).scale) || 1)
+  const w = Number(bg.w) / scale
+  const h = Number(bg.h) / scale
+  const area = w > 0 && h > 0 ? { x: (Number(bg.x) || 0) / scale - w / 2, y: (Number(bg.y) || 0) / scale - h / 2, width: w, height: h } : undefined
+  const tex = str(bg.tex)
   return {
     skel: at(skel),
     atlas: at(str(data.atlas)),
-    animations: playableAnimations(anims),
-    background: background && skel ? at(skel.replace(/\.skel$/i, '_bg.png')) : undefined,
+    animations: playable,
+    background: tex ? at(tex) : background && skel ? at(skel.replace(/\.skel$/i, '_bg.png')) : undefined,
+    ...(tex && area ? { backgroundArea: area } : {}),
+    ...(named(actor.idle) ? { idle: named(actor.idle) } : {}),
+    ...(named(actor.active) ? { touch: named(actor.active) } : {}),
   }
 }
 

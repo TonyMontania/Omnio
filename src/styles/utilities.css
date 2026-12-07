@@ -2316,7 +2316,7 @@ img.zoomable:hover { filter: brightness(1.05); }
 .lightbox-nav.next { right: 20px; }
 .lightbox-close {
   position: absolute;
-  top: 20px;
+  top: calc(20px + var(--titlebar-h, 0px));
   right: 20px;
   width: 36px;
   height: 36px;
@@ -2372,7 +2372,7 @@ img.zoomable:hover { filter: brightness(1.05); }
 .zoom-level:hover:not(:disabled) { color: var(--accent); }
 .lightbox-zoom-controls {
   position: absolute;
-  top: 20px;
+  top: calc(20px + var(--titlebar-h, 0px));
   right: 68px;
   height: 36px;
 }

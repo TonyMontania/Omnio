@@ -133,6 +133,7 @@ Las páginas de gacha funcionan sin conexión: las galerías con sus imágenes y
 
 ### Correcciones
 
+Los modelos animados vuelven a moverse en vez de quedarse quietos, los fondos de las escenas cargan y quedan alineados con el modelo, los operadores recientes de Arknights aparecen con sus datos, los controles de las imágenes ya no quedan debajo de los botones de la ventana y el nombre del juego pierde la flecha ahora que los juegos son pestañas.
 - **Los botones de importar y exportar en Configuración ya no cortan los nombres largos.** El texto pasa a la línea siguiente dentro del botón.
 - **Las portadas e imágenes ya no se rompen al cambiar de idioma varias veces seguidas.** Los guardados ahora se esperan entre sí mientras los archivos pasan a las carpetas del nuevo idioma, y las imágenes que quedaron en las carpetas del otro idioma se encuentran y se acomodan al abrir la app.
 - **Arrastrar en la app de escritorio de Windows.** Reordenar tarjetas en orden personalizado, arrastrar una tarjeta a una biblioteca de la barra lateral para moverla y reorganizar los widgets del inicio ahora funcionan también en la app de Windows. Mientras arrastras, una pequeña vista del título sigue al puntero, y Escape cancela.

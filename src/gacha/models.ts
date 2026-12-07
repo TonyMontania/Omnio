@@ -64,7 +64,7 @@ export async function loadNikkeModels(name: string): Promise<GalleryItem[]> {
 // -- Arknights --------------------------------------------------------------
 
 const ARK_MODELS = 'https://raw.githubusercontent.com/isHarryh/Ark-Models/main'
-const ARK_SKINS = 'https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData_YoStar/main/en_US/gamedata/excel/skin_table.json'
+const ARK_SKINS = 'https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/en/gamedata/excel/skin_table.json'
 
 const CODE = /^(\d+_[a-z0-9]+)(?:_|$)/i
 

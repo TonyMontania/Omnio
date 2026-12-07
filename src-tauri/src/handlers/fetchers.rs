@@ -592,7 +592,7 @@ pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<
             }
         }
         if !reached {
-            return Ok(err("No wiki answered at that address"));
+            return Ok(err("Not a wiki the app can read (Fandom, wiki.gg or another MediaWiki site)"));
         }
     }
     let mut images = serde_json::Map::new();

@@ -3598,6 +3598,7 @@ const es: Record<string, string> = {
   '{minor} within {n}': '{minor} en {n}',
   '{n} pull': '{n} tirada',
   '{n} pulls': '{n} tiradas',
+  'Not a wiki the app can read (Fandom, wiki.gg or another MediaWiki site)': 'no es una wiki que la app pueda leer (Fandom, wiki.gg u otro sitio MediaWiki)',
   'Saving the animated models… {done} of {total}': 'Guardando los modelos animados… {done} de {total}',
   'Animated models saved; {n} couldn\'t be, they\'ll be tried when opened.': 'Modelos animados guardados; {n} no se pudieron, se vuelven a intentar al abrirlos.',
   'Animated models saved: they play offline.': 'Modelos animados guardados: se ven sin conexión.',

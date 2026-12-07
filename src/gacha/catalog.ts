@@ -128,7 +128,7 @@ export const hasCatalog = (preset: string | undefined, kind: GachaUnitKind) => !
 
 // One load per game and kind a session; kept a week so typing works offline.
 const loaded = new Map<string, Promise<CatalogEntry[]>>()
-const STORE = 'omnio.gachaCatalog.'
+const STORE = 'omnio.gachaCatalog.v2.'
 const MAX_AGE = 7 * 24 * 3600 * 1000
 
 /** Names without the markup some sources keep in them ("LV.<unbreak>999</unbreak>"). */

@@ -137,6 +137,16 @@ describe('Make Drama gallery', () => {
       animations: ['basic/enter', 'basic/idle', 'basic/touch', 'asmr/loop_01'],
       background: `${base}/AF_CH0003_bg.png`,
     })
+    // The scene names its background (its case too), where it goes, and the idle the game plays.
+    const scene = readSpineInfo({
+      skel: 'DS_CH0071.skel', atlas: 'DS_CH0071.atlas', animations: ['10_basic/10_idle', 'lobby/10_idle', 'lobby/10_touch'],
+      actor: { idle: 'lobby/10_idle', active: 'lobby/10_touch' },
+      world: { skeleton: { scale: 1, dataScale: 0.01 }, bg: { tex: 'DS_CH0071_BG.png', x: 0, y: 0, w: 48, h: 30 } },
+    }, base, true)
+    expect(scene.background).toBe(`${base}/DS_CH0071_BG.png`)
+    expect(scene.backgroundArea).toEqual({ x: -2400, y: -1500, width: 4800, height: 3000 })
+    expect(scene.idle).toBe('lobby/10_idle')
+    expect(scene.touch).toBe('lobby/10_touch')
     expect(restingAnimation(info.animations)).toBe('basic/idle')
     expect(touchAnimation(info.animations)).toBe('basic/touch')
     expect(restingAnimation(['00_idle', '00_run'])).toBe('00_idle')

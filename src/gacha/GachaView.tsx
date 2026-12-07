@@ -24,7 +24,6 @@ import GachaImportModal from './GachaImportModal'
 import { HISTORY_SOURCES } from './historyImport'
 import { GACHA_PRESETS, newGachaGame, presetOf, presetUpdate } from './presets'
 import { accountIds, accountLabel, friendProblem, groupGames, groupKey, idIsNumber, idLabel, uidProblem } from './accounts'
-import GachaGamePicker from './GachaGamePicker'
 import GachaAccountModal, { type AccountFields } from './GachaAccountModal'
 import { pityOf } from './pity'
 import { assetSrc } from '../types'
@@ -274,7 +273,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
             : <span className="gacha-hero-mono" aria-hidden>{game.title.slice(0, 1).toUpperCase()}</span>}
           <div className="gacha-hero-text">
             {presetTitle && presetTitle !== game.title && <span className="gacha-hero-kicker">{presetTitle}</span>}
-            <GachaGamePicker groups={groups} current={group?.key ?? ''} title={game.title} onChoose={(g) => choose((g.accounts.find((a) => a.id === selectedId) ?? g.accounts[0]).id)} onNew={() => setNewOpen(true)} />
+            <h2>{game.title}</h2>
             <div className="gacha-accounts" role="tablist" aria-label={t('Accounts')}>
               {accounts.map((a) => (
                 <button key={a.id} type="button" role="tab" aria-selected={a.id === game.id} className={a.id === game.id ? 'pill active' : 'pill'} title={accountIds(a) || undefined} onClick={() => choose(a.id)}>

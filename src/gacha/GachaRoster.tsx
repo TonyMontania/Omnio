@@ -80,7 +80,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     setLookup(null)
     if (found.length > 0) onUpdate((g) => ({ units: withPortraits(g, buildRoster(g), found) }))
     setLookupNote(error
-      ? t('Couldn\'t reach the wiki: {error}', { error })
+      ? t('Couldn\'t reach the wiki: {error}', { error: t(error) })
       : t('Found {found} of {total} on the wiki.', { found: found.length, total: missing.length }))
   }
   // One entry, from its edit form.
@@ -89,7 +89,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     const key = unitKey(name)
     const { found, error } = await fetchPortraits(wikis, [{ key, name: name.trim(), kind: draft.kind, rarity: draft.rarity, copies: 0, pulled: 0 }])
     if (found[0]) setDraft((d) => ({ ...d, portrait: found[0].path }))
-    else setLookupNote(error ? t('Couldn\'t reach the wiki: {error}', { error }) : t('No image for "{name}" on the wiki.', { name: name.trim() }))
+    else setLookupNote(error ? t('Couldn\'t reach the wiki: {error}', { error: t(error) }) : t('No image for "{name}" on the wiki.', { name: name.trim() }))
   }
 
   // Game data (element, class, skills, duplicate unlocks, story) per entry.

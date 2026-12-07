@@ -78,12 +78,12 @@ export default function GachaSpineViewer({ spine, title, onClose }: Props) {
       try {
         const [version, atlasText] = await Promise.all([detectSpineRuntime(info.skel), readAtlas(info.atlas)])
         if (!live) return
-        made = await playSpine(version, el, { skel: info.skel, atlas: info.atlas, background: info.background, atlasText })
+        made = await playSpine(version, el, { skel: info.skel, atlas: info.atlas, background: info.background, backgroundArea: info.backgroundArea, atlasText })
         if (!live) { made.dispose(); return }
         player.current = made
         // Make Drama's folders list the animations; the rest are read off the model.
         const list = info.animations.length ? info.animations : playableAnimations(made.animations)
-        const rest = restingAnimation(list) ?? ''
+        const rest = (info.idle && list.includes(info.idle) ? info.idle : restingAnimation(list)) ?? ''
         setAnimations(list)
         setAnim(rest)
         if (rest) made.setAnimation(rest, true)
@@ -104,7 +104,7 @@ export default function GachaSpineViewer({ spine, title, onClose }: Props) {
     setAnim(name)
     if (ready && name) player.current?.setAnimation(name, true)
   }
-  const reaction = touchAnimation(animations)
+  const reaction = info?.touch && animations.includes(info.touch) ? info.touch : touchAnimation(animations)
   const touch = () => {
     if (z.wasDrag() || !ready || !reaction || !anim) return
     player.current?.react(reaction, anim)

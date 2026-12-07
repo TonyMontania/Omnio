@@ -15,14 +15,36 @@ export function spineRuntimeOf(header: Uint8Array): SpineRuntime | undefined {
   return v === '3.8' || v === '4.0' || v === '4.1' || v === '4.2' ? v : undefined
 }
 
-export async function detectSpineRuntime(skelUrl: string): Promise<SpineRuntime> {
-  const r = await fetch(skelUrl, { headers: { Range: 'bytes=0-95' } })
-  if (!r.ok) throw new Error(`The model isn't there (${r.status})`)
-  // Only the start is needed, even where the server sends the whole file.
+/** The first bytes of a response, read until there are enough or it ends. */
+async function startOf(r: Response, want: number): Promise<Uint8Array> {
   const reader = r.body?.getReader()
-  const first = reader ? (await reader.read()).value : new Uint8Array(await r.arrayBuffer())
-  void reader?.cancel().catch(() => {})
-  const v = first ? spineRuntimeOf(first) : undefined
+  if (!reader) return new Uint8Array(await r.arrayBuffer())
+  const parts: Uint8Array[] = []
+  let size = 0
+  while (size < want) {
+    const { value, done } = await reader.read()
+    if (value) { parts.push(value); size += value.length }
+    if (done) break
+  }
+  void reader.cancel().catch(() => {})
+  const out = new Uint8Array(size)
+  let at = 0
+  for (const p of parts) { out.set(p, at); at += p.length }
+  return out
+}
+
+export async function detectSpineRuntime(skelUrl: string): Promise<SpineRuntime> {
+  // Only the start is needed. Some servers answer the request for it with
+  // nothing at all: then the file is asked for whole and its start read.
+  let r = await fetch(skelUrl, { headers: { Range: 'bytes=0-95' } })
+  if (!r.ok) throw new Error(`The model isn't there (${r.status})`)
+  let first = await startOf(r, 96)
+  if (first.length < 16) {
+    r = await fetch(skelUrl, { cache: 'reload' })
+    if (!r.ok) throw new Error(`The model isn't there (${r.status})`)
+    first = await startOf(r, 96)
+  }
+  const v = spineRuntimeOf(first)
   if (!v) throw new Error('This model\'s Spine version isn\'t supported')
   return v
 }
@@ -66,6 +88,8 @@ interface Options {
   skel: string
   atlas: string
   background?: string
+  /** Where the background goes, in the skeleton's units: the view shows just that. */
+  backgroundArea?: { x: number; y: number; width: number; height: number }
   /** The atlas's text, already read: its pictures' names are needed. */
   atlasText?: string
 }
@@ -78,6 +102,7 @@ interface AnyPlayer {
     addAnimation(track: number, name: string, loop: boolean, delay: number): unknown
   } | null
   setAnimation(name: string, loop?: boolean): unknown
+  play?: () => void
   dispose?: () => void
   stopRequestAnimationFrame?: boolean
 }
@@ -114,12 +139,15 @@ export async function playSpine(v: SpineRuntime, parent: HTMLElement, o: Options
     let player: AnyPlayer | null = null
     const model = (): SpineModel => ({
       animations: player?.skeleton?.data.animations.map((a) => a.name) ?? [],
-      setAnimation: (name, loop) => { player?.setAnimation(name, loop) },
+      // The player pauses when it loads with no animation chosen yet (ours
+      // is chosen just after), so choosing one also starts it.
+      setAnimation: (name, loop) => { player?.setAnimation(name, loop); player?.play?.() },
       react: (name, then) => {
         const state = player?.animationState
         if (!state) return
         state.setAnimation(0, name, false)
         state.addAnimation(0, then, true, 0)
+        player?.play?.()
       },
       dispose: () => {
         if (!player) return
@@ -140,7 +168,9 @@ export async function playSpine(v: SpineRuntime, parent: HTMLElement, o: Options
       alpha: true,
       backgroundColor: '#00000000',
       preserveDrawingBuffer: false,
-      ...(o.background ? { backgroundImage: { url: o.background } } : {}),
+      ...(o.background ? { backgroundImage: { url: o.background, ...o.backgroundArea } } : {}),
+      // A scene with its background is framed on it, not on every part the skeleton has.
+      ...(o.background && o.backgroundArea ? { viewport: { ...o.backgroundArea, padLeft: 0, padRight: 0, padTop: 0, padBottom: 0 } } : {}),
       success: () => resolve(model()),
       error: (_p: unknown, msg: string) => { model().dispose(); reject(new Error(errorText(msg))) },
     })
