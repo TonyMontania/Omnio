@@ -13,6 +13,7 @@ import {
 import { isAnimeLikeCategory } from '../categories'
 import { isMangaLike } from '../types'
 import type { CollectionPart, TmdbCollection } from '../utils/tmdbCollection'
+import type { FranchiseMedia } from '../utils/watchOrder'
 
 const GameDetailModal        = lazy(() => import('../GameDetailModal'))
 const MusicDetailModal       = lazy(() => import('../MusicDetailModal'))
@@ -40,6 +41,7 @@ export interface DetailModalRouterProps {
   onSaveTrackLyrics: (item: AnyItem, trackId: string, lyrics: string) => void
   tmdbApiKey?: string
   onAddFromCollection?: (part: CollectionPart, collection?: TmdbCollection) => Promise<void>
+  onAddFromWatchOrder?: (media: FranchiseMedia) => Promise<void>
 }
 
 function groupsFor(item: AnyItem, collections: Collection[]): Collection[] {
@@ -47,7 +49,7 @@ function groupsFor(item: AnyItem, collections: Collection[]): Collection[] {
 }
 
 export default function DetailModalRouter(props: DetailModalRouterProps) {
-  const { viewing, items, collections, onClose, onEdit, onDuplicate, onSyncAchievements, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraphs, onSaveTrackLyrics, tmdbApiKey, onAddFromCollection } = props
+  const { viewing, items, collections, onClose, onEdit, onDuplicate, onSyncAchievements, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraphs, onSaveTrackLyrics, tmdbApiKey, onAddFromCollection, onAddFromWatchOrder } = props
   if (!viewing) return null
   const ox = onOpenCrossLibraryFranchise
   const secs = viewing.franchise ? franchiseSections?.[viewing.franchise] : undefined
@@ -128,6 +130,7 @@ export default function DetailModalRouter(props: DetailModalRouterProps) {
         franchiseSections={secs}
         franchiseViewMode={mode}
         franchiseGraph={graph}
+        onAddFromWatchOrder={onAddFromWatchOrder}
       />,
     )
   }

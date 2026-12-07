@@ -992,6 +992,91 @@ pub async fn anilist_search(term: String, kind: String, state: State<'_, AppStat
     Ok(result)
 }
 
+// Relations followed to build a franchise's watch order: the main line
+// (prequels / sequels) plus side stories and their parents. Spin-offs,
+// alternatives and adaptations are left out: they balloon long-running
+// franchises into hundreds of entries.
+const FRANCHISE_RELATIONS: [&str; 4] = ["PREQUEL", "SEQUEL", "SIDE_STORY", "PARENT"];
+const FRANCHISE_MAX: usize = 40;
+
+/// Next ids to visit from a batch of media: related anime through the
+/// franchise relations, not yet seen.
+fn franchise_neighbours(media: &[Value], seen: &std::collections::HashSet<i64>) -> Vec<i64> {
+    let mut out = Vec::new();
+    for m in media {
+        for e in m.pointer("/relations/edges").and_then(|e| e.as_array()).map(|a| a.as_slice()).unwrap_or_default() {
+            let rel = e["relationType"].as_str().unwrap_or_default();
+            if !FRANCHISE_RELATIONS.contains(&rel) || e.pointer("/node/type").and_then(|t| t.as_str()) != Some("ANIME") {
+                continue;
+            }
+            if let Some(id) = e.pointer("/node/id").and_then(|i| i.as_i64()) {
+                if !seen.contains(&id) && !out.contains(&id) { out.push(id); }
+            }
+        }
+    }
+    out
+}
+
+// Every anime in a franchise, found from one entry (by AniList id, or by
+// title when the item has none) by walking prequels, sequels and side
+// stories. `{ ok, data: { rootId, media: [...] } | null }`.
+#[command]
+pub async fn anilist_franchise(id: Option<i64>, title: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let key = format!("{}|{}", id.unwrap_or(0), title.trim().to_lowercase());
+    let result = cached_search(&state, "anilist:franchise", &key, || async {
+        let root = match id.filter(|i| *i > 0) {
+            Some(i) => i,
+            None => {
+                if title.trim().is_empty() { return err("Missing title"); }
+                let q = "query ($search: String) { Page(page: 1, perPage: 1) { media(search: $search, type: ANIME) { id } } }";
+                let r = anilist_post(&state, q, json!({ "search": title.trim() })).await;
+                match r.pointer("/data/0/id").and_then(|i| i.as_i64()) {
+                    Some(i) => i,
+                    None if r["ok"].as_bool() == Some(true) => return ok(Value::Null),
+                    None => return r,
+                }
+            }
+        };
+        let query = "query ($ids: [Int]) { Page(page: 1, perPage: 50) { media(id_in: $ids, type: ANIME) { id title { romaji english native } synonyms format status episodes season seasonYear startDate { year month day } coverImage { large medium } siteUrl relations { edges { relationType node { id type } } } } } }";
+        let mut seen = std::collections::HashSet::from([root]);
+        let mut all: Vec<Value> = Vec::new();
+        let mut frontier = vec![root];
+        while !frontier.is_empty() && all.len() < FRANCHISE_MAX {
+            let r = anilist_post(&state, query, json!({ "ids": frontier })).await;
+            let Some(batch) = r.get("data").and_then(|d| d.as_array()).cloned() else { return r };
+            frontier = franchise_neighbours(&batch, &seen);
+            frontier.truncate(FRANCHISE_MAX.saturating_sub(all.len() + batch.len()));
+            seen.extend(frontier.iter().copied());
+            all.extend(batch);
+        }
+        for m in all.iter_mut() {
+            if let Some(o) = m.as_object_mut() { o.remove("relations"); }
+        }
+        ok(json!({ "rootId": root, "media": all }))
+    })
+    .await;
+    Ok(result)
+}
+
+#[cfg(test)]
+mod franchise_tests {
+    use super::*;
+
+    #[test]
+    fn follows_main_line_and_side_stories_only() {
+        let media = vec![json!({ "id": 1, "relations": { "edges": [
+            { "relationType": "SEQUEL", "node": { "id": 2, "type": "ANIME" } },
+            { "relationType": "SIDE_STORY", "node": { "id": 3, "type": "ANIME" } },
+            { "relationType": "SPIN_OFF", "node": { "id": 4, "type": "ANIME" } },
+            { "relationType": "ADAPTATION", "node": { "id": 5, "type": "MANGA" } },
+            { "relationType": "PREQUEL", "node": { "id": 9, "type": "ANIME" } },
+            { "relationType": "SEQUEL", "node": { "id": 2, "type": "ANIME" } }
+        ] } })];
+        let seen = std::collections::HashSet::from([1, 9]);
+        assert_eq!(franchise_neighbours(&media, &seen), [2, 3]);
+    }
+}
+
 // ===================================================================
 // Steam community XML — raw text return.
 // ===================================================================

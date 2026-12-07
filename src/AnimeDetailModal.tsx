@@ -18,6 +18,9 @@ import DetailAnimeThemes from './components/detail/DetailAnimeThemes'
 import { numColumnWidth } from './utils/numColumn'
 import DetailRatingChart from './components/detail/DetailRatingChart'
 import { ratingRows, hasChart } from './utils/seasonRatings'
+import DetailWatchOrder from './components/detail/DetailWatchOrder'
+import type { FranchiseMedia } from './utils/watchOrder'
+import { isTauriHost } from './utils/ipc-shim'
 import { t } from './i18n'
 
 interface Props {
@@ -33,13 +36,17 @@ interface Props {
   franchiseSections?: FranchiseSection[]
   franchiseViewMode?: 'year' | 'sections' | 'graph'
   franchiseGraph?: FranchiseGraph
+  /** Adds an anime from the franchise's watch order. */
+  onAddFromWatchOrder?: (media: FranchiseMedia) => Promise<void>
 }
 
 const timelineSortKey = (i: Item) => i.airedFrom || i.seasonYear || i.releaseYear || ''
 const yearOf = (i: Item) => timelineSortKey(i).slice(0, 4)
 
-export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
+export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph, onAddFromWatchOrder }: Props) {
   const ws = getAnimeStatus(item.watchStatus)
+  // Built live from AniList, so only where the app can reach it.
+  const watchOrderOn = isTauriHost()
   const customStatusName = useCustomStatusName()(item)
   const totalRuntime = getTotalRuntimeMinutes(item.episodeDuration, item.totalEpisodes, item.episodesWatched)
   const airedRange = item.airedFrom || item.airedTo
@@ -239,9 +246,14 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
           id: 'related',
           label: t('Related'),
           count: relatedCount,
-          hidden: relatedCount === 0,
+          hidden: relatedCount === 0 && !watchOrderOn,
           content: (
             <>
+              {watchOrderOn && (
+                <DetailSection title={t('Watch order')}>
+                  <DetailWatchOrder item={item} items={allAnime} onNavigate={onNavigate} onAdd={onAddFromWatchOrder} />
+                </DetailSection>
+              )}
               <DetailCoverStrip label={t('Related')} entries={relatedEntries} onNavigate={onNavigate} />
               <DetailFranchiseTimeline items={franchiseItems} currentId={item.id} franchise={item.franchise} yearOf={yearOf} onNavigate={onNavigate} onOpenCrossLibrary={onOpenCrossLibraryFranchise} sections={franchiseSections} viewMode={franchiseViewMode} graph={franchiseGraph} />
               <DetailCoverStrip label={t('Recommendations')} entries={recommendedEntries} onNavigate={onNavigate} />

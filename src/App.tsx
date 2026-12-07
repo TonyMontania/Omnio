@@ -6,6 +6,7 @@ import type { CardSizeControl } from './components/CardSizeSlider'
 import { layoutForLibrary, sortForLibrary } from './app/libraryDefaults'
 import { SpoilerContext } from './app/spoilerContext'
 import { posterUrl } from './utils/tmdbCollection'
+import { mediaToItem } from './utils/watchOrder'
 
 import {
   CATEGORIES,
@@ -2108,6 +2109,13 @@ function App() {
           } as AnyItem
           setItems((prev) => [...prev, movie])
           setToast(t('Added "{title}"', { title: part.title }))
+        }}
+        onAddFromWatchOrder={async (media) => {
+          const entry = mediaToItem(media, viewing.categoryId, viewing.franchise)
+          const poster = media.coverImage?.large || media.coverImage?.medium
+          const cover = poster ? await downloadImageAsset(poster, viewing.categoryId, 'cover', assetBasename(entry.title, 'cover')) : null
+          setItems((prev) => [...prev, { ...entry, cover: cover ?? undefined }])
+          setToast(t('Added "{title}"', { title: entry.title }))
         }}
         onSaveTrackLyrics={(item, trackId, lyrics) => {
           const updated: AnyItem = { ...item, tracks: (item.tracks ?? []).map((t) => t.id === trackId ? { ...t, lyrics: lyrics.trim() || undefined } : t) }
