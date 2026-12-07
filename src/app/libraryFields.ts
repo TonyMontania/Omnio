@@ -62,7 +62,7 @@ const ANIME: LibraryField[] = [
   { tab: 'progress', label: tk('Total episodes (if known)') }, { tab: 'progress', label: tk('Start date') }, { tab: 'progress', label: tk('Finished on') },
   { tab: 'media', label: tk('Cover') }, { tab: 'media', label: tk('Banner image') },
   { tab: 'history', label: tk('Watch history') }, { tab: 'history', label: tk('Episode list?') }, { tab: 'history', label: tk('Ratings by episode') },
-  { tab: 'related', label: tk('Related anime') }, { tab: 'related', label: tk('Recommendations') }, { tab: 'related', label: tk('Watch order') },
+  { tab: 'related', label: tk('Related anime') }, { tab: 'related', label: tk('Recommendations') }, { tab: 'related', label: tk('Watch order') }, { tab: 'related', label: tk('Same studio') },
   { tab: 'notes', label: tk('Franchise') },
 ]
 

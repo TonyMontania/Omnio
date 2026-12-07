@@ -7,7 +7,9 @@ import BacklogChart from '../insights/BacklogChart'
 import DistChart from '../insights/DistChart'
 import GenreHeatmap from '../insights/GenreHeatmap'
 import Heatmap from '../insights/Heatmap'
-import { formatHours, getAnimeEpisodesPerMonth, getCategoryStats, getDistribution, getMangaChaptersPerMonth, getMonthlyActivity, getMoviesWatchedPerMonth, getMusicListensPerMonth, getSeriesEpisodesPerMonth, getTimeInvested, getTopActors, getTopArtists, getTopDevs, getTopDirectors, getTopGenres, getTopMagazines, getTopMangaArtists, getTopMangaAuthors, getTopMusicLabels, getTopNetworks, getTopPlatforms, getTopPublishers, getTopRated, getTopStudios } from '../insights/stats'
+import { formatHours, getAnimeEpisodesPerMonth, getCategoryStats, getDistribution, getMangaChaptersPerMonth, getMonthlyActivity, getMoviesWatchedPerMonth, getMusicListensPerMonth, getSeriesEpisodesPerMonth, getTimeInvested, getTopActors, getTopArtists, getTopDevs, getTopDirectors, getTopGenres, getTopMagazines, getTopMangaArtists, getTopMangaAuthors, getTopMusicLabels, getTopNetworks, getTopPlatforms, getTopPublishers, getTopRated } from '../insights/stats'
+import { studioStats, bestRatedStudios } from '../utils/studioWorks'
+import { useRatingText } from '../app/ratingScale'
 import { isMangaLike, type AnyItem, type MusicArtist } from '../types'
 import { type CategoryId } from '../types/items'
 
@@ -23,6 +25,8 @@ interface Props {
 
 // Statistics page: time invested, the per-library charts and the top lists.
 export default function StatsView({ items, musicArtists, musicList, settings, statsCategory, setStatsCategory, chartMode }: Props) {
+  const rt = useRatingText()
+  const animeLike = items.filter((i) => isAnimeLikeCategory(i.categoryId))
   return (
     <>
       <div className="content-scroll">
@@ -173,15 +177,29 @@ export default function StatsView({ items, musicArtists, musicList, settings, st
             <div className="insights-col">
               <h3 className="insights-subheading">{t('Top studios')}</h3>
               <div className="top-rated-list">
-                {getTopStudios(items.filter((i) => isAnimeLikeCategory(i.categoryId))).length === 0 && <p className="hint">{t('No studios yet.')}</p>}
-                {getTopStudios(items.filter((i) => isAnimeLikeCategory(i.categoryId))).map((s, idx) => (
+                {studioStats(animeLike).length === 0 && <p className="hint">{t('No studios yet.')}</p>}
+                {studioStats(animeLike).map((s, idx) => (
                   <div key={s.name} className="top-rated-row">
                     <span className="top-rated-rank">#{idx + 1}</span>
                     <span className="top-rated-title">{s.name}</span>
-                    <span className="top-rated-score">{s.count} {s.count === 1 ? 'item' : 'items'}</span>
+                    <span className="top-rated-score">{s.count} {s.count === 1 ? 'item' : 'items'}{s.average !== null ? ` · ${rt(Math.round(s.average * 10) / 10, statsCategory)}` : ''}</span>
                   </div>
                 ))}
               </div>
+              {bestRatedStudios(animeLike).length > 0 && (
+                <>
+                  <h3 className="insights-subheading">{t('Best-rated studios')}</h3>
+                  <div className="top-rated-list">
+                    {bestRatedStudios(animeLike).map((s, idx) => (
+                      <div key={s.name} className="top-rated-row">
+                        <span className="top-rated-rank">#{idx + 1}</span>
+                        <span className="top-rated-title">{s.name}</span>
+                        <span className="top-rated-score">{rt(Math.round((s.average ?? 0) * 10) / 10, statsCategory)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </>
         )}

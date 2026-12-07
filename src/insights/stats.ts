@@ -124,7 +124,7 @@ export function getTopArtists(artists: MusicArtist[], list: Item[], limit = 5): 
     .sort((a, b) => b.count - a.count)
     .slice(0, limit)
 }
-export const getTopStudios       = (list: Item[], limit = 5) => topByArray(list, (i) => i.studios, limit)
+
 export const getTopActors        = (list: Item[], limit = 5) => topByArray(list, (i) => i.cast, limit)
 export const getTopGenres        = (list: Item[], limit = 5) => topByArray(list, (i) => i.genres, limit)
 export const getTopDirectors     = (list: Item[], limit = 5) => topByArray(list, (i) => i.directors, limit)

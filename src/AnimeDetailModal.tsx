@@ -19,6 +19,8 @@ import { numColumnWidth } from './utils/numColumn'
 import DetailRatingChart from './components/detail/DetailRatingChart'
 import { ratingRows, hasChart } from './utils/seasonRatings'
 import DetailWatchOrder from './components/detail/DetailWatchOrder'
+import DetailStudioWorks from './components/detail/DetailStudioWorks'
+import { studioWorks } from './utils/studioWorks'
 import type { FranchiseMedia } from './utils/watchOrder'
 import { isTauriHost } from './utils/ipc-shim'
 import { t } from './i18n'
@@ -65,6 +67,7 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
     .filter((x): x is Item => !!x)
     .map((it) => ({ item: it }))
 
+  const sameStudio = studioWorks(item, allAnime)
   const relatedCount = relatedEntries.length + recommendedEntries.length + Math.max(0, franchiseItems.length - 1)
   const episodeCount = item.hasEpisodes ? item.episodes?.length ?? 0 : 0
 
@@ -246,7 +249,7 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
           id: 'related',
           label: t('Related'),
           count: relatedCount,
-          hidden: relatedCount === 0 && !watchOrderOn,
+          hidden: relatedCount === 0 && sameStudio.length === 0 && !watchOrderOn,
           content: (
             <>
               {watchOrderOn && (
@@ -257,6 +260,11 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
               <DetailCoverStrip label={t('Related')} entries={relatedEntries} onNavigate={onNavigate} />
               <DetailFranchiseTimeline items={franchiseItems} currentId={item.id} franchise={item.franchise} yearOf={yearOf} onNavigate={onNavigate} onOpenCrossLibrary={onOpenCrossLibraryFranchise} sections={franchiseSections} viewMode={franchiseViewMode} graph={franchiseGraph} />
               <DetailCoverStrip label={t('Recommendations')} entries={recommendedEntries} onNavigate={onNavigate} />
+              {sameStudio.length > 0 && (
+                <DetailSection title={t('Same studio')}>
+                  <DetailStudioWorks item={item} works={sameStudio} onNavigate={onNavigate} />
+                </DetailSection>
+              )}
             </>
           ),
         },
