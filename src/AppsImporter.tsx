@@ -1,11 +1,13 @@
-// Import the library of another tracker app from its file: Yamtrack's CSV
-// or a Tonkatsu Box collection (.xcollx / .xcoll). The file's kind is
-// told by its content; the reading lives in utils/appImports.
+// Import the library of another tracker app from its file: Yamtrack's CSV,
+// a Tonkatsu Box collection (.xcollx / .xcoll) or a Mihon / Tachiyomi
+// backup (.tachibk). The file's kind is told by its name and content; the
+// reading lives in utils/appImports and utils/tachibkImport.
 
 import { useMemo, useState } from 'react'
 import type { AnyItem } from './types'
 import { CATEGORIES } from './categories'
 import { isTonkatsuCollection, isYamtrackCsv, readTonkatsu, readYamtrack, type AppImport } from './utils/appImports'
+import { isTachibk, readTachibk, unzipBackup } from './utils/tachibkImport'
 import { plural, t } from './i18n'
 
 interface Props {
@@ -28,7 +30,16 @@ export default function AppsImporter({ existingItems, onImport, onClose }: Props
     const f = e.target.files?.[0]
     if (!f) return
     setFilename(f.name)
-    const text = await f.text()
+    const raw = new Uint8Array(await f.arrayBuffer())
+    if (isTachibk(f.name, raw)) {
+      try {
+        setResult({ ...readTachibk(await unzipBackup(raw)), app: 'Mihon / Tachiyomi', light: false })
+      } catch {
+        setError(t('This Mihon or Tachiyomi backup couldn\'t be read.'))
+      }
+      return
+    }
+    const text = new TextDecoder().decode(raw)
     if (isYamtrackCsv(text)) {
       setResult({ ...readYamtrack(text), app: 'Yamtrack', light: false })
       return
@@ -39,7 +50,7 @@ export default function AppsImporter({ existingItems, onImport, onClose }: Props
       setResult({ ...readTonkatsu(data), app: 'Tonkatsu Box', light: (data as { format?: string }).format === 'light' })
       return
     }
-    setError(t('This isn\'t a Yamtrack CSV or a Tonkatsu Box collection.'))
+    setError(t('This isn\'t a Yamtrack CSV, a Tonkatsu Box collection or a Mihon backup.'))
   }
 
   const toImport = useMemo(() => {
@@ -55,16 +66,17 @@ export default function AppsImporter({ existingItems, onImport, onClose }: Props
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-panel fetch-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>{t('Import from Yamtrack or Tonkatsu Box')}</h2>
+          <h2>{t('Import from Yamtrack, Tonkatsu Box or Mihon')}</h2>
           <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>
             {t('Yamtrack: its CSV export. Tonkatsu Box: a collection exported as full (.xcollx), with your personal data if you want statuses, ratings and notes.')}
+            {' '}{t('Mihon or Tachiyomi: a backup (.tachibk) from More → Backup and restore; your library comes with its categories as tags and how far you read.')}
           </p>
           <label className="upload-btn" style={{ alignSelf: 'flex-start', cursor: 'pointer' }}>
             {filename ? t('Selected: {filename}', { filename }) : t('Choose file…')}
-            <input type="file" accept=".csv,.xcoll,.xcollx,.json" style={{ display: 'none' }} onChange={pick} />
+            <input type="file" accept=".csv,.xcoll,.xcollx,.json,.tachibk,.gz" style={{ display: 'none' }} onChange={pick} />
           </label>
           {error && <p className="hint" style={{ color: 'var(--danger)' }}>{error}</p>}
           {result && (

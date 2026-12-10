@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Importa una copia de Mihon o Tachiyomi (.tachibk): tu biblioteca llega con sus categorías como etiquetas, autores, géneros, portadas, hasta dónde leíste, y el puntaje y las fechas de un rastreador vinculado. Las categorías llamadas Manhwa o Manhua mandan las series a esas bibliotecas.
 Las fichas de Arknights muestran los módulos del operador: cada uno con su ícono, lo que suma cada nivel a las estadísticas y cómo cambia el rasgo o un talento, y puedes marcar cuáles tienes y hasta qué nivel. Las potenciales muestran sus íconos de estrellas.
 Gacha abre con tus juegos en una grilla de portadas, como las demás bibliotecas, y cada uno abre su propia página. Un juego puede tener una portada vertical además de su ícono; si no la tiene, su tarjeta muestra el ícono sobre el color del juego.
 Las páginas de gacha funcionan sin conexión: las galerías con sus imágenes y clips, los modelos animados y el arte de los eventos se guardan en tu computadora a medida que cargan, y un botón guarda de una vez todos los modelos animados de un personaje.

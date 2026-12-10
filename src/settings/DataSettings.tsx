@@ -144,6 +144,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
             <Tile service="csv" label={t('Excel / CSV / Notion / Obsidian / TXT')} onClick={() => openTool('genericImport')} />
             <Tile service="yamtrack" label="Yamtrack" onClick={() => openTool('appsImport')} />
             <Tile service="tonkatsu" label="Tonkatsu Box" onClick={() => openTool('appsImport')} />
+            <Tile service="mihon" label="Mihon / Tachiyomi" onClick={() => openTool('appsImport')} />
           </Tiles>
         </SettingsRow>
         <SettingsRow label={t('Anime, manga and visual novels')}>

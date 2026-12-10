@@ -57,6 +57,7 @@ export type ServiceName =
   | 'itch'
   | 'yamtrack' | 'tonkatsu'
   | 'plex' | 'jellyfin' | 'kodi'
+  | 'mihon' | 'komga' | 'kavita' | 'metron'
 
 // Real-logo entries: URL to the bundled SVG + the brand's primary
 // colour (used as the badge background). The SVG is rendered white
@@ -168,6 +169,14 @@ export default function ServiceLogo({ service, size = 18, style }: Props) {
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#101a2c" /><path d="M16 7 L26 24 L6 24 Z" fill="none" stroke="#aa5cc3" strokeWidth="2.6" strokeLinejoin="round" /><path d="M16 14 L20.5 21.5 L11.5 21.5 Z" fill="#00a4dc" /></svg>
     case 'kodi':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#17b2e7" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">K</text></svg>
+    case 'mihon':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#2e3a59" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#b9c8ff">M</text></svg>
+    case 'komga':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#005ed3" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">K</text></svg>
+    case 'kavita':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#4ac694" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#0b2a1e">K</text></svg>
+    case 'metron':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#b91c1c" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">M</text></svg>
     case 'csv':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#1e7d3a" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="10" fill="#fff">{t('CSV')}</text></svg>
     default:

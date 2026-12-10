@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Import a Mihon or Tachiyomi backup (.tachibk): your library comes over with its categories as tags, authors, genres, covers, how far you read, and the score and dates of a linked tracker. Categories named Manhwa or Manhua send series to those libraries.
 Arknights character pages show the operator's modules: each with its icon, what every level adds to the stats and how it changes the trait or a talent, and you can mark which ones you have and to what level. Potentials show their star icons.
 Gacha opens on your games as a grid of covers, like the other libraries, and each opens its own page. A game can have an upright cover besides its icon; without one, its card shows the icon on the game's colour.
 Gacha pages work offline: galleries with their pictures and clips, animated models and event art are saved on your computer as they load, and a button saves every animated model of a character at once.
