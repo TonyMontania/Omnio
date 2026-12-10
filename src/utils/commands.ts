@@ -37,7 +37,7 @@ const IMPORTS: [ToolId, string][] = [
 
 const TOOLS: [ToolId, string][] = [
   ['dup', 'Find similar titles'], ['audit', 'Data health audit'], ['wrapped', 'Yearly wrapped'],
-  ['coverWall', 'Cover wall export'], ['shareImage', 'Share an image'], ['tierLists', 'Tier lists'], ['physicalCollection', 'Physical collection'], ['volumeShelf', 'Physical volumes'], ['catalogPdf', 'PDF catalog'], ['genreNormalizer', 'Merge genres'], ['roleNormalizer', 'Merge roles'],
+  ['coverWall', 'Cover wall export'], ['shareImage', 'Share an image'], ['tierLists', 'Tier lists'], ['physicalCollection', 'Physical collection'], ['volumeShelf', 'Physical volumes'], ['pullList', 'Weekly pull list'], ['catalogPdf', 'PDF catalog'], ['genreNormalizer', 'Merge genres'], ['roleNormalizer', 'Merge roles'],
   ['tagHierarchy', 'Tag hierarchy'], ['discographyChecker', 'Music discography check'], ['brokenAssets', 'Broken images'],
 ]
 

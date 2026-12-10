@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Weekly pull list for Western Comics: the new issues out each Wednesday for the series you follow through Metron, week by week, with covers. Copy it as a shopping list.
 Metron as a metadata source for Western Comics, with a free Metron account: title, description, cover, issues, status, genres, writers, artists and publisher. The series is linked by its Metron ID.
 Who publishes a manga or comic in English and in Spanish: Look up fills the English publishers from MangaUpdates and each Spanish-speaking country's edition from Wikipedia in Spanish, and you can add or fix them by hand. They show on the series page.
 Physical volumes for manga, manhwa, manhua, comics and light novels: tap the volumes on your shelf or type ranges, add the edition's publisher and price, and see what's missing. A Physical volumes view lists every series with its gaps, like a shopping list.

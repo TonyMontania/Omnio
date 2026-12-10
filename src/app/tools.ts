@@ -14,6 +14,7 @@ export type ToolId =
   | 'gogGalaxy'
   | 'physicalCollection'
   | 'volumeShelf'
+  | 'pullList'
   | 'playnite'
   | 'highlightsImport'
   | 'imageGuide'

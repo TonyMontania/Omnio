@@ -94,7 +94,7 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
-  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon, ArchiveIcon,
+  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon, ArchiveIcon, CalendarIcon,
   StackIcon, XIcon,
 } from './icons'
 
@@ -1740,6 +1740,7 @@ function App() {
       gogGalaxy: openImporter('gogGalaxy'),
       physicalCollection: openToolModal('physicalCollection'),
       volumeShelf: openToolModal('volumeShelf'),
+      pullList: openToolModal('pullList'),
       playnite: openImporter('playnite'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
@@ -1965,6 +1966,7 @@ function App() {
           ...(activeCategory === 'musica' ? [{ label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } }] : []),
           ...(activeCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }] : []),
           ...(isMangaLike(activeCategory) ? [{ label: tk('Physical volumes'), icon: <ArchiveIcon />, onClick: () => setToolModal('volumeShelf') }] : []),
+          ...(activeCategory === 'comics_west' ? [{ label: tk('Weekly pull list'), icon: <CalendarIcon />, onClick: () => setToolModal('pullList') }] : []),
         ]}
         deleteMode={deleteMode}
         onToggleDelete={() => setDeleteMode((v) => !v)}

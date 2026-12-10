@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Lista de compras semanal para Cómics occidentales: los números nuevos de cada miércoles de las series que sigues con Metron, semana a semana y con portadas. Puedes copiarla como lista de compras.
 Metron como fuente de datos para Cómics occidentales, con una cuenta gratis de Metron: título, descripción, portada, números, estado, géneros, guionistas, artistas y editorial. La serie queda vinculada por su ID de Metron.
 Quién publica un manga o cómic en inglés y en español: Buscar trae las editoriales en inglés de MangaUpdates y la edición de cada país hispanohablante de Wikipedia en español, y puedes agregarlas o corregirlas a mano. Se ven en la página de la serie.
 Tomos físicos para manga, manhwa, manhua, cómics y novelas ligeras: toca los tomos de tu estante o escribe rangos, agrega la editorial y el precio de tu edición, y ve cuáles te faltan. La vista Tomos físicos muestra cada serie con sus huecos, como una lista de compras.

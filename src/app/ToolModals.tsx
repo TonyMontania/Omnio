@@ -22,6 +22,7 @@ const LocalInstallScanner = lazy(() => import('../LocalInstallScanner'))
 const TierListsModal = lazy(() => import('../TierListsModal'))
 const PhysicalCollectionModal = lazy(() => import('../PhysicalCollectionModal'))
 const VolumeShelfModal = lazy(() => import('../VolumeShelfModal'))
+const PullListModal = lazy(() => import('../PullListModal'))
 
 export type ToolModalId =
   | 'dup'
@@ -38,6 +39,7 @@ export type ToolModalId =
   | 'tierLists'
   | 'physicalCollection'
   | 'volumeShelf'
+  | 'pullList'
 
 type Props = {
   open: ToolModalId | null
@@ -73,6 +75,10 @@ export default function ToolModals({ open, onClose, items, setItems, collections
 
       {open === 'volumeShelf' && (
         <VolumeShelfModal items={items} onOpenItem={onOpenItem} onClose={onClose} />
+      )}
+
+      {open === 'pullList' && (
+        <PullListModal items={items} auth={{ metronUser: settings.metronUser, metronPassword: settings.metronPassword }} onOpenItem={onOpenItem} onClose={onClose} />
       )}
 
       {open === 'audit' && (

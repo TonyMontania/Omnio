@@ -73,3 +73,23 @@ export function seriesPatch(s: MetronSeries, first?: MetronIssue): Partial<Item>
   } as Partial<Item>
   return Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined && !(Array.isArray(v) && !v.length))) as Partial<Item>
 }
+
+// -- Weekly releases ---------------------------------------------------------
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Sunday to Saturday around a day, as dates: comics come out on Wednesdays. */
+export function weekOf(day: Date): { from: string; to: string; wednesday: string } {
+  const start = new Date(day.getFullYear(), day.getMonth(), day.getDate() - day.getDay())
+  const at = (n: number) => iso(new Date(start.getFullYear(), start.getMonth(), start.getDate() + n))
+  return { from: at(0), to: at(6), wednesday: at(3) }
+}
+
+/** Series the pull list follows: Western Comics linked to Metron that aren't finished or dropped. */
+export function followedSeries<T extends { categoryId: string; metronId?: number; mangaStatus?: string }>(items: T[]): T[] {
+  return items.filter((i) => i.categoryId === 'comics_west' && i.metronId && i.mangaStatus !== 'completed' && i.mangaStatus !== 'dropped')
+}
+
+/** Issues of one series out in a week. */
+export const weekIssues = (auth: MetronAuth, seriesId: number, week: { from: string; to: string }) =>
+  metronGet<MetronList<MetronIssueHit>>(auth, `issue/?${q({ series_id: seriesId, store_date_range_after: week.from, store_date_range_before: week.to })}`)
