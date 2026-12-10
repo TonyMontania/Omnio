@@ -89,6 +89,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'mb:artist': ['mbid'],
   'wikidata:entities': ['ids', 'props', 'languages'],
   'wikipedia:wikitext': ['title'],
+  'wikipedia:es-wikitext': ['title'],
   'fandom:page-images': ['wiki', 'titles'],
   'gacha:find-history-url': ['game', 'dir'],
   'gacha:fetch-history': ['game', 'url', 'types', 'since'],

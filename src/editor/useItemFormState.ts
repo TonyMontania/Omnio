@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type {
   Achievement, AgeRating, AiringStatus, AlbumEdition, AltCover, AnimeFormat, AnimeSeason, AnimeSource,
   AnimeStatus, BookFormat, BookHighlight, BookSource, BookStatus, BundleGame, Chapter,
-  ChapterNote, CustomField, DeckCompat, PriceWatch, SpeedrunRecord, PhysicalCopy, PhysicalVolumes, Demographic, DlcEntry, Episode, GameSource,
+  ChapterNote, CustomField, DeckCompat, PriceWatch, SpeedrunRecord, PhysicalCopy, PhysicalVolumes, License, Demographic, DlcEntry, Episode, GameSource,
   GameStatus, MangaSource, MangaStatus, MangaVolume, MediaOwnership, MovieSource,
   MovieViewing, MusicSource, MusicType, Ownership, Platform, Playthrough, ProtonRating,
   PublicationStatus, Purchase, RelatedItem, RewatchEntry, SaveFile, Screenshot, Season,
@@ -49,6 +49,7 @@ export function useItemFormState() {
   const [speedruns, setSpeedruns] = useState<SpeedrunRecord[]>([])
   const [physicalCopies, setPhysicalCopies] = useState<PhysicalCopy[]>([])
   const [physicalVolumes, setPhysicalVolumes] = useState<PhysicalVolumes | undefined>(undefined)
+  const [licenses, setLicenses] = useState<License[]>([])
   const [viewings, setViewings] = useState<MovieViewing[]>([])
   const [bookHighlights, setBookHighlights] = useState<BookHighlight[]>([])
   const [bookmarkChapter, setBookmarkChapter] = useState('')
@@ -227,6 +228,7 @@ export function useItemFormState() {
     speedruns, setSpeedruns,
     physicalCopies, setPhysicalCopies,
     physicalVolumes, setPhysicalVolumes,
+    licenses, setLicenses,
     viewings, setViewings,
     bookHighlights, setBookHighlights,
     bookmarkChapter, setBookmarkChapter,

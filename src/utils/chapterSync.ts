@@ -13,7 +13,10 @@ const REQUEST_GAP_MS = 1000
 type Envelope<T> = { ok: true; data: T } | { ok: false; error: string }
 
 export interface MuHit { id: number; title?: string; hit?: string; type?: string; year?: string }
-export interface MuSeries { id: number; latestChapter?: number | null; completed?: boolean | null; url?: string | null }
+export interface MuSeries {
+  id: number; latestChapter?: number | null; completed?: boolean | null; url?: string | null
+  publishers?: { publisher_name?: string; type?: string; notes?: string }[] | null
+}
 
 export interface ChapterApi {
   search: (title: string) => Promise<Envelope<MuHit[]>>

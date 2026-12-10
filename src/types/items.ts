@@ -33,6 +33,7 @@
 export type { AnyItem as Item } from './entities'
 
 import type {
+  PhysicalVolumes, License,
   Ownership, GameStatus, GameSource,
   MusicType, MusicSource, Track, VinylCondition,
   MangaStatus, PublicationStatus, MangaSource, MangaVolume, Chapter, MediaOwnership,
@@ -215,6 +216,8 @@ export interface MangaFields {
   mangaDescription?: string
   mangaReview?: string
   publisher?: string
+  physicalVolumes?: PhysicalVolumes
+  licenses?: License[]
 }
 
 export interface AnimeFields {

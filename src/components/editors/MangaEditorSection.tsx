@@ -5,7 +5,7 @@
 import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, Chapter, MangaVolume,
-  MangaStatus, PublicationStatus, MangaSource, AgeRating, MediaOwnership, PhysicalVolumes,
+  MangaStatus, PublicationStatus, MangaSource, AgeRating, MediaOwnership, PhysicalVolumes, License,
 } from '../../types'
 import {
   MANGA_STATUS_OPTIONS, PUBLICATION_STATUS_OPTIONS, MANGA_SOURCE_OPTIONS,
@@ -19,6 +19,8 @@ import RelatedListEditor from './RelatedListEditor'
 import RecommendationsEditor from './RecommendationsEditor'
 import ChapterListEditor from './ChapterListEditor'
 import PhysicalVolumesEditor from './PhysicalVolumesEditor'
+import LicensesEditor from './LicensesEditor'
+import type { ComponentProps } from 'react'
 import VolumeCoverEditor from './VolumeCoverEditor'
 import { t } from '../../i18n'
 
@@ -48,6 +50,8 @@ export interface MangaEditorSectionProps {
   magazine: string;                     setMagazine: (v: string) => void
   mediaOwnership: MediaOwnership | ''; setMediaOwnership: (v: MediaOwnership | '') => void
   physicalVolumes?: PhysicalVolumes;    setPhysicalVolumes: (v: PhysicalVolumes | undefined) => void
+  licenses: License[];                  setLicenses: (v: License[]) => void
+  licenseItem: ComponentProps<typeof LicensesEditor>['item']
   mangadexId: string;                   setMangadexId: (v: string) => void
   mangaReview: string;                  setMangaReview: (v: string) => void
   hasSpoilers: boolean;                 setHasSpoilers: (v: boolean) => void
@@ -72,7 +76,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
     releaseDate, setReleaseDate, startDate, setStartDate, finishedAt, setFinishedAt,
     rating, setRating, alternativeTitles, setAlternativeTitles,
     mangaSource, setMangaSource, ageRating, setAgeRating,
-    magazine, setMagazine, mediaOwnership, setMediaOwnership, physicalVolumes, setPhysicalVolumes,
+    magazine, setMagazine, mediaOwnership, setMediaOwnership, physicalVolumes, setPhysicalVolumes, licenses, setLicenses, licenseItem,
     mangadexId, setMangadexId, mangaReview, setMangaReview,
     hasSpoilers, setHasSpoilers, rewatches, setRewatches,
     franchise, setFranchise, relatedItems, setRelatedItems,
@@ -215,6 +219,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
         </div>
       </div>
       <PhysicalVolumesEditor value={physicalVolumes} onChange={setPhysicalVolumes} totalVolumes={totalVolumesM} />
+      <LicensesEditor value={licenses} onChange={setLicenses} item={licenseItem} />
       <div className="form-section-header" data-belongs-to="notes">
         <span className="form-section-title">{t('Review')}</span>
         <span className="form-section-hint">{t('Your take · with optional spoiler toggle')}</span>

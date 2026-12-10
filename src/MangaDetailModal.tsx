@@ -18,6 +18,7 @@ import DetailNotes from './components/detail/DetailNotes'
 import { numColumnWidth } from './utils/numColumn'
 import { t } from './i18n'
 import { formatVolumes, missingVolumes } from './utils/physicalVolumes'
+import { licenseLine } from './utils/licenses'
 
 /** "Vol. 1–5, 7 · missing 6 · Ivrea". */
 function volumesLine(item: AnyItem): string | null {
@@ -113,6 +114,8 @@ export default function MangaDetailModal({ item, groups, allManga, onEdit, onDup
                 [t('Age rating'), item.ageRating ? getAgeRatingLabel(item.ageRating) : null],
                 [t('Owned as'), ownership],
                 [t('Physical volumes'), volumesLine(item)],
+                [t('In English'), licenseLine(item.licenses ?? [], 'en')],
+                [t('In Spanish'), licenseLine(item.licenses ?? [], 'es')],
                 [t('Started'), item.startDate ? formatDay(item.startDate) : null],
                 [t('Latest chapter out'), item.latestChapter ? t('Ch. {number}', { number: item.latestChapter.chapter }) : null],
                 [t('Next chapter'), nextCh ? t('Ch. {number}{value}', { number: nextCh.number, value: nextCh.title ? ` ${t('— {title}', { title: nextCh.title })}` : '' }) : null],

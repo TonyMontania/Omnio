@@ -533,6 +533,43 @@ pub async fn wikipedia_wikitext(title: String, state: State<'_, AppState>) -> Re
     }
 }
 
+// The Spanish Wikipedia article for a manga or comic, found by search
+// (its title there often differs), as wikitext. Its infobox lists the
+// publishers of each country's edition.
+#[command]
+pub async fn wikipedia_es_wikitext(title: String, state: State<'_, AppState>) -> Result<Value, ()> {
+    let term = title.trim();
+    if term.is_empty() { return Ok(err("Missing article title")); }
+    let client = get_http_client(&state);
+    let get = |url: String| {
+        let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("User-Agent", OMNIO_UA), ("Accept", "application/json")], body: None, http_error_prefix: "HTTP" };
+        let client = client.clone();
+        async move { proxy_json(&client, &url, opts).await }
+    };
+    let search = format!(
+        "https://es.wikipedia.org/w/api.php?{}",
+        qs(&[("action", "query"), ("list", "search"), ("srsearch", &format!("{term} manga")), ("srlimit", "5"), ("format", "json"), ("formatversion", "2")])
+    );
+    let hits = match get(search).await { Ok(v) => v, Err(e) => return Ok(err(e)) };
+    let titles: Vec<String> = hits.pointer("/query/search").and_then(|s| s.as_array()).map(|list| {
+        list.iter().filter_map(|h| h.get("title").and_then(|t| t.as_str()).map(String::from)).collect()
+    }).unwrap_or_default();
+    for page in titles.iter().take(3) {
+        let url = format!(
+            "https://es.wikipedia.org/w/api.php?{}",
+            qs(&[("action", "parse"), ("page", page), ("prop", "wikitext"), ("redirects", "1"), ("format", "json"), ("formatversion", "2")])
+        );
+        if let Ok(v) = get(url).await {
+            if let Some(text) = v.pointer("/parse/wikitext").and_then(|t| t.as_str()) {
+                if text.contains("editorial") {
+                    return Ok(ok(json!({ "title": page, "wikitext": text })));
+                }
+            }
+        }
+    }
+    Ok(err("Article not found"))
+}
+
 /// Where a wiki's API may be: a bare name is a Fandom wiki, a wiki.gg host
 /// has it at the root, any other host at /api.php or /w/api.php.
 fn wiki_api_candidates(wiki: &str) -> Option<Vec<String>> {
@@ -2730,6 +2767,7 @@ pub async fn mangaupdates_series(id: i64, state: State<'_, AppState>) -> Result<
             "latestChapter": v.get("latest_chapter").cloned().unwrap_or(Value::Null),
             "completed": v.get("completed").cloned().unwrap_or(Value::Null),
             "url": v.get("url").cloned().unwrap_or(Value::Null),
+            "publishers": v.get("publishers").cloned().unwrap_or(Value::Null),
         }))),
         Err(e) => Ok(err(e)),
     }

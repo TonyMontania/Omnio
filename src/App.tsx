@@ -530,7 +530,7 @@ function App() {
     releaseDate, setReleaseDate, bannerImage, setBannerImage, logoImage, setLogoImage, description, setDescription,
     platforms, setPlatforms, ownership, setOwnership, gameStatus, setGameStatus, playTime, setPlayTime,
     playthroughs, setPlaythroughs, vnEndings, setVnEndings, storeLinks, setStoreLinks, purchases, setPurchases,
-    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, physicalVolumes, setPhysicalVolumes, viewings, setViewings, bookHighlights, setBookHighlights,
+    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, physicalVolumes, setPhysicalVolumes, licenses, setLicenses, viewings, setViewings, bookHighlights, setBookHighlights,
     bookmarkChapter, setBookmarkChapter, bookmarkNote, setBookmarkNote, listeningNote, setListeningNote, hasDlc, setHasDlc,
     dlcList, setDlcList, hasAddons, setHasAddons, addonsList, setAddonsList, isBundle, setIsBundle,
     bundleContents, setBundleContents, saveFiles, setSaveFiles, achievementsList, setAchievementsList, screenshots, setScreenshots,
@@ -765,7 +765,7 @@ function App() {
     resetFormImpl(formSetters)
     setLibraryCustomValues({})
     setPlaythroughs([]); setVnEndings([])
-    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined); setSpeedruns([]); setPhysicalCopies([]); setPhysicalVolumes(undefined)
+    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined); setSpeedruns([]); setPhysicalCopies([]); setPhysicalVolumes(undefined); setLicenses([])
     setViewings([]); setBookHighlights([])
     setBookmarkChapter(''); setBookmarkNote(''); setListeningNote('')
     setSuggestedTags([])
@@ -934,6 +934,7 @@ function App() {
     setSpeedruns(item.speedruns ?? [])
     setPhysicalCopies(item.physicalCopies ?? [])
     setPhysicalVolumes(item.physicalVolumes)
+    setLicenses(item.licenses ?? [])
     setViewings(item.viewings ?? [])
     setBookHighlights(item.bookHighlights ?? [])
     setBookmarkChapter(item.bookmarkChapter ?? '')
@@ -1401,10 +1402,12 @@ function App() {
         next = bookHighlights.length > 0 ? { ...rest, bookHighlights } as AnyItem : rest as AnyItem
       }
       if (it.categoryId === 'manga' || it.categoryId === 'manhwa' || it.categoryId === 'manhua' || it.categoryId === 'comics_west' || it.categoryId === 'light_novels') {
-        const { bookmarkChapter: _c, bookmarkNote: _n, physicalVolumes: _pv, ...rest } = next
-        void _c; void _n; void _pv
+        const { bookmarkChapter: _c, bookmarkNote: _n, physicalVolumes: _pv, licenses: _li, ...rest } = next
+        void _c; void _n; void _pv; void _li
         const patched = { ...rest } as AnyItem
         if (physicalVolumes) patched.physicalVolumes = physicalVolumes
+        const namedLicenses = licenses.map((l) => ({ ...l, publisher: l.publisher.trim() })).filter((l) => l.publisher)
+        if (namedLicenses.length) patched.licenses = namedLicenses
         if (bookmarkChapter.trim()) patched.bookmarkChapter = bookmarkChapter.trim()
         if (bookmarkNote.trim()) patched.bookmarkNote = bookmarkNote.trim()
         next = patched

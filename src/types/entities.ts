@@ -514,6 +514,7 @@ export interface AnyItem {
   speedruns?: SpeedrunRecord[]
   physicalCopies?: PhysicalCopy[]
   physicalVolumes?: PhysicalVolumes
+  licenses?: License[]
   viewings?: MovieViewing[]
   bookHighlights?: BookHighlight[]
   bookmarkChapter?: string
@@ -710,6 +711,14 @@ export interface Purchase {
   discount?: string
   note?: string
   createdAt: number
+}
+
+// Who publishes a series in English or Spanish (utils/licenses.ts).
+export interface License {
+  lang: 'en' | 'es'
+  publisher: string
+  /** Countries of that edition, as the source names them. */
+  countries?: string[]
 }
 
 // The printed volumes of a series on the shelf (utils/physicalVolumes.ts).

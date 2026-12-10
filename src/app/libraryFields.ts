@@ -42,7 +42,7 @@ const PUBLICATION: LibraryField[] = [
   { tab: 'identity', label: tk('Authors') }, { tab: 'identity', label: tk('Artists') }, { tab: 'identity', label: tk('Description') },
   { tab: 'identity', label: tk('Genres') }, { tab: 'identity', label: tk('Alternative titles') }, { tab: 'identity', label: tk('Source') },
   { tab: 'identity', label: tk('Age rating') }, { tab: 'identity', label: tk('Magazine / serialization') }, { tab: 'identity', label: tk('Ownership') },
-  { tab: 'identity', label: tk('MangaDex ID') }, { tab: 'identity', label: tk('Physical volumes') },
+  { tab: 'identity', label: tk('MangaDex ID') }, { tab: 'identity', label: tk('Physical volumes') }, { tab: 'identity', label: tk('Published in English or Spanish') },
   { tab: 'progress', label: tk('Publication status') }, { tab: 'progress', label: tk('Reading status') }, { tab: 'progress', label: tk('Chapters read') },
   { tab: 'progress', label: tk('Total chapters (if known)') }, { tab: 'progress', label: tk('Volumes read') }, { tab: 'progress', label: tk('Total volumes (if known)') },
   { tab: 'progress', label: tk('Publication date') }, { tab: 'progress', label: tk('Start date (personal)') }, { tab: 'progress', label: tk('Finished on') },

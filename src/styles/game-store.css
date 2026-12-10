@@ -150,3 +150,15 @@
 .physical-volume-tools input { flex: 1 1 180px; min-width: 0; }
 .physical-volumes .field-row { gap: 8px; }
 .physical-volumes .field-row input { flex: 1 1 0; min-width: 0; }
+
+/* English and Spanish editions: language, publisher, countries. */
+.game-purchase.license-row { grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr) 30px; }
+.game-purchase.license-row select {
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 12.5px;
+  min-width: 0;
+}

@@ -157,7 +157,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     studios, suggestedTags, tags, timesWatched, title, totalChapters, totalEpisodes, totalPages,
     totalVolumesM, tracks, translator, unitCount, viewings, vinylCondition, visualNovelStatus,
     vnAliases, vnCharacters, vnCommunityRating, vnCovers, vnDescription, vnDevStatus, vnEditions,
-    wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, physicalVolumes, setPhysicalVolumes,
+    wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, physicalVolumes, setPhysicalVolumes, licenses, setLicenses,
     vnEndings, vnEngine, vnLanguages, vnLength, vnLengthHours, vnOriginalLanguage, vnPublishers,
     vnReview, vnScreenshots, vnStaff, vndbId, volumeCovers, volumesRead, watchStatus, watchedWhere,
     writers,
@@ -878,6 +878,8 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               magazine={magazine} setMagazine={setMagazine}
               mediaOwnership={mediaOwnership} setMediaOwnership={setMediaOwnership}
               physicalVolumes={physicalVolumes} setPhysicalVolumes={setPhysicalVolumes}
+              licenses={licenses} setLicenses={setLicenses}
+              licenseItem={{ title, categoryId: activeCategory, alternativeTitles, releaseYear, mangaupdatesId: items.find((i) => i.id === editingId)?.mangaupdatesId }}
               mangadexId={mangadexId} setMangadexId={setMangadexId}
               mangaReview={mangaReview} setMangaReview={setMangaReview}
               hasSpoilers={hasSpoilers} setHasSpoilers={setHasSpoilers}
