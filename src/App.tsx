@@ -530,7 +530,7 @@ function App() {
     releaseDate, setReleaseDate, bannerImage, setBannerImage, logoImage, setLogoImage, description, setDescription,
     platforms, setPlatforms, ownership, setOwnership, gameStatus, setGameStatus, playTime, setPlayTime,
     playthroughs, setPlaythroughs, vnEndings, setVnEndings, storeLinks, setStoreLinks, purchases, setPurchases,
-    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, viewings, setViewings, bookHighlights, setBookHighlights,
+    deckCompat, setDeckCompat, protonRating, setProtonRating, wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, physicalVolumes, setPhysicalVolumes, viewings, setViewings, bookHighlights, setBookHighlights,
     bookmarkChapter, setBookmarkChapter, bookmarkNote, setBookmarkNote, listeningNote, setListeningNote, hasDlc, setHasDlc,
     dlcList, setDlcList, hasAddons, setHasAddons, addonsList, setAddonsList, isBundle, setIsBundle,
     bundleContents, setBundleContents, saveFiles, setSaveFiles, achievementsList, setAchievementsList, screenshots, setScreenshots,
@@ -765,7 +765,7 @@ function App() {
     resetFormImpl(formSetters)
     setLibraryCustomValues({})
     setPlaythroughs([]); setVnEndings([])
-    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined); setSpeedruns([]); setPhysicalCopies([])
+    setStoreLinks([]); setPurchases([]); setDeckCompat(undefined); setProtonRating(undefined); setWishlist(false); setPriceWatch(undefined); setSpeedruns([]); setPhysicalCopies([]); setPhysicalVolumes(undefined)
     setViewings([]); setBookHighlights([])
     setBookmarkChapter(''); setBookmarkNote(''); setListeningNote('')
     setSuggestedTags([])
@@ -933,6 +933,7 @@ function App() {
     setPriceWatch(item.priceWatch)
     setSpeedruns(item.speedruns ?? [])
     setPhysicalCopies(item.physicalCopies ?? [])
+    setPhysicalVolumes(item.physicalVolumes)
     setViewings(item.viewings ?? [])
     setBookHighlights(item.bookHighlights ?? [])
     setBookmarkChapter(item.bookmarkChapter ?? '')
@@ -1400,9 +1401,10 @@ function App() {
         next = bookHighlights.length > 0 ? { ...rest, bookHighlights } as AnyItem : rest as AnyItem
       }
       if (it.categoryId === 'manga' || it.categoryId === 'manhwa' || it.categoryId === 'manhua' || it.categoryId === 'comics_west' || it.categoryId === 'light_novels') {
-        const { bookmarkChapter: _c, bookmarkNote: _n, ...rest } = next
-        void _c; void _n
+        const { bookmarkChapter: _c, bookmarkNote: _n, physicalVolumes: _pv, ...rest } = next
+        void _c; void _n; void _pv
         const patched = { ...rest } as AnyItem
+        if (physicalVolumes) patched.physicalVolumes = physicalVolumes
         if (bookmarkChapter.trim()) patched.bookmarkChapter = bookmarkChapter.trim()
         if (bookmarkNote.trim()) patched.bookmarkNote = bookmarkNote.trim()
         next = patched
@@ -1734,6 +1736,7 @@ function App() {
       genreNormalizer: openToolModal('genreNormalizer'),
       gogGalaxy: openImporter('gogGalaxy'),
       physicalCollection: openToolModal('physicalCollection'),
+      volumeShelf: openToolModal('volumeShelf'),
       playnite: openImporter('playnite'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
@@ -1958,6 +1961,7 @@ function App() {
           { label: tk('Groups'), icon: <FolderIcon />, onClick: () => { setSubView('groups'); resetListControls() } },
           ...(activeCategory === 'musica' ? [{ label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } }] : []),
           ...(activeCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }] : []),
+          ...(isMangaLike(activeCategory) ? [{ label: tk('Physical volumes'), icon: <ArchiveIcon />, onClick: () => setToolModal('volumeShelf') }] : []),
         ]}
         deleteMode={deleteMode}
         onToggleDelete={() => setDeleteMode((v) => !v)}

@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Physical volumes for manga, manhwa, manhua, comics and light novels: tap the volumes on your shelf or type ranges, add the edition's publisher and price, and see what's missing. A Physical volumes view lists every series with its gaps, like a shopping list.
 Import from your Komga or Kavita server with its address and an API key: each series goes to Manga, Manhwa, Manhua or Western Comics by its server library, with authors, genres, publisher, status and the books you read.
 Import a Mihon or Tachiyomi backup (.tachibk): your library comes over with its categories as tags, authors, genres, covers, how far you read, and the score and dates of a linked tracker. Categories named Manhwa or Manhua send series to those libraries.
 Arknights character pages show the operator's modules: each with its icon, what every level adds to the stats and how it changes the trait or a talent, and you can mark which ones you have and to what level. Potentials show their star icons.

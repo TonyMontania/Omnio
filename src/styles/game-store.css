@@ -142,3 +142,11 @@
   font-size: 15px;
 }
 .physical-shelf h3 .hint { margin: 0; }
+
+/* Printed volumes of a series: one pill per volume, owned ones lit. */
+.physical-volume-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+.physical-volume-grid .pill { min-width: 34px; justify-content: center; }
+.physical-volume-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.physical-volume-tools input { flex: 1 1 180px; min-width: 0; }
+.physical-volumes .field-row { gap: 8px; }
+.physical-volumes .field-row input { flex: 1 1 0; min-width: 0; }

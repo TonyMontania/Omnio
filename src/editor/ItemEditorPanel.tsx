@@ -157,7 +157,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     studios, suggestedTags, tags, timesWatched, title, totalChapters, totalEpisodes, totalPages,
     totalVolumesM, tracks, translator, unitCount, viewings, vinylCondition, visualNovelStatus,
     vnAliases, vnCharacters, vnCommunityRating, vnCovers, vnDescription, vnDevStatus, vnEditions,
-    wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies,
+    wishlist, setWishlist, priceWatch, setPriceWatch, speedruns, setSpeedruns, physicalCopies, setPhysicalCopies, physicalVolumes, setPhysicalVolumes,
     vnEndings, vnEngine, vnLanguages, vnLength, vnLengthHours, vnOriginalLanguage, vnPublishers,
     vnReview, vnScreenshots, vnStaff, vndbId, volumeCovers, volumesRead, watchStatus, watchedWhere,
     writers,
@@ -877,6 +877,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               ageRating={ageRating} setAgeRating={setAgeRating}
               magazine={magazine} setMagazine={setMagazine}
               mediaOwnership={mediaOwnership} setMediaOwnership={setMediaOwnership}
+              physicalVolumes={physicalVolumes} setPhysicalVolumes={setPhysicalVolumes}
               mangadexId={mangadexId} setMangadexId={setMangadexId}
               mangaReview={mangaReview} setMangaReview={setMangaReview}
               hasSpoilers={hasSpoilers} setHasSpoilers={setHasSpoilers}

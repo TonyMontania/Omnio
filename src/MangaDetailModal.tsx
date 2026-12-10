@@ -17,6 +17,19 @@ import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { numColumnWidth } from './utils/numColumn'
 import { t } from './i18n'
+import { formatVolumes, missingVolumes } from './utils/physicalVolumes'
+
+/** "Vol. 1–5, 7 · missing 6 · Ivrea". */
+function volumesLine(item: AnyItem): string | null {
+  const v = item.physicalVolumes
+  if (!v?.owned.length) return null
+  const missing = missingVolumes(item, v.owned)
+  return [
+    t('Vol. {number}', { number: formatVolumes(v.owned) }),
+    missing.length ? t('missing {list}', { list: formatVolumes(missing) }) : null,
+    v.publisher,
+  ].filter(Boolean).join(' · ')
+}
 
 const timelineSortKey = (i: Item) => i.startDate || i.releaseYear || ''
 const yearOf = (i: Item) => timelineSortKey(i).slice(0, 4)
@@ -99,6 +112,7 @@ export default function MangaDetailModal({ item, groups, allManga, onEdit, onDup
                 [t('Source'), item.mangaSource ? getMangaSourceLabel(item.mangaSource) : null],
                 [t('Age rating'), item.ageRating ? getAgeRatingLabel(item.ageRating) : null],
                 [t('Owned as'), ownership],
+                [t('Physical volumes'), volumesLine(item)],
                 [t('Started'), item.startDate ? formatDay(item.startDate) : null],
                 [t('Latest chapter out'), item.latestChapter ? t('Ch. {number}', { number: item.latestChapter.chapter }) : null],
                 [t('Next chapter'), nextCh ? t('Ch. {number}{value}', { number: nextCh.number, value: nextCh.title ? ` ${t('— {title}', { title: nextCh.title })}` : '' }) : null],

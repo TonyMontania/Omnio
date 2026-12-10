@@ -13,6 +13,7 @@ export type ToolId =
   | 'genreNormalizer'
   | 'gogGalaxy'
   | 'physicalCollection'
+  | 'volumeShelf'
   | 'playnite'
   | 'highlightsImport'
   | 'imageGuide'

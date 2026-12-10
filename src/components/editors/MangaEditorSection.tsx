@@ -5,7 +5,7 @@
 import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, Chapter, MangaVolume,
-  MangaStatus, PublicationStatus, MangaSource, AgeRating, MediaOwnership,
+  MangaStatus, PublicationStatus, MangaSource, AgeRating, MediaOwnership, PhysicalVolumes,
 } from '../../types'
 import {
   MANGA_STATUS_OPTIONS, PUBLICATION_STATUS_OPTIONS, MANGA_SOURCE_OPTIONS,
@@ -18,6 +18,7 @@ import RewatchListEditor from './RewatchListEditor'
 import RelatedListEditor from './RelatedListEditor'
 import RecommendationsEditor from './RecommendationsEditor'
 import ChapterListEditor from './ChapterListEditor'
+import PhysicalVolumesEditor from './PhysicalVolumesEditor'
 import VolumeCoverEditor from './VolumeCoverEditor'
 import { t } from '../../i18n'
 
@@ -46,6 +47,7 @@ export interface MangaEditorSectionProps {
   ageRating: AgeRating | '';            setAgeRating: (v: AgeRating | '') => void
   magazine: string;                     setMagazine: (v: string) => void
   mediaOwnership: MediaOwnership | ''; setMediaOwnership: (v: MediaOwnership | '') => void
+  physicalVolumes?: PhysicalVolumes;    setPhysicalVolumes: (v: PhysicalVolumes | undefined) => void
   mangadexId: string;                   setMangadexId: (v: string) => void
   mangaReview: string;                  setMangaReview: (v: string) => void
   hasSpoilers: boolean;                 setHasSpoilers: (v: boolean) => void
@@ -70,7 +72,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
     releaseDate, setReleaseDate, startDate, setStartDate, finishedAt, setFinishedAt,
     rating, setRating, alternativeTitles, setAlternativeTitles,
     mangaSource, setMangaSource, ageRating, setAgeRating,
-    magazine, setMagazine, mediaOwnership, setMediaOwnership,
+    magazine, setMagazine, mediaOwnership, setMediaOwnership, physicalVolumes, setPhysicalVolumes,
     mangadexId, setMangadexId, mangaReview, setMangaReview,
     hasSpoilers, setHasSpoilers, rewatches, setRewatches,
     franchise, setFranchise, relatedItems, setRelatedItems,
@@ -212,6 +214,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
           <input value={mangadexId} onChange={(e) => setMangadexId(e.target.value)} placeholder={t('e.g. a1c7c817-4e59-43b7-9365-09675a149a6f')} />
         </div>
       </div>
+      <PhysicalVolumesEditor value={physicalVolumes} onChange={setPhysicalVolumes} totalVolumes={totalVolumesM} />
       <div className="form-section-header" data-belongs-to="notes">
         <span className="form-section-title">{t('Review')}</span>
         <span className="form-section-hint">{t('Your take · with optional spoiler toggle')}</span>

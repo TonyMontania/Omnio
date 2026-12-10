@@ -513,6 +513,7 @@ export interface AnyItem {
   priceWatch?: PriceWatch
   speedruns?: SpeedrunRecord[]
   physicalCopies?: PhysicalCopy[]
+  physicalVolumes?: PhysicalVolumes
   viewings?: MovieViewing[]
   bookHighlights?: BookHighlight[]
   bookmarkChapter?: string
@@ -709,6 +710,16 @@ export interface Purchase {
   discount?: string
   note?: string
   createdAt: number
+}
+
+// The printed volumes of a series on the shelf (utils/physicalVolumes.ts).
+export interface PhysicalVolumes {
+  /** Volume numbers owned. */
+  owned: number[]
+  /** Who publishes the edition you collect (e.g. Ivrea, Panini, Viz). */
+  publisher?: string
+  /** Price of one volume, as written. */
+  price?: string
 }
 
 // A boxed copy of a game on the shelf (utils/physicalCopies.ts).

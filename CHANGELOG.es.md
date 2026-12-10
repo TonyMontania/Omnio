@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Tomos físicos para manga, manhwa, manhua, cómics y novelas ligeras: toca los tomos de tu estante o escribe rangos, agrega la editorial y el precio de tu edición, y ve cuáles te faltan. La vista Tomos físicos muestra cada serie con sus huecos, como una lista de compras.
 Importa desde tu servidor Komga o Kavita con su dirección y una clave de API: cada serie va a Manga, Manhwa, Manhua o Cómics occidentales según su biblioteca en el servidor, con autores, géneros, editorial, estado y los libros que leíste.
 Importa una copia de Mihon o Tachiyomi (.tachibk): tu biblioteca llega con sus categorías como etiquetas, autores, géneros, portadas, hasta dónde leíste, y el puntaje y las fechas de un rastreador vinculado. Las categorías llamadas Manhwa o Manhua mandan las series a esas bibliotecas.
 Las fichas de Arknights muestran los módulos del operador: cada uno con su ícono, lo que suma cada nivel a las estadísticas y cómo cambia el rasgo o un talento, y puedes marcar cuáles tienes y hasta qué nivel. Las potenciales muestran sus íconos de estrellas.
