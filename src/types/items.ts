@@ -218,6 +218,8 @@ export interface MangaFields {
   publisher?: string
   physicalVolumes?: PhysicalVolumes
   licenses?: License[]
+  /** Metron series id: weekly releases and story arcs. */
+  metronId?: number
 }
 
 export interface AnimeFields {

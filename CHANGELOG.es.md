@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Metron como fuente de datos para Cómics occidentales, con una cuenta gratis de Metron: título, descripción, portada, números, estado, géneros, guionistas, artistas y editorial. La serie queda vinculada por su ID de Metron.
 Quién publica un manga o cómic en inglés y en español: Buscar trae las editoriales en inglés de MangaUpdates y la edición de cada país hispanohablante de Wikipedia en español, y puedes agregarlas o corregirlas a mano. Se ven en la página de la serie.
 Tomos físicos para manga, manhwa, manhua, cómics y novelas ligeras: toca los tomos de tu estante o escribe rangos, agrega la editorial y el precio de tu edición, y ve cuáles te faltan. La vista Tomos físicos muestra cada serie con sus huecos, como una lista de compras.
 Importa desde tu servidor Komga o Kavita con su dirección y una clave de API: cada serie va a Manga, Manhwa, Manhua o Cómics occidentales según su biblioteca en el servidor, con autores, géneros, editorial, estado y los libros que leíste.

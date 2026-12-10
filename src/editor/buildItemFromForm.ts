@@ -118,6 +118,7 @@ export interface FormSnapshot {
   mediaOwnership: MediaOwnership | ''
   discCount: string
   mangadexId: string
+  metronId: string
 
   // -- Anime / Donghua --
   studios: string[]
@@ -413,6 +414,7 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       mediaOwnership: f.mediaOwnership || undefined,
       discCount: f.discCount.trim() || undefined,
       mangadexId: f.mangadexId.trim() || undefined,
+      metronId: Number(f.metronId) > 0 ? Number(f.metronId) : undefined,
       ageRating: f.ageRating || undefined,
       mangaReview: f.mangaReview.trim() || undefined,
       hasSpoilers: f.mangaReview.trim() ? f.hasSpoilers : undefined,

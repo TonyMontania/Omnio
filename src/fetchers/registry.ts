@@ -25,6 +25,8 @@ export interface FetcherSettings {
   igdbClientSecret?: string
   comicvineApiKey?: string
   anidbClient?: string
+  metronUser?: string
+  metronPassword?: string
 }
 
 // The context a registration's `render` receives. `kind` is optional
@@ -63,6 +65,7 @@ export type FetcherAuth =
   | 'igdb'                 // needs both igdbClientId + igdbClientSecret
   | 'comicvineApiKey'
   | 'anidbClient'
+  | 'metron'
 
 export interface FetcherRegistration {
   id: string                          // stable identifier, kebab-case
@@ -96,6 +99,7 @@ export function authReady(auth: FetcherAuth, settings: FetcherSettings): boolean
     case 'igdb': return !!(settings.igdbClientId && settings.igdbClientSecret)
     case 'comicvineApiKey': return !!settings.comicvineApiKey
     case 'anidbClient': return !!settings.anidbClient
+    case 'metron': return !!(settings.metronUser && settings.metronPassword)
   }
 }
 

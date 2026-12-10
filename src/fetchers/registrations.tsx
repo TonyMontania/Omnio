@@ -12,6 +12,7 @@ import { t } from '../i18n'
 const AniDBFetcher       = lazy(() => import('../AniDBFetcher'))
 const AniListFetcher     = lazy(() => import('../AniListFetcher'))
 const ComicVineFetcher   = lazy(() => import('../ComicVineFetcher'))
+const MetronFetcher      = lazy(() => import('../MetronFetcher'))
 const IgdbFetcher        = lazy(() => import('../IgdbFetcher'))
 const KitsuFetcher       = lazy(() => import('../KitsuFetcher'))
 const ShikimoriFetcher   = lazy(() => import('../ShikimoriFetcher'))
@@ -160,6 +161,21 @@ const registrations: FetcherRegistration[] = [
     render: (ctx: FetcherContext) => suspense(
       createElement(ComicVineFetcher, {
         apiKey: ctx.settings.comicvineApiKey,
+        initialQuery: ctx.initialQuery,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  },
+  {
+    id: 'metron',
+    label: t('Metron'),
+    categories: ['comics_west'],
+    auth: 'metron',
+    hint: t('Free comic database: series, creators and weekly releases'),
+    render: (ctx: FetcherContext) => suspense(
+      createElement(MetronFetcher, {
+        auth: { metronUser: ctx.settings.metronUser, metronPassword: ctx.settings.metronPassword },
         initialQuery: ctx.initialQuery,
         onApply: ctx.onApply,
         onClose: ctx.onClose,

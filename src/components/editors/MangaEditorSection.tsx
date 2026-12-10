@@ -53,6 +53,7 @@ export interface MangaEditorSectionProps {
   licenses: License[];                  setLicenses: (v: License[]) => void
   licenseItem: ComponentProps<typeof LicensesEditor>['item']
   mangadexId: string;                   setMangadexId: (v: string) => void
+  metronId: string;                     setMetronId: (v: string) => void
   mangaReview: string;                  setMangaReview: (v: string) => void
   hasSpoilers: boolean;                 setHasSpoilers: (v: boolean) => void
   rewatches: RewatchEntry[];            setRewatches: Setter<RewatchEntry[]>
@@ -77,7 +78,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
     rating, setRating, alternativeTitles, setAlternativeTitles,
     mangaSource, setMangaSource, ageRating, setAgeRating,
     magazine, setMagazine, mediaOwnership, setMediaOwnership, physicalVolumes, setPhysicalVolumes, licenses, setLicenses, licenseItem,
-    mangadexId, setMangadexId, mangaReview, setMangaReview,
+    mangadexId, setMangadexId, metronId, setMetronId, mangaReview, setMangaReview,
     hasSpoilers, setHasSpoilers, rewatches, setRewatches,
     franchise, setFranchise, relatedItems, setRelatedItems,
     recommendedItems, setRecommendedItems,
@@ -218,6 +219,12 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
           <input value={mangadexId} onChange={(e) => setMangadexId(e.target.value)} placeholder={t('e.g. a1c7c817-4e59-43b7-9365-09675a149a6f')} />
         </div>
       </div>
+      {licenseItem.categoryId === 'comics_west' && (
+        <div className="field-group">
+          <label>{t('Metron ID')}{' '}<span style={{ fontSize: 11, color: 'var(--text-dim)', marginLeft: 6 }}>{t('Filled by the Metron search; brings weekly releases and story arcs')}</span></label>
+          <input value={metronId} onChange={(e) => setMetronId(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder={t('e.g. 2491')} />
+        </div>
+      )}
       <PhysicalVolumesEditor value={physicalVolumes} onChange={setPhysicalVolumes} totalVolumes={totalVolumesM} />
       <LicensesEditor value={licenses} onChange={setLicenses} item={licenseItem} />
       <div className="form-section-header" data-belongs-to="notes">

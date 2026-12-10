@@ -133,6 +133,12 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
         {service('ComicVine', t('Western comics: Marvel, DC, Image and indies.'), filled(settings.comicvineApiKey), 'comicvine',
           <SecretInput placeholder={t('Paste your ComicVine key…')} {...field('comicvineApiKey')} />,
           <>{t('Free key at')}{' '}<code>comicvine.gamespot.com/api/</code>.</>)}
+        {service('Metron', t('Free comic database: series details, the week\'s releases for the series you follow, and story arcs in reading order.'), filled(settings.metronUser, settings.metronPassword), null,
+          <div className="settings-row-pair">
+            <input type="text" placeholder={t('Metron username')} aria-label={t('Metron username')} autoComplete="off" {...inputProps(field('metronUser'))} />
+            <SecretInput placeholder={t('Metron password')} {...field('metronPassword')} />
+          </div>,
+          <>{t('Metron uses your account instead of a key; sign up for free at')}{' '}<code>metron.cloud</code>.</>)}
       </SettingsGroup>
 
       <SettingsGroup title={t('Music')}>

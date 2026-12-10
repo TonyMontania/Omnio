@@ -8,7 +8,7 @@ const MACHINE_FIELDS = [
 ] as const
 
 export const SECRET_FIELDS = [
-  'sgdbApiKey', 'tmdbApiKey', 'igdbClientId', 'igdbClientSecret', 'comicvineApiKey',
+  'sgdbApiKey', 'tmdbApiKey', 'igdbClientId', 'igdbClientSecret', 'comicvineApiKey', 'metronUser', 'metronPassword',
   'lastFmApiKey', 'lastFmUsername', 'anidbClient', 'httpProxy', 'mediaServer', 'readingServer', 'itadApiKey', 'psnNpsso', 'xboxApiKey', 'speedrunUser',
 ] as const
 

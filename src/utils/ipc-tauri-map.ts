@@ -15,6 +15,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'animethemes:lookup': ['anilistId', 'title'],
   'mediaserver:library': ['kind', 'url', 'token', 'user', 'password'],
   'readingserver:library': ['kind', 'url', 'key'],
+  'metron:get': ['user', 'password', 'path', 'pages'],
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],

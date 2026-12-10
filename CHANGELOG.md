@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Metron as a metadata source for Western Comics, with a free Metron account: title, description, cover, issues, status, genres, writers, artists and publisher. The series is linked by its Metron ID.
 Who publishes a manga or comic in English and in Spanish: Look up fills the English publishers from MangaUpdates and each Spanish-speaking country's edition from Wikipedia in Spanish, and you can add or fix them by hand. They show on the series page.
 Physical volumes for manga, manhwa, manhua, comics and light novels: tap the volumes on your shelf or type ranges, add the edition's publisher and price, and see what's missing. A Physical volumes view lists every series with its gaps, like a shopping list.
 Import from your Komga or Kavita server with its address and an API key: each series goes to Manga, Manhwa, Manhua or Western Comics by its server library, with authors, genres, publisher, status and the books you read.

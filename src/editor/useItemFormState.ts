@@ -139,6 +139,7 @@ export function useItemFormState() {
   const [mediaOwnership, setMediaOwnership] = useState<MediaOwnership | ''>('')
   const [discCount, setDiscCount] = useState('')
   const [mangadexId, setMangadexId] = useState('')
+  const [metronId, setMetronId] = useState('')
   const [magazine, setMagazine] = useState('')
   const [mangaReview, setMangaReview] = useState('')
   const [hasChapters, setHasChapters] = useState(false)
@@ -318,6 +319,7 @@ export function useItemFormState() {
     mediaOwnership, setMediaOwnership,
     discCount, setDiscCount,
     mangadexId, setMangadexId,
+    metronId, setMetronId,
     magazine, setMagazine,
     mangaReview, setMangaReview,
     hasChapters, setHasChapters,

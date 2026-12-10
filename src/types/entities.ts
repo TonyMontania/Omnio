@@ -515,6 +515,7 @@ export interface AnyItem {
   physicalCopies?: PhysicalCopy[]
   physicalVolumes?: PhysicalVolumes
   licenses?: License[]
+  metronId?: number
   viewings?: MovieViewing[]
   bookHighlights?: BookHighlight[]
   bookmarkChapter?: string

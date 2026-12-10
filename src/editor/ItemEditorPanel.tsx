@@ -117,7 +117,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     gameSource, gameStatus, genres, hasAddons, hasChapters, hasDlc, hasEpisodes, hasSeasons,
     hasSpoilers, hasTracks, isBundle, isbn, label, language, libraryCustomValues, listeningNote,
     logoImage, magazine, mangaArtists, mangaAuthors, mangaDescription, mangaReview, mangaSource,
-    mangadexId, mediaOwnership, movieBanner, movieDescription, movieReview, movieSource,
+    mangadexId, metronId, mediaOwnership, movieBanner, movieDescription, movieReview, movieSource,
     musicReview, musicSource, musicType, network, notes, nsfw, originalWorkId, ownership,
     pagesRead, partOfAlbum, partOfAlbumId, pcgwPage, exePath, platforms, playTime, playthroughs, producers,
     productionCompanies, protonRating, pubStatus, publisher, publishers, purchases, rating,
@@ -137,7 +137,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     setGameStatus, setGenres, setHasAddons, setHasChapters, setHasDlc, setHasEpisodes,
     setHasSeasons, setHasSpoilers, setHasTracks, setIsBundle, setIsbn, setLabel, setLanguage,
     setLibraryCustomValues, setListeningNote, setLogoImage, setMagazine, setMangaArtists,
-    setMangaAuthors, setMangaDescription, setMangaReview, setMangaSource, setMangadexId,
+    setMangaAuthors, setMangaDescription, setMangaReview, setMangaSource, setMangadexId, setMetronId,
     setMediaOwnership, setMovieBanner, setMovieDescription, setMovieReview, setMovieSource,
     setMusicReview, setMusicSource, setMusicType, setNetwork, setNotes, setNsfw, setOriginalWorkId,
     setOwnership, setPagesRead, setPartOfAlbum, setPartOfAlbumId, setPcgwPage, setExePath, setPlatforms,
@@ -881,6 +881,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               licenses={licenses} setLicenses={setLicenses}
               licenseItem={{ title, categoryId: activeCategory, alternativeTitles, releaseYear, mangaupdatesId: items.find((i) => i.id === editingId)?.mangaupdatesId }}
               mangadexId={mangadexId} setMangadexId={setMangadexId}
+              metronId={metronId} setMetronId={setMetronId}
               mangaReview={mangaReview} setMangaReview={setMangaReview}
               hasSpoilers={hasSpoilers} setHasSpoilers={setHasSpoilers}
               rewatches={rewatches} setRewatches={setRewatches}

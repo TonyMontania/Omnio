@@ -142,6 +142,7 @@ export const PATCH_ROUTES: PatchRoute[] = [
   truthy('pubStatus', (v, s) => s.setPubStatus(v)),
   truthy('mangaSource', (v, s) => s.setMangaSource(v)),
   defined('mangadexId', (v, s) => s.setMangadexId(v ?? '')),
+  defined('metronId', (v, s) => s.setMetronId(v ? String(v) : '')),
 
   // -- Books (OpenLibrary) -------------------------------------------
   defined('publisher', (v, s) => s.setPublisher(v ?? '')),

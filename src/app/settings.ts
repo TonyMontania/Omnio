@@ -163,6 +163,9 @@ export interface Settings {
   igdbClientId?: string
   igdbClientSecret?: string
   comicvineApiKey?: string
+  /** Metron account: weekly comic releases, series and story arcs. */
+  metronUser?: string
+  metronPassword?: string
   // Last.fm API key + scrobbler username; both required for the importer.
   lastFmApiKey?: string
   lastFmUsername?: string

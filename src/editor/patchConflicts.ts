@@ -55,7 +55,7 @@ const LABELS: Partial<Record<keyof AnyItem, string>> = {
 
 // Where the item came from, not what it is about: these follow the fetch
 // without asking.
-const NEVER_ASK = new Set<string>(['gameSource', 'musicSource', 'mangaSource', 'bookSource', 'vndbId', 'mangadexId', 'visualNovelStatus'])
+const NEVER_ASK = new Set<string>(['gameSource', 'musicSource', 'mangaSource', 'bookSource', 'vndbId', 'mangadexId', 'metronId', 'visualNovelStatus'])
 
 export function isEmptyValue(v: unknown): boolean {
   if (v === undefined || v === null || v === '') return true
