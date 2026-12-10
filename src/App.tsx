@@ -1741,6 +1741,7 @@ function App() {
       physicalCollection: openToolModal('physicalCollection'),
       volumeShelf: openToolModal('volumeShelf'),
       pullList: openToolModal('pullList'),
+      readingOrders: openToolModal('readingOrders'),
       playnite: openImporter('playnite'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
@@ -1966,7 +1967,10 @@ function App() {
           ...(activeCategory === 'musica' ? [{ label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } }] : []),
           ...(activeCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }] : []),
           ...(isMangaLike(activeCategory) ? [{ label: tk('Physical volumes'), icon: <ArchiveIcon />, onClick: () => setToolModal('volumeShelf') }] : []),
-          ...(activeCategory === 'comics_west' ? [{ label: tk('Weekly pull list'), icon: <CalendarIcon />, onClick: () => setToolModal('pullList') }] : []),
+          ...(activeCategory === 'comics_west' ? [
+            { label: tk('Weekly pull list'), icon: <CalendarIcon />, onClick: () => setToolModal('pullList') },
+            { label: tk('Reading orders'), icon: <ListIcon />, onClick: () => setToolModal('readingOrders') },
+          ] : []),
         ]}
         deleteMode={deleteMode}
         onToggleDelete={() => setDeleteMode((v) => !v)}

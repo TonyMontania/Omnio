@@ -16,6 +16,7 @@ import type { PinLock } from '../utils/pinLock'
 import type { DateOrder, WeekStart } from '../utils/datePrefs'
 import type { MediaServerConnection } from '../utils/mediaServer'
 import type { ReadingServerConnection } from '../utils/readingServer'
+import type { ReadingOrder } from '../utils/readingOrder'
 import { t, type Language } from '../i18n'
 import type { Layout } from './library'
 
@@ -166,6 +167,8 @@ export interface Settings {
   /** Metron account: weekly comic releases, series and story arcs. */
   metronUser?: string
   metronPassword?: string
+  /** Comic events and story arcs to read in order, with what's read. */
+  readingOrders?: ReadingOrder[]
   // Last.fm API key + scrobbler username; both required for the importer.
   lastFmApiKey?: string
   lastFmUsername?: string

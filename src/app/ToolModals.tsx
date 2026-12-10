@@ -23,6 +23,7 @@ const TierListsModal = lazy(() => import('../TierListsModal'))
 const PhysicalCollectionModal = lazy(() => import('../PhysicalCollectionModal'))
 const VolumeShelfModal = lazy(() => import('../VolumeShelfModal'))
 const PullListModal = lazy(() => import('../PullListModal'))
+const ReadingOrdersModal = lazy(() => import('../ReadingOrdersModal'))
 
 export type ToolModalId =
   | 'dup'
@@ -40,6 +41,7 @@ export type ToolModalId =
   | 'physicalCollection'
   | 'volumeShelf'
   | 'pullList'
+  | 'readingOrders'
 
 type Props = {
   open: ToolModalId | null
@@ -79,6 +81,17 @@ export default function ToolModals({ open, onClose, items, setItems, collections
 
       {open === 'pullList' && (
         <PullListModal items={items} auth={{ metronUser: settings.metronUser, metronPassword: settings.metronPassword }} onOpenItem={onOpenItem} onClose={onClose} />
+      )}
+
+      {open === 'readingOrders' && (
+        <ReadingOrdersModal
+          items={items}
+          auth={{ metronUser: settings.metronUser, metronPassword: settings.metronPassword }}
+          orders={settings.readingOrders ?? []}
+          onChange={(readingOrders) => setSettings((s) => ({ ...s, readingOrders }))}
+          onOpenItem={onOpenItem}
+          onClose={onClose}
+        />
       )}
 
       {open === 'audit' && (

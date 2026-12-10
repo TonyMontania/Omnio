@@ -15,6 +15,7 @@ export type ToolId =
   | 'physicalCollection'
   | 'volumeShelf'
   | 'pullList'
+  | 'readingOrders'
   | 'playnite'
   | 'highlightsImport'
   | 'imageGuide'

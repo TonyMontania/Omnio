@@ -93,3 +93,10 @@ export function followedSeries<T extends { categoryId: string; metronId?: number
 /** Issues of one series out in a week. */
 export const weekIssues = (auth: MetronAuth, seriesId: number, week: { from: string; to: string }) =>
   metronGet<MetronList<MetronIssueHit>>(auth, `issue/?${q({ series_id: seriesId, store_date_range_after: week.from, store_date_range_before: week.to })}`)
+
+// -- Story arcs ----------------------------------------------------------------
+
+export interface MetronArcHit { id: number; name?: string }
+export const searchArcs = (auth: MetronAuth, name: string) => metronGet<MetronList<MetronArcHit>>(auth, `arc/?${q({ name })}`)
+/** Every issue of an arc (up to 20 pages), in Metron's reading order. */
+export const arcIssues = (auth: MetronAuth, id: number) => metronGet<MetronList<MetronIssueHit>>(auth, `arc/${id}/issue_list/`, 20)

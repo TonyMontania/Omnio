@@ -172,3 +172,23 @@
 .pull-list .hint { margin: 2px 0 0; }
 .pull-list .link-btn { font-size: inherit; font-weight: 600; }
 .pull-list li > div > span { font-weight: 600; }
+
+/* Reading orders: saved orders as pills, then the checklist of issues. */
+.reading-orders { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.reading-order-tabs, .reading-order-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.reading-order-count { opacity: 0.7; font-size: 11px; margin-left: 4px; }
+.reading-order-new { display: flex; flex-direction: column; gap: 8px; }
+.reading-order-search { display: flex; gap: 8px; }
+.reading-order-search input { flex: 1; min-width: 0; }
+.reading-order-hits { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.reading-order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.reading-order-head .hint { margin: 2px 0 0; }
+.reading-order-bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 8px 0; }
+.reading-order-bar span { display: block; height: 100%; background: var(--accent); }
+.reading-order-list { margin: 0; padding-left: 26px; display: grid; gap: 4px; }
+.reading-order-list li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.reading-order-list li.done .reading-order-label { opacity: 0.55; text-decoration: line-through; }
+.reading-order-list li.next .reading-order-label { font-weight: 600; color: var(--accent); }
+.reading-order-list img { width: 26px; height: 40px; object-fit: cover; border-radius: 3px; }
+.reading-order-label { flex: 1; min-width: 0; }
+.reading-order-label .link-btn { font-size: inherit; font-weight: inherit; color: inherit; text-decoration: underline; }
