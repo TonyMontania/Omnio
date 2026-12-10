@@ -1753,6 +1753,7 @@ function App() {
       tagHierarchy: openToolModal('tagHierarchy'),
       traktImport: openImporter('traktImport'),
       mediaServer: openImporter('mediaServer'),
+      readingServer: openImporter('readingServer'),
       appsImport: openImporter('appsImport'),
       vndbImport: openImporter('vndbImport'),
       wrapped: openToolModal('wrapped'),

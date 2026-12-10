@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Importa desde tu servidor Komga o Kavita con su dirección y una clave de API: cada serie va a Manga, Manhwa, Manhua o Cómics occidentales según su biblioteca en el servidor, con autores, géneros, editorial, estado y los libros que leíste.
 Importa una copia de Mihon o Tachiyomi (.tachibk): tu biblioteca llega con sus categorías como etiquetas, autores, géneros, portadas, hasta dónde leíste, y el puntaje y las fechas de un rastreador vinculado. Las categorías llamadas Manhwa o Manhua mandan las series a esas bibliotecas.
 Las fichas de Arknights muestran los módulos del operador: cada uno con su ícono, lo que suma cada nivel a las estadísticas y cómo cambia el rasgo o un talento, y puedes marcar cuáles tienes y hasta qué nivel. Las potenciales muestran sus íconos de estrellas.
 Gacha abre con tus juegos en una grilla de portadas, como las demás bibliotecas, y cada uno abre su propia página. Un juego puede tener una portada vertical además de su ícono; si no la tiene, su tarjeta muestra el ícono sobre el color del juego.

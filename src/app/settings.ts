@@ -15,6 +15,7 @@ import type { LibraryCustomFieldDef } from '../types/customFields'
 import type { PinLock } from '../utils/pinLock'
 import type { DateOrder, WeekStart } from '../utils/datePrefs'
 import type { MediaServerConnection } from '../utils/mediaServer'
+import type { ReadingServerConnection } from '../utils/readingServer'
 import { t, type Language } from '../i18n'
 import type { Layout } from './library'
 
@@ -128,6 +129,8 @@ export interface Settings {
   notifyPriceDrops?: boolean
   /** The Plex / Jellyfin / Kodi server the watched sync last read from. */
   mediaServer?: MediaServerConnection
+  /** The Komga / Kavita server the series import last read from. */
+  readingServer?: ReadingServerConnection
   notifyNewEpisodes?: boolean
   /** Quick add looks the title up and fills in what's empty. On unless set to false. */
   autoFillOnAdd?: boolean

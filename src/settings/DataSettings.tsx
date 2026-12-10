@@ -151,6 +151,8 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
           <Tiles>
             <Tile service="mal" label="MyAnimeList / AniList" onClick={() => openTool('mal')} />
             <Tile service="vndb" label={t('VNDB list')} onClick={() => openTool('vndbImport')} />
+            <Tile service="komga" label="Komga" onClick={() => openTool('readingServer')} />
+            <Tile service="kavita" label="Kavita" onClick={() => openTool('readingServer')} />
           </Tiles>
         </SettingsRow>
         <SettingsRow label={t('Games')} hint={t('Steam import reads a public profile, no API key needed.')}>

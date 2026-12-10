@@ -5,6 +5,7 @@
 pub mod data;
 pub mod animethemes;
 pub mod mediaserver;
+pub mod readingserver;
 pub mod deals;
 pub mod compat;
 pub mod speedrun;

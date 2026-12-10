@@ -135,6 +135,7 @@ pub fn run() {
             handlers::images::image_fetch_url,
             handlers::animethemes::animethemes_lookup,
             handlers::mediaserver::mediaserver_library,
+            handlers::readingserver::readingserver_library,
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,

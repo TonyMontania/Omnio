@@ -14,6 +14,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'image:fetch-url': ['url'],
   'animethemes:lookup': ['anilistId', 'title'],
   'mediaserver:library': ['kind', 'url', 'token', 'user', 'password'],
+  'readingserver:library': ['kind', 'url', 'key'],
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],

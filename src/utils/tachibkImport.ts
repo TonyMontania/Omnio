@@ -79,7 +79,7 @@ function prefixPacked(b: Uint8Array): Uint8Array {
 const PUB: Record<number, PublicationStatus> = { 1: 'publishing', 2: 'finished', 4: 'finished', 5: 'cancelled', 6: 'hiatus' }
 
 /** Library a series goes to, by the names of its categories. */
-function libraryOf(categories: string[]): CategoryId {
+export function libraryOf(categories: string[]): CategoryId {
   const all = categories.join(' ').toLowerCase()
   if (/manhwa|webtoon/.test(all)) return 'manhwa'
   if (/manhua/.test(all)) return 'manhua'

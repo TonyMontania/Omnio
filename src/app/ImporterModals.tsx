@@ -26,6 +26,7 @@ const HighlightsImporter = lazy(() => import('../HighlightsImporter'))
 const LastfmImporter    = lazy(() => import('../LastfmImporter'))
 const TraktImporter     = lazy(() => import('../TraktImporter'))
 const MediaServerSync   = lazy(() => import('../MediaServerSync'))
+const ReadingServerImporter = lazy(() => import('../ReadingServerImporter'))
 const VndbListImporter = lazy(() => import('../VndbListImporter'))
 const DiscogsImporter   = lazy(() => import('../DiscogsImporter'))
 
@@ -39,6 +40,7 @@ export type ImporterId =
   | 'lastfmImport'
   | 'traktImport'
   | 'mediaServer'
+  | 'readingServer'
   | 'vndbImport'
   | 'discogsImport'
   | 'backloggd'
@@ -304,6 +306,19 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
           onImport={({ updates, creates }) => {
             setItems((all) => [...all.map((it) => (updates.has(it.id) ? { ...it, ...updates.get(it.id) } as AnyItem : it)), ...creates])
             setToast(plural(updates.size + creates.length, 'Synced {n} title from your media server', 'Synced {n} titles from your media server'))
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'readingServer' && (
+        <ReadingServerImporter
+          existingItems={items}
+          connection={settings.readingServer}
+          onSaveConnection={(readingServer) => setSettings((s) => ({ ...s, readingServer }))}
+          onImport={(newItems) => {
+            setItems((all) => [...all, ...newItems])
+            setToast(t('Imported {newItems} items', { newItems: newItems.length }))
           }}
           onClose={onClose}
         />

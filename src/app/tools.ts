@@ -23,6 +23,7 @@ export type ToolId =
   | 'letterboxd'
   | 'mal'
   | 'mediaServer'
+  | 'readingServer'
   | 'musicScan'
   | 'roleNormalizer'
   | 'rym'

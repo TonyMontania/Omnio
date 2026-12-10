@@ -12,6 +12,7 @@ interface Importer { tool: ToolId; service: ServiceName; label: string }
 const CSV: Importer = { tool: 'genericImport', service: 'csv', label: 'Excel / CSV / Notion / Obsidian / TXT' }
 const MAL: Importer = { tool: 'mal', service: 'mal', label: 'MyAnimeList / AniList' }
 const MIHON: Importer = { tool: 'appsImport', service: 'mihon', label: 'Mihon / Tachiyomi' }
+const READING_SERVER: Importer = { tool: 'readingServer', service: 'komga', label: 'Komga / Kavita' }
 const TRAKT: Importer = { tool: 'traktImport', service: 'trakt', label: 'Trakt.tv' }
 const IMDB: Importer = { tool: 'imdb', service: 'imdb', label: 'IMDb' }
 const MEDIA_SERVER: Importer = { tool: 'mediaServer', service: 'plex', label: 'Plex / Jellyfin / Kodi' }
@@ -28,10 +29,10 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
   series: [{ tool: 'serializd', service: 'serializd', label: 'Serializd' }, TRAKT, IMDB, MEDIA_SERVER],
   anime: [MAL, { tool: 'appsImport', service: 'yamtrack', label: 'Yamtrack' }],
   donghua: [MAL],
-  manga: [MAL, MIHON],
-  manhwa: [MAL, MIHON],
-  manhua: [MAL, MIHON],
-  comics_west: [],
+  manga: [MAL, MIHON, READING_SERVER],
+  manhwa: [MAL, MIHON, READING_SERVER],
+  manhua: [MAL, MIHON, READING_SERVER],
+  comics_west: [READING_SERVER],
   light_novels: [],
   libros: [
     { tool: 'storyGraph', service: 'goodreads', label: 'Goodreads' },
