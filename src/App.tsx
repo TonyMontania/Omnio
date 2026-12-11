@@ -2145,6 +2145,11 @@ function App() {
           setItems((prev) => [...prev, { ...entry, cover: cover ?? undefined }])
           setToast(t('Added "{title}"', { title: entry.title }))
         }}
+        onPatchItem={(item, patch) => {
+          const updated = { ...item, ...patch } as AnyItem
+          setItems((prev) => prev.map((i) => i.id === item.id ? updated : i))
+          setViewing(updated)
+        }}
         onSaveTrackLyrics={(item, trackId, lyrics) => {
           const updated: AnyItem = { ...item, tracks: (item.tracks ?? []).map((t) => t.id === trackId ? { ...t, lyrics: lyrics.trim() || undefined } : t) }
           setItems((prev) => prev.map((i) => i.id === item.id ? updated : i))

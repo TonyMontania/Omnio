@@ -6,6 +6,8 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Una nueva pestaña Rutas en las novelas visuales dibuja las rutas y finales que registras: la ruta común, cada ruta y sus finales, con los que ya viste resaltados. Haz clic en un final para marcarlo como visto.
+Las novelas visuales muestran sus traducciones por idioma: lanzamiento oficial, traducción de fans o traducción automática, completa o parcial, ya disponible o anunciada. Se revisan en VNDB desde la página de la novela visual, y puedes volver a revisarlas cuando quieras.
 Los libros de una saga ahora tienen una pestaña Series que muestra toda la saga en orden de tomo, con el estado de cada libro y los números de tomo que no están en tu biblioteca. Los libros también se pueden ordenar por saga.
 Anota sesiones de lectura en un libro: el día, los minutos y, si quieres, las páginas. Los libros muestran tu tiempo total y las páginas por hora, y un nuevo Registro de lectura en Libros reúne los últimos 30 días, cada mes y cada libro. Las sesiones sincronizadas desde KOReader también aparecen ahí.
 Sincroniza Libros desde un Kobo o KOReader: estado de lectura y progreso, tiempo de lectura y subrayados, sin modificar nada en el dispositivo. Los libros que ya están en tu biblioteca avanzan y el resto se puede agregar. Los libros muestran su tiempo total de lectura.

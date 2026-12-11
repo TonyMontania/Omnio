@@ -165,6 +165,7 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'media', label: tk('Cover') },
     { tab: 'history', label: tk('Play history') },
     { tab: 'related', label: tk('VNDB id') }, { tab: 'related', label: tk('Related visual novels') }, { tab: 'related', label: tk('Recommendations') },
+    { tab: 'related', label: tk('Routes / endings') },
     ...NOTES,
   ],
 }

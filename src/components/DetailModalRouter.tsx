@@ -39,6 +39,8 @@ export interface DetailModalRouterProps {
   franchiseViewMode?: Record<string, 'year' | 'sections' | 'graph'>
   franchiseGraphs?: Record<string, FranchiseGraph>
   onSaveTrackLyrics: (item: AnyItem, trackId: string, lyrics: string) => void
+  /** Saves a change made from a detail view. */
+  onPatchItem?: (item: AnyItem, patch: Partial<AnyItem>) => void
   tmdbApiKey?: string
   onAddFromCollection?: (part: CollectionPart, collection?: TmdbCollection) => Promise<void>
   onAddFromWatchOrder?: (media: FranchiseMedia) => Promise<void>
@@ -49,7 +51,7 @@ function groupsFor(item: AnyItem, collections: Collection[]): Collection[] {
 }
 
 export default function DetailModalRouter(props: DetailModalRouterProps) {
-  const { viewing, items, collections, onClose, onEdit, onDuplicate, onSyncAchievements, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraphs, onSaveTrackLyrics, tmdbApiKey, onAddFromCollection, onAddFromWatchOrder } = props
+  const { viewing, items, collections, onClose, onEdit, onDuplicate, onSyncAchievements, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraphs, onSaveTrackLyrics, onPatchItem, tmdbApiKey, onAddFromCollection, onAddFromWatchOrder } = props
   if (!viewing) return null
   const ox = onOpenCrossLibraryFranchise
   const secs = viewing.franchise ? franchiseSections?.[viewing.franchise] : undefined
@@ -204,6 +206,7 @@ export default function DetailModalRouter(props: DetailModalRouterProps) {
         onDuplicate={onDuplicate}
         onNavigate={onNavigate}
         allItems={items}
+        onPatch={onPatchItem ? (patch) => onPatchItem(viewing, patch) : undefined}
       />,
     )
   }

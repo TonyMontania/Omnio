@@ -42,7 +42,7 @@ import type {
   MovieSource, WatchLocation,
   BookStatus, BookFormat, BookSource,
   VisualNovelStatus, VnLength, VnCharacter, VnStaffMember, VnScreenshot,
-  VnCover, VnEdition, VnPublisher, VnDevStatus,
+  VnCover, VnEdition, VnTranslation, VnEnding, VnPublisher, VnDevStatus,
   AgeRating, RelatedItem, RewatchEntry, AltCover,
   SingleCover, AlbumEdition, ConcertEntry, Unit,
   CustomField, SaveFile, Achievement, Screenshot, ChapterNote, Highlight, ReadingSession,
@@ -334,6 +334,9 @@ export interface VnFields {
   vnCommunityRating?: string
   vnDevStatus?: VnDevStatus
   vnDescription?: string
+  vnTranslations?: VnTranslation[]
+  vnTranslationsCheckedAt?: string
+  vnEndings?: VnEnding[]
   vnReview?: string
   vndbId?: string
   nsfw?: boolean

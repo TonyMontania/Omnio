@@ -158,6 +158,18 @@ export interface VnPublisher {
   role?: 'publisher' | 'developer' | 'both'
 }
 
+/** Best release of a VN in one language, from VNDB. */
+export interface VnTranslation {
+  lang: string
+  status: 'official' | 'fan' | 'machine'
+  partial?: boolean
+  /** Announced but not out yet. */
+  upcoming?: boolean
+  released?: string
+  title?: string
+  releaseId?: string
+}
+
 export interface VnEdition {
   id: string
   eid?: number
@@ -687,6 +699,9 @@ export interface AnyItem {
   vnCommunityRating?: string
   vnDevStatus?: VnDevStatus
   vnDescription?: string
+  vnTranslations?: VnTranslation[]
+  /** YYYY-MM-DD of the last translation check. */
+  vnTranslationsCheckedAt?: string
   vnReview?: string
   vndbId?: string
   // Work-level NSFW; VnScreenshot carries a per-image flag too.

@@ -236,3 +236,30 @@
 .saga-list .saga-index { font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .saga-list .hint { margin: 0; }
 .saga-list .link-btn { justify-self: start; text-align: left; }
+
+/* VN translations per language. */
+.vn-translations-head { display: flex; align-items: center; gap: 10px; }
+.vn-translations-head label { margin: 0; }
+.vn-translations-head .hint { margin: 0; }
+.vn-translations-head .secondary-btn { margin-left: auto; }
+.vn-translations-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.vn-translations-list li { display: grid; grid-template-columns: 140px 160px 1fr auto; gap: 10px; align-items: center; padding: 4px 8px; background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+.vn-translations-list .hint { margin: 0; }
+.vn-translations-status { font-size: 12px; font-weight: 600; }
+.vn-translations-status.official { color: var(--accent); }
+.vn-translations-status.machine { color: var(--text-faint); }
+
+/* VN route diagram: common route → routes → endings. */
+.vn-route-map { display: grid; gap: 10px; }
+.vn-route-root { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vn-route-node { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-weight: 600; background: var(--surface-2); }
+.vn-route-node.reached { border-color: var(--accent); }
+.vn-route-count { font-size: 11px; font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.vn-route-branches { list-style: none; margin: 0 0 0 18px; padding: 0 0 0 18px; border-left: 2px solid var(--border); display: grid; gap: 10px; }
+.vn-route-branches li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vn-route-branches li::before { content: ''; position: absolute; left: -18px; top: 50%; width: 16px; border-top: 2px solid var(--border); }
+.vn-route-endings { display: flex; flex-wrap: wrap; gap: 6px; }
+.vn-route-ending { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px dashed var(--text-faint); background: transparent; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.vn-route-ending:disabled { cursor: default; }
+.vn-route-ending.seen { border-style: solid; border-color: var(--accent); color: var(--text); background: var(--surface-2); }
+.vn-route-kind { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-faint); }

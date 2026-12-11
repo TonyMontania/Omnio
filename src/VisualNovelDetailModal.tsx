@@ -13,6 +13,8 @@ import DetailReview from './components/detail/DetailReview'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { t } from './i18n'
+import VnTranslations from './components/detail/VnTranslations'
+import VnRouteMap from './components/detail/VnRouteMap'
 
 interface Props {
   item: VnItem
@@ -23,6 +25,8 @@ interface Props {
   onDuplicate: () => void
   onNavigate: (id: string) => void
   allItems?: AnyItem[]
+  /** Saves a change made from the detail view (translations, endings seen). */
+  onPatch?: (patch: Partial<VnItem>) => void
 }
 
 const STATUS_LABEL = (v?: string): string => VN_STATUS_OPTIONS.find((s) => s.value === v)?.label ?? ''
@@ -31,7 +35,7 @@ const DEVSTATUS_LABEL = (v?: string): string => VN_DEV_STATUS_OPTIONS.find((s) =
 const STAFF_ROLE_LABEL = (v: VnStaffRole): string => VN_STAFF_ROLE_OPTIONS.find((r) => r.value === v)?.label ?? v
 const CHAR_ROLE_LABEL = (v: string): string => VN_CHARACTER_ROLE_OPTIONS.find((r) => r.value === v)?.label ?? v
 
-export default function VisualNovelDetailModal({ item, groups, allVns, onEdit, onDuplicate, onNavigate, allItems }: Props) {
+export default function VisualNovelDetailModal({ item, groups, allVns, onEdit, onDuplicate, onNavigate, allItems, onPatch }: Props) {
   const customStatusName = useCustomStatusName()(item)
   const [revealedScreens, setRevealedScreens] = useState<Set<string>>(new Set())
   const [openScreen, setOpenScreen] = useState<string | null>(null)
@@ -128,6 +132,8 @@ export default function VisualNovelDetailModal({ item, groups, allVns, onEdit, o
             </div>
           )}
 
+          <VnTranslations item={item} onPatch={onPatch} />
+
           {item.vnEditions && item.vnEditions.length > 0 && (
             <div className="field-group">
               <label>{t('Editions ({vnEditions})', { vnEditions: item.vnEditions.length })}</label>
@@ -147,6 +153,21 @@ export default function VisualNovelDetailModal({ item, groups, allVns, onEdit, o
               <DetailNotes notes={item.notes} />
               <CustomFieldsView fields={item.customFields} />
             </>
+          ),
+        },
+        {
+          id: 'routes',
+          label: t('Routes'),
+          count: item.vnEndings?.length,
+          hidden: !item.vnEndings || item.vnEndings.length === 0,
+          content: (
+            <div className="field-group">
+              <label>{t('{seenCount} / {endings} seen', { seenCount: (item.vnEndings ?? []).filter((e) => e.seen).length, endings: item.vnEndings?.length ?? 0 })}</label>
+              <VnRouteMap
+                endings={item.vnEndings ?? []}
+                onToggle={onPatch ? (id) => onPatch({ vnEndings: (item.vnEndings ?? []).map((e) => e.id === id ? { ...e, seen: !e.seen, seenAt: !e.seen ? new Date().toISOString().slice(0, 10) : undefined } : e) }) : undefined}
+              />
+            </div>
           ),
         },
         {
