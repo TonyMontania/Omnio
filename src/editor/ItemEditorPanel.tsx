@@ -219,7 +219,8 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
         h.classList.toggle('field-off', !sectionHasContent)
         tabHasContent.set(belongsTo, (tabHasContent.get(belongsTo) ?? false) || sectionHasContent)
       }
-      const empty = Array.from(tabHasContent.entries()).filter(([tab, has]) => !has && tab !== 'overview').map(([tab]) => tab).sort().join(',')
+      // A tab no section belongs to is empty too.
+      const empty = (['identity', 'progress', 'media', 'history', 'related', 'notes'] as const).filter((tab) => !tabHasContent.get(tab)).sort().join(',')
       setEmptyTabs((prev) => (prev === empty ? prev : empty))
     }
     apply()

@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Figures library: character, the work it comes from, maker, line, scale, height, sculptor and barcode, whether it's still boxed, preorders with their release date, and what you paid and spent in total.
 Board Games library: players, play time, weight, designers and mechanics, a log of every game night with players and winner, what you paid, details from BoardGameGeek with your own token, and import from your BoardGameGeek collection or a BG Stats export.
 Touhou games in Arcade have a World records tab: the verified score record for each character and difficulty, with the player, the date and a link to the video, next to your best. Records come from maribelhearn.com.
 Log an Arcade run from a Touhou replay: pick the .rpy file and the score, character, difficulty, date and clear fill in by themselves. Works with Embodiment of Scarlet Devil, Imperishable Night, Phantasmagoria of Flower View and every main game from Mountain of Faith on.

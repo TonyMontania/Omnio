@@ -168,6 +168,7 @@ export const PATCH_ROUTES: PatchRoute[] = [
       case 'musica':
       case 'libros':
       case 'board_games':
+      case 'figures':
       case 'visual_novels': s.setDescription(v); return
       default: assertNever(cat, 'applyPatch/description dispatch')
     }

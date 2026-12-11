@@ -163,6 +163,16 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'notes', label: tk('Notes per chapter') },
     ...NOTES,
   ],
+  figures: [
+    { tab: 'overview', label: tk('Status') }, { tab: 'overview', label: tk('Rating') },
+    { tab: 'identity', label: tk('Character') }, { tab: 'identity', label: tk('Comes from') }, { tab: 'identity', label: tk('Maker') },
+    { tab: 'identity', label: tk('Line') }, { tab: 'identity', label: tk('Scale') }, { tab: 'identity', label: tk('Height (mm)') },
+    { tab: 'identity', label: tk('Sculptor') }, { tab: 'identity', label: tk('Barcode (JAN / EAN)') }, { tab: 'identity', label: tk('Still in its box') },
+    { tab: 'identity', label: tk('Description') },
+    ...COLLECTION_PURCHASE('progress'),
+    ...COLLECTION_RELATED,
+    ...NOTES,
+  ],
   board_games: [
     { tab: 'overview', label: tk('Status') }, { tab: 'overview', label: tk('Rating') },
     { tab: 'identity', label: tk('Designers') }, { tab: 'identity', label: tk('Publishers') }, { tab: 'identity', label: tk('Players') },

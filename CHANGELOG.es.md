@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Biblioteca de Figuras: personaje, obra de origen, fabricante, línea, escala, altura, escultor y código de barras, si sigue en su caja, reservas con su fecha de salida, y lo que pagaste y gastaste en total.
 Biblioteca de Juegos de Mesa: jugadores, duración, complejidad, diseñadores y mecánicas, un registro de cada partida con jugadores y ganador, lo que pagaste, datos de BoardGameGeek con tu propio token, e importación desde tu colección de BoardGameGeek o una exportación de BG Stats.
 Los juegos de Touhou en Arcade tienen una pestaña Récords mundiales: el récord de puntaje verificado para cada personaje y dificultad, con el jugador, la fecha y un enlace al video, junto a tu mejor marca. Los récords vienen de maribelhearn.com.
 Anota una partida de Arcade desde un replay de Touhou: elige el archivo .rpy y el puntaje, el personaje, la dificultad, la fecha y el clear se completan solos. Funciona con Embodiment of Scarlet Devil, Imperishable Night, Phantasmagoria of Flower View y todos los juegos principales desde Mountain of Faith.

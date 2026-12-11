@@ -9,6 +9,7 @@
 import type { Item, MusicArtist } from '../types'
 import { GAME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from '../types'
 import { locale, t } from '../i18n'
+import { formatPrice, totalsByCurrency } from '../collectibles/money'
 
 // ---- Playtime formatting ----
 
@@ -87,6 +88,13 @@ export function getCategoryStats(categoryId: string, list: Item[]): { label: str
     base.push({ label: t('Completed'), value: `${pct}%` })
   } else if (categoryId === 'musica') {
     base.push({ label: t('Listened'), value: String(list.filter((i) => i.consumed).length) })
+  } else if (categoryId === 'figures') {
+    const status = (i: Item) => i.ownStatus ?? 'owned'
+    base.push({ label: t('In collection'), value: String(list.filter((i) => status(i) === 'owned').length) })
+    const pending = list.filter((i) => status(i) === 'preordered').length
+    if (pending > 0) base.push({ label: t('Preordered'), value: String(pending) })
+    const spent = [...totalsByCurrency(list.filter((i) => status(i) !== 'wishlist').map((i) => ({ value: i.pricePaid, currency: i.priceCurrency }))).entries()]
+    if (spent.length > 0) base.push({ label: t('Spent'), value: spent.map(([code, n]) => formatPrice(String(n), code) ?? '').join(' · ') })
   } else if (categoryId === 'board_games') {
     const plays = list.flatMap((i) => i.bgPlays ?? [])
     const minutes = plays.reduce((acc, p) => acc + (p.minutes ?? 0), 0)

@@ -52,6 +52,7 @@ pub fn library_folder(cat: &str, lang: Lang) -> Option<&'static str> {
         "libros" => ("Books", "Libros"),
         "visual_novels" => ("Visual Novels", "Novelas visuales"),
         "board_games" => ("Board Games", "Juegos de mesa"),
+        "figures" => ("Figures", "Figuras"),
         "artists" => ("Artists", "Artistas"),
         "groups" => ("Groups", "Grupos"),
         "arcade" => ("Arcade", "Arcade"),

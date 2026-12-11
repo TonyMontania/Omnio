@@ -36,6 +36,7 @@ export default function CollectibleDetailModal({ item, groups, allItems, onEdit,
   const customStatusName = useCustomStatusName()(item)
   const status = OWN_STATUS_OPTIONS.find((o) => o.value === (item.ownStatus ?? 'owned'))
   const isBoardGame = item.categoryId === 'board_games'
+  const isFigure = item.categoryId === 'figures'
   const plays = playStats(item.bgPlays)
   const price = formatPrice(item.pricePaid, item.priceCurrency)
 
@@ -57,12 +58,17 @@ export default function CollectibleDetailModal({ item, groups, allItems, onEdit,
       coverShape={isBoardGame ? 'square' : 'poster'}
       chips={[customStatusName ?? status?.label, item.releaseYear]}
       subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
-      meta={isBoardGame && item.bgDesigners && item.bgDesigners.length > 0 ? item.bgDesigners.join(', ') : undefined}
+      meta={isBoardGame && item.bgDesigners && item.bgDesigners.length > 0 ? item.bgDesigners.join(', ') : isFigure ? [item.figCharacter, item.figSeries].filter(Boolean).join(' · ') || undefined : undefined}
       stats={isBoardGame ? [
         [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Players'), range(item.bgPlayersMin, item.bgPlayersMax)],
         [t('Play time'), item.bgPlayTime ? `${item.bgPlayTime} min` : null],
         [t('Logged plays'), plays.count > 0 ? String(plays.count) : null],
+      ] : isFigure ? [
+        [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
+        [t('Scale'), item.figScale],
+        [t('Price paid'), price],
+        [item.ownStatus === 'preordered' ? t('Due') : t('Release date'), item.releaseDate ? formatDay(item.releaseDate) : null],
       ] : [
         [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Price paid'), price],
@@ -90,6 +96,17 @@ export default function CollectibleDetailModal({ item, groups, allItems, onEdit,
                   [t('Categories'), item.genres?.join(', ')],
                   [t('Mechanics'), item.bgMechanics?.join(', ')],
                   ['BoardGameGeek', item.bggId ? <a href={`https://boardgamegeek.com/boardgame/${item.bggId}`} target="_blank" rel="noreferrer">#{item.bggId}</a> : null],
+                ] as [string, React.ReactNode][] : []),
+                ...(isFigure ? [
+                  [t('Character'), item.figCharacter],
+                  [t('Comes from'), item.figSeries],
+                  [t('Maker'), item.figMaker],
+                  [t('Line'), item.figLine],
+                  [t('Scale'), item.figScale],
+                  [t('Height'), item.figHeight ? `${item.figHeight} mm` : null],
+                  [t('Sculptor'), item.figSculptor],
+                  [t('Barcode'), item.figJan],
+                  [t('Still in its box'), item.figBoxed ? t('Yes') : null],
                 ] as [string, React.ReactNode][] : []),
                 [t('Price paid'), price],
                 [t('Shop'), item.shop],

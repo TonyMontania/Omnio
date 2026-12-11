@@ -143,6 +143,7 @@ export function CategoryIcon({ id }: { id: string }) {
     case 'libros': return <BooksIcon />
     case 'visual_novels': return <VisualNovelIcon />
     case 'board_games': return <BoardGameIcon />
+    case 'figures': return <FigureIcon />
     default: return null
   }
 }

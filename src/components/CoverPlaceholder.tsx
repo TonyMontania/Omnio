@@ -70,6 +70,14 @@ function glyphFor(categoryId: string) {
           <rect x="13" y="16" width="8" height="4" rx="0.5" />
         </>
       )
+    case 'figures': // a figure on its base
+      return (
+        <>
+          <circle cx="12" cy="6" r="2.5" />
+          <path d="M8 20v-5l-1-4 5-3 5 3-1 4v5" />
+          <path d="M6 20h12" />
+        </>
+      )
     case 'board_games': // a die
       return (
         <>

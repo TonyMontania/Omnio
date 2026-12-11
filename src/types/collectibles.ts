@@ -39,12 +39,31 @@ export interface CollectibleFields {
   bgMechanics?: string[]
   bggId?: string
   bgPlays?: BoardGamePlay[]
+
+  // -- Figures --
+  /** Who made it (Good Smile Company, Kotobukiya…). */
+  figMaker?: string
+  /** Product line (Nendoroid, figma, Pop Up Parade…). */
+  figLine?: string
+  /** 1/7, 1/8… or "Non-scale". */
+  figScale?: string
+  figCharacter?: string
+  /** The work the character comes from. */
+  figSeries?: string
+  figSculptor?: string
+  /** Height in millimetres. */
+  figHeight?: string
+  /** Barcode (JAN / EAN). */
+  figJan?: string
+  /** Still in its box. */
+  figBoxed?: boolean
 }
 
 /** Every key of CollectibleFields, for copying them in and out of the editor. */
 export const COLLECTIBLE_KEYS = [
   'ownStatus', 'pricePaid', 'priceCurrency', 'shop', 'acquiredAt',
   'bgPlayersMin', 'bgPlayersMax', 'bgPlayTime', 'bgMinAge', 'bgWeight', 'bgDesigners', 'bgMechanics', 'bggId', 'bgPlays',
+  'figMaker', 'figLine', 'figScale', 'figCharacter', 'figSeries', 'figSculptor', 'figHeight', 'figJan', 'figBoxed',
 ] as const satisfies readonly (keyof CollectibleFields)[]
 
 // Compile error when a field above is missing from COLLECTIBLE_KEYS.

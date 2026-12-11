@@ -34,7 +34,7 @@ const RULE_FIELDS: Record<string, string[]> = {
   totalEpisodes: ['Total episodes', 'Total episodes (if known)'], watchStatus: ['Watch status'], animeFormat: ['Format'],
   studios: ['Studios'], mangaStatus: ['Reading status'], pubStatus: ['Publication status'], authors: ['Authors'],
   totalChapters: ['Total chapters (if known)'], bookStatus: ['Status'], bookFormat: ['Format'], publisher: ['Publisher'],
-  totalPages: ['Total pages'], bgDesigners: ['Designers'], bgPlayersMin: ['Players'], bgPlayTime: ['Play time (min)'],
+  totalPages: ['Total pages'], bgDesigners: ['Designers'], bgPlayersMin: ['Players'], bgPlayTime: ['Play time (min)'], figMaker: ['Maker'], figCharacter: ['Character'],
 }
 
 type Miss = { key: string; label: string }
@@ -144,6 +144,11 @@ const RULES_PER_CATEGORY: Record<string, Rule[]> = {
     { key: 'authors', label: t('Authors'), missing: (i) => isEmptyArr(i.authors) },
     { key: 'totalChapters', label: t('Total chapters'), missing: (i) => isEmptyString(i.totalChapters) },
     { key: 'genres', label: t('Genres'), missing: (i) => isEmptyArr(i.genres) },
+  ],
+  figures: [
+    { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
+    { key: 'figMaker', label: t('Maker'), missing: (i) => isEmptyString(i.figMaker) },
+    { key: 'figCharacter', label: t('Character'), missing: (i) => isEmptyString(i.figCharacter) },
   ],
   board_games: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },

@@ -149,6 +149,70 @@ export default function CollectibleEditorSection(props: CollectibleEditorSection
         </>
       )}
 
+      {library === 'figures' && (
+        <>
+          <div className="form-section-header" data-belongs-to="identity">
+            <span className="form-section-title">{t('About the figure')}</span>
+            <span className="form-section-hint">{t('Character, maker, line, scale')}</span>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Character')}</label>
+              <input value={c.figCharacter ?? ''} onChange={(e) => set('figCharacter', e.target.value)} placeholder={t('e.g. Hatsune Miku')} />
+            </div>
+            <div className="field-group">
+              <label>{t('Comes from')}</label>
+              <input value={c.figSeries ?? ''} onChange={(e) => set('figSeries', e.target.value)} placeholder={t('e.g. Vocaloid')} />
+            </div>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Maker')}</label>
+              <input value={c.figMaker ?? ''} onChange={(e) => set('figMaker', e.target.value)} placeholder={t('e.g. Good Smile Company')} />
+            </div>
+            <div className="field-group">
+              <label>{t('Line')}</label>
+              <input value={c.figLine ?? ''} onChange={(e) => set('figLine', e.target.value)} placeholder={t('e.g. Nendoroid, figma, Pop Up Parade')} />
+            </div>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Scale')}</label>
+              <input value={c.figScale ?? ''} onChange={(e) => set('figScale', e.target.value)} placeholder={t('e.g. 1/7')} list="figure-scales" />
+              <datalist id="figure-scales">
+                {['1/4', '1/6', '1/7', '1/8', '1/12', t('Non-scale')].map((s) => <option key={s} value={s} />)}
+              </datalist>
+            </div>
+            <div className="field-group">
+              <label>{t('Height (mm)')}</label>
+              <input value={c.figHeight ?? ''} onChange={(e) => set('figHeight', digits(e.target.value))} inputMode="numeric" placeholder={t('e.g. 230')} />
+            </div>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Sculptor')}</label>
+              <input value={c.figSculptor ?? ''} onChange={(e) => set('figSculptor', e.target.value)} placeholder={t('Optional')} />
+            </div>
+            <div className="field-group">
+              <label>{t('Barcode (JAN / EAN)')}</label>
+              <input value={c.figJan ?? ''} onChange={(e) => set('figJan', digits(e.target.value))} inputMode="numeric" placeholder={t('Optional')} />
+            </div>
+          </div>
+          <div className="field-group">
+            <label>{t('Still in its box')}</label>
+            <div className="field-inline">
+              <button type="button" className={c.figBoxed ? 'pill active' : 'pill'} aria-pressed={!!c.figBoxed} onClick={() => set('figBoxed', c.figBoxed ? undefined : true)}>
+                {c.figBoxed ? t('Yes') : t('No')}
+              </button>
+            </div>
+          </div>
+          <div className="field-group">
+            <label>{t('Description')}</label>
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} />
+          </div>
+        </>
+      )}
+
       <div className="form-section-header" data-belongs-to={library === 'board_games' ? 'history' : 'progress'}>
         <span className="form-section-title">{t('Purchase')}</span>
         <span className="form-section-hint">{t('Price, shop and when it arrived')}</span>

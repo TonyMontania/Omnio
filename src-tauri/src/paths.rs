@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use tauri::{AppHandle, Manager};
 
-// -- The 14 category ids -------------------------------------------
+// -- The 15 category ids -------------------------------------------
 //
 // Mirrors CATEGORY_IDS in electron/paths.ts. Kept in the same order
 // the TS side lists them so per-slice save/load loops write files in a
@@ -37,6 +37,7 @@ pub const CATEGORY_IDS: &[&str] = &[
     "libros",
     "visual_novels",
     "board_games",
+    "figures",
 ];
 
 // Category id → on-disk filename stem. Mirrors CATEGORY_FILENAME in
@@ -59,6 +60,7 @@ pub fn category_filename(cat: &str) -> &'static str {
         "libros"        => "books",
         "visual_novels" => "visual_novels",
         "board_games"   => "board_games",
+        "figures"       => "figures",
         // Unknown category id — return an empty stem so the caller's
         // `.json` suffix becomes an invalid filename it will refuse
         // to write. Matches the "?? cat" fallback in the TS side in

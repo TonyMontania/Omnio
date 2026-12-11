@@ -46,6 +46,7 @@ export const CATEGORIES = [
   category('comics_west',   'Western Comics', 'comic'),
   category('light_novels',  'Light Novels',   'light novel'),
   category('board_games',   'Board Games',    'board game'),
+  category('figures',       'Figures',        'figure'),
 ] as const
 
 function sortCategories(): void {

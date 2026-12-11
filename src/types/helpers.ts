@@ -300,6 +300,10 @@ export function getCategoryLine(item: Item): string | null {
       if (!item.pagesRead) return null
       return `p. ${item.pagesRead}${item.totalPages ? `/${item.totalPages}` : ''}`
     }
+    case 'figures': {
+      const parts = [item.figLine || item.figMaker, item.figScale].filter(Boolean)
+      return parts.length ? parts.join(' · ') : null
+    }
     case 'board_games': {
       const lo = item.bgPlayersMin, hi = item.bgPlayersMax
       const players = lo && hi && lo !== hi ? t('{min}–{max} players', { min: lo, max: hi }) : lo || hi ? t('{n} players', { n: (lo || hi)! }) : null
