@@ -5,11 +5,11 @@
 import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, Chapter, MangaVolume,
-  MangaStatus, PublicationStatus, MangaSource, AgeRating, MediaOwnership, PhysicalVolumes, License,
+  MangaStatus, PublicationStatus, MangaSource, NovelFormat, AgeRating, MediaOwnership, PhysicalVolumes, License,
 } from '../../types'
 import {
   MANGA_STATUS_OPTIONS, PUBLICATION_STATUS_OPTIONS, MANGA_SOURCE_OPTIONS,
-  AGE_RATING_OPTIONS, MEDIA_OWNERSHIP_OPTIONS,
+  AGE_RATING_OPTIONS, MEDIA_OWNERSHIP_OPTIONS, NOVEL_FORMAT_OPTIONS,
 } from '../../types'
 import { isMangaLike } from '../../types'
 import TagEditor from './TagEditor'
@@ -46,6 +46,7 @@ export interface MangaEditorSectionProps {
   rating: number;                       setRating: (v: number) => void
   alternativeTitles: string[];          setAlternativeTitles: Setter<string[]>
   mangaSource: MangaSource | '';        setMangaSource: (v: MangaSource | '') => void
+  novelFormat: NovelFormat | '';        setNovelFormat: (v: NovelFormat | '') => void
   ageRating: AgeRating | '';            setAgeRating: (v: AgeRating | '') => void
   magazine: string;                     setMagazine: (v: string) => void
   mediaOwnership: MediaOwnership | ''; setMediaOwnership: (v: MediaOwnership | '') => void
@@ -76,7 +77,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
     volumesRead, setVolumesRead, totalVolumesM, setTotalVolumesM,
     releaseDate, setReleaseDate, startDate, setStartDate, finishedAt, setFinishedAt,
     rating, setRating, alternativeTitles, setAlternativeTitles,
-    mangaSource, setMangaSource, ageRating, setAgeRating,
+    mangaSource, setMangaSource, novelFormat, setNovelFormat, ageRating, setAgeRating,
     magazine, setMagazine, mediaOwnership, setMediaOwnership, physicalVolumes, setPhysicalVolumes, licenses, setLicenses, licenseItem,
     mangadexId, setMangadexId, metronId, setMetronId, mangaReview, setMangaReview,
     hasSpoilers, setHasSpoilers, rewatches, setRewatches,
@@ -187,6 +188,15 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
         onRemove={(i) => setAlternativeTitles((prev) => prev.filter((_, idx) => idx !== i))}
       />
       <div className="field-row">
+        {licenseItem.categoryId === 'light_novels' && (
+          <div className="field-group">
+            <label>{t('Format')}</label>
+            <select value={novelFormat} onChange={(e) => setNovelFormat(e.target.value as NovelFormat | '')}>
+              <option value="">{t('Unspecified')}</option>
+              {NOVEL_FORMAT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+        )}
         <div className="field-group">
           <label>{t('Source')}</label>
           <select value={mangaSource} onChange={(e) => setMangaSource(e.target.value as MangaSource | '')}>

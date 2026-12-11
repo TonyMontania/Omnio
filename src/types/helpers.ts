@@ -287,10 +287,16 @@ export function getCategoryLine(item: Item): string | null {
     case 'manga':
     case 'manhwa':
     case 'manhua':
-    case 'comics_west':
-    case 'light_novels': {
+    case 'comics_west': {
       if (!item.chaptersRead) return null
       return `Ch. ${item.chaptersRead}${item.totalChapters ? `/${item.totalChapters}` : ''}`
+    }
+    case 'light_novels': {
+      const parts = [
+        item.novelFormat === 'web_novel' ? t('Web Novel') : null,
+        item.chaptersRead ? `Ch. ${item.chaptersRead}${item.totalChapters ? `/${item.totalChapters}` : ''}` : null,
+      ].filter(Boolean)
+      return parts.length ? parts.join(' · ') : null
     }
     case 'musica': {
       const parts = [item.releaseYear, item.musicType ? getMusicTypeLabel(item.musicType) : null].filter(Boolean)

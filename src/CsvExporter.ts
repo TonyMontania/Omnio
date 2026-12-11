@@ -29,7 +29,7 @@ const EXTRAS: Record<string, (keyof Item)[]> = {
   manhwa:      ['mangaStatus', 'pubStatus', 'totalChapters', 'chaptersRead', 'totalVolumes', 'authors', 'mangaArtists', 'magazine', 'mangaSource', 'mediaOwnership', 'bookmarkChapter', 'bookmarkNote'],
   manhua:      ['mangaStatus', 'pubStatus', 'totalChapters', 'chaptersRead', 'totalVolumes', 'authors', 'mangaArtists', 'magazine', 'mangaSource', 'mediaOwnership', 'bookmarkChapter', 'bookmarkNote'],
   comics_west: ['mangaStatus', 'pubStatus', 'totalChapters', 'chaptersRead', 'totalVolumes', 'authors', 'mangaArtists', 'publisher', 'mediaOwnership', 'bookmarkChapter', 'bookmarkNote'],
-  light_novels: ['mangaStatus', 'pubStatus', 'totalChapters', 'chaptersRead', 'totalVolumes', 'authors', 'mangaArtists', 'publisher', 'mediaOwnership', 'bookmarkChapter', 'bookmarkNote'],
+  light_novels: ['novelFormat', 'mangaStatus', 'pubStatus', 'totalChapters', 'chaptersRead', 'totalVolumes', 'authors', 'mangaArtists', 'publisher', 'mediaOwnership', 'bookmarkChapter', 'bookmarkNote'],
   libros:      ['bookStatus', 'authors', 'publisher', 'totalPages', 'pagesRead', 'isbn', 'bookFormat', 'releaseDate', 'saga', 'sagaIndex', 'bookSource'],
   visual_novels: ['visualNovelStatus', 'vnLength', 'vnLengthHours', 'vnEngine', 'devs', 'vndbId'],
   tcg_cards: ['ownStatus', 'cardGame', 'cardSet', 'cardSetCode', 'cardNumber', 'cardRarity', 'cardType', 'cardQuantity', 'cardFoil', 'cardCondition', 'cardLanguage', 'cardPrice', 'cardPriceCurrency', 'cardPriceAt', 'pricePaid', 'priceCurrency'],

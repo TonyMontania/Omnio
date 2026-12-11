@@ -26,7 +26,7 @@ import type {
   VnCharacter, VnStaffMember, VnScreenshot, VnCover, VnEdition, VnPublisher,
   Ownership, GameStatus, GameSource,
   MusicType, MusicSource, VinylCondition,
-  MangaStatus, MangaSource, PublicationStatus, MediaOwnership,
+  MangaStatus, MangaSource, NovelFormat, PublicationStatus, MediaOwnership,
   AnimeStatus, AnimeFormat, AiringStatus, AnimeSeason, Demographic, AnimeSource, Weekday,
   SeriesStatus, SeriesFormat,
   MovieSource, WatchLocation,
@@ -113,6 +113,7 @@ export interface FormSnapshot {
   totalVolumesM: string
   startDate: string
   mangaSource: MangaSource | ''
+  novelFormat: NovelFormat | ''
   magazine: string
   mangaReview: string
   hasChapters: boolean
@@ -416,6 +417,7 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       releaseDate: f.releaseDate || undefined,
       alternativeTitles: f.alternativeTitles.length > 0 ? f.alternativeTitles : undefined,
       mangaSource: f.mangaSource || undefined,
+      novelFormat: f.activeCategory === 'light_novels' ? f.novelFormat || undefined : undefined,
       magazine: f.magazine.trim() || undefined,
       mediaOwnership: f.mediaOwnership || undefined,
       discCount: f.discCount.trim() || undefined,

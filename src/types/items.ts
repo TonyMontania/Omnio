@@ -36,7 +36,7 @@ import type {
   PhysicalVolumes, License,
   Ownership, GameStatus, GameSource,
   MusicType, MusicSource, Track, VinylCondition,
-  MangaStatus, PublicationStatus, MangaSource, MangaVolume, Chapter, MediaOwnership,
+  MangaStatus, PublicationStatus, MangaSource, NovelFormat, MangaVolume, Chapter, MediaOwnership,
   AnimeStatus, AnimeSource, AnimeFormat, AnimeSeason, AiringStatus, Demographic, Episode, Weekday,
   SeriesStatus, SeriesFormat, Season,
   MovieSource, WatchLocation,
@@ -203,6 +203,8 @@ export interface MusicFields {
 export interface MangaFields {
   mangaStatus?: MangaStatus
   mangaSource?: MangaSource
+  /** Light Novels only. */
+  novelFormat?: NovelFormat
   pubStatus?: PublicationStatus
   authors?: string[]
   mangaArtists?: string[]

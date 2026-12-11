@@ -142,6 +142,7 @@ export const PATCH_ROUTES: PatchRoute[] = [
   defined('magazine', (v, s) => s.setMagazine(v ?? '')),
   truthy('pubStatus', (v, s) => s.setPubStatus(v)),
   truthy('mangaSource', (v, s) => s.setMangaSource(v)),
+  truthy('novelFormat', (v, s) => s.setNovelFormat(v)),
   defined('mangadexId', (v, s) => s.setMangadexId(v ?? '')),
   defined('metronId', (v, s) => s.setMetronId(v ? String(v) : '')),
 

@@ -25,7 +25,7 @@ import VisualNovelEditorSection from '../components/editors/VisualNovelEditorSec
 import VnEndingsEditor from '../components/editors/VnEndingsEditor'
 import { type FetcherRegistration, getFetchersFor, resolveHint } from '../fetchers/registry'
 import { plural, t } from '../i18n'
-import { AGE_RATING_OPTIONS, AIRING_STATUS_OPTIONS, ANIME_FORMAT_OPTIONS, ANIME_SEASON_OPTIONS, ANIME_SOURCE_OPTIONS, ANIME_STATUS_OPTIONS, type AnyItem, type Collection, DEMOGRAPHIC_OPTIONS, GAME_SOURCE_OPTIONS, GAME_STATUS_OPTIONS, type Item, MANGA_SOURCE_OPTIONS, MANGA_STATUS_OPTIONS, MOVIE_SOURCE_OPTIONS, MUSIC_SOURCE_OPTIONS, OWNERSHIP_OPTIONS, PUBLICATION_STATUS_OPTIONS, SERIES_FORMAT_OPTIONS, SERIES_STATUS_OPTIONS, assetSrc, isMangaLike, renderMiniMarkdown } from '../types'
+import { AGE_RATING_OPTIONS, AIRING_STATUS_OPTIONS, ANIME_FORMAT_OPTIONS, ANIME_SEASON_OPTIONS, ANIME_SOURCE_OPTIONS, ANIME_STATUS_OPTIONS, type AnyItem, type Collection, DEMOGRAPHIC_OPTIONS, GAME_SOURCE_OPTIONS, GAME_STATUS_OPTIONS, type Item, MANGA_SOURCE_OPTIONS, MANGA_STATUS_OPTIONS, NOVEL_FORMAT_OPTIONS, MOVIE_SOURCE_OPTIONS, MUSIC_SOURCE_OPTIONS, OWNERSHIP_OPTIONS, PUBLICATION_STATUS_OPTIONS, SERIES_FORMAT_OPTIONS, SERIES_STATUS_OPTIONS, assetSrc, isMangaLike, renderMiniMarkdown } from '../types'
 import { type CategoryId } from '../types/items'
 import { detectQuickAddUrl } from '../utils/quickAddUrl'
 import type { Category } from '../categories'
@@ -119,7 +119,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     episodesWatched, favoriteEpisode, favoriteEpisodeNote, finishedAt, franchise, gameReview,
     gameSource, gameStatus, genres, hasAddons, hasChapters, hasDlc, hasEpisodes, hasSeasons,
     hasSpoilers, hasTracks, isBundle, isbn, label, language, libraryCustomValues, listeningNote,
-    logoImage, magazine, mangaArtists, mangaAuthors, mangaDescription, mangaReview, mangaSource,
+    logoImage, magazine, mangaArtists, mangaAuthors, mangaDescription, mangaReview, mangaSource, novelFormat,
     mangadexId, metronId, mediaOwnership, movieBanner, movieDescription, movieReview, movieSource,
     musicReview, musicSource, musicType, network, notes, nsfw, originalWorkId, ownership,
     pagesRead, partOfAlbum, partOfAlbumId, pcgwPage, exePath, platforms, playTime, playthroughs, producers,
@@ -140,7 +140,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     setGameStatus, setGenres, setHasAddons, setHasChapters, setHasDlc, setHasEpisodes,
     setHasSeasons, setHasSpoilers, setHasTracks, setIsBundle, setIsbn, setLabel, setLanguage,
     setLibraryCustomValues, setListeningNote, setLogoImage, setMagazine, setMangaArtists,
-    setMangaAuthors, setMangaDescription, setMangaReview, setMangaSource, setMangadexId, setMetronId,
+    setMangaAuthors, setMangaDescription, setMangaReview, setMangaSource, setNovelFormat, setMangadexId, setMetronId,
     setMediaOwnership, setMovieBanner, setMovieDescription, setMovieReview, setMovieSource,
     setMusicReview, setMusicSource, setMusicType, setNetwork, setNotes, setNsfw, setOriginalWorkId,
     setOwnership, setPagesRead, setPartOfAlbum, setPartOfAlbumId, setPcgwPage, setExePath, setPlatforms,
@@ -465,6 +465,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                       {mangaArtists.length > 0 && <div className="pd-field-row"><span className="pd-key">{t('Artists')}</span><span className="pd-val">{mangaArtists.join(', ')}</span></div>}
                       {magazine && <div className="pd-field-row"><span className="pd-key">{t('Magazine')}</span><span className="pd-val">{magazine}</span></div>}
                       {pubStatus && <div className="pd-field-row"><span className="pd-key">{t('Publication')}</span><span className="pd-val">{optionLabel(PUBLICATION_STATUS_OPTIONS, pubStatus)}</span></div>}
+                      {activeCategory === 'light_novels' && novelFormat && <div className="pd-field-row"><span className="pd-key">{t('Format')}</span><span className="pd-val">{optionLabel(NOVEL_FORMAT_OPTIONS, novelFormat)}</span></div>}
                       {mangaSource && <div className="pd-field-row"><span className="pd-key">{t('Source')}</span><span className="pd-val">{optionLabel(MANGA_SOURCE_OPTIONS, mangaSource)}</span></div>}
                       {(startYear || endYear) && <div className="pd-field-row"><span className="pd-key">{t('Ran')}</span><span className="pd-val">{startYear || '?'} → {endYear || 'present'}</span></div>}
                       {genres.length > 0 && <div className="pd-field-row"><span className="pd-key">{t('Genres')}</span><span className="pd-val">{genres.join(', ')}</span></div>}
@@ -878,6 +879,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               rating={rating} setRating={setRating}
               alternativeTitles={alternativeTitles} setAlternativeTitles={setAlternativeTitles}
               mangaSource={mangaSource} setMangaSource={setMangaSource}
+              novelFormat={novelFormat} setNovelFormat={setNovelFormat}
               ageRating={ageRating} setAgeRating={setAgeRating}
               magazine={magazine} setMagazine={setMagazine}
               mediaOwnership={mediaOwnership} setMediaOwnership={setMediaOwnership}

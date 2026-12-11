@@ -4,7 +4,7 @@
 import type {
   Ownership, GameStatus, GameSource, GameField,
   MusicType, MusicSource, MusicField,
-  MangaStatus, PublicationStatus, MangaSource, MangaField,
+  MangaStatus, PublicationStatus, MangaSource, NovelFormat, MangaField,
   AnimeStatus, AiringStatus, AnimeFormat, AnimeSeason, Demographic, AnimeSource, AnimeField, Weekday,
   VinylCondition, MediaOwnership,
   SeriesStatus, SeriesFormat, SeriesField,
@@ -541,4 +541,9 @@ export const CARD_CONDITION_OPTIONS: { value: CardCondition; label: string }[] =
   { value: 'good',      label: 'Good' },
   { value: 'played',    label: 'Played' },
   { value: 'poor',      label: 'Poor' },
+])
+
+export const NOVEL_FORMAT_OPTIONS: { value: NovelFormat; label: string }[] = translated([
+  { value: 'light_novel', label: 'Light Novel' },
+  { value: 'web_novel',   label: 'Web Novel' },
 ])

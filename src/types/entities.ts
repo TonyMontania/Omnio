@@ -89,6 +89,8 @@ export interface ConcertEntry {
 
 export type MangaStatus = 'plan_to_read' | 'reading' | 'completed' | 'paused' | 'dropped'
 export type PublicationStatus = 'publishing' | 'finished' | 'hiatus' | 'cancelled' | 'not_yet_released'
+/** Light Novels library: published novel or one serialized online. */
+export type NovelFormat = 'light_novel' | 'web_novel'
 export type MangaSource = 'original' | 'light_novel' | 'novel' | 'game' | 'visual_novel' | 'anime' | 'other'
 export type MangaField = 'title' | 'authors' | 'status' | 'chapters' | 'rating' | 'tags'
 
@@ -637,6 +639,7 @@ export interface AnyItem extends CollectibleFields {
   // "3 (2 CD + 1 DVD)" all work.
   discCount?: string
   mangaSource?: MangaSource
+  novelFormat?: NovelFormat
   magazine?: string
   mangaReview?: string
   hasChapters?: boolean

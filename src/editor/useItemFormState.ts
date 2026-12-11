@@ -3,7 +3,7 @@ import type {
   Achievement, AgeRating, AiringStatus, AlbumEdition, AltCover, AnimeFormat, AnimeSeason, AnimeSource,
   AnimeStatus, BookFormat, BookHighlight, BookSource, BookStatus, BundleGame, Chapter,
   ChapterNote, ReadingSession, CustomField, DeckCompat, PriceWatch, SpeedrunRecord, PhysicalCopy, PhysicalVolumes, License, Demographic, DlcEntry, Episode, GameSource,
-  GameStatus, MangaSource, MangaStatus, MangaVolume, MediaOwnership, MovieSource,
+  GameStatus, MangaSource, NovelFormat, MangaStatus, MangaVolume, MediaOwnership, MovieSource,
   MovieViewing, MusicSource, MusicType, Ownership, Platform, Playthrough, ProtonRating,
   PublicationStatus, Purchase, RelatedItem, RewatchEntry, SaveFile, Screenshot, Season,
   SeriesFormat, SeriesStatus, SingleCover, StoreLink, Track, Unit, VinylCondition,
@@ -138,6 +138,7 @@ export function useItemFormState() {
   const [producers, setProducers] = useState<string[]>([])
   const [musicReview, setMusicReview] = useState('')
   const [mangaSource, setMangaSource] = useState<MangaSource | ''>('')
+  const [novelFormat, setNovelFormat] = useState<NovelFormat | ''>('')
   const [mediaOwnership, setMediaOwnership] = useState<MediaOwnership | ''>('')
   const [discCount, setDiscCount] = useState('')
   const [mangadexId, setMangadexId] = useState('')
@@ -322,6 +323,7 @@ export function useItemFormState() {
     producers, setProducers,
     musicReview, setMusicReview,
     mangaSource, setMangaSource,
+    novelFormat, setNovelFormat,
     mediaOwnership, setMediaOwnership,
     discCount, setDiscCount,
     mangadexId, setMangadexId,

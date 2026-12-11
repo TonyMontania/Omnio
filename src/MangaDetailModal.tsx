@@ -2,6 +2,7 @@ import { useCustomStatusName } from './app/customStatuses'
 import { useState } from 'react'
 import RatingText from './components/RatingText'
 import Spoiler from './components/Spoiler'
+import { NOVEL_FORMAT_OPTIONS } from './types'
 import { getMangaStatus, getPublicationStatusLabel, getMangaSourceLabel, getAgeRatingLabel, getNextUnreadChapter, assetSrc } from './types'
 import type { Item, AnyItem, MangaItem, Collection, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
@@ -110,6 +111,7 @@ export default function MangaDetailModal({ item, groups, allManga, onEdit, onDup
                 [t('Magazine'), item.magazine],
                 [t('Publication'), item.pubStatus ? getPublicationStatusLabel(item.pubStatus) : null],
                 [t('Genres'), item.genres?.join(', ')],
+                [t('Format'), item.categoryId === 'light_novels' ? NOVEL_FORMAT_OPTIONS.find((o) => o.value === item.novelFormat)?.label : null],
                 [t('Source'), item.mangaSource ? getMangaSourceLabel(item.mangaSource) : null],
                 [t('Age rating'), item.ageRating ? getAgeRatingLabel(item.ageRating) : null],
                 [t('Owned as'), ownership],

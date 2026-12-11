@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Light Novels can be marked as Light Novel or Web Novel; web novels say so on their card.
 Trading Cards library: search Magic (Scryfall), Pokémon TCG and Yu-Gi-Oh! (YGOPRODeck) by printing to fill set, number, rarity, type, illustrator, card text, image and market price. Track copies, foil, condition and language, update a card's price from its detail page, and see what your collection is worth.
 Figures library: character, the work it comes from, maker, line, scale, height, sculptor and barcode, whether it's still boxed, preorders with their release date, and what you paid and spent in total.
 Board Games library: players, play time, weight, designers and mechanics, a log of every game night with players and winner, what you paid, details from BoardGameGeek with your own token, and import from your BoardGameGeek collection or a BG Stats export.
