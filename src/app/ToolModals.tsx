@@ -25,6 +25,7 @@ const VolumeShelfModal = lazy(() => import('../VolumeShelfModal'))
 const PullListModal = lazy(() => import('../PullListModal'))
 const ReadingOrdersModal = lazy(() => import('../ReadingOrdersModal'))
 const UpcomingConcertsModal = lazy(() => import('../UpcomingConcertsModal'))
+const RecordValueModal = lazy(() => import('../RecordValueModal'))
 
 export type ToolModalId =
   | 'dup'
@@ -44,6 +45,7 @@ export type ToolModalId =
   | 'pullList'
   | 'readingOrders'
   | 'upcomingConcerts'
+  | 'recordValue'
 
 type Props = {
   open: ToolModalId | null
@@ -75,6 +77,17 @@ export default function ToolModals({ open, onClose, items, setItems, collections
 
       {open === 'physicalCollection' && (
         <PhysicalCollectionModal items={items} onOpenItem={onOpenItem} onClose={onClose} />
+      )}
+
+      {open === 'recordValue' && (
+        <RecordValueModal
+          items={items}
+          user={settings.discogsUser}
+          token={settings.discogsToken}
+          onPatch={(patches) => setItems((all) => all.map((it) => (patches.has(it.id) ? { ...it, ...patches.get(it.id)! } : it)))}
+          onOpenItem={onOpenItem}
+          onClose={onClose}
+        />
       )}
 
       {open === 'volumeShelf' && (

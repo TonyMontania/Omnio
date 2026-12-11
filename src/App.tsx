@@ -94,7 +94,7 @@ import { buildSingleCsv } from './CsvExporter'
 import {
   CategoryIcon,
   InsightsIcon, SettingsIcon, FolderIcon,
-  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon, ArchiveIcon, CalendarIcon,
+  ListIcon, GridIcon, CompactIcon, KanbanIcon, TimelineIcon, PencilIcon, MusicNoteIcon, ArchiveIcon, CalendarIcon, DiscIcon,
   StackIcon, XIcon,
 } from './icons'
 
@@ -1743,6 +1743,7 @@ function App() {
       pullList: openToolModal('pullList'),
       readingOrders: openToolModal('readingOrders'),
       upcomingConcerts: openToolModal('upcomingConcerts'),
+      recordValue: openToolModal('recordValue'),
       playnite: openImporter('playnite'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
@@ -1969,6 +1970,7 @@ function App() {
           ...(activeCategory === 'musica' ? [
             { label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } },
             { label: tk('Upcoming concerts'), icon: <CalendarIcon />, onClick: () => setToolModal('upcomingConcerts') },
+            { label: tk('Record value'), icon: <DiscIcon />, onClick: () => setToolModal('recordValue') },
           ] : []),
           ...(activeCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }] : []),
           ...(isMangaLike(activeCategory) ? [{ label: tk('Physical volumes'), icon: <ArchiveIcon />, onClick: () => setToolModal('volumeShelf') }] : []),

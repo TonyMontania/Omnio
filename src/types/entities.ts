@@ -601,6 +601,10 @@ export interface AnyItem {
   singleCovers?: SingleCover[]
   editions?: AlbumEdition[]
   vinylCondition?: VinylCondition
+  /** Discogs release of the copy you own, for its marketplace price. */
+  discogsId?: number
+  /** Lowest price the release was for sale at on Discogs when last checked. */
+  discogsPrice?: { value?: number; currency?: string; forSale: number; checkedAt: string }
   concerts?: ConcertEntry[]
   // Music multi-disc: number of physical discs when the release is a
   // multi-disc CD / vinyl set. Ignored when `mediaOwnership !== 'physical'`

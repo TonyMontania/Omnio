@@ -17,6 +17,7 @@ export type ToolId =
   | 'pullList'
   | 'readingOrders'
   | 'upcomingConcerts'
+  | 'recordValue'
   | 'playnite'
   | 'highlightsImport'
   | 'imageGuide'

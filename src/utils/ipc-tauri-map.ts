@@ -18,6 +18,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'metron:get': ['user', 'password', 'path', 'pages'],
   'listenbrainz:top-releases': ['user', 'range', 'count'],
   'concerts:upcoming': ['key', 'artist', 'country'],
+  'discogs:collection-value': ['username', 'token'],
+  'discogs:release-stats': ['id', 'token', 'currency'],
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],

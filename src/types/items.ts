@@ -189,6 +189,8 @@ export interface MusicFields {
   singleCovers?: SingleCover[]
   editions?: AlbumEdition[]
   vinylCondition?: VinylCondition
+  discogsId?: number
+  discogsPrice?: { value?: number; currency?: string; forSale: number; checkedAt: string }
   concerts?: ConcertEntry[]
   discCount?: string
   mediaOwnership?: MediaOwnership

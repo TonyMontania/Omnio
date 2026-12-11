@@ -554,3 +554,13 @@ export function FigureIcon({ size = 16 }: { size?: number }) {
     </Icon>
   )
 }
+
+export function DiscIcon({ size = 16 }: { size?: number } = {}) {
+  return (
+    <Icon size={size}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5" />
+    </Icon>
+  )
+}

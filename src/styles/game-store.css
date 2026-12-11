@@ -200,3 +200,12 @@
 .concert-what { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .concert-what .hint { margin: 0; }
 .concert-list a { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+/* Record value: cover, album and its lowest price on Discogs. */
+.record-estimate { margin: 10px 0; }
+.record-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.record-list li { display: flex; align-items: center; gap: 10px; }
+.record-list img, .record-cover { width: 36px; height: 36px; border-radius: 3px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
+.record-what { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; font-size: inherit; color: inherit; }
+.record-what .hint, .record-price .hint { margin: 0; font-size: 11.5px; }
+.record-price { display: flex; flex-direction: column; align-items: flex-end; font-weight: 600; color: var(--accent); }

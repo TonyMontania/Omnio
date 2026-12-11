@@ -51,7 +51,7 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
   const keysSet = [
     filled(settings.igdbClientId, settings.igdbClientSecret), filled(settings.sgdbApiKey), filled(settings.steamApiKey, settings.steamProfile),
     filled(settings.raUsername, settings.raApiKey), filled(settings.tmdbApiKey), filled(settings.omdbApiKey), filled(settings.anidbClient),
-    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.ticketmasterApiKey), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
+    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.ticketmasterApiKey), filled(settings.discogsUser, settings.discogsToken), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
     filled(settings.speedrunUser),
   ]
 
@@ -148,6 +148,12 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
             <input type="text" placeholder={t('Your Last.fm username')} aria-label={t('Your Last.fm username')} {...inputProps(field('lastFmUsername'))} />
           </div>,
           <>{t('Free key at')}{' '}<code>last.fm/api/account/create</code>.</>)}
+        {service('Discogs', t('What your records are worth: the lowest price each one is for sale at, and Discogs\' estimate for your whole collection.'), filled(settings.discogsUser, settings.discogsToken), null,
+          <div className="settings-row-pair">
+            <input type="text" placeholder={t('Discogs username')} aria-label={t('Discogs username')} autoComplete="off" {...inputProps(field('discogsUser'))} />
+            <SecretInput placeholder={t('Personal Access Token')} {...field('discogsToken')} />
+          </div>,
+          <>{t('Generate a token at')}{' '}<code>discogs.com/settings/developers</code>.</>)}
         {service('Ticketmaster', t('Upcoming concerts of the artists in your Music library, in your country or anywhere.'), filled(settings.ticketmasterApiKey), null,
           <SecretInput placeholder={t('Paste your Ticketmaster Consumer Key…')} {...field('ticketmasterApiKey')} />,
           <>{t('Free key at')}{' '}<code>developer.ticketmaster.com</code>{' '}{t('(the Consumer Key of the app it creates).')}</>)}

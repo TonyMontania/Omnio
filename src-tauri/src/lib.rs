@@ -140,6 +140,8 @@ pub fn run() {
             handlers::metron::metron_get,
             handlers::listenbrainz::listenbrainz_top_releases,
             handlers::concerts::concerts_upcoming,
+            handlers::discogs_value::discogs_collection_value,
+            handlers::discogs_value::discogs_release_stats,
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,

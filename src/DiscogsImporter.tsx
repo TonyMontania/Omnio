@@ -212,6 +212,7 @@ export default function DiscogsImporter({ existingItems, onImport, onClose }: Pr
         // Enrich the existing item without overwriting user-authored fields.
         // Only fill blanks; the user's ratings, genres, cover stay.
         const patch: Partial<Item> = {}
+        if (!match.discogsId && r.discogsId) patch.discogsId = r.discogsId
         if (!match.cover && r.coverUrl) patch.cover = r.coverUrl
         if (!match.releaseYear && r.year) patch.releaseYear = r.year
         if (!match.label && r.label) patch.label = r.label
@@ -234,6 +235,7 @@ export default function DiscogsImporter({ existingItems, onImport, onClose }: Pr
           genres: r.genres,
           cover: r.coverUrl,
           musicType: inferMusicType(r.formats),
+          discogsId: r.discogsId || undefined,
           createdAt: now,
         })
       }

@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Record value: see what your records are worth on Discogs. Albums are linked to your Discogs collection and priced at the lowest copy for sale, with the total and Discogs' estimate for your whole collection.
 Upcoming concerts of the artists in your Music library, month by month, in your country or anywhere, with a link to the tickets. Uses a free Ticketmaster key.
 Sync plays from ListenBrainz with just your username: your most played albums for a period are matched to your Music library, marked as listened and noted with their play count, like the Last.fm sync.
 Reading orders for comic events and story arcs: bring an arc's issues in order from Metron or paste your own list, tick each issue off as you read, and see the next one. Series in your library link to their page.

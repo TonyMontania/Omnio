@@ -167,6 +167,9 @@ export interface Settings {
   /** Metron account: weekly comic releases, series and story arcs. */
   /** ListenBrainz username for the play sync (its statistics are public). */
   listenBrainzUser?: string
+  /** Discogs account for record prices; the token is needed for marketplace data. */
+  discogsUser?: string
+  discogsToken?: string
   /** Ticketmaster Discovery key: upcoming concerts of your artists. */
   ticketmasterApiKey?: string
   /** Two-letter country the concerts are looked up in; empty for all. */
