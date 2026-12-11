@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Import your Calibre library into Books: authors, series and number, tags, rating, description, ISBN, formats and covers, which are copied into Omnio so the library stays portable. The Calibre library is only read, never changed.
 New Google Books source for Books, with more editions in Spanish and other languages: title, authors, publisher, description, year, pages, ISBN, genres and the largest cover available. A free key is optional.
 Hardcover for Books: a new source with series, translator, genres and cover, and an importer for your Hardcover library with status, rating, dates, review and private notes. Uses a personal read-only token.
 Import your Apple Music library, from the Library.xml the Music app or iTunes exports or from Apple's data request. Songs are grouped into albums with their tracklist, year, genres and album rating.

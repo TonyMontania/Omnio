@@ -31,6 +31,7 @@ const VndbListImporter = lazy(() => import('../VndbListImporter'))
 const DiscogsImporter   = lazy(() => import('../DiscogsImporter'))
 const AppleMusicImporter = lazy(() => import('../AppleMusicImporter'))
 const HardcoverImporter = lazy(() => import('../HardcoverImporter'))
+const CalibreImporter = lazy(() => import('../CalibreImporter'))
 
 export type ImporterId =
   | 'mal'
@@ -50,6 +51,7 @@ export type ImporterId =
   | 'playnite'
   | 'storyGraph'
   | 'hardcoverImport'
+  | 'calibre'
   | 'imdb'
   | 'rym'
   | 'lastFm'
@@ -162,6 +164,19 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
             onImport={(newItems) => {
               setItems((all) => [...all, ...newItems])
               setToast(plural(newItems.length, 'Imported {n} game from Playnite', 'Imported {n} games from Playnite'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'calibre' && (
+        <Suspense fallback={null}>
+          <CalibreImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} book from Calibre', 'Imported {n} books from Calibre'))
             }}
             onClose={onClose}
           />

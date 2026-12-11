@@ -180,6 +180,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
             <Tile service="goodreads" label="Goodreads" onClick={() => openTool('storyGraph')} />
             <Tile service="storygraph" label="StoryGraph" onClick={() => openTool('storyGraph')} />
             <Tile service="hardcover" label="Hardcover" onClick={() => openTool('hardcoverImport')} />
+            <Tile service="calibre" label="Calibre" onClick={() => openTool('calibre')} />
             <Tile service="kindle" label={t('Kindle highlights')} onClick={() => openTool('highlightsImport')} />
           </Tiles>
         </SettingsRow>

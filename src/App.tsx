@@ -1763,6 +1763,7 @@ function App() {
       steam: openImporter('steam'),
       storyGraph: openImporter('storyGraph'),
       hardcoverImport: openImporter('hardcoverImport'),
+      calibre: openImporter('calibre'),
       tagHierarchy: openToolModal('tagHierarchy'),
       traktImport: openImporter('traktImport'),
       mediaServer: openImporter('mediaServer'),

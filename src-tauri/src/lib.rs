@@ -147,6 +147,7 @@ pub fn run() {
             handlers::hardcover::hardcover_query,
             handlers::googlebooks::googlebooks_search,
             handlers::googlebooks::googlebooks_volume,
+            handlers::calibre::calibre_library,
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,

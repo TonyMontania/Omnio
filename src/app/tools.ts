@@ -40,6 +40,7 @@ export type ToolId =
   | 'steam'
   | 'storyGraph'
   | 'hardcoverImport'
+  | 'calibre'
   | 'tagHierarchy'
   | 'tierLists'
   | 'traktImport'
