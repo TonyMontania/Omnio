@@ -13,7 +13,7 @@ import DetailReview from './components/detail/DetailReview'
 import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { t } from './i18n'
-import { formatMinutes, totalMinutes } from './utils/ereader'
+import { formatMinutes, sessionStats } from './utils/ereader'
 
 const timelineSortKey = (i: Item) => i.releaseDate || i.releaseYear || ''
 const yearOf = (i: Item) => timelineSortKey(i).slice(0, 4)
@@ -52,6 +52,7 @@ export default function BookDetailModal({ item, groups, allBooks, onEdit, onDupl
 
   const relatedCount = relatedEntries.length + recommendedEntries.length + Math.max(0, franchiseItems.length - 1)
   const noteCount = (item.chapterNotes?.length ?? 0) + (item.highlights?.length ?? 0)
+  const pace = sessionStats(item.readingSessions)
 
   return (
     <DetailShell
@@ -88,7 +89,7 @@ export default function BookDetailModal({ item, groups, allBooks, onEdit, onDupl
                 [t('Source'), item.bookSource ? getBookSourceLabel(item.bookSource) : null],
                 [t('Age rating'), item.ageRating ? getAgeRatingLabel(item.ageRating) : null],
                 [t('Started'), item.startDate ? formatDay(item.startDate) : null],
-                [t('Reading time'), totalMinutes(item.readingSessions) ? formatMinutes(totalMinutes(item.readingSessions)) : null],
+                [t('Reading time'), pace.minutes ? [formatMinutes(pace.minutes), pace.pagesPerHour ? t('{n} pages an hour', { n: pace.pagesPerHour }) : null].filter(Boolean).join(' · ') : null],
                 [t('Groups'), groups.length > 0 ? groups.map((g) => g.name).join(', ') : null],
               ]} />
               {item.tags && item.tags.length > 0 && <DetailSection title={t('Tags')}><DetailChips values={item.tags} /></DetailSection>}

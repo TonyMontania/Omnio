@@ -172,3 +172,26 @@ export function formatMinutes(m: number): string {
 export function totalMinutes(sessions?: ReadingSession[]): number {
   return (sessions ?? []).reduce((n, s) => n + s.minutes, 0)
 }
+
+export interface SessionStats {
+  minutes: number
+  /** Days with a dated session (Kobo's running totals aren't days). */
+  days: number
+  pagesPerDay?: number
+  pagesPerHour?: number
+}
+
+/** Totals and pace over a book's sessions, or over several books'. */
+export function sessionStats(sessions: ReadingSession[] = []): SessionStats {
+  const daily = sessions.filter((s) => !s.total)
+  const withPages = daily.filter((s) => s.pages && s.minutes)
+  const pages = withPages.reduce((n, s) => n + (s.pages ?? 0), 0)
+  const pageMinutes = withPages.reduce((n, s) => n + s.minutes, 0)
+  const pageDays = new Set(withPages.map((s) => s.date)).size
+  return {
+    minutes: totalMinutes(sessions),
+    days: new Set(daily.map((s) => s.date)).size,
+    pagesPerDay: pageDays ? Math.round(pages / pageDays) : undefined,
+    pagesPerHour: pageMinutes ? Math.round((pages / pageMinutes) * 60) : undefined,
+  }
+}

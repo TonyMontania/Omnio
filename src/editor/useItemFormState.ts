@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type {
   Achievement, AgeRating, AiringStatus, AlbumEdition, AltCover, AnimeFormat, AnimeSeason, AnimeSource,
   AnimeStatus, BookFormat, BookHighlight, BookSource, BookStatus, BundleGame, Chapter,
-  ChapterNote, CustomField, DeckCompat, PriceWatch, SpeedrunRecord, PhysicalCopy, PhysicalVolumes, License, Demographic, DlcEntry, Episode, GameSource,
+  ChapterNote, ReadingSession, CustomField, DeckCompat, PriceWatch, SpeedrunRecord, PhysicalCopy, PhysicalVolumes, License, Demographic, DlcEntry, Episode, GameSource,
   GameStatus, MangaSource, MangaStatus, MangaVolume, MediaOwnership, MovieSource,
   MovieViewing, MusicSource, MusicType, Ownership, Platform, Playthrough, ProtonRating,
   PublicationStatus, Purchase, RelatedItem, RewatchEntry, SaveFile, Screenshot, Season,
@@ -65,6 +65,7 @@ export function useItemFormState() {
   const [achievementsList, setAchievementsList] = useState<Achievement[]>([])
   const [screenshots, setScreenshots] = useState<Screenshot[]>([])
   const [chapterNotes, setChapterNotes] = useState<ChapterNote[]>([])
+  const [readingSessions, setReadingSessions] = useState<ReadingSession[]>([])
   const [pcgwPage, setPcgwPage] = useState<string | undefined>(undefined)
   const [exePath, setExePath] = useState('')
   const [releaseYear, setReleaseYear] = useState('')
@@ -245,6 +246,7 @@ export function useItemFormState() {
     achievementsList, setAchievementsList,
     screenshots, setScreenshots,
     chapterNotes, setChapterNotes,
+    readingSessions, setReadingSessions,
     pcgwPage, setPcgwPage,
     exePath, setExePath,
     releaseYear, setReleaseYear,

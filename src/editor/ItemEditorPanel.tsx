@@ -110,7 +110,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     airedTo, airingDay, airingStatus, alternativeTitles, animeDescription, animeFormat,
     animeReview, animeSource, artist, bannerImage, basedOnItemId, bookFormat, bookHighlights,
     bookReview, bookSource, bookStatus, bookmarkChapter, bookmarkNote, bundleContents, cast,
-    chapterNotes, chapters, chaptersRead, consumed, contentRating, country, cover, customFields,
+    chapterNotes, readingSessions, chapters, chaptersRead, consumed, contentRating, country, cover, customFields,
     deckCompat, demographic, description, devs, directors, discCount, distributors, dlcList,
     droppedAtEpisode, droppedReason, duration, editions, altCovers, endYear, episodeDuration, episodes,
     episodesWatched, favoriteEpisode, favoriteEpisodeNote, finishedAt, franchise, gameReview,
@@ -128,7 +128,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     setAiringStatus, setAlternativeTitles, setAnimeDescription, setAnimeFormat, setAnimeReview,
     setAnimeSource, setArtist, setBannerImage, setBasedOnItemId, setBookFormat, setBookHighlights,
     setBookReview, setBookSource, setBookStatus, setBookmarkChapter, setBookmarkNote,
-    setBundleContents, setCast, setChapterNotes, setChapters, setChaptersRead, setConsumed,
+    setBundleContents, setCast, setChapterNotes, setReadingSessions, setChapters, setChaptersRead, setConsumed,
     setContentRating, setCountry, setCover, setCustomFields, setDeckCompat, setDemographic,
     setDescription, setDevs, setDirectors, setDiscCount, setDistributors, setDlcList,
     setDroppedAtEpisode, setDroppedReason, setDuration, setEditions, setAltCovers, setEndYear,
@@ -987,6 +987,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               bookReview={bookReview} setBookReview={setBookReview}
               hasSpoilers={hasSpoilers} setHasSpoilers={setHasSpoilers}
               chapterNotes={chapterNotes} setChapterNotes={setChapterNotes}
+              readingSessions={readingSessions} setReadingSessions={setReadingSessions}
               rewatches={rewatches} setRewatches={setRewatches}
               franchise={franchise} setFranchise={setFranchise}
               relatedItems={relatedItems} setRelatedItems={setRelatedItems}

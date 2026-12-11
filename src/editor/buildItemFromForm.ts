@@ -19,7 +19,7 @@ import { weekdayFromDate } from '../utils/airing'
 import type { CategoryId } from '../types/items'
 import type {
   AnyItem, CustomField, Track, DlcEntry, BundleGame, SaveFile,
-  Achievement, Screenshot, ChapterNote, MangaVolume, Chapter,
+  Achievement, Screenshot, ChapterNote, ReadingSession, MangaVolume, Chapter,
   Episode, Season, SingleCover, AlbumEdition, Unit,
   VnCharacter, VnStaffMember, VnScreenshot, VnCover, VnEdition, VnPublisher,
   Ownership, GameStatus, GameSource,
@@ -192,6 +192,7 @@ export interface FormSnapshot {
   translator: string
   bookReview: string
   chapterNotes: ChapterNote[]
+  readingSessions: ReadingSession[]
 
   // -- Visual Novels --
   visualNovelStatus: VisualNovelStatus
@@ -451,6 +452,7 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       bookReview: f.bookReview.trim() || undefined,
       hasSpoilers: f.bookReview.trim() ? f.hasSpoilers : undefined,
       chapterNotes: f.chapterNotes.length > 0 ? f.chapterNotes : undefined,
+      readingSessions: f.readingSessions.length > 0 ? f.readingSessions : undefined,
       rewatches: f.rewatches.length > 0 ? f.rewatches : undefined,
       franchise: f.franchise.trim() || undefined,
       relatedItems: f.relatedItems.length > 0 ? f.relatedItems : undefined,

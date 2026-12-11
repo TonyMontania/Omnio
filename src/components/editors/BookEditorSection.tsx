@@ -4,7 +4,7 @@
 
 import StatusSelect from './StatusSelect'
 import type {
-  Item, RelatedItem, RewatchEntry, ChapterNote,
+  Item, RelatedItem, RewatchEntry, ChapterNote, ReadingSession,
   BookStatus, BookFormat, BookSource, PublicationStatus,
 } from '../../types'
 import {
@@ -17,6 +17,7 @@ import RewatchListEditor from './RewatchListEditor'
 import RelatedListEditor from './RelatedListEditor'
 import RecommendationsEditor from './RecommendationsEditor'
 import ChapterNotesEditor from './ChapterNotesEditor'
+import ReadingSessionsEditor from './ReadingSessionsEditor'
 import { t } from '../../i18n'
 
 type Setter<T> = (updater: T | ((prev: T) => T)) => void
@@ -44,6 +45,7 @@ export interface BookEditorSectionProps {
   bookReview: string;                    setBookReview: (v: string) => void
   hasSpoilers: boolean;                  setHasSpoilers: (v: boolean) => void
   chapterNotes: ChapterNote[];           setChapterNotes: Setter<ChapterNote[]>
+  readingSessions: ReadingSession[];     setReadingSessions: Setter<ReadingSession[]>
   rewatches: RewatchEntry[];             setRewatches: Setter<RewatchEntry[]>
   franchise: string;                     setFranchise: (v: string) => void
   relatedItems: RelatedItem[];           setRelatedItems: Setter<RelatedItem[]>
@@ -61,7 +63,7 @@ export default function BookEditorSection(props: BookEditorSectionProps) {
     description, setDescription, pagesRead, setPagesRead, totalPages, setTotalPages,
     startDate, setStartDate, rating, setRating, finishedAt, setFinishedAt,
     bookReview, setBookReview, hasSpoilers, setHasSpoilers,
-    chapterNotes, setChapterNotes, rewatches, setRewatches,
+    chapterNotes, setChapterNotes, readingSessions, setReadingSessions, rewatches, setRewatches,
     franchise, setFranchise, relatedItems, setRelatedItems,
     recommendedItems, setRecommendedItems,
   } = props
@@ -181,6 +183,10 @@ export default function BookEditorSection(props: BookEditorSectionProps) {
       <div className="field-group">
         <label>{t('Started reading')}</label>
         <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+      </div>
+      <div className="field-group">
+        <label>{t('Reading time')}</label>
+        <ReadingSessionsEditor sessions={readingSessions} onChange={setReadingSessions} />
       </div>
 
       <div className="form-section-header" data-belongs-to="overview">

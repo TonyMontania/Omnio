@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Anota sesiones de lectura en un libro: el día, los minutos y, si quieres, las páginas. Los libros muestran tu tiempo total y las páginas por hora, y un nuevo Registro de lectura en Libros reúne los últimos 30 días, cada mes y cada libro. Las sesiones sincronizadas desde KOReader también aparecen ahí.
 Sincroniza Libros desde un Kobo o KOReader: estado de lectura y progreso, tiempo de lectura y subrayados, sin modificar nada en el dispositivo. Los libros que ya están en tu biblioteca avanzan y el resto se puede agregar. Los libros muestran su tiempo total de lectura.
 Importa tu biblioteca de Calibre a Libros: autores, saga y número, etiquetas, calificación, descripción, ISBN, formatos y portadas, que se copian a Omnio para que la biblioteca siga siendo portable. La biblioteca de Calibre solo se lee, nunca se modifica.
 Nueva fuente Google Books para Libros, con más ediciones en español y otros idiomas: título, autores, editorial, descripción, año, páginas, ISBN, géneros y la portada más grande disponible. La clave gratis es opcional.

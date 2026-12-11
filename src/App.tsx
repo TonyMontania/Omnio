@@ -534,7 +534,7 @@ function App() {
     bookmarkChapter, setBookmarkChapter, bookmarkNote, setBookmarkNote, listeningNote, setListeningNote, hasDlc, setHasDlc,
     dlcList, setDlcList, hasAddons, setHasAddons, addonsList, setAddonsList, isBundle, setIsBundle,
     bundleContents, setBundleContents, saveFiles, setSaveFiles, achievementsList, setAchievementsList, screenshots, setScreenshots,
-    chapterNotes, setChapterNotes, pcgwPage, setPcgwPage, exePath, setExePath, releaseYear, setReleaseYear, duration, setDuration,
+    chapterNotes, setChapterNotes, readingSessions, setReadingSessions, pcgwPage, setPcgwPage, exePath, setExePath, releaseYear, setReleaseYear, duration, setDuration,
     consumed, setConsumed, artist, setArtist, musicType, setMusicType, genres, setGenres,
     label, setLabel, partOfAlbum, setPartOfAlbum, partOfAlbumId, setPartOfAlbumId, hasTracks, setHasTracks,
     tracks, setTracks, singleCovers, setSingleCovers, editions, setEditions, altCovers, setAltCovers, unitCount, setUnitCount,
@@ -745,7 +745,7 @@ function App() {
     setTitle, setCover, setNotes, setTags, setRating, setFinishedAt, setCustomStatus, setCustomFields,
     setDevs, setPublishers, setAchievementsUnlocked, setAchievementsTotal, setReleaseDate, setBannerImage, setLogoImage, setDescription,
     setPlatforms, setOwnership, setGameStatus, setPlayTime,
-    setHasDlc, setDlcList, setHasAddons, setAddonsList, setIsBundle, setBundleContents, setSaveFiles, setAchievementsList, setScreenshots, setChapterNotes, setPcgwPage, setExePath,
+    setHasDlc, setDlcList, setHasAddons, setAddonsList, setIsBundle, setBundleContents, setSaveFiles, setAchievementsList, setScreenshots, setChapterNotes, setReadingSessions, setPcgwPage, setExePath,
     setGameSource, setOriginalWorkId, setGameReview, setHasSpoilers, setFranchise,
     setReleaseYear, setDuration, setConsumed, setArtist, setMusicType, setGenres, setLabel, setPartOfAlbum, setPartOfAlbumId, setHasTracks, setTracks, setSingleCovers, setEditions, setAltCovers,
     setMusicSource, setVinylCondition, setProducers, setMusicReview,
@@ -1332,7 +1332,7 @@ function App() {
     directors, cast, productionCompanies, distributors, movieDescription,
     movieSource, movieReview, watchedWhere, movieBanner, timesWatched,
     bookStatus, bookFormat, bookSource, pagesRead, totalPages, publisher,
-    saga, sagaIndex, isbn, translator, bookReview, chapterNotes,
+    saga, sagaIndex, isbn, translator, bookReview, chapterNotes, readingSessions,
     visualNovelStatus, vnLength, vnLengthHours, vnEngine, vnOriginalLanguage,
     vnLanguages, vnAliases, vnCharacters, vnStaff, vnScreenshots, vnCovers,
     vnEditions, vnPublishers, vnCommunityRating, vnDevStatus, vnDescription,
@@ -1744,6 +1744,7 @@ function App() {
       readingOrders: openToolModal('readingOrders'),
       upcomingConcerts: openToolModal('upcomingConcerts'),
       recordValue: openToolModal('recordValue'),
+      readingLog: openToolModal('readingLog'),
       playnite: openImporter('playnite'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
@@ -1972,6 +1973,7 @@ function App() {
         onManageSmartLists={() => setSmartListsModalOpen(true)}
         views={activeCollectionId ? [] : [
           { label: tk('Groups'), icon: <FolderIcon />, onClick: () => { setSubView('groups'); resetListControls() } },
+          ...(activeCategory === 'libros' ? [{ label: tk('Reading log'), icon: <CalendarIcon />, onClick: () => setToolModal('readingLog') }] : []),
           ...(activeCategory === 'musica' ? [
             { label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } },
             { label: tk('Upcoming concerts'), icon: <CalendarIcon />, onClick: () => setToolModal('upcomingConcerts') },

@@ -209,3 +209,20 @@
 .record-what { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; font-size: inherit; color: inherit; }
 .record-what .hint, .record-price .hint { margin: 0; font-size: 11.5px; }
 .record-price { display: flex; flex-direction: column; align-items: flex-end; font-weight: 600; color: var(--accent); }
+
+/* Reading sessions: a plain log with totals and pace. */
+.reading-sessions { display: grid; gap: 8px; }
+.reading-sessions-stats { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; }
+.reading-sessions-add { display: flex; gap: 6px; flex-wrap: wrap; }
+.reading-sessions-add input { width: 140px; }
+.reading-sessions-add input[type="date"] { width: 150px; }
+.reading-sessions-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.reading-sessions-list li { display: grid; grid-template-columns: 150px 90px 1fr auto auto; align-items: center; gap: 8px; }
+.reading-sessions-list .hint { margin: 0; }
+.reading-log-heading { font-size: 13px; margin: 16px 0 8px; }
+.reading-log-bars { display: flex; align-items: flex-end; gap: 3px; height: 90px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.reading-log-bars span { flex: 1; background: var(--surface-2); border-radius: 2px 2px 0 0; }
+.reading-log-bars span.on { background: var(--accent); }
+.reading-log-months { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.reading-log-months li { display: grid; grid-template-columns: 180px 110px 1fr; gap: 8px; align-items: baseline; }
+.reading-log-months .hint { margin: 0; }
