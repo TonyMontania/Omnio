@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+New iTunes source for Music: album covers at up to 3000 px, with no key, also filling title, artist, year, label and genre.
 Record value: see what your records are worth on Discogs. Albums are linked to your Discogs collection and priced at the lowest copy for sale, with the total and Discogs' estimate for your whole collection.
 Upcoming concerts of the artists in your Music library, month by month, in your country or anywhere, with a link to the tickets. Uses a free Ticketmaster key.
 Sync plays from ListenBrainz with just your username: your most played albums for a period are matched to your Music library, marked as listened and noted with their play count, like the Last.fm sync.

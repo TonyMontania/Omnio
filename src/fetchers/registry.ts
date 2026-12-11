@@ -23,6 +23,8 @@ export interface FetcherSettings {
   tmdbApiKey?: string
   igdbClientId?: string
   igdbClientSecret?: string
+  /** Country of the iTunes store searched for album covers. */
+  priceCountry?: string
   comicvineApiKey?: string
   anidbClient?: string
   metronUser?: string

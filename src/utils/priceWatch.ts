@@ -34,7 +34,7 @@ export async function lookupPrices(games: AnyItem[], settings: PriceSettings): P
   return Array.isArray(list) ? list as DealResult[] : []
 }
 
-function regionOfLocale(): string {
+export function regionOfLocale(): string {
   const m = /-([A-Z]{2})\b/.exec(navigator.language ?? '')
   return m ? m[1] : 'US'
 }

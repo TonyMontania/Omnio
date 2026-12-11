@@ -13,6 +13,7 @@ const AniDBFetcher       = lazy(() => import('../AniDBFetcher'))
 const AniListFetcher     = lazy(() => import('../AniListFetcher'))
 const ComicVineFetcher   = lazy(() => import('../ComicVineFetcher'))
 const MetronFetcher      = lazy(() => import('../MetronFetcher'))
+const ItunesFetcher      = lazy(() => import('../ItunesFetcher'))
 const IgdbFetcher        = lazy(() => import('../IgdbFetcher'))
 const KitsuFetcher       = lazy(() => import('../KitsuFetcher'))
 const ShikimoriFetcher   = lazy(() => import('../ShikimoriFetcher'))
@@ -226,6 +227,21 @@ const registrations: FetcherRegistration[] = [
     render: (ctx: FetcherContext) => suspense(
       createElement(MusicBrainzFetcher, {
         initialQuery: ctx.initialQuery,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  },
+  {
+    id: 'itunes',
+    label: t('iTunes'),
+    categories: ['musica'],
+    auth: 'none',
+    hint: t('High-resolution covers, up to 3000 px'),
+    render: (ctx: FetcherContext) => suspense(
+      createElement(ItunesFetcher, {
+        initialQuery: ctx.initialQuery,
+        country: ctx.settings.priceCountry,
         onApply: ctx.onApply,
         onClose: ctx.onClose,
       }),
