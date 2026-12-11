@@ -66,6 +66,7 @@ export default function HardcoverImporter({ existingItems, token, onImport, onCl
       bookStatus: b.status,
       consumed: b.status === 'completed',
       rating: b.rating,
+      startDate: b.startedAt,
       finishedAt: b.finishedAt,
       bookReview: b.review,
       notes: b.notes,

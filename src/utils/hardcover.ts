@@ -113,6 +113,7 @@ export interface HcLibraryBook {
   cover?: string
   rating?: number
   addedAt?: string
+  startedAt?: string
   finishedAt?: string
   review?: string
   notes?: string
@@ -133,6 +134,7 @@ export function readUserBook(raw: unknown): HcLibraryBook | null {
     cover: coverOf(book),
     rating: rating && rating > 0 ? rating : undefined,
     addedAt: str(ub.date_added),
+    startedAt: str(ub.first_started_reading_date),
     finishedAt: str(ub.last_read_date),
     review: str(ub.review_raw),
     notes: str(ub.private_notes),
@@ -150,7 +152,7 @@ export async function myLibrary(token: string): Promise<HcLibraryBook[]> {
   for (let offset = 0; offset < 10000; offset += PAGE) {
     const data = await hcQuery(token, `query Library($user: Int!, $offset: Int!) {
       user_books(where: {user_id: {_eq: $user}}, order_by: {date_added: desc}, limit: ${PAGE}, offset: $offset) {
-        status_id rating date_added last_read_date review_raw private_notes
+        status_id rating date_added first_started_reading_date last_read_date review_raw private_notes
         book { ${BOOK_FIELDS} }
         edition { isbn_13 isbn_10 pages edition_format publisher { name } }
       }

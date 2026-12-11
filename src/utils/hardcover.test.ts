@@ -25,8 +25,8 @@ describe('hardcover', () => {
   })
 
   it('reads library entries and leaves ignored books out', () => {
-    const entry = { status_id: 3, rating: '4.5', date_added: '2024-01-02', last_read_date: '2024-03-01', review_raw: 'Great', book, edition: { pages: 1258, edition_format: 'Kindle Edition' } }
-    expect(readUserBook(entry)).toMatchObject({ key: '427', status: 'completed', rating: 4.5, finishedAt: '2024-03-01', review: 'Great', cover: 'https://assets.hardcover.app/wok.jpg', patch: { totalPages: '1258', bookFormat: 'ebook', isbn: undefined } })
+    const entry = { status_id: 3, rating: '4.5', date_added: '2024-01-02', last_read_date: '2024-03-01', review_raw: 'Great', first_started_reading_date: '2024-01-10', book, edition: { pages: 1258, edition_format: 'Kindle Edition' } }
+    expect(readUserBook(entry)).toMatchObject({ key: '427', status: 'completed', rating: 4.5, startedAt: '2024-01-10', finishedAt: '2024-03-01', review: 'Great', cover: 'https://assets.hardcover.app/wok.jpg', patch: { totalPages: '1258', bookFormat: 'ebook', isbn: undefined } })
     expect(readUserBook({ ...entry, status_id: 6 })).toBeNull()
   })
 })
