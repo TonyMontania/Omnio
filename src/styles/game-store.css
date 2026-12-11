@@ -192,3 +192,11 @@
 .reading-order-list img { width: 26px; height: 40px; object-fit: cover; border-radius: 3px; }
 .reading-order-label { flex: 1; min-width: 0; }
 .reading-order-label .link-btn { font-size: inherit; font-weight: inherit; color: inherit; text-decoration: underline; }
+
+/* Upcoming concerts: date, artist and venue, ticket link. */
+.concert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.concert-list li { display: flex; align-items: center; gap: 12px; }
+.concert-date { width: 120px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.concert-what { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.concert-what .hint { margin: 0; }
+.concert-list a { color: var(--accent); font-weight: 600; text-decoration: none; }

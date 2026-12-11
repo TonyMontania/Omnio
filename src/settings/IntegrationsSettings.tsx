@@ -51,7 +51,7 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
   const keysSet = [
     filled(settings.igdbClientId, settings.igdbClientSecret), filled(settings.sgdbApiKey), filled(settings.steamApiKey, settings.steamProfile),
     filled(settings.raUsername, settings.raApiKey), filled(settings.tmdbApiKey), filled(settings.omdbApiKey), filled(settings.anidbClient),
-    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
+    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.ticketmasterApiKey), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
     filled(settings.speedrunUser),
   ]
 
@@ -148,6 +148,9 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
             <input type="text" placeholder={t('Your Last.fm username')} aria-label={t('Your Last.fm username')} {...inputProps(field('lastFmUsername'))} />
           </div>,
           <>{t('Free key at')}{' '}<code>last.fm/api/account/create</code>.</>)}
+        {service('Ticketmaster', t('Upcoming concerts of the artists in your Music library, in your country or anywhere.'), filled(settings.ticketmasterApiKey), null,
+          <SecretInput placeholder={t('Paste your Ticketmaster Consumer Key…')} {...field('ticketmasterApiKey')} />,
+          <>{t('Free key at')}{' '}<code>developer.ticketmaster.com</code>{' '}{t('(the Consumer Key of the app it creates).')}</>)}
         {service('setlist.fm', t('An artist\'s concert log can find a show by its date and bring the songs played.'), filled(settings.setlistFmApiKey), null,
           <SecretInput placeholder={t('Paste your setlist.fm API key…')} {...field('setlistFmApiKey')} />,
           <>{t('Free key at')}{' '}<code>api.setlist.fm</code>{' '}{t('(log in and apply for a key; non-commercial use).')}</>)}

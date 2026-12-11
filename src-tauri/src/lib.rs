@@ -139,6 +139,7 @@ pub fn run() {
             handlers::fetchers::wikipedia_es_wikitext,
             handlers::metron::metron_get,
             handlers::listenbrainz::listenbrainz_top_releases,
+            handlers::concerts::concerts_upcoming,
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,

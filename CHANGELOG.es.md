@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Próximos recitales de los artistas de tu biblioteca de Música, mes a mes, en tu país o en cualquiera, con el enlace a las entradas. Usa una clave gratis de Ticketmaster.
 Sincroniza escuchas desde ListenBrainz solo con tu usuario: tus álbumes más escuchados de un período se buscan en tu biblioteca de Música, quedan como escuchados y anotan sus reproducciones, como con Last.fm.
 Órdenes de lectura para eventos y arcos de cómics: trae los números de un arco en orden desde Metron o pega tu propia lista, marca cada número al leerlo y mira cuál sigue. Las series de tu biblioteca llevan a su página.
 Lista de compras semanal para Cómics occidentales: los números nuevos de cada miércoles de las series que sigues con Metron, semana a semana y con portadas. Puedes copiarla como lista de compras.

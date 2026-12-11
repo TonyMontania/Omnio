@@ -8,6 +8,7 @@ pub mod mediaserver;
 pub mod readingserver;
 pub mod metron;
 pub mod listenbrainz;
+pub mod concerts;
 pub mod deals;
 pub mod compat;
 pub mod speedrun;

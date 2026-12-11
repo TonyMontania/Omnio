@@ -24,6 +24,7 @@ const PhysicalCollectionModal = lazy(() => import('../PhysicalCollectionModal'))
 const VolumeShelfModal = lazy(() => import('../VolumeShelfModal'))
 const PullListModal = lazy(() => import('../PullListModal'))
 const ReadingOrdersModal = lazy(() => import('../ReadingOrdersModal'))
+const UpcomingConcertsModal = lazy(() => import('../UpcomingConcertsModal'))
 
 export type ToolModalId =
   | 'dup'
@@ -42,6 +43,7 @@ export type ToolModalId =
   | 'volumeShelf'
   | 'pullList'
   | 'readingOrders'
+  | 'upcomingConcerts'
 
 type Props = {
   open: ToolModalId | null
@@ -90,6 +92,17 @@ export default function ToolModals({ open, onClose, items, setItems, collections
           orders={settings.readingOrders ?? []}
           onChange={(readingOrders) => setSettings((s) => ({ ...s, readingOrders }))}
           onOpenItem={onOpenItem}
+          onClose={onClose}
+        />
+      )}
+
+      {open === 'upcomingConcerts' && (
+        <UpcomingConcertsModal
+          items={items}
+          artists={musicArtists}
+          apiKey={settings.ticketmasterApiKey}
+          country={settings.concertCountry}
+          onCountry={(concertCountry) => setSettings((s) => ({ ...s, concertCountry }))}
           onClose={onClose}
         />
       )}

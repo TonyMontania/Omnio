@@ -1742,6 +1742,7 @@ function App() {
       volumeShelf: openToolModal('volumeShelf'),
       pullList: openToolModal('pullList'),
       readingOrders: openToolModal('readingOrders'),
+      upcomingConcerts: openToolModal('upcomingConcerts'),
       playnite: openImporter('playnite'),
       highlightsImport: openImporter('highlightsImport'),
       imageGuide: openToolModal('imageGuide'),
@@ -1965,7 +1966,10 @@ function App() {
         onManageSmartLists={() => setSmartListsModalOpen(true)}
         views={activeCollectionId ? [] : [
           { label: tk('Groups'), icon: <FolderIcon />, onClick: () => { setSubView('groups'); resetListControls() } },
-          ...(activeCategory === 'musica' ? [{ label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } }] : []),
+          ...(activeCategory === 'musica' ? [
+            { label: tk('Artists'), icon: <MusicNoteIcon />, onClick: () => { setSubView('artists'); resetListControls() } },
+            { label: tk('Upcoming concerts'), icon: <CalendarIcon />, onClick: () => setToolModal('upcomingConcerts') },
+          ] : []),
           ...(activeCategory === 'videojuegos' ? [{ label: tk('Physical collection'), icon: <ArchiveIcon />, onClick: () => setToolModal('physicalCollection') }] : []),
           ...(isMangaLike(activeCategory) ? [{ label: tk('Physical volumes'), icon: <ArchiveIcon />, onClick: () => setToolModal('volumeShelf') }] : []),
           ...(activeCategory === 'comics_west' ? [

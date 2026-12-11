@@ -16,6 +16,7 @@ export type ToolId =
   | 'volumeShelf'
   | 'pullList'
   | 'readingOrders'
+  | 'upcomingConcerts'
   | 'playnite'
   | 'highlightsImport'
   | 'imageGuide'
