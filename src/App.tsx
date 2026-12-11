@@ -1759,6 +1759,7 @@ function App() {
       rym: openImporter('rym'),
       serializd: openImporter('serializd'),
       spotify: openImporter('spotify'),
+      appleMusic: openImporter('appleMusic'),
       steam: openImporter('steam'),
       storyGraph: openImporter('storyGraph'),
       tagHierarchy: openToolModal('tagHierarchy'),

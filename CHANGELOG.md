@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Import your Apple Music library, from the Library.xml the Music app or iTunes exports or from Apple's data request. Songs are grouped into albums with their tracklist, year, genres and album rating.
 Recognize by sound in the music folder scan: albums in folders with unclear names are identified by how their songs sound (AcoustID), fixing their artist, title and year before importing. Uses a free AcoustID key.
 New iTunes source for Music: album covers at up to 3000 px, with no key, also filling title, artist, year, label and genre.
 Record value: see what your records are worth on Discogs. Albums are linked to your Discogs collection and priced at the lowest copy for sale, with the total and Discogs' estimate for your whole collection.

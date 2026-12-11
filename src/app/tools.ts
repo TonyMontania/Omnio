@@ -25,6 +25,7 @@ export type ToolId =
   | 'installScan'
   | 'lastFm'
   | 'listenBrainz'
+  | 'appleMusic'
   | 'lastfmImport'
   | 'letterboxd'
   | 'mal'

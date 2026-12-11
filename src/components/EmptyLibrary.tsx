@@ -41,6 +41,7 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
   visual_novels: [{ tool: 'vndbImport', service: 'vndb', label: 'VNDB list' }],
   musica: [
     { tool: 'spotify', service: 'spotify', label: 'Spotify library' },
+    { tool: 'appleMusic', service: 'apple', label: 'Apple Music library' },
     { tool: 'lastFm', service: 'lastfm', label: 'Last.fm sync (API)' },
     { tool: 'listenBrainz', service: 'listenbrainz', label: 'ListenBrainz' },
     { tool: 'musicScan', service: 'musicbrainz', label: 'Local music folder' },

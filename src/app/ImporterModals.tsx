@@ -29,6 +29,7 @@ const MediaServerSync   = lazy(() => import('../MediaServerSync'))
 const ReadingServerImporter = lazy(() => import('../ReadingServerImporter'))
 const VndbListImporter = lazy(() => import('../VndbListImporter'))
 const DiscogsImporter   = lazy(() => import('../DiscogsImporter'))
+const AppleMusicImporter = lazy(() => import('../AppleMusicImporter'))
 
 export type ImporterId =
   | 'mal'
@@ -51,6 +52,7 @@ export type ImporterId =
   | 'rym'
   | 'lastFm'
   | 'listenBrainz'
+  | 'appleMusic'
   | 'musicScan'
   | 'serializd'
   | 'spotify'
@@ -261,6 +263,19 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
             onImport={(newItems) => {
               setItems((all) => [...all, ...newItems])
               setToast(plural(newItems.length, 'Imported {n} album from Spotify', 'Imported {n} albums from Spotify'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'appleMusic' && (
+        <Suspense fallback={null}>
+          <AppleMusicImporter
+            existingItems={items}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} album from Apple Music', 'Imported {n} albums from Apple Music'))
             }}
             onClose={onClose}
           />
