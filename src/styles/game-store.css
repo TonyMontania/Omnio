@@ -269,3 +269,8 @@
 .run-video a { display: inline-flex; align-items: center; gap: 4px; }
 .run-video-edit { display: inline-flex; align-items: center; gap: 4px; }
 .run-video-edit input { width: 200px; }
+
+/* Fill an arcade run from a replay file. */
+.arcade-replay-load { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.arcade-replay-load .hint { margin: 0; }
+.arcade-run-replay { display: block; margin: 0; font-size: 11px; }

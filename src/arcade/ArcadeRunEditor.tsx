@@ -8,6 +8,7 @@ import { RUN_FLAG_OPTIONS } from '../types/arcade'
 import { locale, t } from '../i18n'
 import RunVideo from './RunVideo'
 import { cleanVideoUrl } from './videoLinks'
+import { matchColumn, matchRow, readReplay, ReplayError } from './touhouReplay'
 
 interface Props {
   game: ArcadeGame
@@ -36,11 +37,44 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, onUpdate, prese
   const [flags, setFlags] = useState<RunFlag[]>([])
   const [notes, setNotes] = useState('')
   const [video, setVideo] = useState('')
+  const [replayFile, setReplayFile] = useState<string | undefined>()
+  const [replayNotes, setReplayNotes] = useState<string[]>([])
+  const [replayError, setReplayError] = useState<string | null>(null)
   const badVideo = video.trim() !== '' && !cleanVideoUrl(video)
 
   const characters = game.grid?.characters ?? []
   const difficulties = game.grid?.difficulties ?? []
   const flagOptions = game.grid?.trackedFlags ?? RUN_FLAG_OPTIONS.map((o) => o.value)
+
+  // Fills the form from a Touhou replay; anything it can't place is left for you to pick.
+  const loadReplay = async (file: File) => {
+    setReplayError(null); setReplayNotes([])
+    try {
+      const r = readReplay(await file.arrayBuffer())
+      const notesOut: string[] = []
+      const abbr = game.abbreviation?.trim()
+      if (r.game && abbr && r.game.toLowerCase() !== abbr.toLowerCase()) notesOut.push(t('This replay is from {replayGame}, and this game is {game}.', { replayGame: r.game, game: abbr }))
+      const col = characters.length > 0 ? matchColumn(r.character, characters) : r.character
+      const row = difficulties.length > 0 ? matchRow(r.difficulty, difficulties) : r.difficulty
+      if (r.character && !col) notesOut.push(t('Pick the character: the replay says {value}.', { value: r.character }))
+      if (r.difficulty && !row) notesOut.push(t('Pick the difficulty: the replay says {value}.', { value: r.difficulty }))
+      if (r.date) setDate(r.date)
+      setCharacter(col ?? '')
+      setDifficulty(row ?? '')
+      setScore(r.score != null ? String(r.score) : '')
+      setMisses(r.misses != null ? String(r.misses) : '')
+      setBombs(r.bombs != null ? String(r.bombs) : '')
+      if (r.cleared && flagOptions.includes('1cc')) setFlags((prev) => (prev.includes('1cc') ? prev : [...prev, '1cc']))
+      if (!r.cleared && r.stage) setNotes(/^\d+$/.test(r.stage) ? t('Reached stage {stage}', { stage: r.stage }) : r.stage)
+      setReplayFile(file.name)
+      setReplayNotes(notesOut)
+    } catch (e) {
+      const code = e instanceof ReplayError ? e.message : ''
+      setReplayError(code.startsWith('unsupported:')
+        ? t('Replays from {game} can\'t be read yet.', { game: code.slice('unsupported:'.length) })
+        : code === 'no-info' ? t('This replay has no info block to read.') : t('That file isn\'t a Touhou replay.'))
+    }
+  }
 
   const toggleFlag = (f: RunFlag) =>
     setFlags((prev) => prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f])
@@ -59,16 +93,26 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, onUpdate, prese
       flags,
       notes: notes.trim() || undefined,
       videoUrl: cleanVideoUrl(video),
+      replayFile,
     })
     // Reset all but date so quick successive runs stay ergonomic.
     setCharacter(''); setDifficulty(''); setScore('')
     setCredits(''); setMisses(''); setBombs(''); setLives('')
     setFlags([]); setNotes(''); setVideo('')
+    setReplayFile(undefined); setReplayNotes([]); setReplayError(null)
   }
 
   return (
     <div className="arcade-run-editor">
       <div className="arcade-run-form">
+        <div className="arcade-replay-load">
+          <input type="file" accept=".rpy" id={`replay-${game.id}`} style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadReplay(f); e.target.value = '' }} />
+          <label htmlFor={`replay-${game.id}`} className="secondary-btn">{t('Fill from a replay (.rpy)')}</label>
+          {replayFile && <span className="hint">{t('From {file}', { file: replayFile })}</span>}
+          {!replayFile && <span className="hint">{t('Touhou replays: score, character, difficulty and date fill in by themselves.')}</span>}
+        </div>
+        {replayError && <p className="save-files-error">{replayError}</p>}
+        {replayNotes.map((n) => <p key={n} className="hint">{n}</p>)}
         <div className="field-row">
           <div className="field-group">
             <label>{t('Date')}</label>
@@ -176,7 +220,7 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, onUpdate, prese
                     return <span key={f} className="arcade-flag-tag" title={opt?.label}>{opt?.short ?? f}</span>
                   })}
                 </td>
-                <td>{r.notes ?? ''}</td>
+                <td>{r.notes ?? ''}{r.replayFile && <span className="hint arcade-run-replay">{r.replayFile}</span>}</td>
                 <td><RunVideo url={r.videoUrl} onSave={(url) => onUpdate(r.id, { videoUrl: url })} /></td>
                 <td><button type="button" className="track-remove" onClick={() => onRemove(r.id)}>✕</button></td>
               </tr>
