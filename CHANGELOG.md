@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Touhou games in Arcade have a World records tab: the verified score record for each character and difficulty, with the player, the date and a link to the video, next to your best. Records come from maribelhearn.com.
 Log an Arcade run from a Touhou replay: pick the .rpy file and the score, character, difficulty, date and clear fill in by themselves. Works with Embodiment of Scarlet Devil, Imperishable Night, Phantasmagoria of Flower View and every main game from Mountain of Faith on.
 Arcade runs can have a video: paste a YouTube or any other link when you log a run, or add it later from the runs table or the grid cell. The link shows the site it's on.
 A new Routes tab on visual novels draws the routes and endings you track: the common route, each route and its endings, with the ones you've seen filled in. Click an ending there to mark it seen.

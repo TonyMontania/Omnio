@@ -30,6 +30,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],
+  'touhou:world-records': [],
   'gog-galaxy:library': ['path'],
   'steam:screenshots': ['appid'],
   'discord:set-activity': ['clientId', 'activity'],

@@ -152,6 +152,7 @@ pub fn run() {
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,
+            handlers::touhou_records::touhou_world_records,
             handlers::gog_galaxy::gog_galaxy_library,
             handlers::steam_screenshots::steam_screenshots,
             handlers::discord::discord_set_activity,

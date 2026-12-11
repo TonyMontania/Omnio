@@ -16,8 +16,13 @@ import { assetSrc } from '../types'
 import ArcadeImagesModal from './ArcadeImagesModal'
 import ArcadeCellPanel from './ArcadeCellPanel'
 import ArcadeInfoModal from './ArcadeInfoModal'
+import WorldRecordsTab from './WorldRecordsTab'
+import { TOUHOU_TEMPLATES } from './touhouTemplates'
 
-type Tab = 'grid' | 'runs' | 'progression'
+type Tab = 'grid' | 'runs' | 'progression' | 'records'
+
+/** Touhou main games, the ones with a world record list. */
+const RECORD_GAMES = new Set(TOUHOU_TEMPLATES.filter((g) => g.section === '1cc').map((g) => g.abbr.toLowerCase()))
 
 interface Props {
   game: ArcadeGame
@@ -79,6 +84,7 @@ export default function ArcadeGameDetail(props: Props) {
     { id: 'grid', label: t('Grid'), hidden: !isGrid },
     { id: 'runs', label: t('Runs'), count: game.runs.length },
     { id: 'progression', label: t('Progression'), hidden: !hasScores },
+    { id: 'records', label: t('World records'), hidden: !isGrid || !RECORD_GAMES.has((game.abbreviation ?? '').trim().toLowerCase()) },
   ]
 
   return (
@@ -183,6 +189,7 @@ export default function ArcadeGameDetail(props: Props) {
         )}
         {tab === 'runs' && <ArcadeRunEditor key={preset?.n ?? 0} preset={preset ?? undefined} game={game} onAdd={onAddRun} onRemove={onRemoveRun} onUpdate={onUpdateRun} />}
         {tab === 'progression' && hasScores && <ScoreChart runs={game.runs} />}
+        {tab === 'records' && <WorldRecordsTab game={game} />}
       </div>
       {infoOpen && <ArcadeInfoModal game={game} franchises={franchises} onUpdate={onUpdate} onClose={() => setInfoOpen(false)} />}
       {imagesOpen && <ArcadeImagesModal game={game} sgdbApiKey={sgdbApiKey} onUpdate={onUpdate} onClose={() => setImagesOpen(false)} />}
