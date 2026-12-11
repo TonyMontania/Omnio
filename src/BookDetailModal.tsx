@@ -1,5 +1,5 @@
 import { useCustomStatusName } from './app/customStatuses'
-import { getBookStatus, getBookFormatLabel, getBookSourceLabel, getPublicationStatusLabel, getAgeRatingLabel } from './types'
+import { getBookStatus, getBookFormatLabel, getBookSourceLabel, getPublicationStatusLabel, getAgeRatingLabel, assetSrc } from './types'
 import RatingText from './components/RatingText'
 import type { Item, AnyItem, Collection, BookItem, FranchiseSection, FranchiseGraph } from './types'
 import DetailShell, { DetailChips, DetailFacts, DetailSection } from './components/detail/DetailShell'
@@ -14,6 +14,7 @@ import { BasedOnDisplay } from './components/BasedOn'
 import DetailNotes from './components/detail/DetailNotes'
 import { t } from './i18n'
 import { formatMinutes, sessionStats } from './utils/ereader'
+import { missingVolumes, sagaBooks } from './utils/saga'
 
 const timelineSortKey = (i: Item) => i.releaseDate || i.releaseYear || ''
 const yearOf = (i: Item) => timelineSortKey(i).slice(0, 4)
@@ -53,6 +54,8 @@ export default function BookDetailModal({ item, groups, allBooks, onEdit, onDupl
   const relatedCount = relatedEntries.length + recommendedEntries.length + Math.max(0, franchiseItems.length - 1)
   const noteCount = (item.chapterNotes?.length ?? 0) + (item.highlights?.length ?? 0)
   const pace = sessionStats(item.readingSessions)
+  const series = sagaBooks(allBooks, item.saga)
+  const gaps = missingVolumes(series)
 
   return (
     <DetailShell
@@ -139,6 +142,28 @@ export default function BookDetailModal({ item, groups, allBooks, onEdit, onDupl
           )}
 
           </>,
+        },
+        {
+          id: 'series',
+          label: t('Series'),
+          count: series.length,
+          hidden: series.length < 2,
+          content: (
+            <div className="field-group">
+              <label>{t('{saga} in order', { saga: item.saga ?? '' })}</label>
+              <ol className="saga-list">
+                {series.map((b) => (
+                  <li key={b.id} className={b.id === item.id ? 'current' : ''}>
+                    <span className="saga-index">{b.sagaIndex ? `#${b.sagaIndex}` : '—'}</span>
+                    {b.cover ? <img src={assetSrc(b.cover)} alt="" /> : <span className="saga-cover" />}
+                    <button type="button" className="link-btn" disabled={b.id === item.id} onClick={() => onNavigate(b.id)}>{b.title}</button>
+                    <span className="hint">{getBookStatus(b.bookStatus).label}</span>
+                  </li>
+                ))}
+              </ol>
+              {gaps.length > 0 && <p className="hint">{t('Not in your library: {list}', { list: gaps.map((n) => `#${n}`).join(', ') })}</p>}
+            </div>
+          ),
         },
         {
           id: 'history',

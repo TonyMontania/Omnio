@@ -6,6 +6,7 @@ import { CompactIcon, GridIcon, ListIcon } from '../icons'
 import type { AnyItem, CategoryId, GameStatus, Platform } from '../types'
 import { ANIME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, SERIES_STATUS_OPTIONS, getGameStatusRank, parseDurationToSeconds } from '../types'
 import { expandTagSelection } from '../utils/tags'
+import { compareSaga } from '../utils/saga'
 import { t, tk } from '../i18n'
 
 export type Layout = 'list' | 'grid' | 'compact' | 'kanban' | 'timeline' | 'diary'
@@ -16,7 +17,7 @@ export type SortBy =
   | 'yearAsc' | 'yearDesc' | 'duration'
   | 'episodes' | 'animeStatus' | 'seriesStatus'
   | 'chapters' | 'mangaStatus'
-  | 'artist'
+  | 'artist' | 'saga'
 
 export function getUniqueTags(list: AnyItem[]): string[] {
   const set = new Set<string>()
@@ -179,6 +180,7 @@ export function sortOptionsFor(categoryId: CategoryId, inCollection: boolean): {
     case 'manhua':
     case 'comics_west':
     case 'light_novels': return [...base, { value: 'mangaStatus', label: tk('Status') }, { value: 'chapters', label: tk('Chapters read') }]
+    case 'libros': return [...base, { value: 'saga', label: tk('By series') }, ...yearSorts]
     default: return base
   }
 }
@@ -218,6 +220,7 @@ export function filterAndSort<T extends AnyItem>(list: T[], search: string, filt
   else if (sortBy === 'chapters') arr.sort((a, b) => (parseInt(b.chaptersRead || '0', 10) || 0) - (parseInt(a.chaptersRead || '0', 10) || 0))
   else if (sortBy === 'mangaStatus') arr.sort((a, b) => statusRank(a.mangaStatus, 'plan_to_read', MANGA_STATUS_OPTIONS) - statusRank(b.mangaStatus, 'plan_to_read', MANGA_STATUS_OPTIONS))
   else if (sortBy === 'artist') arr.sort((a, b) => (a.artist || '').localeCompare(b.artist || ''))
+  else if (sortBy === 'saga') arr.sort(compareSaga)
   else if (sortBy === 'custom') {
     const idx = new Map(customOrder.map((id, i) => [id, i]))
     arr.sort((a, b) => (idx.has(a.id) ? idx.get(a.id)! : Infinity) - (idx.has(b.id) ? idx.get(b.id)! : Infinity))

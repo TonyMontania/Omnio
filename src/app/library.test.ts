@@ -52,7 +52,7 @@ describe('library option helpers', () => {
   it('offers the sorts that fit each library', () => {
     expect(sortOptionsFor('videojuegos', false).map((o) => o.value)).toContain('time')
     expect(sortOptionsFor('musica', false).map((o) => o.value)).toContain('artist')
-    expect(sortOptionsFor('libros', false).map((o) => o.value)).toEqual(['recent', 'alpha', 'rating', 'custom'])
+    expect(sortOptionsFor('libros', false).map((o) => o.value)).toEqual(['recent', 'alpha', 'rating', 'custom', 'saga', 'yearAsc', 'yearDesc'])
   })
 
   it('sorts folders by name, date or size', () => {

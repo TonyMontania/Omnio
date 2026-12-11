@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Books in a series now have a Series tab that lists the whole saga in volume order, with each book's status and any volume numbers not in your library. Books can also be sorted by series.
 Log reading sessions in a book: the day, the minutes and, if you like, the pages. Books show your total time and pages an hour, and a new Reading log in Books brings together the last 30 days, each month and each book. Sessions synced from KOReader show up there too.
 Sync Books from a Kobo or KOReader: reading status and progress, time spent reading and highlights, without changing anything on the device. Books already in your library move forward and the rest can be added. Books show their total reading time.
 Import your Calibre library into Books: authors, series and number, tags, rating, description, ISBN, formats and covers, which are copied into Omnio so the library stays portable. The Calibre library is only read, never changed.
