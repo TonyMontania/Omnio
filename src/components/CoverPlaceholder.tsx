@@ -70,6 +70,15 @@ function glyphFor(categoryId: string) {
           <rect x="13" y="16" width="8" height="4" rx="0.5" />
         </>
       )
+    case 'board_games': // a die
+      return (
+        <>
+          <rect x="4" y="4" width="16" height="16" rx="3" />
+          <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+        </>
+      )
     case 'libros': case 'light_novels': // open book with spine crease
       return (
         <>

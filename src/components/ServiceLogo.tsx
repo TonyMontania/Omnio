@@ -60,6 +60,7 @@ export type ServiceName =
   | 'mihon' | 'komga' | 'kavita' | 'metron'
   | 'listenbrainz' | 'bandsintown' | 'itunes' | 'acoustid' | 'apple'
   | 'hardcover' | 'googlebooks' | 'calibre' | 'koreader' | 'kobo'
+  | 'bgg' | 'bgstats'
 
 // Real-logo entries: URL to the bundled SVG + the brand's primary
 // colour (used as the badge background). The SVG is rendered white
@@ -189,6 +190,10 @@ export default function ServiceLogo({ service, size = 18, style }: Props) {
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#222" /><text x="16" y="21" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="12" fill="#fff">KO</text></svg>
     case 'kobo':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#bf0000" /><text x="16" y="21" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="10" fill="#fff">kobo</text></svg>
+    case 'bgg':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#3f3a60" /><path d="M7 25l3-17 15-3-3 9 3 1-6 10z" fill="#ff5100" /></svg>
+    case 'bgstats':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#2a6ab3" /><rect x="8" y="17" width="4" height="7" fill="#fff" /><rect x="14" y="12" width="4" height="12" fill="#fff" /><rect x="20" y="8" width="4" height="16" fill="#fff" /></svg>
     case 'listenbrainz':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#353070" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="12" fill="#eb743b">LB</text></svg>
     case 'bandsintown':

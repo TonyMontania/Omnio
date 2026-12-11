@@ -7,6 +7,7 @@ import type { AnyItem } from '../types'
 import { assertNever, isAnimeLikeCategory, isMangaLikeCategory } from '../categories'
 import type { CategoryId } from '../types/items'
 import type { FormSetters } from './formActions'
+import { pickCollectible } from '../collectibles/form'
 
 export interface PatchContext {
   activeCategory: CategoryId
@@ -166,6 +167,7 @@ export const PATCH_ROUTES: PatchRoute[] = [
       case 'videojuegos':
       case 'musica':
       case 'libros':
+      case 'board_games':
       case 'visual_novels': s.setDescription(v); return
       default: assertNever(cat, 'applyPatch/description dispatch')
     }
@@ -194,6 +196,17 @@ export const PATCH_ROUTES: PatchRoute[] = [
   // stay user-driven.
   truthyIf('tags', (ctx) => ctx.activeCategory === 'visual_novels', (v, s) => s.setTags(v)),
 ]
+
+// Board games, figures and cards: every collection field the patch
+// carries goes into the editor's `collectible` object.
+const collectibleRoute: PatchRoute = {
+  from: 'ownStatus',
+  apply: (patch, s) => {
+    const found = pickCollectible(patch)
+    if (Object.keys(found).length > 0) s.setCollectible((prev) => ({ ...prev, ...found }))
+  },
+}
+PATCH_ROUTES.push(collectibleRoute)
 
 export function applyPatchFieldsToForm(
   patch: Partial<AnyItem>,

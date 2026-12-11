@@ -1,6 +1,7 @@
 // Pure type declarations shared across the renderer.
 
 import type { CategoryId } from './items'
+import type { CollectibleFields } from './collectibles'
 
 export type Platform = string
 export type Ownership = 'owned' | 'shared' | 'subscription' | 'unlicensed'
@@ -474,7 +475,7 @@ export interface Collection {
 // Bag view — every field of every variant, all optional. Discriminated
 // variants (GameItem / MusicItem / …) live in ./items and narrow via
 // the isGameItem / isMusicItem type guards. Re-exported as `Item`.
-export interface AnyItem {
+export interface AnyItem extends CollectibleFields {
   id: string
   categoryId: CategoryId
   title: string

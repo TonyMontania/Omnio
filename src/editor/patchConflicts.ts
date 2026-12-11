@@ -51,11 +51,18 @@ const LABELS: Partial<Record<keyof AnyItem, string>> = {
   vnLanguages: 'Languages', vnStaff: 'Staff', vnCharacters: 'Characters', vnEditions: 'Editions',
   vnPublishers: 'Publishers', vnScreenshots: 'Screenshots', vnCovers: 'Covers',
   vnCommunityRating: 'Community rating', vnDevStatus: 'Development status', tags: 'Tags',
+  bgDesigners: 'Designers', bgMechanics: 'Mechanics', bgPlayersMin: 'Fewest players', bgPlayersMax: 'Most players',
+  bgPlayTime: 'Play time (min)', bgMinAge: 'Minimum age', bgWeight: 'Weight',
+}
+
+// Same field, named the way a library calls it.
+const LIBRARY_LABELS: Partial<Record<CategoryId, Partial<Record<keyof AnyItem, string>>>> = {
+  board_games: { genres: 'Categories', releaseYear: 'Year published' },
 }
 
 // Where the item came from, not what it is about: these follow the fetch
 // without asking.
-const NEVER_ASK = new Set<string>(['gameSource', 'musicSource', 'mangaSource', 'bookSource', 'vndbId', 'mangadexId', 'metronId', 'visualNovelStatus'])
+const NEVER_ASK = new Set<string>(['gameSource', 'musicSource', 'mangaSource', 'bookSource', 'vndbId', 'mangadexId', 'metronId', 'visualNovelStatus', 'bggId'])
 
 export function isEmptyValue(v: unknown): boolean {
   if (v === undefined || v === null || v === '') return true
@@ -84,7 +91,7 @@ export function describePatch(patch: Partial<AnyItem>, current: AnyItem, cat: Ca
     if (key === 'description' && target !== 'description' && patch[target] !== undefined) continue
     const now = (current as unknown as Record<string, unknown>)[target]
     const kind = isEmptyValue(now) ? 'new' : same(now, incoming) ? 'same' : 'replace'
-    out.push({ key, label: t(LABELS[target] ?? LABELS[key] ?? String(key)), current: now, incoming, kind })
+    out.push({ key, label: t(LIBRARY_LABELS[cat]?.[target] ?? LABELS[target] ?? LABELS[key] ?? String(key)), current: now, incoming, kind })
   }
   return out
 }

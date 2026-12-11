@@ -31,6 +31,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],
   'touhou:world-records': [],
+  'bgg:get': ['path', 'params', 'token'],
   'gog-galaxy:library': ['path'],
   'steam:screenshots': ['appid'],
   'discord:set-activity': ['clientId', 'activity'],

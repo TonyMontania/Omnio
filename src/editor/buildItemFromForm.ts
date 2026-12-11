@@ -16,7 +16,9 @@
 import { seasonsDerivedCounts, isAlbumLikeMusic, isMangaLike } from '../types'
 import { isAnimeLikeCategory } from '../categories'
 import { weekdayFromDate } from '../utils/airing'
-import type { CategoryId } from '../types/items'
+import { isCollectibleCategory, type CategoryId } from '../types/items'
+import type { CollectibleFields } from '../types/collectibles'
+import { cleanCollectible } from '../collectibles/form'
 import type {
   AnyItem, CustomField, Track, DlcEntry, BundleGame, SaveFile,
   Achievement, Screenshot, ChapterNote, ReadingSession, MangaVolume, Chapter,
@@ -214,6 +216,9 @@ export interface FormSnapshot {
   vnReview: string
   vndbId: string
   nsfw: boolean
+
+  // -- Collection libraries (board games, figures, cards) --
+  collectible: CollectibleFields
 }
 
 export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot): AnyItem {
@@ -531,6 +536,24 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       mediaOwnership: f.mediaOwnership || undefined,
       discCount: (f.mediaOwnership === 'physical' || f.mediaOwnership === 'both') ? (f.discCount.trim() || undefined) : undefined,
       rewatches: f.rewatches.length > 0 ? f.rewatches : undefined,
+      relatedItems: f.relatedItems.length > 0 ? f.relatedItems : undefined,
+      recommendedItems: f.recommendedItems.length > 0 ? f.recommendedItems : undefined,
+    }
+  }
+
+  if (isCollectibleCategory(f.activeCategory)) {
+    return {
+      ...base,
+      ...cleanCollectible(f.collectible),
+      description: f.description.trim() || undefined,
+      releaseDate: f.releaseDate || undefined,
+      releaseYear: f.releaseYear.trim() || undefined,
+      genres: f.genres.length > 0 ? f.genres : undefined,
+      publishers: f.publishers.length > 0 ? f.publishers : undefined,
+      alternativeTitles: f.alternativeTitles.length > 0 ? f.alternativeTitles : undefined,
+      franchise: f.franchise.trim() || undefined,
+      startDate: f.startDate || undefined,
+      hasSpoilers: f.hasSpoilers || undefined,
       relatedItems: f.relatedItems.length > 0 ? f.relatedItems : undefined,
       recommendedItems: f.recommendedItems.length > 0 ? f.recommendedItems : undefined,
     }

@@ -186,6 +186,12 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
             <Tile service="kindle" label={t('Kindle highlights')} onClick={() => openTool('highlightsImport')} />
           </Tiles>
         </SettingsRow>
+        <SettingsRow label={t('Board Games')}>
+          <Tiles>
+            <Tile service="bgg" label="BoardGameGeek" onClick={() => openTool('bggImport')} />
+            <Tile service="bgstats" label="BG Stats" onClick={() => openTool('bgStatsImport')} />
+          </Tiles>
+        </SettingsRow>
         <SettingsRow label={t('Music')}>
           <Tiles>
             <Tile service="spotify" label={t('Spotify library')} onClick={() => openTool('spotify')} />

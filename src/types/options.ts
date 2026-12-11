@@ -13,6 +13,7 @@ import type {
   AgeRating, RelationKind, Platform, BandStatus, MemberStatus,
   VisualNovelStatus, VnLength, VnField, VnCharacterRole, VnStaffRole, VnDevStatus,
 } from './entities'
+import type { OwnStatus } from './collectibles'
 import { t } from '../i18n'
 
 // Option labels (and short labels) are translated on read, so every
@@ -517,3 +518,11 @@ export function vnLangFlag(code: string): string {
 export function vnLangLabel(code: string): string {
   return VN_LANGUAGE_FLAGS[code]?.label ?? code
 }
+
+// Collection libraries (board games, figures, cards).
+export const OWN_STATUS_OPTIONS: { value: OwnStatus; label: string }[] = translated([
+  { value: 'wishlist',   label: 'Wishlist' },
+  { value: 'preordered', label: 'Preordered' },
+  { value: 'owned',      label: 'In collection' },
+  { value: 'sold',       label: 'Sold or traded' },
+])

@@ -44,6 +44,8 @@ export type ToolId =
   | 'calibre'
   | 'kobo'
   | 'koreader'
+  | 'bggImport'
+  | 'bgStatsImport'
   | 'tagHierarchy'
   | 'tierLists'
   | 'traktImport'

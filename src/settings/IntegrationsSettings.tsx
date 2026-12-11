@@ -51,7 +51,7 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
   const keysSet = [
     filled(settings.igdbClientId, settings.igdbClientSecret), filled(settings.sgdbApiKey), filled(settings.steamApiKey, settings.steamProfile),
     filled(settings.raUsername, settings.raApiKey), filled(settings.tmdbApiKey), filled(settings.omdbApiKey), filled(settings.anidbClient),
-    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.ticketmasterApiKey), filled(settings.discogsUser, settings.discogsToken), filled(settings.acoustidKey), filled(settings.hardcoverToken), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
+    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.ticketmasterApiKey), filled(settings.discogsUser, settings.discogsToken), filled(settings.acoustidKey), filled(settings.hardcoverToken), filled(settings.bggToken), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
     filled(settings.speedrunUser),
   ]
 
@@ -154,6 +154,9 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
         {service('Hardcover', t('Book details with series, translator and genres, and your Hardcover library to import.'), filled(settings.hardcoverToken), null,
           <SecretInput placeholder={t('Paste your Hardcover token…')} {...field('hardcoverToken')} />,
           <>{t('Create a read-only token at')}{' '}<code>hardcover.app/account/api</code>{' '}{t('(read catalog, read library and read me are enough).')}</>)}
+        {service('BoardGameGeek', t('Board game details, and your BoardGameGeek collection and plays to import.'), filled(settings.bggToken), null,
+          <SecretInput placeholder={t('Paste your BoardGameGeek token…')} {...field('bggToken')} />,
+          <>{t('Register an application at')}{' '}<code>boardgamegeek.com/applications</code>{' '}{t('(free for non-commercial use), then create a token for it.')}</>)}
         {service('AcoustID', t('Recognizes the albums in your music folder by how their songs sound, for folders with unclear names.'), filled(settings.acoustidKey), null,
           <SecretInput placeholder={t('Paste your AcoustID application key…')} {...field('acoustidKey')} />,
           <>{t('Register a free application at')}{' '}<code>acoustid.org/new-application</code>{' '}{t('and paste its API key.')}</>)}

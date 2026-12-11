@@ -31,6 +31,7 @@ export interface FetcherSettings {
   metronPassword?: string
   hardcoverToken?: string
   googleBooksApiKey?: string
+  bggToken?: string
 }
 
 // The context a registration's `render` receives. `kind` is optional
@@ -71,6 +72,7 @@ export type FetcherAuth =
   | 'anidbClient'
   | 'metron'
   | 'hardcover'
+  | 'bgg'
 
 export interface FetcherRegistration {
   id: string                          // stable identifier, kebab-case
@@ -106,6 +108,7 @@ export function authReady(auth: FetcherAuth, settings: FetcherSettings): boolean
     case 'anidbClient': return !!settings.anidbClient
     case 'metron': return !!(settings.metronUser && settings.metronPassword)
     case 'hardcover': return !!settings.hardcoverToken
+    case 'bgg': return !!settings.bggToken
   }
 }
 

@@ -34,6 +34,7 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
   manhua: [MAL, MIHON, READING_SERVER],
   comics_west: [READING_SERVER],
   light_novels: [],
+  board_games: [{ tool: 'bggImport', service: 'bgg', label: 'BoardGameGeek' }, { tool: 'bgStatsImport', service: 'bgstats', label: 'BG Stats' }],
   libros: [
     { tool: 'storyGraph', service: 'goodreads', label: 'Goodreads' },
     { tool: 'storyGraph', service: 'storygraph', label: 'StoryGraph' },

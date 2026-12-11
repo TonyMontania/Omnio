@@ -49,6 +49,7 @@ import type {
   DlcEntry, BundleGame,
   Platform,
 } from './entities'
+import type { CollectibleFields } from './collectibles'
 
 // ---------------------------------------------------------------------
 // CategoryId — literal union of every valid `categoryId` string. Every
@@ -63,6 +64,8 @@ export type MovieCategoryId = 'peliculas'
 export type SeriesCategoryId = 'series'
 export type BookCategoryId = 'libros'
 export type VnCategoryId = 'visual_novels'
+/** Collection libraries (board games, figures, cards): one shared shape. */
+export type CollectibleCategoryId = 'board_games'
 
 export type CategoryId =
   | GameCategoryId
@@ -73,6 +76,7 @@ export type CategoryId =
   | SeriesCategoryId
   | BookCategoryId
   | VnCategoryId
+  | CollectibleCategoryId
 
 // ---------------------------------------------------------------------
 // BaseItem — fields every category actually uses. Cover, notes, tags,
@@ -362,6 +366,7 @@ export type MovieItem  = BaseItem & MovieFields  & { categoryId: MovieCategoryId
 export type SeriesItem = BaseItem & SeriesFields & { categoryId: SeriesCategoryId }
 export type BookItem   = BaseItem & BookFields   & { categoryId: BookCategoryId }
 export type VnItem     = BaseItem & VnFields     & { categoryId: VnCategoryId }
+export type CollectibleItem = BaseItem & CollectibleFields & { categoryId: CollectibleCategoryId; publishers?: string[] }
 
 // The discriminated union. Consumers that know they're dealing with a
 // concrete category — after a `switch (item.categoryId)` or an
@@ -381,6 +386,7 @@ export type TypedItem =
   | SeriesItem
   | BookItem
   | VnItem
+  | CollectibleItem
 
 // ---------------------------------------------------------------------
 // Type guards. Every consumer that used `activeCategory === 'X'` moves
@@ -421,6 +427,16 @@ export function isBookItem(item: { categoryId: string }): item is BookItem {
 
 export function isVnItem(item: { categoryId: string }): item is VnItem {
   return item.categoryId === 'visual_novels'
+}
+
+const COLLECTIBLE_IDS: readonly string[] = ['board_games'] satisfies readonly CollectibleCategoryId[]
+
+export function isCollectibleCategory(id: string): id is CollectibleCategoryId {
+  return COLLECTIBLE_IDS.includes(id)
+}
+
+export function isCollectibleItem(item: { categoryId: string }): item is CollectibleItem {
+  return isCollectibleCategory(item.categoryId)
 }
 
 // Exhaustive-switch helper. Callers use it in the default branch of a

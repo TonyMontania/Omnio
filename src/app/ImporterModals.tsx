@@ -33,6 +33,7 @@ const AppleMusicImporter = lazy(() => import('../AppleMusicImporter'))
 const HardcoverImporter = lazy(() => import('../HardcoverImporter'))
 const CalibreImporter = lazy(() => import('../CalibreImporter'))
 const EreaderSyncModal = lazy(() => import('../EreaderSyncModal'))
+const BoardGameImportModal = lazy(() => import('../collectibles/BoardGameImportModal'))
 
 export type ImporterId =
   | 'mal'
@@ -55,6 +56,8 @@ export type ImporterId =
   | 'calibre'
   | 'kobo'
   | 'koreader'
+  | 'bggImport'
+  | 'bgStatsImport'
   | 'imdb'
   | 'rym'
   | 'lastFm'
@@ -167,6 +170,21 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
             onImport={(newItems) => {
               setItems((all) => [...all, ...newItems])
               setToast(plural(newItems.length, 'Imported {n} game from Playnite', 'Imported {n} games from Playnite'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {(open === 'bggImport' || open === 'bgStatsImport') && (
+        <Suspense fallback={null}>
+          <BoardGameImportModal
+            existingItems={items}
+            initial={open === 'bggImport' ? 'bgg' : 'bgstats'}
+            bggToken={settings.bggToken}
+            onApply={(updates, creates) => {
+              setItems((all) => [...all.map((it) => (updates.has(it.id) ? { ...it, ...updates.get(it.id)! } as Item : it)), ...creates])
+              setToast(plural(updates.size + creates.length, 'Imported {n} board game', 'Imported {n} board games'))
             }}
             onClose={onClose}
           />

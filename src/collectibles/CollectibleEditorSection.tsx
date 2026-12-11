@@ -1,0 +1,212 @@
+// Editor slice of the collection libraries (board games, figures, cards).
+// What you own and what you paid is shared; each library adds its own
+// block. The collection fields live in one `collectible` object.
+
+import type { Item, RelatedItem } from '../types'
+import { OWN_STATUS_OPTIONS } from '../types'
+import type { CollectibleCategoryId } from '../types/items'
+import type { CollectibleFields, OwnStatus } from '../types/collectibles'
+import StatusSelect from '../components/editors/StatusSelect'
+import TagEditor from '../components/editors/TagEditor'
+import RatingPicker from '../components/editors/RatingPicker'
+import RelatedListEditor from '../components/editors/RelatedListEditor'
+import RecommendationsEditor from '../components/editors/RecommendationsEditor'
+import BoardGamePlaysEditor from './BoardGamePlaysEditor'
+import { t } from '../i18n'
+
+type Setter<T> = (updater: T | ((prev: T) => T)) => void
+
+export interface CollectibleEditorSectionProps {
+  library: CollectibleCategoryId
+  editingId: string | null
+  items: Item[]
+  relatedCrossLibraryOptions: Item[]
+  collectible: CollectibleFields;   setCollectible: Setter<CollectibleFields>
+  description: string;              setDescription: (v: string) => void
+  releaseDate: string;              setReleaseDate: (v: string) => void
+  releaseYear: string;              setReleaseYear: (v: string) => void
+  genres: string[];                 setGenres: Setter<string[]>
+  publishers: string[];             setPublishers: Setter<string[]>
+  rating: number;                   setRating: (v: number) => void
+  franchise: string;                setFranchise: (v: string) => void
+  relatedItems: RelatedItem[];      setRelatedItems: Setter<RelatedItem[]>
+  recommendedItems: string[];       setRecommendedItems: Setter<string[]>
+}
+
+const digits = (v: string) => v.replace(/[^\d]/g, '')
+const decimal = (v: string) => v.replace(/[^\d.,]/g, '').replace(',', '.')
+
+/** A list field of `collectible` edited with a TagEditor. */
+function ListField({ label, placeholder, values, onChange }: { label: string; placeholder: string; values: string[] | undefined; onChange: (next: string[]) => void }) {
+  const list = values ?? []
+  return (
+    <TagEditor
+      label={label}
+      tags={list}
+      onAdd={(v) => onChange(list.includes(v) ? list : [...list, v])}
+      onRemove={(i) => onChange(list.filter((_, idx) => idx !== i))}
+      placeholder={placeholder}
+    />
+  )
+}
+
+export default function CollectibleEditorSection(props: CollectibleEditorSectionProps) {
+  const {
+    library, editingId, items, relatedCrossLibraryOptions,
+    collectible: c, setCollectible, description, setDescription,
+    releaseDate, setReleaseDate, releaseYear, setReleaseYear,
+    genres, setGenres, publishers, setPublishers, rating, setRating,
+    franchise, setFranchise, relatedItems, setRelatedItems,
+    recommendedItems, setRecommendedItems,
+  } = props
+  const set = <K extends keyof CollectibleFields>(key: K, value: CollectibleFields[K]) =>
+    setCollectible((prev) => ({ ...prev, [key]: value }))
+  const sameLibrary = items.filter((i) => i.categoryId === library && i.id !== editingId)
+
+  return (
+    <>
+      <div className="form-section-header" data-belongs-to="overview">
+        <span className="form-section-title">{t('In your collection')}</span>
+      </div>
+      <div className="field-group">
+        <label>{t('Status')}</label>
+        <StatusSelect options={OWN_STATUS_OPTIONS} value={c.ownStatus ?? 'owned'} onChange={(v: OwnStatus) => set('ownStatus', v)} />
+      </div>
+      <div className="field-group">
+        <label>{t('Rating')}</label>
+        <RatingPicker value={rating} onChange={setRating} />
+      </div>
+
+      {library === 'board_games' && (
+        <>
+          <div className="form-section-header" data-belongs-to="identity">
+            <span className="form-section-title">{t('About the game')}</span>
+            <span className="form-section-hint">{t('Designers, players, length, weight')}</span>
+          </div>
+          <ListField label={t('Designers')} placeholder={t('Add designer')} values={c.bgDesigners} onChange={(v) => set('bgDesigners', v)} />
+          <TagEditor
+            label={t('Publishers')}
+            tags={publishers}
+            onAdd={(p) => setPublishers((prev) => prev.includes(p) ? prev : [...prev, p])}
+            onRemove={(i) => setPublishers((prev) => prev.filter((_, idx) => idx !== i))}
+            placeholder={t('Add publisher')}
+          />
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Players')}</label>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <input value={c.bgPlayersMin ?? ''} onChange={(e) => set('bgPlayersMin', digits(e.target.value))} inputMode="numeric" placeholder={t('Min')} aria-label={t('Fewest players')} />
+                <span className="hint">–</span>
+                <input value={c.bgPlayersMax ?? ''} onChange={(e) => set('bgPlayersMax', digits(e.target.value))} inputMode="numeric" placeholder={t('Max')} aria-label={t('Most players')} />
+              </div>
+            </div>
+            <div className="field-group">
+              <label>{t('Play time (min)')}</label>
+              <input value={c.bgPlayTime ?? ''} onChange={(e) => set('bgPlayTime', digits(e.target.value))} inputMode="numeric" placeholder={t('e.g. 60')} />
+            </div>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Minimum age')}</label>
+              <input value={c.bgMinAge ?? ''} onChange={(e) => set('bgMinAge', digits(e.target.value))} inputMode="numeric" placeholder={t('e.g. 10')} />
+            </div>
+            <div className="field-group">
+              <label>{t('Weight (1–5)')}</label>
+              <input value={c.bgWeight ?? ''} onChange={(e) => set('bgWeight', decimal(e.target.value))} inputMode="decimal" placeholder={t('e.g. 2.4')} />
+            </div>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Year published')}</label>
+              <input value={releaseYear} onChange={(e) => setReleaseYear(digits(e.target.value).slice(0, 4))} inputMode="numeric" placeholder={t('e.g. 2017')} />
+            </div>
+            <div className="field-group">
+              <label>{t('BoardGameGeek id')}</label>
+              <input value={c.bggId ?? ''} onChange={(e) => set('bggId', digits(e.target.value))} inputMode="numeric" placeholder={t('e.g. 174430')} />
+            </div>
+          </div>
+          <TagEditor
+            label={t('Categories')}
+            tags={genres}
+            onAdd={(g) => setGenres((prev) => prev.includes(g) ? prev : [...prev, g])}
+            onRemove={(i) => setGenres((prev) => prev.filter((_, idx) => idx !== i))}
+            placeholder={t('Add category')}
+          />
+          <ListField label={t('Mechanics')} placeholder={t('Add mechanic')} values={c.bgMechanics} onChange={(v) => set('bgMechanics', v)} />
+          <div className="field-group">
+            <label>{t('Description')}</label>
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={6} />
+          </div>
+
+          <div className="form-section-header" data-belongs-to="progress">
+            <span className="form-section-title">{t('Logged plays')}</span>
+            <span className="form-section-hint">{t('Each game night: who played, who won, how long')}</span>
+          </div>
+          <div className="field-group">
+            <label>{t('Logged plays')}</label>
+            <BoardGamePlaysEditor plays={c.bgPlays ?? []} onChange={(v) => set('bgPlays', v)} />
+          </div>
+        </>
+      )}
+
+      <div className="form-section-header" data-belongs-to={library === 'board_games' ? 'history' : 'progress'}>
+        <span className="form-section-title">{t('Purchase')}</span>
+        <span className="form-section-hint">{t('Price, shop and when it arrived')}</span>
+      </div>
+      <div className="field-grid two">
+        <div className="field-group">
+          <label>{t('Price paid')}</label>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <input value={c.pricePaid ?? ''} onChange={(e) => set('pricePaid', decimal(e.target.value))} inputMode="decimal" placeholder={t('e.g. 45')} style={{ flex: 1 }} />
+            <input value={c.priceCurrency ?? ''} onChange={(e) => set('priceCurrency', e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3))} placeholder="USD" aria-label={t('Currency')} style={{ width: 70 }} />
+          </div>
+        </div>
+        <div className="field-group">
+          <label>{t('Shop')}</label>
+          <input value={c.shop ?? ''} onChange={(e) => set('shop', e.target.value)} placeholder={t('Optional')} />
+        </div>
+      </div>
+      <div className="field-grid two">
+        <div className="field-group">
+          <label>{t('Release date')}</label>
+          <input type="date" value={releaseDate} onChange={(e) => setReleaseDate(e.target.value)} />
+        </div>
+        <div className="field-group">
+          <label>{t('Arrived on')}</label>
+          <input type="date" value={c.acquiredAt ?? ''} onChange={(e) => set('acquiredAt', e.target.value)} />
+        </div>
+      </div>
+
+      <div className="form-section-header" data-belongs-to="related">
+        <span className="form-section-title">{t('Related & recommendations')}</span>
+      </div>
+      <div className="field-group">
+        <label>{t('Franchise')}</label>
+        <input value={franchise} onChange={(e) => setFranchise(e.target.value)} placeholder={t('Optional')} />
+      </div>
+      <div className="field-group">
+        <label>{t('Related items')}</label>
+        <RelatedListEditor
+          related={relatedItems}
+          options={sameLibrary}
+          crossLibrary
+          allItems={relatedCrossLibraryOptions}
+          onAdd={(id) => setRelatedItems((prev) => [...prev, { itemId: id, relation: library === 'board_games' ? 'dlc' : 'same_series' }])}
+          onRemove={(id) => setRelatedItems((prev) => prev.filter((r) => r.itemId !== id))}
+          onChangeRelation={(id, r) => setRelatedItems((prev) => prev.map((x) => x.itemId === id ? { ...x, relation: r } : x))}
+          pickerPlaceholder={t('Add related item… (any library)')}
+        />
+      </div>
+      <div className="field-group">
+        <label>{t('Recommendations')}</label>
+        <RecommendationsEditor
+          ids={recommendedItems}
+          options={sameLibrary}
+          onAdd={(id) => setRecommendedItems((prev) => [...prev, id])}
+          onRemove={(id) => setRecommendedItems((prev) => prev.filter((x) => x !== id))}
+          pickerPlaceholder={t('Add a recommendation…')}
+        />
+      </div>
+    </>
+  )
+}

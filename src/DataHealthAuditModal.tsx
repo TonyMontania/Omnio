@@ -34,7 +34,7 @@ const RULE_FIELDS: Record<string, string[]> = {
   totalEpisodes: ['Total episodes', 'Total episodes (if known)'], watchStatus: ['Watch status'], animeFormat: ['Format'],
   studios: ['Studios'], mangaStatus: ['Reading status'], pubStatus: ['Publication status'], authors: ['Authors'],
   totalChapters: ['Total chapters (if known)'], bookStatus: ['Status'], bookFormat: ['Format'], publisher: ['Publisher'],
-  totalPages: ['Total pages'],
+  totalPages: ['Total pages'], bgDesigners: ['Designers'], bgPlayersMin: ['Players'], bgPlayTime: ['Play time (min)'],
 }
 
 type Miss = { key: string; label: string }
@@ -144,6 +144,12 @@ const RULES_PER_CATEGORY: Record<string, Rule[]> = {
     { key: 'authors', label: t('Authors'), missing: (i) => isEmptyArr(i.authors) },
     { key: 'totalChapters', label: t('Total chapters'), missing: (i) => isEmptyString(i.totalChapters) },
     { key: 'genres', label: t('Genres'), missing: (i) => isEmptyArr(i.genres) },
+  ],
+  board_games: [
+    { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
+    { key: 'bgDesigners', label: t('Designers'), missing: (i) => isEmptyArr(i.bgDesigners) },
+    { key: 'bgPlayersMin', label: t('Players'), missing: (i) => isEmptyString(i.bgPlayersMin) && isEmptyString(i.bgPlayersMax) },
+    { key: 'bgPlayTime', label: t('Play time (min)'), missing: (i) => isEmptyString(i.bgPlayTime) },
   ],
   libros: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },

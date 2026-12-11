@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Biblioteca de Juegos de Mesa: jugadores, duración, complejidad, diseñadores y mecánicas, un registro de cada partida con jugadores y ganador, lo que pagaste, datos de BoardGameGeek con tu propio token, e importación desde tu colección de BoardGameGeek o una exportación de BG Stats.
 Los juegos de Touhou en Arcade tienen una pestaña Récords mundiales: el récord de puntaje verificado para cada personaje y dificultad, con el jugador, la fecha y un enlace al video, junto a tu mejor marca. Los récords vienen de maribelhearn.com.
 Anota una partida de Arcade desde un replay de Touhou: elige el archivo .rpy y el puntaje, el personaje, la dificultad, la fecha y el clear se completan solos. Funciona con Embodiment of Scarlet Devil, Imperishable Night, Phantasmagoria of Flower View y todos los juegos principales desde Mountain of Faith.
 Las partidas de Arcade pueden tener un video: pega un enlace de YouTube o de cualquier otro sitio al anotar la partida, o agrégalo después desde la tabla de partidas o la celda de la grilla. El enlace muestra en qué sitio está.

@@ -153,6 +153,7 @@ pub fn run() {
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,
             handlers::touhou_records::touhou_world_records,
+            handlers::bgg::bgg_get,
             handlers::gog_galaxy::gog_galaxy_library,
             handlers::steam_screenshots::steam_screenshots,
             handlers::discord::discord_set_activity,

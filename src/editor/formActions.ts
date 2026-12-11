@@ -13,6 +13,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { AnyItem } from '../types'
 import type { FormSnapshot } from './buildItemFromForm'
+import { pickCollectible } from '../collectibles/form'
 
 // One setter per snapshot field. `useState<T>()` returns a
 // `Dispatch<SetStateAction<T>>`, so this shape drops in unchanged
@@ -52,6 +53,7 @@ export function resetForm(s: FormSetters): void {
   s.setNetwork(''); s.setCountry(''); s.setLanguage(''); s.setContentRating('')
   s.setHasSeasons(false); s.setSeasons([]); s.setSeriesReview('')
   s.setChaptersRead(''); s.setTotalChapters(''); s.setVolumesRead(''); s.setTotalVolumesM(''); s.setStartDate('')
+  s.setCollectible({})
 }
 
 export function loadItemIntoForm(s: FormSetters, item: AnyItem): void {
@@ -151,6 +153,7 @@ export function loadItemIntoForm(s: FormSetters, item: AnyItem): void {
   s.setVnReview(item.vnReview ?? '')
   s.setVndbId(item.vndbId ?? '')
   s.setNsfw(item.nsfw ?? false)
+  s.setCollectible(pickCollectible(item))
   s.setMovieSource(item.movieSource ?? '')
   s.setMovieReview(item.movieReview ?? '')
   s.setGameSource(item.gameSource ?? '')

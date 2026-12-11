@@ -7,7 +7,7 @@
 // a single generic makes call sites less clear.
 
 import type { Item, MusicArtist } from '../types'
-import { GAME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS } from '../types'
+import { GAME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from '../types'
 import { locale, t } from '../i18n'
 
 // ---- Playtime formatting ----
@@ -87,6 +87,12 @@ export function getCategoryStats(categoryId: string, list: Item[]): { label: str
     base.push({ label: t('Completed'), value: `${pct}%` })
   } else if (categoryId === 'musica') {
     base.push({ label: t('Listened'), value: String(list.filter((i) => i.consumed).length) })
+  } else if (categoryId === 'board_games') {
+    const plays = list.flatMap((i) => i.bgPlays ?? [])
+    const minutes = plays.reduce((acc, p) => acc + (p.minutes ?? 0), 0)
+    base.push({ label: t('In collection'), value: String(list.filter((i) => (i.ownStatus ?? 'owned') === 'owned').length) })
+    base.push({ label: t('Logged plays'), value: String(plays.length) })
+    if (minutes > 0) base.push({ label: t('Time played'), value: formatMinutes(minutes) })
   }
 
   if (avgRating) base.push({ label: t('Average rating'), value: `★ ${avgRating}` })
@@ -183,6 +189,14 @@ export const getMoviesWatchedPerMonth  = (list: Item[]) => bucketByMonth(list, (
 export interface DistSlice { label: string; value: number; color: string }
 
 export function getDistribution(categoryId: string, list: Item[]): DistSlice[] {
+  if (isCollectibleCategory(categoryId)) {
+    const colors: Record<string, string> = { wishlist: 'var(--status-backlog)', preordered: 'var(--status-playing)', owned: 'var(--status-completed)', sold: 'var(--status-dropped)' }
+    return OWN_STATUS_OPTIONS.map((s) => ({
+      label: s.label,
+      value: list.filter((i) => (i.ownStatus ?? 'owned') === s.value).length,
+      color: colors[s.value],
+    }))
+  }
   if (categoryId === 'videojuegos') {
     return GAME_STATUS_OPTIONS.map((s) => ({
       label: s.label,
@@ -277,6 +291,8 @@ export function getTimeInvested(categoryId: string, list: Item[]): TimeInvested 
       if (!i.consumed) return acc
       return acc + (i.tracks ?? []).reduce((t, tr) => t + trackMinutes(tr.duration), 0)
     }, 0)
+  } else if (categoryId === 'board_games') {
+    minutes = list.reduce((acc, i) => acc + (i.bgPlays ?? []).reduce((m, p) => m + (p.minutes ?? 0), 0), 0)
   } else if (categoryId === 'visual_novels') {
     minutes = list.reduce((acc, i) => {
       const own = vnPlayMinutes(i.playTime)

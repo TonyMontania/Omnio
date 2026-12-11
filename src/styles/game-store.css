@@ -274,3 +274,13 @@
 .arcade-replay-load { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .arcade-replay-load .hint { margin: 0; }
 .arcade-run-replay { display: block; margin: 0; font-size: 11px; }
+
+/* Board game plays */
+.bg-plays { display: grid; gap: 8px; }
+.bg-plays-add { display: flex; gap: 6px; flex-wrap: wrap; }
+.bg-plays-add input { width: 140px; }
+.bg-plays-add input[type="date"] { width: 150px; }
+.bg-plays-add input:nth-child(2) { flex: 1; min-width: 200px; }
+.bg-plays-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.bg-plays-list li { display: grid; grid-template-columns: 110px 1fr auto 70px auto; align-items: center; gap: 8px; }
+.bg-plays-list .hint { margin: 0; }

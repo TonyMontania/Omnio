@@ -27,6 +27,7 @@ import {
   RELATION_OPTIONS, AGE_RATING_OPTIONS, BAND_STATUS_OPTIONS,
 } from './options'
 import { getTauriAssetsRoot, convertFileSrc } from '../utils/ipc-shim'
+import { t } from '../i18n'
 
 // ---- Asset resolution ----
 
@@ -298,6 +299,12 @@ export function getCategoryLine(item: Item): string | null {
     case 'libros': {
       if (!item.pagesRead) return null
       return `p. ${item.pagesRead}${item.totalPages ? `/${item.totalPages}` : ''}`
+    }
+    case 'board_games': {
+      const lo = item.bgPlayersMin, hi = item.bgPlayersMax
+      const players = lo && hi && lo !== hi ? t('{min}–{max} players', { min: lo, max: hi }) : lo || hi ? t('{n} players', { n: (lo || hi)! }) : null
+      const parts = [players, item.bgPlayTime ? `${item.bgPlayTime} min` : null].filter(Boolean)
+      return parts.length ? parts.join(' · ') : null
     }
     case 'visual_novels': {
       // Length-only line — anything about how long the VN takes to read.

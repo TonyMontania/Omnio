@@ -39,6 +39,7 @@ const BY_LIBRARY: Partial<Record<CategoryId, Partial<Record<EditorTab, string>>>
   comics_west: PUBLICATION,
   light_novels: PUBLICATION,
   visual_novels: { progress: tk('Release & length'), media: tk('Gallery'), history: tk('Replays') },
+  board_games: { identity: tk('Game'), progress: tk('Logged plays'), media: tk('Images'), history: tk('Purchase') },
 }
 
 /** The label of `tab` in `library`'s editor (a translation key). */

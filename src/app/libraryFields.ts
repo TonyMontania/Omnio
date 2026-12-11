@@ -51,6 +51,15 @@ const PUBLICATION: LibraryField[] = [
   { tab: 'related', label: tk('Related manga') }, { tab: 'related', label: tk('Recommendations') }, { tab: 'related', label: tk('Chapter list?') },
 ]
 
+// What every collection library (board games, figures, cards) shares.
+const COLLECTION_PURCHASE = (tab: EditorTab): LibraryField[] => [
+  { tab, label: tk('Price paid') }, { tab, label: tk('Shop') }, { tab, label: tk('Release date') }, { tab, label: tk('Arrived on') },
+]
+const COLLECTION_RELATED: LibraryField[] = [
+  { tab: 'media', label: tk('Cover') },
+  { tab: 'related', label: tk('Franchise') }, { tab: 'related', label: tk('Related items') }, { tab: 'related', label: tk('Recommendations') },
+]
+
 const ANIME: LibraryField[] = [
   { tab: 'overview', label: tk('Rating') },
   { tab: 'identity', label: tk('Studios') }, { tab: 'identity', label: tk('Description') }, { tab: 'identity', label: tk('Genres') },
@@ -152,6 +161,17 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'history', label: tk('Reading history') },
     { tab: 'related', label: tk('Franchise') }, { tab: 'related', label: tk('Related books') }, { tab: 'related', label: tk('Recommendations') },
     { tab: 'notes', label: tk('Notes per chapter') },
+    ...NOTES,
+  ],
+  board_games: [
+    { tab: 'overview', label: tk('Status') }, { tab: 'overview', label: tk('Rating') },
+    { tab: 'identity', label: tk('Designers') }, { tab: 'identity', label: tk('Publishers') }, { tab: 'identity', label: tk('Players') },
+    { tab: 'identity', label: tk('Play time (min)') }, { tab: 'identity', label: tk('Minimum age') }, { tab: 'identity', label: tk('Weight (1–5)') },
+    { tab: 'identity', label: tk('Year published') }, { tab: 'identity', label: tk('BoardGameGeek id') }, { tab: 'identity', label: tk('Categories') },
+    { tab: 'identity', label: tk('Mechanics') }, { tab: 'identity', label: tk('Description') },
+    { tab: 'progress', label: tk('Logged plays') },
+    ...COLLECTION_PURCHASE('history'),
+    ...COLLECTION_RELATED,
     ...NOTES,
   ],
   visual_novels: [

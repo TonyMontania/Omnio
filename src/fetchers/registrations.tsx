@@ -25,6 +25,7 @@ const MusicBrainzFetcher = lazy(() => import('../MusicBrainzFetcher'))
 const OpenLibraryFetcher = lazy(() => import('../OpenLibraryFetcher'))
 const TmdbFetcher        = lazy(() => import('../TmdbFetcher'))
 const VndbFetcher        = lazy(() => import('../VndbFetcher'))
+const BggFetcher         = lazy(() => import('../collectibles/BggFetcher'))
 
 // AniList/Kitsu/Jikan/TMDb split their behavior by "kind". Anything
 // registered on both anime and manga (or peliculas and series) reads
@@ -306,6 +307,21 @@ const registrations: FetcherRegistration[] = [
     render: (ctx: FetcherContext) => suspense(
       createElement(HardcoverFetcher, {
         token: ctx.settings.hardcoverToken,
+        initialQuery: ctx.initialQuery,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  },
+  {
+    id: 'bgg',
+    label: t('BoardGameGeek'),
+    categories: ['board_games'],
+    auth: 'bgg',
+    hint: t('Players, length, weight, designers, mechanics and box art'),
+    render: (ctx: FetcherContext) => suspense(
+      createElement(BggFetcher, {
+        token: ctx.settings.bggToken,
         initialQuery: ctx.initialQuery,
         onApply: ctx.onApply,
         onClose: ctx.onClose,

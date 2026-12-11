@@ -171,6 +171,8 @@ export interface Settings {
   googleBooksApiKey?: string
   /** Hardcover personal token (read-only scopes are enough). */
   hardcoverToken?: string
+  /** BoardGameGeek application token (each user registers their own). */
+  bggToken?: string
   /** AcoustID application key: recognises albums in a music folder by sound. */
   acoustidKey?: string
   /** Discogs account for record prices; the token is needed for marketplace data. */

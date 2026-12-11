@@ -1,3 +1,5 @@
+import CollectibleEditorSection from '../collectibles/CollectibleEditorSection'
+import { isCollectibleCategory } from '../types/items'
 import { useEffect, useState } from 'react'
 import RatingText from '../components/RatingText'
 import { EditorLibraryContext } from '../app/ratingScale'
@@ -106,6 +108,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     askConfirm,
   } = ctx
   const {
+    collectible, setCollectible,
     achievementsList, achievementsTotal, achievementsUnlocked, addonsList, ageRating, airedFrom,
     airedTo, airingDay, airingStatus, alternativeTitles, animeDescription, animeFormat,
     animeReview, animeSource, artist, bannerImage, basedOnItemId, bookFormat, bookHighlights,
@@ -989,6 +992,25 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
               chapterNotes={chapterNotes} setChapterNotes={setChapterNotes}
               readingSessions={readingSessions} setReadingSessions={setReadingSessions}
               rewatches={rewatches} setRewatches={setRewatches}
+              franchise={franchise} setFranchise={setFranchise}
+              relatedItems={relatedItems} setRelatedItems={setRelatedItems}
+              recommendedItems={recommendedItems} setRecommendedItems={setRecommendedItems}
+            />
+          )}
+
+          {isCollectibleCategory(activeCategory) && (
+            <CollectibleEditorSection
+              library={activeCategory}
+              editingId={editingId}
+              items={items}
+              relatedCrossLibraryOptions={relatedCrossLibraryOptions}
+              collectible={collectible} setCollectible={setCollectible}
+              description={description} setDescription={setDescription}
+              releaseDate={releaseDate} setReleaseDate={setReleaseDate}
+              releaseYear={releaseYear} setReleaseYear={setReleaseYear}
+              genres={genres} setGenres={setGenres}
+              publishers={publishers} setPublishers={setPublishers}
+              rating={rating} setRating={setRating}
               franchise={franchise} setFranchise={setFranchise}
               relatedItems={relatedItems} setRelatedItems={setRelatedItems}
               recommendedItems={recommendedItems} setRecommendedItems={setRecommendedItems}

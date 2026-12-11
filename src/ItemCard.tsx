@@ -2,7 +2,7 @@ import { useRatingText } from './app/ratingScale'
 import { useCustomStatusName } from './app/customStatuses'
 import { adultCover } from './utils/adultContent'
 import { tracksChapters, unreadChapters } from './utils/chapterSync'
-import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS } from './types'
+import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from './types'
 import { useLongPress } from './utils/useLongPress'
 import type { AnyItem, GameField, MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField } from './types'
 import { getUniversalStatusValue, statusTone } from './utils/statusUniversal'
@@ -91,6 +91,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   const ss = isSeries && sf!.status ? getSeriesStatus(item.seriesStatus) : null
   const bs = isBook && bf!.status ? getBookStatus(item.bookStatus) : null
   const vns = isVn && vf!.status ? (VN_STATUS_OPTIONS.find((s) => s.value === (item.visualNovelStatus ?? 'plan_to_play')) ?? null) : null
+  const own = isCollectibleCategory(item.categoryId) ? (OWN_STATUS_OPTIONS.find((s) => s.value === (item.ownStatus ?? 'owned')) ?? null) : null
   const vnLength = isVn && vf!.length && item.vnLength ? (VN_LENGTH_OPTIONS.find((l) => l.value === item.vnLength)?.label ?? null) : null
   const showMovieStatus = isMovie && movf!.status
   const showBookAuthors = isBook && bf!.authors && item.authors && item.authors.length > 0
@@ -101,8 +102,8 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   const line = getCategoryLine(item)
 
   // One line under the title: status dot + label, then details, then rating.
-  const builtInStatus = gs ?? ms ?? as ?? ss ?? bs ?? vns
-  const statusLabel = (builtInStatus ? customStatusName(item) : undefined) ?? gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? vns?.label
+  const builtInStatus = gs ?? ms ?? as ?? ss ?? bs ?? vns ?? own
+  const statusLabel = (builtInStatus ? customStatusName(item) : undefined) ?? gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? vns?.label ?? own?.label
     ?? (showMovieStatus ? (item.consumed ? t('Watched') : t('Not watched')) : null)
   const tone = statusLabel ? statusTone(getUniversalStatusValue(item)) : null
   const musicYearType = isMusic
@@ -151,7 +152,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   return (
     <div className={`item-card${selected ? ' selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu} {...longPressProps} {...dragProps}>
       {selected && <span className="card-check" aria-hidden>✓</span>}
-      <div className={isMusic ? 'cover-wrap square' : 'cover-wrap'}>
+      <div className={isMusic || item.categoryId === 'board_games' ? 'cover-wrap square' : 'cover-wrap'}>
         {item.cover ? (
           <img {...adultCover(item)} src={thumbSrc(item.cover)} alt={item.title} loading="lazy" decoding="async" />
         ) : (

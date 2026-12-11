@@ -8,7 +8,7 @@ import { lazy, Suspense } from 'react'
 import type { AnyItem, Collection, Track, MusicArtist, FranchiseSection, FranchiseGraph } from '../types'
 import {
   isGameItem, isMusicItem, isMangaItem, isAnimeItem,
-  isMovieItem, isSeriesItem, isBookItem, isVnItem,
+  isMovieItem, isSeriesItem, isBookItem, isVnItem, isCollectibleItem,
 } from '../types'
 import { isAnimeLikeCategory } from '../categories'
 import { isMangaLike } from '../types'
@@ -23,6 +23,7 @@ const AnimeDetailModal       = lazy(() => import('../AnimeDetailModal'))
 const SeriesDetailModal      = lazy(() => import('../SeriesDetailModal'))
 const BookDetailModal        = lazy(() => import('../BookDetailModal'))
 const VisualNovelDetailModal = lazy(() => import('../VisualNovelDetailModal'))
+const CollectibleDetailModal = lazy(() => import('../collectibles/CollectibleDetailModal'))
 
 export interface DetailModalRouterProps {
   viewing: AnyItem | null
@@ -206,6 +207,20 @@ export default function DetailModalRouter(props: DetailModalRouterProps) {
         onDuplicate={onDuplicate}
         onNavigate={onNavigate}
         allItems={items}
+        onPatch={onPatchItem ? (patch) => onPatchItem(viewing, patch) : undefined}
+      />,
+    )
+  }
+
+  if (isCollectibleItem(viewing)) {
+    return wrap(
+      <CollectibleDetailModal
+        item={viewing}
+        groups={groupsFor(viewing, collections)}
+        allItems={items}
+        onEdit={onEdit}
+        onDuplicate={onDuplicate}
+        onNavigate={onNavigate}
         onPatch={onPatchItem ? (patch) => onPatchItem(viewing, patch) : undefined}
       />,
     )

@@ -19,7 +19,9 @@ import {
   MANGA_STATUS_OPTIONS,
   BOOK_STATUS_OPTIONS,
   VN_STATUS_OPTIONS,
+  OWN_STATUS_OPTIONS,
 } from '../types/options'
+import { isCollectibleCategory } from '../types/items'
 import { t } from '../i18n'
 
 export interface UniversalStatusOption {
@@ -38,6 +40,7 @@ const MUSIC_STATUS_OPTIONS: UniversalStatusOption[] = [
 ]
 
 export function getUniversalStatusOptions(categoryId: string): UniversalStatusOption[] {
+  if (isCollectibleCategory(categoryId)) return OWN_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
   switch (categoryId) {
     case 'videojuegos':
       return GAME_STATUS_OPTIONS.map((o) => ({ value: o.value, label: o.label }))
@@ -66,6 +69,7 @@ export function getUniversalStatusOptions(categoryId: string): UniversalStatusOp
 }
 
 export function getUniversalStatusValue(item: AnyItem): string {
+  if (isCollectibleCategory(item.categoryId)) return item.ownStatus ?? 'owned'
   switch (item.categoryId) {
     case 'videojuegos':
       return item.gameStatus ?? 'backlog'
@@ -96,6 +100,7 @@ export function getUniversalStatusValue(item: AnyItem): string {
 /** Return a `Partial<AnyItem>` patch that sets the right field for the
  *  category. Callers merge this with `setItems((prev) => …)` in App.tsx. */
 export function patchItemStatus(categoryId: CategoryId, value: string): Partial<AnyItem> {
+  if (isCollectibleCategory(categoryId)) return { ownStatus: value as AnyItem['ownStatus'] }
   switch (categoryId) {
     case 'videojuegos':
       return { gameStatus: value as AnyItem['gameStatus'] }
@@ -128,9 +133,9 @@ export type StatusTone = 'planned' | 'progress' | 'done' | 'paused' | 'dropped'
 // Colour family of a status value, shared by every library's cards so a
 // status dot means the same thing everywhere.
 export function statusTone(value: string): StatusTone {
-  if (/^(playing|watching|reading|listening)$/.test(value)) return 'progress'
-  if (/^(completed|finished|played|watched|listened)$/.test(value)) return 'done'
-  if (/^(paused|on_hold|hiatus)$/.test(value)) return 'paused'
+  if (/^(playing|watching|reading|listening|preordered)$/.test(value)) return 'progress'
+  if (/^(completed|finished|played|watched|listened|owned)$/.test(value)) return 'done'
+  if (/^(paused|on_hold|hiatus|sold)$/.test(value)) return 'paused'
   if (value === 'dropped') return 'dropped'
   return 'planned'
 }

@@ -12,7 +12,7 @@ import {
   CATEGORIES,
   isAnimeLikeCategory, isCategoryId,
 } from './categories'
-import type { CategoryId } from './types/items'
+import { isCollectibleCategory, type CategoryId } from './types/items'
 
 import type {
   Item, AnyItem, Collection, Unit, MusicArtist, Platform, GameStatus,
@@ -560,7 +560,7 @@ function App() {
     vnOriginalLanguage, setVnOriginalLanguage, vnLanguages, setVnLanguages, vnAliases, setVnAliases, vnCharacters, setVnCharacters,
     vnStaff, setVnStaff, vnScreenshots, setVnScreenshots, vnCovers, setVnCovers, vnEditions, setVnEditions,
     vnPublishers, setVnPublishers, vnCommunityRating, setVnCommunityRating, vnDevStatus, setVnDevStatus, vnDescription, setVnDescription,
-    vnReview, setVnReview, vndbId, setVndbId, nsfw, setNsfw, movieSource, setMovieSource,
+    vnReview, setVnReview, vndbId, setVndbId, nsfw, setNsfw, collectible, setCollectible, movieSource, setMovieSource,
     movieReview, setMovieReview, gameSource, setGameSource, originalWorkId, setOriginalWorkId, gameReview, setGameReview,
     franchise, setFranchise, basedOnItemId, setBasedOnItemId, watchedWhere, setWatchedWhere, movieBanner, setMovieBanner,
     hasSpoilers, setHasSpoilers, timesWatched, setTimesWatched, pubStatus, setPubStatus, readingStatus, setReadingStatus,
@@ -758,7 +758,7 @@ function App() {
     setUnitCount, setStartYear, setEndYear, setUnits,
     setDirectors, setCast, setProductionCompanies, setDistributors, setMovieDescription, setMovieSource, setMovieReview, setWatchedWhere, setMovieBanner, setTimesWatched,
     setBookStatus, setBookFormat, setBookSource, setPagesRead, setTotalPages, setPublisher, setSaga, setSagaIndex, setIsbn, setTranslator, setBookReview,
-    setVisualNovelStatus, setVnLength, setVnLengthHours, setVnEngine, setVnOriginalLanguage, setVnLanguages, setVnAliases, setVnCharacters, setVnStaff, setVnScreenshots, setVnCovers, setVnEditions, setVnPublishers, setVnCommunityRating, setVnDevStatus, setVnDescription, setVnReview, setVndbId, setNsfw,
+    setVisualNovelStatus, setVnLength, setVnLengthHours, setVnEngine, setVnOriginalLanguage, setVnLanguages, setVnAliases, setVnCharacters, setVnStaff, setVnScreenshots, setVnCovers, setVnEditions, setVnPublishers, setVnCommunityRating, setVnDevStatus, setVnDescription, setVnReview, setVndbId, setNsfw, setCollectible,
   }), [])
 
   const resetForm = () => {
@@ -966,7 +966,7 @@ function App() {
     const HAS_DETAIL_MODAL = new Set([
       'videojuegos', 'musica', 'libros', 'visual_novels', 'peliculas', 'series',
     ])
-    if (HAS_DETAIL_MODAL.has(item.categoryId) || isMangaLike(item.categoryId) || isAnimeLikeCategory(item.categoryId)) {
+    if (HAS_DETAIL_MODAL.has(item.categoryId) || isMangaLike(item.categoryId) || isAnimeLikeCategory(item.categoryId) || isCollectibleCategory(item.categoryId)) {
       setViewing(item)
       return
     }
@@ -1294,8 +1294,9 @@ function App() {
     bookStatus: bookStatus || undefined,
     visualNovelStatus: visualNovelStatus || undefined,
     customStatus: customStatus || undefined,
+    ...(isCollectibleCategory(activeCategory) ? collectible : {}),
   } as Item), [
-    editingId, editingItem, activeCategory, title, cover, description, tags, rating, customStatus, bookStatus, visualNovelStatus,
+    editingId, editingItem, activeCategory, title, cover, description, tags, rating, customStatus, bookStatus, visualNovelStatus, collectible,
     gameStatus, playTime, devs, publishers, platforms, genres, bannerImage, logoImage,
     artist, musicType, releaseYear, releaseDate, consumed, readingStatus,
     chaptersRead, totalChapters, watchStatus, episodesWatched, totalEpisodes, seriesStatus,
@@ -1336,7 +1337,7 @@ function App() {
     visualNovelStatus, vnLength, vnLengthHours, vnEngine, vnOriginalLanguage,
     vnLanguages, vnAliases, vnCharacters, vnStaff, vnScreenshots, vnCovers,
     vnEditions, vnPublishers, vnCommunityRating, vnDevStatus, vnDescription,
-    vnReview, vndbId, nsfw,
+    vnReview, vndbId, nsfw, collectible,
   })
   // Saves an uploaded image (data URL) as an asset file through the backend.
   const saveImageFile: SaveImage = async (categoryId, kind, dataUrl, basename) => {
@@ -1767,6 +1768,8 @@ function App() {
       calibre: openImporter('calibre'),
       kobo: openImporter('kobo'),
       koreader: openImporter('koreader'),
+      bggImport: openImporter('bggImport'),
+      bgStatsImport: openImporter('bgStatsImport'),
       tagHierarchy: openToolModal('tagHierarchy'),
       traktImport: openImporter('traktImport'),
       mediaServer: openImporter('mediaServer'),
