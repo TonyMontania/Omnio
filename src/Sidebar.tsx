@@ -6,20 +6,13 @@ import { CATEGORIES } from './categories'
 import type { CategoryId } from './types/items'
 import {
   CategoryIcon, HomeIcon, CalendarIcon, InsightsIcon, SettingsIcon, DiceIcon,
-  MusicNoteIcon, GachaIcon,
+  MusicNoteIcon, GachaIcon, ArcadeIcon,
 } from './icons'
 import { useEffect } from 'react'
 import { setLibraryDropHandler } from './utils/itemDrag'
 import type { PluginDef } from './plugins/registry'
-import { plural, t } from './i18n'
-
-// Visual Novels used to live in the "Extras" bucket, split off from
-// the other libraries in the sidebar. Tony wanted it treated as a
-// first-class library — it IS a library — so the set is intentionally
-// empty. Kept as a set (not deleted) so future extras (arcade-shaped
-// pseudo-libraries, plugins in beta) can be added here without
-// touching the render logic.
-const EXTRA_CATEGORY_IDS = new Set<string>()
+import { compareText, plural, t } from './i18n'
+import type { ReactNode } from 'react'
 
 export type SidebarView =
   | { kind: 'home' }
@@ -83,11 +76,29 @@ export default function Sidebar(props: Props) {
     return () => setLibraryDropHandler(null)
   }, [onDropItemOnLibrary])
 
-  const enabledCats = CATEGORIES.filter((c) => !enabledCategories || enabledCategories.includes(c.id))
-  const cats = enabledCats.filter((c) => !EXTRA_CATEGORY_IDS.has(c.id))
-  const extraCats = enabledCats.filter((c) => EXTRA_CATEGORY_IDS.has(c.id))
-  const plugins = onOpenPlugin ? (visiblePlugins ?? []) : []
-  const showExtras = arcadeOn || gachaOn || extraCats.length > 0 || plugins.length > 0
+  // Every library in one alphabetical list: the regular ones, Arcade,
+  // Gacha and any unlocked plugin.
+  const entries: { key: string; label: string; title: string; icon: ReactNode; active: boolean; count: number | null; onClick: () => void; dropId?: string }[] = [
+    ...CATEGORIES.filter((c) => !enabledCategories || enabledCategories.includes(c.id)).map((c) => {
+      const n = items.filter((i) => i.categoryId === c.id).length
+      return {
+        key: c.id, label: c.label, icon: <CategoryIcon id={c.id} />, active: isActiveLibrary(active, c.id), count: n,
+        title: t('{label} — {n2}', { label: c.label, n2: plural(n, '{n} item', '{n} items') }),
+        onClick: () => onOpenLibrary(c.id), dropId: onDropItemOnLibrary ? c.id : undefined,
+      }
+    }),
+    ...(arcadeOn ? [{ key: 'arcade', label: t('Arcade'), title: t('Arcade — score log, 1cc grid, run tracker'), icon: <ArcadeIcon />, active: active.kind === 'arcade', count: arcadeCount ?? null, onClick: onOpenArcade }] : []),
+    ...(gachaOn ? [{ key: 'gacha', label: t('Gacha'), title: t('Gacha — pity on each banner'), icon: <GachaIcon />, active: active.kind === 'gacha', count: gachaCount ?? null, onClick: onOpenGacha }] : []),
+    ...(onOpenPlugin ? visiblePlugins ?? [] : []).map((p) => {
+      const n = pluginCounts?.[p.slug] ?? 0
+      const Icon = p.icon
+      return {
+        key: `plugin:${p.slug}`, label: p.label, icon: <Icon />, active: active.kind === 'plugin' && active.slug === p.slug, count: n,
+        title: t('{label} — {n2}', { label: p.label, n2: plural(n, '{n} item', '{n} items') }),
+        onClick: () => onOpenPlugin?.(p.slug),
+      }
+    }),
+  ].sort((x, y) => compareText(x.label, y.label))
 
   const sidebarClass = [
     'sidebar',
@@ -128,102 +139,23 @@ export default function Sidebar(props: Props) {
         <span className="sidebar-label">{t('Home')}</span>
       </button>
 
-      {cats.length > 0 && (
+      {entries.length > 0 && (
         <div className="sidebar-section">
           {!collapsed && <span className="sidebar-section-title">{t('Libraries')}</span>}
-          {cats.map((c) => {
-            const n = items.filter((i) => i.categoryId === c.id).length
-            return (
-              <button
-                key={c.id}
-                type="button"
-                className={
-                  isActiveLibrary(active, c.id) ? 'sidebar-item active' : 'sidebar-item'
-                }
-                onClick={() => onOpenLibrary(c.id)}
-                data-drop-library={onDropItemOnLibrary ? c.id : undefined}
-                title={t('{label} — {n2}', { label: c.label, n2: plural(n, '{n} item', '{n} items') })}
-              >
-                <span className="sidebar-icon"><CategoryIcon id={c.id} /></span>
-                <span className="sidebar-label">{c.label}</span>
-                {!collapsed && <span className="sidebar-count">{n}</span>}
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {showExtras && (
-        <div className="sidebar-section">
-          {!collapsed && <span className="sidebar-section-title">{t('Extras')}</span>}
-          {arcadeOn && (
+          {entries.map((e) => (
             <button
+              key={e.key}
               type="button"
-              className={active.kind === 'arcade' ? 'sidebar-item active' : 'sidebar-item'}
-              onClick={onOpenArcade}
-              title={t('Arcade — score log, 1cc grid, run tracker')}
+              className={e.active ? 'sidebar-item active' : 'sidebar-item'}
+              onClick={e.onClick}
+              data-drop-library={e.dropId}
+              title={e.title}
             >
-              <span className="sidebar-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="6" width="18" height="12" rx="2" />
-                  <path d="M8 10v4M6 12h4" />
-                  <circle cx="15" cy="11" r="1" fill="currentColor" />
-                  <circle cx="17.5" cy="13.5" r="1" fill="currentColor" />
-                </svg>
-              </span>
-              <span className="sidebar-label">{t('Arcade')}</span>
-              {!collapsed && arcadeCount != null && <span className="sidebar-count">{arcadeCount}</span>}
+              <span className="sidebar-icon">{e.icon}</span>
+              <span className="sidebar-label">{e.label}</span>
+              {!collapsed && e.count != null && <span className="sidebar-count">{e.count}</span>}
             </button>
-          )}
-          {gachaOn && (
-            <button
-              type="button"
-              className={active.kind === 'gacha' ? 'sidebar-item active' : 'sidebar-item'}
-              onClick={onOpenGacha}
-              title={t('Gacha — pity on each banner')}
-            >
-              <span className="sidebar-icon"><GachaIcon /></span>
-              <span className="sidebar-label">{t('Gacha')}</span>
-              {!collapsed && gachaCount != null && <span className="sidebar-count">{gachaCount}</span>}
-            </button>
-          )}
-          {extraCats.map((c) => {
-            const n = items.filter((i) => i.categoryId === c.id).length
-            return (
-              <button
-                key={c.id}
-                type="button"
-                className={
-                  isActiveLibrary(active, c.id) ? 'sidebar-item active' : 'sidebar-item'
-                }
-                onClick={() => onOpenLibrary(c.id)}
-                data-drop-library={onDropItemOnLibrary ? c.id : undefined}
-                title={t('{label} — {n2}', { label: c.label, n2: plural(n, '{n} item', '{n} items') })}
-              >
-                <span className="sidebar-icon"><CategoryIcon id={c.id} /></span>
-                <span className="sidebar-label">{c.label}</span>
-                {!collapsed && <span className="sidebar-count">{n}</span>}
-              </button>
-            )
-          })}
-          {plugins.map((p) => {
-            const n = pluginCounts?.[p.slug] ?? 0
-            const isActive = active.kind === 'plugin' && active.slug === p.slug
-            const Icon = p.icon
-            return (
-              <button
-                key={p.slug}
-                type="button"
-                className={isActive ? 'sidebar-item active' : 'sidebar-item'}
-                onClick={() => onOpenPlugin?.(p.slug)}
-                title={t('{label} — {n2}', { label: p.label, n2: plural(n, '{n} item', '{n} items') })}
-              >
-                <span className="sidebar-icon"><Icon /></span>
-                <span className="sidebar-label">{p.label}</span>
-                {!collapsed && <span className="sidebar-count">{n}</span>}
-              </button>
-            )
-          })}
+          ))}
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { type Settings } from '../app/settings'
 import { CATEGORIES } from '../categories'
-import { t } from '../i18n'
+import { compareText, t } from '../i18n'
 import { ArcadeIcon, CategoryIcon, GachaIcon } from '../icons'
 import { type PluginDef } from '../plugins/registry'
 import { SettingsGroup } from './SettingsLayout'
@@ -27,29 +27,23 @@ export default function LibrariesSettings({ settings, setSettings, unlockedPlugi
     <>
       <SettingsGroup title={t('Enabled libraries')} description={t('Uncheck a library to hide it from Home and insights. Your data is preserved even if you disable one.')}>
         <div className="library-toggle-list settings-group-body">
-          {CATEGORIES.map((cat) => {
-            const enabled = !settings.enabledCategories || settings.enabledCategories.includes(cat.id)
-            return (
-              <Toggle
-                key={cat.id}
-                checked={enabled}
-                icon={<CategoryIcon id={cat.id} />}
-                label={cat.label}
-                onChange={() => setSettings((s) => {
+          {[
+            ...CATEGORIES.map((cat) => {
+              const enabled = !settings.enabledCategories || settings.enabledCategories.includes(cat.id)
+              return {
+                key: cat.id, label: cat.label, checked: enabled, icon: <CategoryIcon id={cat.id} />,
+                onChange: () => setSettings((s) => {
                   const current = s.enabledCategories ?? CATEGORIES.map((c) => c.id)
                   const next = enabled ? current.filter((id) => id !== cat.id) : [...current, cat.id]
                   return { ...s, enabledCategories: next }
-                })}
-              />
-            )
-          })}
-        </div>
-      </SettingsGroup>
-
-      <SettingsGroup title={t('Extras')} description={t('Optional sections that live outside the standard libraries. Disabling one only hides its sidebar entry — the data stays intact.')}>
-        <div className="library-toggle-list settings-group-body">
-          <Toggle checked={settings.arcadeEnabled !== false} icon={<ArcadeIcon />} label={t('Arcade')} onChange={() => setSettings((s) => ({ ...s, arcadeEnabled: s.arcadeEnabled === false }))} />
-          <Toggle checked={settings.gachaEnabled !== false} icon={<GachaIcon />} label={t('Gacha')} onChange={() => setSettings((s) => ({ ...s, gachaEnabled: s.gachaEnabled === false }))} />
+                }),
+              }
+            }),
+            { key: 'arcade', label: t('Arcade'), checked: settings.arcadeEnabled !== false, icon: <ArcadeIcon />, onChange: () => setSettings((s) => ({ ...s, arcadeEnabled: s.arcadeEnabled === false })) },
+            { key: 'gacha', label: t('Gacha'), checked: settings.gachaEnabled !== false, icon: <GachaIcon />, onChange: () => setSettings((s) => ({ ...s, gachaEnabled: s.gachaEnabled === false })) },
+          ].sort((x, y) => compareText(x.label, y.label)).map((row) => (
+            <Toggle key={row.key} checked={row.checked} icon={row.icon} label={row.label} onChange={row.onChange} />
+          ))}
         </div>
       </SettingsGroup>
 

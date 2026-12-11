@@ -934,7 +934,6 @@ const pt: Record<string, string> = {
   'No templates saved yet.': 'Nenhum modelo salvo ainda.',
   'Clear': 'Limpar',
   'Uncheck a library to hide it from Home and insights. Your data is preserved even if you disable one.': 'Desmarque uma biblioteca para escondê-la do Início e das estatísticas. Seus dados são mantidos mesmo se você desativar uma.',
-  'Optional sections that live outside the standard libraries. Disabling one only hides its sidebar entry — the data stays intact.': 'Seções opcionais que ficam fora das bibliotecas padrão. Desativar uma só esconde a entrada na barra lateral — os dados ficam intactos.',
   'Plugins': 'Plugins',
   'Optional libraries you\'ve unlocked. Uncheck to hide from the sidebar — your data stays intact and the toggle stays here so you can bring it back anytime.': 'Bibliotecas opcionais que você desbloqueou. Desmarque para esconder da barra lateral — seus dados ficam intactos e a opção continua aqui para você trazê-la de volta quando quiser.',
   'Show {label} in the sidebar again': 'Mostrar {label} na barra lateral de novo',

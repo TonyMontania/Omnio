@@ -148,6 +148,7 @@ Las páginas de gacha funcionan sin conexión: las galerías con sus imágenes y
 
 ### Cambios
 
+Arcade y Gacha ahora están junto a las demás bibliotecas, en orden alfabético, en la barra lateral y en Configuración › Bibliotecas.
 - **Los juegos de Gacha son pestañas en la barra de arriba.** Con más de un juego, cada uno tiene su pestaña para cambiar entre ellos.
 - **Ajustes de Comportamiento e Integraciones más claros.** Las dos páginas ahora están agrupadas por tema (al agregar y terminar, bibliotecas, spoilers, notificaciones, la app de escritorio; juegos, películas y series, anime y cómics, música), con cada opción en una línea y su interruptor al lado. Cada servicio muestra si está listo o si le falta la clave, las claves quedan ocultas hasta que elijas mostrarlas y arriba aparecen las fuentes que no necesitan clave. El orden, la vista y la escala de puntuación por biblioteca ahora son una tabla prolija.
 - **El resto de Ajustes sigue el mismo diseño.** Apariencia, bibliotecas, campos, atajos, copias de seguridad, sincronización y mantenimiento ahora están agrupados en tarjetas por tema, con cada opción en una línea junto a su control. Los importadores están ordenados por biblioteca (juegos, películas y series, libros, música…) en vez de ser una sola fila larga de botones, y la zona de peligro y Acerca de tienen su propia tarjeta.

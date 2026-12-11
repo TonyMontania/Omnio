@@ -150,6 +150,7 @@ Gacha pages work offline: galleries with their pictures and clips, animated mode
 
 ### Changed
 
+Arcade and Gacha now sit with the other libraries, in alphabetical order, in the sidebar and in Settings › Libraries.
 - **Gacha games are tabs in the top bar.** With more than one game, each has its own tab to switch between them.
 - **Clearer Behavior and Integrations settings.** Both pages are now grouped by topic (adding and finishing, libraries, spoilers, notifications, the desktop app; games, movies and series, anime and comics, music), with each option on one line and its switch beside it. Every service shows whether it's ready or still needs a key, keys stay hidden until you choose to show them, and the sources that need no key are listed at the top. The sort, view and rating scale per library is now a tidy table.
 - **The rest of Settings follows the same layout.** Appearance, libraries, fields, shortcuts, backups, sync and maintenance are now grouped into cards by topic, with each option on one line beside its control. The importers are sorted by library (games, movies and series, books, music…) instead of one long row of buttons, and the danger zone and About sit in their own cards.
