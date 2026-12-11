@@ -222,11 +222,31 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
       // A tab no section belongs to is empty too.
       const empty = (['identity', 'progress', 'media', 'history', 'related', 'notes'] as const).filter((tab) => !tabHasContent.get(tab)).sort().join(',')
       setEmptyTabs((prev) => (prev === empty ? prev : empty))
+      measure()
+    }
+    // Each section is drawn as a card (like Settings): the header's
+    // ::before spans down to the lowest visible field of its section,
+    // so the flat header-then-fields markup every library uses stays.
+    const measure = () => {
+      const headers = Array.from(root.querySelectorAll<HTMLElement>('.form-section-header'))
+      headers.forEach((h, i) => {
+        if (!h.offsetParent) return
+        const next = headers[i + 1]
+        let bottom = h.offsetTop + h.offsetHeight
+        for (let cur = h.nextElementSibling; cur && cur !== next; cur = cur.nextElementSibling) {
+          if (cur instanceof HTMLElement && cur.offsetParent) bottom = Math.max(bottom, cur.offsetTop + cur.offsetHeight)
+        }
+        const height = `${bottom - h.offsetTop}px`
+        if (h.style.getPropertyValue('--section-h') !== height) h.style.setProperty('--section-h', height)
+      })
     }
     apply()
     const observer = new MutationObserver(apply)
     observer.observe(root, { childList: true, subtree: true })
-    return () => observer.disconnect()
+    // Fields growing (text areas, images loading, a narrower window) move the card edges.
+    const resize = new ResizeObserver(measure)
+    resize.observe(root)
+    return () => { observer.disconnect(); resize.disconnect() }
   }, [editorTab, editingId, activeCategory, settings.hiddenFields])
 
   const isMobile = useIsMobile()

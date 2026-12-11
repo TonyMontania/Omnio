@@ -238,7 +238,7 @@
 .app[data-layout="mobile"] .detail-panel.fullscreen { display: flex; flex-direction: column; }
 .app[data-layout="mobile"] .detail-panel .edit-columns { flex: 1 1 auto; min-height: 0; }
 .app[data-layout="mobile"] .detail-panel .edit-form-col {
-  height: auto; max-height: none; padding: 0 16px 32px;
+  height: auto; max-height: none; padding: 0 28px 32px;
 }
 .app[data-layout="mobile"] .es-panel { grid-template-areas: "head" "tabs" "main"; grid-template-rows: auto auto minmax(0, 1fr); }
 .app[data-layout="mobile"] .es-panel > .mobile-editor-bar { grid-area: head; }
@@ -250,7 +250,7 @@
 .app[data-layout="mobile"] .es-tabs {
   position: sticky; top: 0; z-index: 3;
   display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 0;
-  margin: 0 -16px 16px; padding: 0 4px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -28px 16px; padding: 0 4px; overflow-x: auto; scrollbar-width: none;
   background: var(--surface);
 }
 .app[data-layout="mobile"] .artist-editor-modal .editor-tabs-bar { margin: 0; }

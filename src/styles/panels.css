@@ -254,7 +254,7 @@
   min-width: 0;
   height: calc(95vh - 130px - var(--titlebar-h, 0px));
   max-height: calc(95vh - 130px - var(--titlebar-h, 0px));
-  padding: 22px 24px;
+  padding: 22px 34px; /* room for the section cards (forms.css) */
   overflow-y: auto;
 }
 
