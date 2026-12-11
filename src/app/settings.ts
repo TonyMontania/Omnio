@@ -165,6 +165,8 @@ export interface Settings {
   igdbClientSecret?: string
   comicvineApiKey?: string
   /** Metron account: weekly comic releases, series and story arcs. */
+  /** ListenBrainz username for the play sync (its statistics are public). */
+  listenBrainzUser?: string
   metronUser?: string
   metronPassword?: string
   /** Comic events and story arcs to read in order, with what's read. */

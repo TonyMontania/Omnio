@@ -42,6 +42,7 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
   musica: [
     { tool: 'spotify', service: 'spotify', label: 'Spotify library' },
     { tool: 'lastFm', service: 'lastfm', label: 'Last.fm sync (API)' },
+    { tool: 'listenBrainz', service: 'listenbrainz', label: 'ListenBrainz' },
     { tool: 'musicScan', service: 'musicbrainz', label: 'Local music folder' },
     { tool: 'discogsImport', service: 'discogs', label: 'Discogs collection' },
   ],

@@ -16,6 +16,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'mediaserver:library': ['kind', 'url', 'token', 'user', 'password'],
   'readingserver:library': ['kind', 'url', 'key'],
   'metron:get': ['user', 'password', 'path', 'pages'],
+  'listenbrainz:top-releases': ['user', 'range', 'count'],
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],

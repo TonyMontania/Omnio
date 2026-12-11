@@ -1,4 +1,6 @@
-// Last.fm Sync (API mode).
+// Last.fm and ListenBrainz sync.
+//
+// ListenBrainz needs only a username: its statistics are public.
 //
 // Alternative to the CSV-based LastfmImporter: no export tool needed,
 // just an API key + username in Settings. Calls `user.getTopAlbums`
@@ -13,11 +15,17 @@ import { useMemo, useState } from 'react'
 import type { Item, RewatchEntry } from './types'
 import { assetSrc } from './types'
 import { plural, t } from './i18n'
+import { fromListenBrainz, type LbRelease } from './utils/listenBrainz'
+
+export type ListenSource = 'lastfm' | 'listenbrainz'
 
 interface Props {
   existingItems: Item[]
   apiKey: string
   username: string
+  source?: ListenSource
+  listenBrainzUser?: string
+  onListenBrainzUser?: (user: string) => void
   onPatch: (patches: { id: string; consumed: true; rewatches: RewatchEntry[] }[]) => void
   onClose: () => void
 }
@@ -72,6 +80,11 @@ function pickImage(images?: { size?: string; '#text'?: string }[]): string | und
   return url && url.length > 10 ? url : undefined
 }
 
+/** ListenBrainz's names for the same periods. */
+const LB_RANGE: Record<Period, string> = {
+  overall: 'all_time', '7day': 'week', '1month': 'month', '3month': 'quarter', '6month': 'half_yearly', '12month': 'year',
+}
+
 const PERIOD_LABELS: Record<Period, string> = {
   overall: t('Overall (all time)'),
   '7day': t('Last 7 days'),
@@ -81,7 +94,10 @@ const PERIOD_LABELS: Record<Period, string> = {
   '12month': t('Last 12 months'),
 }
 
-export default function LastfmApiSync({ existingItems, apiKey, username, onPatch, onClose }: Props) {
+export default function LastfmApiSync({ existingItems, apiKey, username, source: initialSource = 'lastfm', listenBrainzUser = '', onListenBrainzUser, onPatch, onClose }: Props) {
+  const [source, setSource] = useState<ListenSource>(initialSource)
+  const [lbUser, setLbUser] = useState(listenBrainzUser)
+  const serviceName = source === 'lastfm' ? 'Last.fm' : 'ListenBrainz'
   const [period, setPeriod] = useState<Period>('overall')
   const [limit, setLimit] = useState<number>(100)
   const [loading, setLoading] = useState(false)
@@ -96,17 +112,28 @@ export default function LastfmApiSync({ existingItems, apiKey, username, onPatch
   }, [existingItems])
 
   const fetchAndMatch = async () => {
-    if (!apiKey.trim() || !username.trim()) {
+    if (source === 'lastfm' && (!apiKey.trim() || !username.trim())) {
       setError(t('Set your Last.fm API key and username in Settings first.'))
+      return
+    }
+    if (source === 'listenbrainz' && !lbUser.trim()) {
+      setError(t('Write your ListenBrainz username.'))
       return
     }
     setLoading(true); setError(null); setRows([])
     try {
-      const res = await window.ipcRenderer.invoke('lastfm:top_albums', apiKey.trim(), username.trim(), limit, period) as
-        | { ok: true; data: { topalbums?: { album?: RawTopAlbum[] } } }
-        | { ok: false; error: string }
-      if (!res?.ok) { setError(res?.error ?? t('Fetch failed')); return }
-      const raw = res.data.topalbums?.album ?? []
+      let raw: RawTopAlbum[]
+      if (source === 'listenbrainz') {
+        raw = fromListenBrainz(await window.ipcRenderer.invoke('listenbrainz:top-releases', lbUser.trim(), LB_RANGE[period], limit) as LbRelease[])
+        onListenBrainzUser?.(lbUser.trim())
+        if (raw.length === 0) { setError(t('ListenBrainz has no statistics for this period yet. They are worked out once a day.')); return }
+      } else {
+        const res = await window.ipcRenderer.invoke('lastfm:top_albums', apiKey.trim(), username.trim(), limit, period) as
+          | { ok: true; data: { topalbums?: { album?: RawTopAlbum[] } } }
+          | { ok: false; error: string }
+        if (!res?.ok) { setError(res?.error ?? t('Fetch failed')); return }
+        raw = res.data.topalbums?.album ?? []
+      }
       const parsed: Row[] = raw.map((a, i) => {
         const artistName = a.artist?.name ?? ''
         const albumName = a.name
@@ -145,13 +172,15 @@ export default function LastfmApiSync({ existingItems, apiKey, username, onPatch
       const existing = musicById.get(r.matchedId)
       if (!existing) continue
       const existingLog = existing.rewatches ?? []
-      const alreadyLogged = existingLog.some((e) => (e.notes ?? '').includes('Last.fm'))
+      const alreadyLogged = existingLog.some((e) => (e.notes ?? '').includes(serviceName))
       if (alreadyLogged) continue
       const entry: RewatchEntry = {
         id: crypto.randomUUID(),
         date: today,
         kind: 'note',
-        notes: t('{playcount} plays on Last.fm ({PERIOD_LABELS})', { playcount: r.playcount, PERIOD_LABELS: PERIOD_LABELS[period] }),
+        notes: source === 'lastfm'
+          ? t('{playcount} plays on Last.fm ({PERIOD_LABELS})', { playcount: r.playcount, PERIOD_LABELS: PERIOD_LABELS[period] })
+          : t('{playcount} plays on ListenBrainz ({period})', { playcount: r.playcount, period: PERIOD_LABELS[period] }),
       }
       patches.push({
         id: r.matchedId,
@@ -167,15 +196,25 @@ export default function LastfmApiSync({ existingItems, apiKey, username, onPatch
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 900, width: '94vw', maxHeight: '86vh' }}>
         <div className="modal-header">
-          <h2>{t('Sync from Last.fm')}</h2>
+          <h2>{t('Sync plays from Last.fm or ListenBrainz')}</h2>
           <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body">
           <p className="hint" style={{ marginTop: 0 }}>
-            {t('Pulls your top-scrobbled albums for the selected period and matches them against your Music library by artist + title. Accepting a match marks the album as')}{' '}<em>listened</em>{' '}{t('and appends a note entry to its history log with the playcount and today\'s date. Nothing on Last.fm is touched.')}
+            {t('Pulls your most played albums for the selected period and matches them against your Music library by artist + title. Accepting a match marks the album as listened and adds a note to its history with the play count and today\'s date. Nothing changes on the service.')}
           </p>
 
           <div className="importer-summary" style={{ marginTop: 4 }}>
+            <div className="reading-order-modes" role="group" aria-label={t('Source')}>
+              {(['lastfm', 'listenbrainz'] as ListenSource[]).map((s) => (
+                <button key={s} type="button" className={source === s ? 'pill active' : 'pill'} aria-pressed={source === s} onClick={() => { setSource(s); setRows([]); setError(null) }}>
+                  {s === 'lastfm' ? 'Last.fm' : 'ListenBrainz'}
+                </button>
+              ))}
+            </div>
+            {source === 'listenbrainz' && (
+              <input value={lbUser} onChange={(e) => setLbUser(e.target.value)} placeholder={t('ListenBrainz username')} aria-label={t('ListenBrainz username')} spellCheck={false} style={{ width: 180 }} />
+            )}
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <span>{t('Period')}</span>
               <select value={period} onChange={(e) => setPeriod(e.target.value as Period)}>

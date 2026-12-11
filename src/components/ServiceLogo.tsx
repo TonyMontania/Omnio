@@ -58,6 +58,7 @@ export type ServiceName =
   | 'yamtrack' | 'tonkatsu'
   | 'plex' | 'jellyfin' | 'kodi'
   | 'mihon' | 'komga' | 'kavita' | 'metron'
+  | 'listenbrainz' | 'bandsintown' | 'itunes' | 'acoustid' | 'apple'
 
 // Real-logo entries: URL to the bundled SVG + the brand's primary
 // colour (used as the badge background). The SVG is rendered white
@@ -177,6 +178,16 @@ export default function ServiceLogo({ service, size = 18, style }: Props) {
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#4ac694" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#0b2a1e">K</text></svg>
     case 'metron':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#b91c1c" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">M</text></svg>
+    case 'listenbrainz':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#353070" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="12" fill="#eb743b">LB</text></svg>
+    case 'bandsintown':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#00cec8" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">B</text></svg>
+    case 'itunes':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#fa2d55" /><path d="M13 22V10l9-2v12" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" /><circle cx="11" cy="22" r="2.6" fill="#fff" /><circle cx="20" cy="20" r="2.6" fill="#fff" /></svg>
+    case 'acoustid':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#1d5c8f" /><path d="M7 16h3l2-6 3 12 3-9 2 3h5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    case 'apple':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#111" /><path d="M13 22V10l9-2v12" fill="none" stroke="#fa2d55" strokeWidth="2.2" strokeLinejoin="round" /><circle cx="11" cy="22" r="2.6" fill="#fa2d55" /><circle cx="20" cy="20" r="2.6" fill="#fa2d55" /></svg>
     case 'csv':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#1e7d3a" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="10" fill="#fff">{t('CSV')}</text></svg>
     default:

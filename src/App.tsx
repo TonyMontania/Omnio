@@ -1748,6 +1748,7 @@ function App() {
       imdb: openImporter('imdb'),
       installScan: openToolModal('installScan'),
       lastFm: openImporter('lastFm'),
+      listenBrainz: openImporter('listenBrainz'),
       lastfmImport: openImporter('lastfmImport'),
       letterboxd: openImporter('letterboxd'),
       mal: openImporter('mal'),

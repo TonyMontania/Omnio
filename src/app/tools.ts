@@ -22,6 +22,7 @@ export type ToolId =
   | 'imdb'
   | 'installScan'
   | 'lastFm'
+  | 'listenBrainz'
   | 'lastfmImport'
   | 'letterboxd'
   | 'mal'

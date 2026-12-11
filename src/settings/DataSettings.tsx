@@ -187,6 +187,7 @@ export default function DataSettings({ pickFolder, settings, setSettings, items,
             <Tile service="spotify" label={t('Spotify library')} onClick={() => openTool('spotify')} />
             <Tile service="lastfm" label={t('Last.fm scrobbles (CSV)')} onClick={() => openTool('lastfmImport')} />
             <Tile service="lastfm" label={t('Last.fm sync (API)')} onClick={() => openTool('lastFm')} />
+            <Tile service="listenbrainz" label="ListenBrainz" onClick={() => openTool('listenBrainz')} />
             <Tile service="discogs" label={t('Discogs collection')} onClick={() => openTool('discogsImport')} />
             <Tile service="rym" label="RateYourMusic" onClick={() => openTool('rym')} />
             <Tile service="musicbrainz" label={t('Local music folder')} onClick={() => openTool('musicScan')} />

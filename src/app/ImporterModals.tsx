@@ -50,6 +50,7 @@ export type ImporterId =
   | 'imdb'
   | 'rym'
   | 'lastFm'
+  | 'listenBrainz'
   | 'musicScan'
   | 'serializd'
   | 'spotify'
@@ -216,12 +217,15 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
         </Suspense>
       )}
 
-      {open === 'lastFm' && (
+      {(open === 'lastFm' || open === 'listenBrainz') && (
         <Suspense fallback={null}>
           <LastfmApiSync
             existingItems={items}
             apiKey={settings.lastFmApiKey ?? ''}
             username={settings.lastFmUsername ?? ''}
+            source={open === 'listenBrainz' ? 'listenbrainz' : 'lastfm'}
+            listenBrainzUser={settings.listenBrainzUser}
+            onListenBrainzUser={(listenBrainzUser) => setSettings((s) => ({ ...s, listenBrainzUser }))}
             onPatch={(patches) => {
               const byId = new Map(patches.map((p) => [p.id, p]))
               setItems((all) => all.map((it) => {
@@ -229,7 +233,7 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
                 if (!patch) return it
                 return { ...it, consumed: patch.consumed, rewatches: patch.rewatches } as Item
               }))
-              setToast(plural(patches.length, 'Synced {n} album from Last.fm', 'Synced {n} albums from Last.fm'))
+              setToast(plural(patches.length, 'Synced plays for {n} album', 'Synced plays for {n} albums'))
             }}
             onClose={onClose}
           />
