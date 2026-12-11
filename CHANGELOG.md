@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+New Google Books source for Books, with more editions in Spanish and other languages: title, authors, publisher, description, year, pages, ISBN, genres and the largest cover available. A free key is optional.
 Hardcover for Books: a new source with series, translator, genres and cover, and an importer for your Hardcover library with status, rating, dates, review and private notes. Uses a personal read-only token.
 Import your Apple Music library, from the Library.xml the Music app or iTunes exports or from Apple's data request. Songs are grouped into albums with their tracklist, year, genres and album rating.
 Recognize by sound in the music folder scan: albums in folders with unclear names are identified by how their songs sound (AcoustID), fixing their artist, title and year before importing. Uses a free AcoustID key.

@@ -30,6 +30,7 @@ export interface FetcherSettings {
   metronUser?: string
   metronPassword?: string
   hardcoverToken?: string
+  googleBooksApiKey?: string
 }
 
 // The context a registration's `render` receives. `kind` is optional

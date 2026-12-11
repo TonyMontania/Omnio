@@ -23,6 +23,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'itunes:albums': ['term', 'country'],
   'acoustid:album': ['key', 'folder'],
   'hardcover:query': ['token', 'query', 'variables'],
+  'googlebooks:search': ['query', 'key', 'lang'],
+  'googlebooks:volume': ['id', 'key'],
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],

@@ -9,7 +9,7 @@ const MACHINE_FIELDS = [
 
 export const SECRET_FIELDS = [
   'sgdbApiKey', 'tmdbApiKey', 'igdbClientId', 'igdbClientSecret', 'comicvineApiKey', 'metronUser', 'metronPassword',
-  'lastFmApiKey', 'lastFmUsername', 'listenBrainzUser', 'ticketmasterApiKey', 'discogsUser', 'discogsToken', 'acoustidKey', 'hardcoverToken', 'anidbClient', 'httpProxy', 'mediaServer', 'readingServer', 'itadApiKey', 'psnNpsso', 'xboxApiKey', 'speedrunUser',
+  'lastFmApiKey', 'lastFmUsername', 'listenBrainzUser', 'ticketmasterApiKey', 'discogsUser', 'discogsToken', 'acoustidKey', 'hardcoverToken', 'googleBooksApiKey', 'anidbClient', 'httpProxy', 'mediaServer', 'readingServer', 'itadApiKey', 'psnNpsso', 'xboxApiKey', 'speedrunUser',
 ] as const
 
 export interface SettingsFile {

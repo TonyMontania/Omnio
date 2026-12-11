@@ -13,6 +13,7 @@ pub mod discogs_value;
 pub mod itunes;
 pub mod acoustid;
 pub mod hardcover;
+pub mod googlebooks;
 pub mod deals;
 pub mod compat;
 pub mod speedrun;

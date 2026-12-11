@@ -145,6 +145,8 @@ pub fn run() {
             handlers::itunes::itunes_albums,
             handlers::acoustid::acoustid_album,
             handlers::hardcover::hardcover_query,
+            handlers::googlebooks::googlebooks_search,
+            handlers::googlebooks::googlebooks_volume,
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,

@@ -148,6 +148,9 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
             <input type="text" placeholder={t('Your Last.fm username')} aria-label={t('Your Last.fm username')} {...inputProps(field('lastFmUsername'))} />
           </div>,
           <>{t('Free key at')}{' '}<code>last.fm/api/account/create</code>.</>)}
+        {service('Google Books', t('More book editions, especially in Spanish. Works without a key while Google\'s shared quota lasts.'), filled(settings.googleBooksApiKey), null,
+          <SecretInput placeholder={t('Paste your Google Books API key (optional)…')} {...field('googleBooksApiKey')} />,
+          <>{t('Free key in the Google Cloud console: enable the Books API and create an API key at')}{' '}<code>console.cloud.google.com/apis/credentials</code>.</>)}
         {service('Hardcover', t('Book details with series, translator and genres, and your Hardcover library to import.'), filled(settings.hardcoverToken), null,
           <SecretInput placeholder={t('Paste your Hardcover token…')} {...field('hardcoverToken')} />,
           <>{t('Create a read-only token at')}{' '}<code>hardcover.app/account/api</code>{' '}{t('(read catalog, read library and read me are enough).')}</>)}

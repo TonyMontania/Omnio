@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Nueva fuente Google Books para Libros, con más ediciones en español y otros idiomas: título, autores, editorial, descripción, año, páginas, ISBN, géneros y la portada más grande disponible. La clave gratis es opcional.
 Hardcover para Libros: una nueva fuente con saga, traductor, géneros y portada, y un importador de tu biblioteca de Hardcover con estado, calificación, fechas, reseña y notas privadas. Usa un token personal de solo lectura.
 Importa tu biblioteca de Apple Music, desde el Library.xml que exporta la app Música o iTunes o desde el pedido de datos de Apple. Las canciones se agrupan en álbumes con su lista de temas, año, géneros y calificación del álbum.
 Reconocer por sonido al escanear la carpeta de música: los álbumes en carpetas con nombres poco claros se identifican por cómo suenan sus canciones (AcoustID), y se corrigen artista, título y año antes de importar. Usa una clave gratis de AcoustID.

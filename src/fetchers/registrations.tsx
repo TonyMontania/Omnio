@@ -15,6 +15,7 @@ const ComicVineFetcher   = lazy(() => import('../ComicVineFetcher'))
 const MetronFetcher      = lazy(() => import('../MetronFetcher'))
 const ItunesFetcher      = lazy(() => import('../ItunesFetcher'))
 const HardcoverFetcher   = lazy(() => import('../HardcoverFetcher'))
+const GoogleBooksFetcher = lazy(() => import('../GoogleBooksFetcher'))
 const IgdbFetcher        = lazy(() => import('../IgdbFetcher'))
 const KitsuFetcher       = lazy(() => import('../KitsuFetcher'))
 const ShikimoriFetcher   = lazy(() => import('../ShikimoriFetcher'))
@@ -275,6 +276,21 @@ const registrations: FetcherRegistration[] = [
     hint: t('Authors, publisher, page count, ISBN + cover'),
     render: (ctx: FetcherContext) => suspense(
       createElement(OpenLibraryFetcher, {
+        initialQuery: ctx.initialQuery,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  },
+  {
+    id: 'googlebooks',
+    label: t('Google Books'),
+    categories: ['libros'],
+    auth: 'none',
+    hint: t('More editions in Spanish and other languages'),
+    render: (ctx: FetcherContext) => suspense(
+      createElement(GoogleBooksFetcher, {
+        apiKey: ctx.settings.googleBooksApiKey,
         initialQuery: ctx.initialQuery,
         onApply: ctx.onApply,
         onClose: ctx.onClose,
