@@ -208,6 +208,7 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
         <Suspense fallback={null}>
           <MusicFolderScanner
             existingItems={items}
+            acoustidKey={settings.acoustidKey}
             onImport={(newItems) => {
               setItems((all) => [...all, ...newItems])
               setToast(plural(newItems.length, 'Imported {n} album from folder', 'Imported {n} albums from folder'))

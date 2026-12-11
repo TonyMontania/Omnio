@@ -11,13 +11,18 @@
 //
 // Audio detection is extension-based (mp3, flac, m4a, mp4, aac, ogg,
 // opus, wav, wma). Files without a supported extension are ignored.
+//
+// Folders with unclear names can be recognized by how their songs sound
+// (AcoustID), which fixes the artist, album and year before importing.
 
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'
+import { pickAlbum } from './utils/acoustid'
 
 interface Props {
   existingItems: Item[]
+  acoustidKey?: string
   onImport: (items: Item[]) => void
   onClose: () => void
 }
@@ -35,13 +40,20 @@ interface Row extends ScannedAlbum {
   key: string
   action: 'create' | 'skip'
   existingId?: string
+  /** Folder name before AcoustID recognized the album. */
+  folderName?: string
+  recognition?: 'done' | 'unsure' | 'failed'
 }
+
+/** Under half of the sampled songs agreeing is shown as a guess. */
+const SURE = 0.5
 
 function normalizeKey(artist: string, album: string): string {
   return `${artist.toLowerCase().trim()}::${album.toLowerCase().trim()}`
 }
 
-export default function MusicFolderScanner({ existingItems, onImport, onClose }: Props) {
+export default function MusicFolderScanner({ existingItems, acoustidKey, onImport, onClose }: Props) {
+  const [recognizing, setRecognizing] = useState<{ done: number; total: number } | null>(null)
   const [rootPath, setRootPath] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -96,6 +108,40 @@ export default function MusicFolderScanner({ existingItems, onImport, onClose }:
     ...r,
     action: r.existingId ? 'skip' : a,   // never override an existing item
   })))
+
+  const recognize = async () => {
+    const todo = rows.filter((r) => r.action === 'create')
+    setError(null)
+    for (let i = 0; i < todo.length; i++) {
+      setRecognizing({ done: i, total: todo.length })
+      const row = todo[i]
+      let patch: Partial<Row>
+      try {
+        const answers = await window.ipcRenderer.invoke('acoustid:album', acoustidKey, row.folder_path) as unknown[]
+        const album = pickAlbum(answers)
+        if (!album) {
+          patch = { recognition: 'failed' }
+        } else {
+          const existing = existingByKey.get(normalizeKey(album.artist, album.title))
+          patch = {
+            folderName: row.folderName ?? [row.artist, row.album].filter(Boolean).join(' - '),
+            artist: album.artist,
+            album: album.title,
+            year: album.year ?? row.year,
+            recognition: album.agreement >= SURE ? 'done' : 'unsure',
+            existingId: existing?.id,
+            action: existing ? 'skip' : 'create',
+          }
+        }
+      } catch (e) {
+        const message = String(e instanceof Error ? e.message : e)
+        if (/AcoustID/.test(message) && !/songs/.test(message)) { setError(message); break }
+        patch = { recognition: 'failed' }
+      }
+      setRows((rs) => rs.map((r) => (r.key === row.key ? { ...r, ...patch } : r)))
+    }
+    setRecognizing(null)
+  }
 
   const toImportCount = rows.filter((r) => r.action === 'create').length
   const dupCount = rows.filter((r) => r.existingId).length
@@ -164,6 +210,9 @@ export default function MusicFolderScanner({ existingItems, onImport, onClose }:
                 <span className="importer-new">{t('{toImportCount} to import', { toImportCount: toImportCount })}</span>
                 <span className="importer-dupe">{t('{dupCount} already in library', { dupCount: dupCount })}</span>
                 <div className="importer-select-actions">
+                  <button type="button" disabled={!acoustidKey?.trim() || !!recognizing || toImportCount === 0} onClick={() => void recognize()} title={acoustidKey?.trim() ? t('Recognize the selected albums by how their songs sound, and fix their artist, title and year.') : t('Add a free AcoustID key in Settings → Integrations first.')}>
+                    {recognizing ? t('Recognizing {done} of {total}…', recognizing) : t('Recognize by sound')}
+                  </button>
                   <button type="button" onClick={() => setAll('create')}>{t('Select all new')}</button>
                   <button type="button" onClick={() => setAll('skip')}>{t('Select none')}</button>
                 </div>
@@ -194,6 +243,9 @@ export default function MusicFolderScanner({ existingItems, onImport, onClose }:
                         <td>
                           <div style={{ fontWeight: 600 }}>{r.album || <em style={{ color: 'var(--text-faint)' }}>{t('(no name)')}</em>}</div>
                           {r.existingId && <div style={{ fontSize: 10.5, color: 'var(--accent)' }}>{t('already in library')}</div>}
+                          {r.recognition === 'done' && <div className="hint" style={{ margin: 0, fontSize: 10.5 }}>{t('Recognized · folder: {name}', { name: r.folderName ?? '' })}</div>}
+                          {r.recognition === 'unsure' && <div className="hint" style={{ margin: 0, fontSize: 10.5 }}>{t('Best guess, check it · folder: {name}', { name: r.folderName ?? '' })}</div>}
+                          {r.recognition === 'failed' && <div className="hint" style={{ margin: 0, fontSize: 10.5 }}>{t('Not recognized')}</div>}
                         </td>
                         <td>{r.artist || <span style={{ color: 'var(--text-faint)' }}>—</span>}</td>
                         <td>{r.year ?? '—'}</td>

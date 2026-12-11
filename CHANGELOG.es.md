@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Reconocer por sonido al escanear la carpeta de música: los álbumes en carpetas con nombres poco claros se identifican por cómo suenan sus canciones (AcoustID), y se corrigen artista, título y año antes de importar. Usa una clave gratis de AcoustID.
 Nueva fuente iTunes para Música: tapas de álbum de hasta 3000 px, sin clave, que también completa título, artista, año, sello y género.
 Valor de los discos: mira cuánto valen tus discos en Discogs. Los álbumes se vinculan con tu colección de Discogs y toman el precio de la copia más barata a la venta, con el total y la estimación de Discogs para toda tu colección.
 Próximos recitales de los artistas de tu biblioteca de Música, mes a mes, en tu país o en cualquiera, con el enlace a las entradas. Usa una clave gratis de Ticketmaster.

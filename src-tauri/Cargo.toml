@@ -64,6 +64,11 @@ uuid = { version = "1", features = ["v4"] }
 # Base64 decoder for data-URL image saves. Same encoding the renderer
 # emits from the file picker (image:save).
 base64 = "0.22"
+
+# Audio decoding and Chromaprint fingerprints to recognise albums in a
+# music folder through AcoustID. Pure Rust, nothing to install.
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "alac", "flac", "ogg", "vorbis", "wav", "pcm"] }
+rusty-chromaprint = "0.3"
 img-parts = "0.3"
 
 # HTTP client for image:download + updates:download + fetchers. Uses

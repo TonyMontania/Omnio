@@ -51,7 +51,7 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
   const keysSet = [
     filled(settings.igdbClientId, settings.igdbClientSecret), filled(settings.sgdbApiKey), filled(settings.steamApiKey, settings.steamProfile),
     filled(settings.raUsername, settings.raApiKey), filled(settings.tmdbApiKey), filled(settings.omdbApiKey), filled(settings.anidbClient),
-    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.ticketmasterApiKey), filled(settings.discogsUser, settings.discogsToken), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
+    filled(settings.comicvineApiKey), filled(settings.lastFmApiKey), filled(settings.setlistFmApiKey), filled(settings.ticketmasterApiKey), filled(settings.discogsUser, settings.discogsToken), filled(settings.acoustidKey), filled(settings.itadApiKey), filled(settings.psnNpsso), filled(settings.xboxApiKey),
     filled(settings.speedrunUser),
   ]
 
@@ -148,6 +148,9 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
             <input type="text" placeholder={t('Your Last.fm username')} aria-label={t('Your Last.fm username')} {...inputProps(field('lastFmUsername'))} />
           </div>,
           <>{t('Free key at')}{' '}<code>last.fm/api/account/create</code>.</>)}
+        {service('AcoustID', t('Recognizes the albums in your music folder by how their songs sound, for folders with unclear names.'), filled(settings.acoustidKey), null,
+          <SecretInput placeholder={t('Paste your AcoustID application key…')} {...field('acoustidKey')} />,
+          <>{t('Register a free application at')}{' '}<code>acoustid.org/new-application</code>{' '}{t('and paste its API key.')}</>)}
         {service('Discogs', t('What your records are worth: the lowest price each one is for sale at, and Discogs\' estimate for your whole collection.'), filled(settings.discogsUser, settings.discogsToken), null,
           <div className="settings-row-pair">
             <input type="text" placeholder={t('Discogs username')} aria-label={t('Discogs username')} autoComplete="off" {...inputProps(field('discogsUser'))} />

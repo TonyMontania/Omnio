@@ -143,6 +143,7 @@ pub fn run() {
             handlers::discogs_value::discogs_collection_value,
             handlers::discogs_value::discogs_release_stats,
             handlers::itunes::itunes_albums,
+            handlers::acoustid::acoustid_album,
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,
