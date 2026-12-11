@@ -13,7 +13,7 @@ import type {
   AgeRating, RelationKind, Platform, BandStatus, MemberStatus,
   VisualNovelStatus, VnLength, VnField, VnCharacterRole, VnStaffRole, VnDevStatus,
 } from './entities'
-import type { OwnStatus } from './collectibles'
+import type { OwnStatus, CardGame, CardCondition } from './collectibles'
 import { t } from '../i18n'
 
 // Option labels (and short labels) are translated on read, so every
@@ -525,4 +525,20 @@ export const OWN_STATUS_OPTIONS: { value: OwnStatus; label: string }[] = transla
   { value: 'preordered', label: 'Preordered' },
   { value: 'owned',      label: 'In collection' },
   { value: 'sold',       label: 'Sold or traded' },
+])
+
+export const CARD_GAME_OPTIONS: { value: CardGame; label: string }[] = translated([
+  { value: 'magic',   label: 'Magic: The Gathering' },
+  { value: 'pokemon', label: 'Pokémon TCG' },
+  { value: 'yugioh',  label: 'Yu-Gi-Oh!' },
+  { value: 'other',   label: 'Other' },
+])
+
+export const CARD_CONDITION_OPTIONS: { value: CardCondition; label: string }[] = translated([
+  { value: 'mint',      label: 'Mint' },
+  { value: 'near_mint', label: 'Near mint' },
+  { value: 'excellent', label: 'Excellent' },
+  { value: 'good',      label: 'Good' },
+  { value: 'played',    label: 'Played' },
+  { value: 'poor',      label: 'Poor' },
 ])

@@ -86,6 +86,16 @@ function LightNovelIcon() {
   )
 }
 
+function TradingCardIcon() {
+  return (
+    <Icon>
+      <rect x="7" y="3" width="13" height="17" rx="2" transform="rotate(8 13.5 11.5)" />
+      <rect x="4" y="4" width="13" height="17" rx="2" />
+      <path d="M7 8h7M7 17h5" />
+    </Icon>
+  )
+}
+
 function BoardGameIcon() {
   return (
     <Icon>
@@ -144,6 +154,7 @@ export function CategoryIcon({ id }: { id: string }) {
     case 'visual_novels': return <VisualNovelIcon />
     case 'board_games': return <BoardGameIcon />
     case 'figures': return <FigureIcon />
+    case 'tcg_cards': return <TradingCardIcon />
     default: return null
   }
 }

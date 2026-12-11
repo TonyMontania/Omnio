@@ -18,6 +18,9 @@ import { t } from '../i18n'
 import BoardGamePlaysEditor from './BoardGamePlaysEditor'
 import { playStats } from './plays'
 import { formatPrice } from './money'
+import { cardValue, currentPrice } from './cards'
+import { useState } from 'react'
+import { CARD_CONDITION_OPTIONS, CARD_GAME_OPTIONS } from '../types'
 
 interface Props {
   item: CollectibleItem
@@ -37,6 +40,20 @@ export default function CollectibleDetailModal({ item, groups, allItems, onEdit,
   const status = OWN_STATUS_OPTIONS.find((o) => o.value === (item.ownStatus ?? 'owned'))
   const isBoardGame = item.categoryId === 'board_games'
   const isFigure = item.categoryId === 'figures'
+  const isCard = item.categoryId === 'tcg_cards'
+  const [priceState, setPriceState] = useState<'idle' | 'busy' | 'none' | 'error'>('idle')
+  const copies = Math.max(1, Number(item.cardQuantity) || 1)
+  const value = isCard ? cardValue(item) : 0
+  const marketPrice = formatPrice(item.cardPrice, item.cardPriceCurrency)
+  const refreshPrice = async () => {
+    setPriceState('busy')
+    try {
+      const next = await currentPrice(item)
+      if (next) { onPatch?.(next); setPriceState('idle') } else setPriceState('none')
+    } catch {
+      setPriceState('error')
+    }
+  }
   const plays = playStats(item.bgPlays)
   const price = formatPrice(item.pricePaid, item.priceCurrency)
 
@@ -64,6 +81,11 @@ export default function CollectibleDetailModal({ item, groups, allItems, onEdit,
         [t('Players'), range(item.bgPlayersMin, item.bgPlayersMax)],
         [t('Play time'), item.bgPlayTime ? `${item.bgPlayTime} min` : null],
         [t('Logged plays'), plays.count > 0 ? String(plays.count) : null],
+      ] : isCard ? [
+        [t('Set'), [item.cardSetCode || item.cardSet, item.cardNumber ? `#${item.cardNumber}` : null].filter(Boolean).join(' · ') || null],
+        [t('Rarity'), item.cardRarity],
+        [t('Copies'), String(copies)],
+        [t('Value'), value > 0 ? formatPrice(String(value), item.cardPriceCurrency) : null],
       ] : isFigure ? [
         [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Scale'), item.figScale],
@@ -73,6 +95,11 @@ export default function CollectibleDetailModal({ item, groups, allItems, onEdit,
         [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Price paid'), price],
       ]}
+      actions={isCard && item.cardApiId && onPatch ? (
+        <button type="button" className="secondary-btn" disabled={priceState === 'busy'} onClick={() => void refreshPrice()} title={priceState === 'none' ? t('No market price listed for this card.') : priceState === 'error' ? t('Could not reach the card database.') : undefined}>
+          {priceState === 'busy' ? t('Checking…') : t('Update price')}
+        </button>
+      ) : undefined}
       onEdit={onEdit}
       onDuplicate={onDuplicate}
       onExport={() => exportItemAsJson(item as unknown as Record<string, unknown>, item.title)}
@@ -96,6 +123,20 @@ export default function CollectibleDetailModal({ item, groups, allItems, onEdit,
                   [t('Categories'), item.genres?.join(', ')],
                   [t('Mechanics'), item.bgMechanics?.join(', ')],
                   ['BoardGameGeek', item.bggId ? <a href={`https://boardgamegeek.com/boardgame/${item.bggId}`} target="_blank" rel="noreferrer">#{item.bggId}</a> : null],
+                ] as [string, React.ReactNode][] : []),
+                ...(isCard ? [
+                  [t('Card game'), CARD_GAME_OPTIONS.find((o) => o.value === item.cardGame)?.label],
+                  [t('Set'), item.cardSet],
+                  [t('Set code'), item.cardSetCode],
+                  [t('Number'), item.cardNumber],
+                  [t('Rarity'), item.cardRarity],
+                  [t('Type'), item.cardType],
+                  [t('Illustrator'), item.cardArtist],
+                  [t('Copies'), String(copies)],
+                  [t('Foil'), item.cardFoil ? t('Yes') : null],
+                  [t('Condition'), CARD_CONDITION_OPTIONS.find((o) => o.value === item.cardCondition)?.label],
+                  [t('Language'), item.cardLanguage],
+                  [t('Market price'), marketPrice ? (item.cardPriceAt ? t('{price} (checked on {date})', { price: marketPrice, date: formatDay(item.cardPriceAt) }) : marketPrice) : null],
                 ] as [string, React.ReactNode][] : []),
                 ...(isFigure ? [
                   [t('Character'), item.figCharacter],

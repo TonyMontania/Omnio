@@ -88,6 +88,11 @@ export function getCategoryStats(categoryId: string, list: Item[]): { label: str
     base.push({ label: t('Completed'), value: `${pct}%` })
   } else if (categoryId === 'musica') {
     base.push({ label: t('Listened'), value: String(list.filter((i) => i.consumed).length) })
+  } else if (categoryId === 'tcg_cards') {
+    const mine = list.filter((i) => (i.ownStatus ?? 'owned') === 'owned')
+    base.push({ label: t('Copies'), value: String(mine.reduce((acc, i) => acc + Math.max(1, Number(i.cardQuantity) || 1), 0)) })
+    const worth = [...totalsByCurrency(mine.map((i) => ({ value: i.cardPrice, currency: i.cardPriceCurrency, times: Math.max(1, Number(i.cardQuantity) || 1) }))).entries()]
+    if (worth.length > 0) base.push({ label: t('Market value'), value: worth.map(([code, n]) => formatPrice(String(n), code) ?? '').join(' · ') })
   } else if (categoryId === 'figures') {
     const status = (i: Item) => i.ownStatus ?? 'owned'
     base.push({ label: t('In collection'), value: String(list.filter((i) => status(i) === 'owned').length) })

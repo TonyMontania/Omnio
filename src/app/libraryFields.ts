@@ -163,6 +163,17 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'notes', label: tk('Notes per chapter') },
     ...NOTES,
   ],
+  tcg_cards: [
+    { tab: 'overview', label: tk('Status') }, { tab: 'overview', label: tk('Rating') },
+    { tab: 'identity', label: tk('Card game') }, { tab: 'identity', label: tk('Set') }, { tab: 'identity', label: tk('Set code') },
+    { tab: 'identity', label: tk('Number') }, { tab: 'identity', label: tk('Rarity') }, { tab: 'identity', label: tk('Type') },
+    { tab: 'identity', label: tk('Illustrator') }, { tab: 'identity', label: tk('Description') },
+    { tab: 'progress', label: tk('Copies') }, { tab: 'progress', label: tk('Foil') }, { tab: 'progress', label: tk('Condition') },
+    { tab: 'progress', label: tk('Language') }, { tab: 'progress', label: tk('Market price') },
+    ...COLLECTION_PURCHASE('progress'),
+    ...COLLECTION_RELATED,
+    ...NOTES,
+  ],
   figures: [
     { tab: 'overview', label: tk('Status') }, { tab: 'overview', label: tk('Rating') },
     { tab: 'identity', label: tk('Character') }, { tab: 'identity', label: tk('Comes from') }, { tab: 'identity', label: tk('Maker') },

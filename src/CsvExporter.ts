@@ -32,6 +32,7 @@ const EXTRAS: Record<string, (keyof Item)[]> = {
   light_novels: ['mangaStatus', 'pubStatus', 'totalChapters', 'chaptersRead', 'totalVolumes', 'authors', 'mangaArtists', 'publisher', 'mediaOwnership', 'bookmarkChapter', 'bookmarkNote'],
   libros:      ['bookStatus', 'authors', 'publisher', 'totalPages', 'pagesRead', 'isbn', 'bookFormat', 'releaseDate', 'saga', 'sagaIndex', 'bookSource'],
   visual_novels: ['visualNovelStatus', 'vnLength', 'vnLengthHours', 'vnEngine', 'devs', 'vndbId'],
+  tcg_cards: ['ownStatus', 'cardGame', 'cardSet', 'cardSetCode', 'cardNumber', 'cardRarity', 'cardType', 'cardQuantity', 'cardFoil', 'cardCondition', 'cardLanguage', 'cardPrice', 'cardPriceCurrency', 'cardPriceAt', 'pricePaid', 'priceCurrency'],
   figures: ['ownStatus', 'figMaker', 'figLine', 'figScale', 'figCharacter', 'figSeries', 'figSculptor', 'figHeight', 'figJan', 'releaseDate', 'pricePaid', 'priceCurrency', 'shop', 'acquiredAt'],
   board_games: ['ownStatus', 'bgDesigners', 'publishers', 'releaseYear', 'bgPlayersMin', 'bgPlayersMax', 'bgPlayTime', 'bgMinAge', 'bgWeight', 'bggId', 'pricePaid', 'priceCurrency', 'shop', 'acquiredAt'],
 }

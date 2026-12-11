@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Biblioteca de Cartas Coleccionables: busca cartas de Magic (Scryfall), Pokémon TCG y Yu-Gi-Oh! (YGOPRODeck) por impresión, y se completan edición, número, rareza, tipo, ilustrador, texto, imagen y precio de mercado. Anota copias, foil, estado e idioma, actualiza el precio de una carta desde su ficha y mira cuánto vale tu colección.
 Biblioteca de Figuras: personaje, obra de origen, fabricante, línea, escala, altura, escultor y código de barras, si sigue en su caja, reservas con su fecha de salida, y lo que pagaste y gastaste en total.
 Biblioteca de Juegos de Mesa: jugadores, duración, complejidad, diseñadores y mecánicas, un registro de cada partida con jugadores y ganador, lo que pagaste, datos de BoardGameGeek con tu propio token, e importación desde tu colección de BoardGameGeek o una exportación de BG Stats.
 Los juegos de Touhou en Arcade tienen una pestaña Récords mundiales: el récord de puntaje verificado para cada personaje y dificultad, con el jugador, la fecha y un enlace al video, junto a tu mejor marca. Los récords vienen de maribelhearn.com.
@@ -161,6 +162,7 @@ Las páginas de gacha funcionan sin conexión: las galerías con sus imágenes y
 
 ### Correcciones
 
+Las pestañas del editor que no tienen campos para una biblioteca se ocultan.
 Los íconos de habilidades, potenciales y materiales de las fichas ya no se ven rotos después de que la app los ordena en la carpeta del juego, y las imágenes de Arknights salen de una fuente que se mantiene al día con los operadores nuevos.
 Los retratos de Make Drama: MAD salen de mad.altterisk.cc, la base de datos de fans del juego, antes que de cualquier wiki, así que se completan aunque el juego no tenga una wiki que la app pueda leer.
 Los modelos animados vuelven a moverse en vez de quedarse quietos, los fondos de las escenas cargan y quedan alineados con el modelo, los operadores recientes de Arknights aparecen con sus datos, los controles de las imágenes ya no quedan debajo de los botones de la ventana y el nombre del juego pierde la flecha ahora que los juegos son pestañas.

@@ -21,6 +21,7 @@ pub mod compat;
 pub mod speedrun;
 pub mod touhou_records;
 pub mod bgg;
+pub mod tcg;
 pub mod gog_galaxy;
 pub mod steam_screenshots;
 pub mod console_achievements;

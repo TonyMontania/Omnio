@@ -3,9 +3,9 @@
 // block. The collection fields live in one `collectible` object.
 
 import type { Item, RelatedItem } from '../types'
-import { OWN_STATUS_OPTIONS } from '../types'
+import { OWN_STATUS_OPTIONS, CARD_GAME_OPTIONS, CARD_CONDITION_OPTIONS } from '../types'
 import type { CollectibleCategoryId } from '../types/items'
-import type { CollectibleFields, OwnStatus } from '../types/collectibles'
+import type { CardCondition, CardGame, CollectibleFields, OwnStatus } from '../types/collectibles'
 import StatusSelect from '../components/editors/StatusSelect'
 import TagEditor from '../components/editors/TagEditor'
 import RatingPicker from '../components/editors/RatingPicker'
@@ -13,6 +13,7 @@ import RelatedListEditor from '../components/editors/RelatedListEditor'
 import RecommendationsEditor from '../components/editors/RecommendationsEditor'
 import BoardGamePlaysEditor from './BoardGamePlaysEditor'
 import { t } from '../i18n'
+import { formatDay } from '../utils/format'
 
 type Setter<T> = (updater: T | ((prev: T) => T)) => void
 
@@ -145,6 +146,96 @@ export default function CollectibleEditorSection(props: CollectibleEditorSection
           <div className="field-group">
             <label>{t('Logged plays')}</label>
             <BoardGamePlaysEditor plays={c.bgPlays ?? []} onChange={(v) => set('bgPlays', v)} />
+          </div>
+        </>
+      )}
+
+      {library === 'tcg_cards' && (
+        <>
+          <div className="form-section-header" data-belongs-to="identity">
+            <span className="form-section-title">{t('About the card')}</span>
+            <span className="form-section-hint">{t('Game, set, number, rarity')}</span>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Card game')}</label>
+              <select value={c.cardGame ?? ''} onChange={(e) => set('cardGame', (e.target.value || undefined) as CardGame | undefined)}>
+                <option value="">—</option>
+                {CARD_GAME_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div className="field-group">
+              <label>{t('Set')}</label>
+              <input value={c.cardSet ?? ''} onChange={(e) => set('cardSet', e.target.value)} placeholder={t('e.g. Base Set')} />
+            </div>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Set code')}</label>
+              <input value={c.cardSetCode ?? ''} onChange={(e) => set('cardSetCode', e.target.value.toUpperCase())} placeholder={t('e.g. MH3')} />
+            </div>
+            <div className="field-group">
+              <label>{t('Number')}</label>
+              <input value={c.cardNumber ?? ''} onChange={(e) => set('cardNumber', e.target.value)} placeholder={t('e.g. 4/102')} />
+            </div>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Rarity')}</label>
+              <input value={c.cardRarity ?? ''} onChange={(e) => set('cardRarity', e.target.value)} placeholder={t('e.g. Rare Holo')} />
+            </div>
+            <div className="field-group">
+              <label>{t('Type')}</label>
+              <input value={c.cardType ?? ''} onChange={(e) => set('cardType', e.target.value)} placeholder={t('Optional')} />
+            </div>
+          </div>
+          <div className="field-group">
+            <label>{t('Illustrator')}</label>
+            <input value={c.cardArtist ?? ''} onChange={(e) => set('cardArtist', e.target.value)} placeholder={t('Optional')} />
+          </div>
+          <div className="field-group">
+            <label>{t('Description')}</label>
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} placeholder={t('Card text')} />
+          </div>
+
+          <div className="form-section-header" data-belongs-to="progress">
+            <span className="form-section-title">{t('Your copies')}</span>
+            <span className="form-section-hint">{t('How many, which finish, what shape they are in, what they are worth')}</span>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Copies')}</label>
+              <input value={c.cardQuantity ?? ''} onChange={(e) => set('cardQuantity', digits(e.target.value))} inputMode="numeric" placeholder="1" />
+            </div>
+            <div className="field-group">
+              <label>{t('Foil')}</label>
+              <div className="field-inline">
+                <button type="button" className={c.cardFoil ? 'pill active' : 'pill'} aria-pressed={!!c.cardFoil} onClick={() => set('cardFoil', c.cardFoil ? undefined : true)}>
+                  {c.cardFoil ? t('Yes') : t('No')}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="field-grid two">
+            <div className="field-group">
+              <label>{t('Condition')}</label>
+              <select value={c.cardCondition ?? ''} onChange={(e) => set('cardCondition', (e.target.value || undefined) as CardCondition | undefined)}>
+                <option value="">—</option>
+                {CARD_CONDITION_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div className="field-group">
+              <label>{t('Language')}</label>
+              <input value={c.cardLanguage ?? ''} onChange={(e) => set('cardLanguage', e.target.value)} placeholder={t('e.g. English')} />
+            </div>
+          </div>
+          <div className="field-group">
+            <label>{t('Market price')}</label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input value={c.cardPrice ?? ''} onChange={(e) => setCollectible((prev) => ({ ...prev, cardPrice: decimal(e.target.value), cardPriceAt: undefined }))} inputMode="decimal" placeholder={t('One copy')} style={{ flex: 1 }} />
+              <input value={c.cardPriceCurrency ?? ''} onChange={(e) => set('cardPriceCurrency', e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3))} placeholder="USD" aria-label={t('Currency')} style={{ width: 70 }} />
+            </div>
+            {c.cardPriceAt && <p className="hint" style={{ marginTop: 4 }}>{t('Checked on {date}', { date: formatDay(c.cardPriceAt) })}</p>}
           </div>
         </>
       )}

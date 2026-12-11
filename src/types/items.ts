@@ -65,7 +65,7 @@ export type SeriesCategoryId = 'series'
 export type BookCategoryId = 'libros'
 export type VnCategoryId = 'visual_novels'
 /** Collection libraries (board games, figures, cards): one shared shape. */
-export type CollectibleCategoryId = 'board_games' | 'figures'
+export type CollectibleCategoryId = 'board_games' | 'figures' | 'tcg_cards'
 
 export type CategoryId =
   | GameCategoryId
@@ -429,7 +429,7 @@ export function isVnItem(item: { categoryId: string }): item is VnItem {
   return item.categoryId === 'visual_novels'
 }
 
-const COLLECTIBLE_IDS: readonly string[] = ['board_games', 'figures'] satisfies readonly CollectibleCategoryId[]
+const COLLECTIBLE_IDS: readonly string[] = ['board_games', 'figures', 'tcg_cards'] satisfies readonly CollectibleCategoryId[]
 
 export function isCollectibleCategory(id: string): id is CollectibleCategoryId {
   return COLLECTIBLE_IDS.includes(id)

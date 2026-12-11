@@ -26,6 +26,7 @@ const OpenLibraryFetcher = lazy(() => import('../OpenLibraryFetcher'))
 const TmdbFetcher        = lazy(() => import('../TmdbFetcher'))
 const VndbFetcher        = lazy(() => import('../VndbFetcher'))
 const BggFetcher         = lazy(() => import('../collectibles/BggFetcher'))
+const CardFetcher        = lazy(() => import('../collectibles/CardFetcher'))
 
 // AniList/Kitsu/Jikan/TMDb split their behavior by "kind". Anything
 // registered on both anime and manga (or peliculas and series) reads
@@ -328,6 +329,25 @@ const registrations: FetcherRegistration[] = [
       }),
     ),
   },
+  ...([
+    ['scryfall', 'Scryfall', 'magic', t('Magic: every printing, with its price')],
+    ['pokemontcg', 'Pokémon TCG', 'pokemon', t('Pokémon cards by set, with TCGplayer prices')],
+    ['ygoprodeck', 'YGOPRODeck', 'yugioh', t('Yu-Gi-Oh! cards by set, with prices')],
+  ] as const).map(([id, label, game, hint]): FetcherRegistration => ({
+    id,
+    label,
+    categories: ['tcg_cards'],
+    auth: 'none',
+    hint,
+    render: (ctx: FetcherContext) => suspense(
+      createElement(CardFetcher, {
+        game,
+        initialQuery: ctx.initialQuery,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  })),
 ]
 
 for (const reg of registrations) registerFetcher(reg)

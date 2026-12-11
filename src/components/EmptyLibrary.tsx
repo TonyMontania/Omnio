@@ -35,6 +35,7 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
   comics_west: [READING_SERVER],
   light_novels: [],
   figures: [],
+  tcg_cards: [],
   board_games: [{ tool: 'bggImport', service: 'bgg', label: 'BoardGameGeek' }, { tool: 'bgStatsImport', service: 'bgstats', label: 'BG Stats' }],
   libros: [
     { tool: 'storyGraph', service: 'goodreads', label: 'Goodreads' },

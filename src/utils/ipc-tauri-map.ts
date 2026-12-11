@@ -32,6 +32,8 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'speedrun:pbs': ['user'],
   'touhou:world-records': [],
   'bgg:get': ['path', 'params', 'token'],
+  'tcg:search': ['game', 'query', 'apiKey'],
+  'tcg:card': ['game', 'id', 'apiKey'],
   'gog-galaxy:library': ['path'],
   'steam:screenshots': ['appid'],
   'discord:set-activity': ['clientId', 'activity'],

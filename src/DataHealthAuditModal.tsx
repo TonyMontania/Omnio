@@ -34,7 +34,7 @@ const RULE_FIELDS: Record<string, string[]> = {
   totalEpisodes: ['Total episodes', 'Total episodes (if known)'], watchStatus: ['Watch status'], animeFormat: ['Format'],
   studios: ['Studios'], mangaStatus: ['Reading status'], pubStatus: ['Publication status'], authors: ['Authors'],
   totalChapters: ['Total chapters (if known)'], bookStatus: ['Status'], bookFormat: ['Format'], publisher: ['Publisher'],
-  totalPages: ['Total pages'], bgDesigners: ['Designers'], bgPlayersMin: ['Players'], bgPlayTime: ['Play time (min)'], figMaker: ['Maker'], figCharacter: ['Character'],
+  totalPages: ['Total pages'], bgDesigners: ['Designers'], bgPlayersMin: ['Players'], bgPlayTime: ['Play time (min)'], figMaker: ['Maker'], figCharacter: ['Character'], cardSet: ['Set'], cardRarity: ['Rarity'],
 }
 
 type Miss = { key: string; label: string }
@@ -144,6 +144,11 @@ const RULES_PER_CATEGORY: Record<string, Rule[]> = {
     { key: 'authors', label: t('Authors'), missing: (i) => isEmptyArr(i.authors) },
     { key: 'totalChapters', label: t('Total chapters'), missing: (i) => isEmptyString(i.totalChapters) },
     { key: 'genres', label: t('Genres'), missing: (i) => isEmptyArr(i.genres) },
+  ],
+  tcg_cards: [
+    { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
+    { key: 'cardSet', label: t('Set'), missing: (i) => isEmptyString(i.cardSet) },
+    { key: 'cardRarity', label: t('Rarity'), missing: (i) => isEmptyString(i.cardRarity) },
   ],
   figures: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },

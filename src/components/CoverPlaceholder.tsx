@@ -70,6 +70,13 @@ function glyphFor(categoryId: string) {
           <rect x="13" y="16" width="8" height="4" rx="0.5" />
         </>
       )
+    case 'tcg_cards': // two cards fanned out
+      return (
+        <>
+          <rect x="8" y="4" width="11" height="15" rx="1.5" transform="rotate(10 13.5 11.5)" />
+          <rect x="5" y="5" width="11" height="15" rx="1.5" />
+        </>
+      )
     case 'figures': // a figure on its base
       return (
         <>

@@ -154,6 +154,8 @@ pub fn run() {
             handlers::speedrun::speedrun_pbs,
             handlers::touhou_records::touhou_world_records,
             handlers::bgg::bgg_get,
+            handlers::tcg::tcg_search,
+            handlers::tcg::tcg_card,
             handlers::gog_galaxy::gog_galaxy_library,
             handlers::steam_screenshots::steam_screenshots,
             handlers::discord::discord_set_activity,

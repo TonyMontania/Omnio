@@ -53,6 +53,8 @@ const LABELS: Partial<Record<keyof AnyItem, string>> = {
   vnCommunityRating: 'Community rating', vnDevStatus: 'Development status', tags: 'Tags',
   bgDesigners: 'Designers', bgMechanics: 'Mechanics', bgPlayersMin: 'Fewest players', bgPlayersMax: 'Most players',
   bgPlayTime: 'Play time (min)', bgMinAge: 'Minimum age', bgWeight: 'Weight',
+  cardSet: 'Set', cardSetCode: 'Set code', cardNumber: 'Number', cardRarity: 'Rarity', cardType: 'Type',
+  cardArtist: 'Illustrator', cardPrice: 'Market price', cardLanguage: 'Language',
 }
 
 // Same field, named the way a library calls it.
@@ -62,7 +64,7 @@ const LIBRARY_LABELS: Partial<Record<CategoryId, Partial<Record<keyof AnyItem, s
 
 // Where the item came from, not what it is about: these follow the fetch
 // without asking.
-const NEVER_ASK = new Set<string>(['gameSource', 'musicSource', 'mangaSource', 'bookSource', 'vndbId', 'mangadexId', 'metronId', 'visualNovelStatus', 'bggId'])
+const NEVER_ASK = new Set<string>(['gameSource', 'musicSource', 'mangaSource', 'bookSource', 'vndbId', 'mangadexId', 'metronId', 'visualNovelStatus', 'bggId', 'cardApiId', 'cardGame', 'cardPriceCurrency', 'cardPriceAt'])
 
 export function isEmptyValue(v: unknown): boolean {
   if (v === undefined || v === null || v === '') return true
