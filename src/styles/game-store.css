@@ -263,3 +263,9 @@
 .vn-route-ending:disabled { cursor: default; }
 .vn-route-ending.seen { border-style: solid; border-color: var(--accent); color: var(--text); background: var(--surface-2); }
 .vn-route-kind { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-faint); }
+
+/* Video link of an arcade run. */
+.run-video { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.run-video a { display: inline-flex; align-items: center; gap: 4px; }
+.run-video-edit { display: inline-flex; align-items: center; gap: 4px; }
+.run-video-edit input { width: 200px; }

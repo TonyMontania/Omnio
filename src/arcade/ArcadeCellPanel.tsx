@@ -4,6 +4,7 @@
 // to the cell's best run (one is created when the cell has none). Also
 // lets the cell be marked as not in the game.
 
+import RunVideo from './RunVideo'
 import type { ArcadeGame, CellStyle, Run, RunFlag } from '../types/arcade'
 import { cellKey, RUN_FLAG_OPTIONS } from '../types/arcade'
 import { cellView } from './cells'
@@ -132,6 +133,7 @@ export default function ArcadeCellPanel(props: Props) {
                   {r.misses != null && <span>{plural(r.misses, '{n} miss', '{n} misses')}</span>}
                   {r.bombs != null && <span>{plural(r.bombs, '{n} bomb', '{n} bombs')}</span>}
                   {r.flags.map((f) => <span key={f} className="arcade-flag-tag">{RUN_FLAG_OPTIONS.find((o) => o.value === f)?.short ?? f}</span>)}
+                  <RunVideo url={r.videoUrl} onSave={(url) => onUpdateRun(r.id, { videoUrl: url })} />
                 </li>
               ))}
             </ul>

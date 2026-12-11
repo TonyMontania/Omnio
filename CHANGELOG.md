@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Arcade runs can have a video: paste a YouTube or any other link when you log a run, or add it later from the runs table or the grid cell. The link shows the site it's on.
 A new Routes tab on visual novels draws the routes and endings you track: the common route, each route and its endings, with the ones you've seen filled in. Click an ending there to mark it seen.
 Visual novels show their translations by language: official release, fan translation or machine translation, complete or partial, out or announced. Check them on VNDB from the visual novel's page, and check again whenever you like.
 Books in a series now have a Series tab that lists the whole saga in volume order, with each book's status and any volume numbers not in your library. Books can also be sorted by series.

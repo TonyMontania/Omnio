@@ -6,6 +6,8 @@ import { useState } from 'react'
 import type { ArcadeGame, Run, RunFlag } from '../types/arcade'
 import { RUN_FLAG_OPTIONS } from '../types/arcade'
 import { locale, t } from '../i18n'
+import RunVideo from './RunVideo'
+import { cleanVideoUrl } from './videoLinks'
 
 interface Props {
   game: ArcadeGame
@@ -22,7 +24,7 @@ function toNumber(s: string): number | undefined {
   return Number.isFinite(n) ? n : undefined
 }
 
-export default function ArcadeRunEditor({ game, onAdd, onRemove, preset }: Props) {
+export default function ArcadeRunEditor({ game, onAdd, onRemove, onUpdate, preset }: Props) {
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
   const [character, setCharacter] = useState(preset?.character ?? '')
   const [difficulty, setDifficulty] = useState(preset?.difficulty ?? '')
@@ -33,6 +35,8 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, preset }: Props
   const [lives, setLives] = useState('')
   const [flags, setFlags] = useState<RunFlag[]>([])
   const [notes, setNotes] = useState('')
+  const [video, setVideo] = useState('')
+  const badVideo = video.trim() !== '' && !cleanVideoUrl(video)
 
   const characters = game.grid?.characters ?? []
   const difficulties = game.grid?.difficulties ?? []
@@ -42,7 +46,7 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, preset }: Props
     setFlags((prev) => prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f])
 
   const submit = () => {
-    if (!date) return
+    if (!date || badVideo) return
     onAdd({
       date,
       character: character || undefined,
@@ -54,11 +58,12 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, preset }: Props
       startLives: toNumber(lives),
       flags,
       notes: notes.trim() || undefined,
+      videoUrl: cleanVideoUrl(video),
     })
     // Reset all but date so quick successive runs stay ergonomic.
     setCharacter(''); setDifficulty(''); setScore('')
     setCredits(''); setMisses(''); setBombs(''); setLives('')
-    setFlags([]); setNotes('')
+    setFlags([]); setNotes(''); setVideo('')
   }
 
   return (
@@ -128,8 +133,13 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, preset }: Props
           <label>{t('Notes')}</label>
           <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Optional')} />
         </div>
+        <div className="field-group">
+          <label>{t('Video')}</label>
+          <input value={video} onChange={(e) => setVideo(e.target.value)} placeholder={t('YouTube or any other link (optional)')} aria-invalid={badVideo} />
+          {badVideo && <p className="hint">{t('That doesn\'t look like a web link.')}</p>}
+        </div>
         <div>
-          <button type="button" className="primary-btn" onClick={submit}>{t('Log run')}</button>
+          <button type="button" className="primary-btn" disabled={badVideo} onClick={submit}>{t('Log run')}</button>
         </div>
       </div>
 
@@ -146,6 +156,7 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, preset }: Props
               <th>{t('Bombs')}</th>
               <th>{t('Flags')}</th>
               <th>{t('Notes')}</th>
+              <th>{t('Video')}</th>
               <th />
             </tr>
           </thead>
@@ -166,6 +177,7 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, preset }: Props
                   })}
                 </td>
                 <td>{r.notes ?? ''}</td>
+                <td><RunVideo url={r.videoUrl} onSave={(url) => onUpdate(r.id, { videoUrl: url })} /></td>
                 <td><button type="button" className="track-remove" onClick={() => onRemove(r.id)}>✕</button></td>
               </tr>
             ))}

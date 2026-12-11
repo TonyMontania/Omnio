@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Las partidas de Arcade pueden tener un video: pega un enlace de YouTube o de cualquier otro sitio al anotar la partida, o agrégalo después desde la tabla de partidas o la celda de la grilla. El enlace muestra en qué sitio está.
 Una nueva pestaña Rutas en las novelas visuales dibuja las rutas y finales que registras: la ruta común, cada ruta y sus finales, con los que ya viste resaltados. Haz clic en un final para marcarlo como visto.
 Las novelas visuales muestran sus traducciones por idioma: lanzamiento oficial, traducción de fans o traducción automática, completa o parcial, ya disponible o anunciada. Se revisan en VNDB desde la página de la novela visual, y puedes volver a revisarlas cuando quieras.
 Los libros de una saga ahora tienen una pestaña Series que muestra toda la saga en orden de tomo, con el estado de cada libro y los números de tomo que no están en tu biblioteca. Los libros también se pueden ordenar por saga.
