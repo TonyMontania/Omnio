@@ -39,6 +39,8 @@ const IMPORTERS_FOR: Record<CategoryId, Importer[]> = {
     { tool: 'storyGraph', service: 'storygraph', label: 'StoryGraph' },
     { tool: 'hardcoverImport', service: 'hardcover', label: 'Hardcover' },
     { tool: 'calibre', service: 'calibre', label: 'Calibre library' },
+    { tool: 'kobo', service: 'kobo', label: 'Kobo' },
+    { tool: 'koreader', service: 'koreader', label: 'KOReader' },
   ],
   visual_novels: [{ tool: 'vndbImport', service: 'vndb', label: 'VNDB list' }],
   musica: [

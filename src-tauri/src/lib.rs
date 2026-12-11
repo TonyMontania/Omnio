@@ -148,6 +148,7 @@ pub fn run() {
             handlers::googlebooks::googlebooks_search,
             handlers::googlebooks::googlebooks_volume,
             handlers::calibre::calibre_library,
+            handlers::ereader::ereader_read,
             handlers::deals::deals_prices,
             handlers::compat::compat_lookup,
             handlers::speedrun::speedrun_pbs,

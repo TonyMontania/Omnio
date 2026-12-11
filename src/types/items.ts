@@ -45,7 +45,7 @@ import type {
   VnCover, VnEdition, VnPublisher, VnDevStatus,
   AgeRating, RelatedItem, RewatchEntry, AltCover,
   SingleCover, AlbumEdition, ConcertEntry, Unit,
-  CustomField, SaveFile, Achievement, Screenshot, ChapterNote, Highlight,
+  CustomField, SaveFile, Achievement, Screenshot, ChapterNote, Highlight, ReadingSession,
   DlcEntry, BundleGame,
   Platform,
 } from './entities'
@@ -314,6 +314,7 @@ export interface BookFields {
   pubStatus?: PublicationStatus
   chapterNotes?: ChapterNote[]
   highlights?: Highlight[]
+  readingSessions?: ReadingSession[]
 }
 
 export interface VnFields {

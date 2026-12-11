@@ -15,6 +15,7 @@ pub mod acoustid;
 pub mod hardcover;
 pub mod googlebooks;
 pub mod calibre;
+pub mod ereader;
 pub mod deals;
 pub mod compat;
 pub mod speedrun;

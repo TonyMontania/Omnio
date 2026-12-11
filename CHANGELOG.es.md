@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Sincroniza Libros desde un Kobo o KOReader: estado de lectura y progreso, tiempo de lectura y subrayados, sin modificar nada en el dispositivo. Los libros que ya están en tu biblioteca avanzan y el resto se puede agregar. Los libros muestran su tiempo total de lectura.
 Importa tu biblioteca de Calibre a Libros: autores, saga y número, etiquetas, calificación, descripción, ISBN, formatos y portadas, que se copian a Omnio para que la biblioteca siga siendo portable. La biblioteca de Calibre solo se lee, nunca se modifica.
 Nueva fuente Google Books para Libros, con más ediciones en español y otros idiomas: título, autores, editorial, descripción, año, páginas, ISBN, géneros y la portada más grande disponible. La clave gratis es opcional.
 Hardcover para Libros: una nueva fuente con saga, traductor, géneros y portada, y un importador de tu biblioteca de Hardcover con estado, calificación, fechas, reseña y notas privadas. Usa un token personal de solo lectura.

@@ -211,6 +211,18 @@ export interface BundleGame {
   status: GameStatus
 }
 
+/** Time spent reading on one day, logged by hand or by an e-reader. */
+export interface ReadingSession {
+  id: string
+  /** YYYY-MM-DD */
+  date: string
+  minutes: number
+  pages?: number
+  source?: 'manual' | 'koreader' | 'kobo'
+  /** Kobo only knows the total time, so its entry sums every day up to `date`. */
+  total?: boolean
+}
+
 export interface Highlight {
   id: string
   text: string
@@ -657,6 +669,7 @@ export interface AnyItem {
   translator?: string
   bookReview?: string
   highlights?: Highlight[]
+  readingSessions?: ReadingSession[]
   chapterNotes?: ChapterNote[]
   visualNovelStatus?: VisualNovelStatus
   vnLength?: VnLength

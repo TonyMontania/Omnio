@@ -41,6 +41,8 @@ export type ToolId =
   | 'storyGraph'
   | 'hardcoverImport'
   | 'calibre'
+  | 'kobo'
+  | 'koreader'
   | 'tagHierarchy'
   | 'tierLists'
   | 'traktImport'

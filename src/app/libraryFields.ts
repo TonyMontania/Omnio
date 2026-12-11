@@ -147,6 +147,7 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
     { tab: 'identity', label: tk('Book # in series') }, { tab: 'identity', label: tk('Source') }, { tab: 'identity', label: tk('Translator') },
     { tab: 'identity', label: tk('Description') },
     { tab: 'progress', label: tk('Pages read') }, { tab: 'progress', label: tk('Total pages') }, { tab: 'progress', label: tk('Started reading') },
+    { tab: 'progress', label: tk('Reading time') },
     { tab: 'media', label: tk('Cover') },
     { tab: 'history', label: tk('Reading history') },
     { tab: 'related', label: tk('Franchise') }, { tab: 'related', label: tk('Related books') }, { tab: 'related', label: tk('Recommendations') },

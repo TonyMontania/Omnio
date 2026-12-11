@@ -32,6 +32,7 @@ const DiscogsImporter   = lazy(() => import('../DiscogsImporter'))
 const AppleMusicImporter = lazy(() => import('../AppleMusicImporter'))
 const HardcoverImporter = lazy(() => import('../HardcoverImporter'))
 const CalibreImporter = lazy(() => import('../CalibreImporter'))
+const EreaderSyncModal = lazy(() => import('../EreaderSyncModal'))
 
 export type ImporterId =
   | 'mal'
@@ -52,6 +53,8 @@ export type ImporterId =
   | 'storyGraph'
   | 'hardcoverImport'
   | 'calibre'
+  | 'kobo'
+  | 'koreader'
   | 'imdb'
   | 'rym'
   | 'lastFm'
@@ -164,6 +167,20 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
             onImport={(newItems) => {
               setItems((all) => [...all, ...newItems])
               setToast(plural(newItems.length, 'Imported {n} game from Playnite', 'Imported {n} games from Playnite'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {(open === 'kobo' || open === 'koreader') && (
+        <Suspense fallback={null}>
+          <EreaderSyncModal
+            existingItems={items}
+            initial={open}
+            onApply={(updates, creates) => {
+              setItems((all) => [...all.map((it) => (updates.has(it.id) ? { ...it, ...updates.get(it.id)! } as Item : it)), ...creates])
+              setToast(plural(updates.size + creates.length, 'Synced {n} book', 'Synced {n} books'))
             }}
             onClose={onClose}
           />

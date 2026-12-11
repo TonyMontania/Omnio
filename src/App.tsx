@@ -1764,6 +1764,8 @@ function App() {
       storyGraph: openImporter('storyGraph'),
       hardcoverImport: openImporter('hardcoverImport'),
       calibre: openImporter('calibre'),
+      kobo: openImporter('kobo'),
+      koreader: openImporter('koreader'),
       tagHierarchy: openToolModal('tagHierarchy'),
       traktImport: openImporter('traktImport'),
       mediaServer: openImporter('mediaServer'),

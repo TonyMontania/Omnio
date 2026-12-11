@@ -26,6 +26,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'googlebooks:search': ['query', 'key', 'lang'],
   'googlebooks:volume': ['id', 'key'],
   'calibre:library': ['folder'],
+  'ereader:read': ['kind', 'path'],
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],
