@@ -22,6 +22,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'discogs:release-stats': ['id', 'token', 'currency'],
   'itunes:albums': ['term', 'country'],
   'acoustid:album': ['key', 'folder'],
+  'hardcover:query': ['token', 'query', 'variables'],
   'deals:prices': ['games', 'itadKey', 'country'],
   'compat:lookup': ['appid'],
   'speedrun:pbs': ['user'],

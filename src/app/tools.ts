@@ -39,6 +39,7 @@ export type ToolId =
   | 'spotify'
   | 'steam'
   | 'storyGraph'
+  | 'hardcoverImport'
   | 'tagHierarchy'
   | 'tierLists'
   | 'traktImport'

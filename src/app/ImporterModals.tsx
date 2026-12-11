@@ -30,6 +30,7 @@ const ReadingServerImporter = lazy(() => import('../ReadingServerImporter'))
 const VndbListImporter = lazy(() => import('../VndbListImporter'))
 const DiscogsImporter   = lazy(() => import('../DiscogsImporter'))
 const AppleMusicImporter = lazy(() => import('../AppleMusicImporter'))
+const HardcoverImporter = lazy(() => import('../HardcoverImporter'))
 
 export type ImporterId =
   | 'mal'
@@ -48,6 +49,7 @@ export type ImporterId =
   | 'gogGalaxy'
   | 'playnite'
   | 'storyGraph'
+  | 'hardcoverImport'
   | 'imdb'
   | 'rym'
   | 'lastFm'
@@ -160,6 +162,20 @@ export default function ImporterModals({ open, onClose, items, setItems, setToas
             onImport={(newItems) => {
               setItems((all) => [...all, ...newItems])
               setToast(plural(newItems.length, 'Imported {n} game from Playnite', 'Imported {n} games from Playnite'))
+            }}
+            onClose={onClose}
+          />
+        </Suspense>
+      )}
+
+      {open === 'hardcoverImport' && (
+        <Suspense fallback={null}>
+          <HardcoverImporter
+            existingItems={items}
+            token={settings.hardcoverToken}
+            onImport={(newItems) => {
+              setItems((all) => [...all, ...newItems])
+              setToast(plural(newItems.length, 'Imported {n} book from Hardcover', 'Imported {n} books from Hardcover'))
             }}
             onClose={onClose}
           />

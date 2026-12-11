@@ -14,6 +14,7 @@ const AniListFetcher     = lazy(() => import('../AniListFetcher'))
 const ComicVineFetcher   = lazy(() => import('../ComicVineFetcher'))
 const MetronFetcher      = lazy(() => import('../MetronFetcher'))
 const ItunesFetcher      = lazy(() => import('../ItunesFetcher'))
+const HardcoverFetcher   = lazy(() => import('../HardcoverFetcher'))
 const IgdbFetcher        = lazy(() => import('../IgdbFetcher'))
 const KitsuFetcher       = lazy(() => import('../KitsuFetcher'))
 const ShikimoriFetcher   = lazy(() => import('../ShikimoriFetcher'))
@@ -274,6 +275,21 @@ const registrations: FetcherRegistration[] = [
     hint: t('Authors, publisher, page count, ISBN + cover'),
     render: (ctx: FetcherContext) => suspense(
       createElement(OpenLibraryFetcher, {
+        initialQuery: ctx.initialQuery,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  },
+  {
+    id: 'hardcover',
+    label: t('Hardcover'),
+    categories: ['libros'],
+    auth: 'hardcover',
+    hint: t('Series, translator, genres and cover'),
+    render: (ctx: FetcherContext) => suspense(
+      createElement(HardcoverFetcher, {
+        token: ctx.settings.hardcoverToken,
         initialQuery: ctx.initialQuery,
         onApply: ctx.onApply,
         onClose: ctx.onClose,

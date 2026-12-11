@@ -29,6 +29,7 @@ export interface FetcherSettings {
   anidbClient?: string
   metronUser?: string
   metronPassword?: string
+  hardcoverToken?: string
 }
 
 // The context a registration's `render` receives. `kind` is optional
@@ -68,6 +69,7 @@ export type FetcherAuth =
   | 'comicvineApiKey'
   | 'anidbClient'
   | 'metron'
+  | 'hardcover'
 
 export interface FetcherRegistration {
   id: string                          // stable identifier, kebab-case
@@ -102,6 +104,7 @@ export function authReady(auth: FetcherAuth, settings: FetcherSettings): boolean
     case 'comicvineApiKey': return !!settings.comicvineApiKey
     case 'anidbClient': return !!settings.anidbClient
     case 'metron': return !!(settings.metronUser && settings.metronPassword)
+    case 'hardcover': return !!settings.hardcoverToken
   }
 }
 

@@ -29,7 +29,7 @@ export interface PaletteState {
 const IMPORTS: [ToolId, string][] = [
   ['steam', 'Steam profile'], ['installScan', 'Installed games (Steam / GOG / Epic)'], ['gogGalaxy', 'GOG Galaxy'], ['playnite', 'Playnite'], ['backloggd', 'Backloggd'],
   ['letterboxd', 'Letterboxd'], ['imdb', 'IMDb'], ['traktImport', 'Trakt.tv'], ['mediaServer', 'Plex / Jellyfin / Kodi'], ['readingServer', 'Komga / Kavita'], ['serializd', 'Serializd'],
-  ['mal', 'MyAnimeList / AniList'], ['vndbImport', 'VNDB list'], ['storyGraph', 'Goodreads or StoryGraph'],
+  ['mal', 'MyAnimeList / AniList'], ['vndbImport', 'VNDB list'], ['storyGraph', 'Goodreads or StoryGraph'], ['hardcoverImport', 'Hardcover library'],
   ['highlightsImport', 'Kindle highlights'], ['spotify', 'Spotify library'], ['appleMusic', 'Apple Music library'], ['lastFm', 'Last.fm sync (API)'], ['listenBrainz', 'ListenBrainz'],
   ['lastfmImport', 'Last.fm scrobbles (CSV)'], ['musicScan', 'Local music folder'], ['discogsImport', 'Discogs collection'],
   ['rym', 'RateYourMusic'], ['appsImport', 'Yamtrack, Tonkatsu Box or Mihon'], ['genericImport', 'Excel / CSV / Notion / Obsidian / TXT'],

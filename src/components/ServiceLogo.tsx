@@ -59,6 +59,7 @@ export type ServiceName =
   | 'plex' | 'jellyfin' | 'kodi'
   | 'mihon' | 'komga' | 'kavita' | 'metron'
   | 'listenbrainz' | 'bandsintown' | 'itunes' | 'acoustid' | 'apple'
+  | 'hardcover' | 'googlebooks' | 'calibre' | 'koreader' | 'kobo'
 
 // Real-logo entries: URL to the bundled SVG + the brand's primary
 // colour (used as the badge background). The SVG is rendered white
@@ -178,6 +179,16 @@ export default function ServiceLogo({ service, size = 18, style }: Props) {
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#4ac694" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#0b2a1e">K</text></svg>
     case 'metron':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#b91c1c" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="14" fill="#fff">M</text></svg>
+    case 'hardcover':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#4338ca" /><path d="M10 8v16M22 8v16M10 16h12" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
+    case 'googlebooks':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#fff" /><path d="M8 9h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H8z" fill="#4285f4" /><path d="M24 9h-5a1 1 0 0 0-1 1v14a2 2 0 0 1 2-2h4z" fill="#34a853" /></svg>
+    case 'calibre':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#3a3a3a" /><rect x="8" y="8" width="4" height="16" fill="#d9a441" /><rect x="14" y="10" width="4" height="14" fill="#5c9bd6" /><rect x="20" y="7" width="4" height="17" fill="#c75450" /></svg>
+    case 'koreader':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#222" /><text x="16" y="21" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="12" fill="#fff">KO</text></svg>
+    case 'kobo':
+      return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#bf0000" /><text x="16" y="21" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="10" fill="#fff">kobo</text></svg>
     case 'listenbrainz':
       return <svg viewBox="0 0 32 32" style={sz}><rect width="32" height="32" rx="5" fill="#353070" /><text x="16" y="22" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="12" fill="#eb743b">LB</text></svg>
     case 'bandsintown':

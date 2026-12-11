@@ -1762,6 +1762,7 @@ function App() {
       appleMusic: openImporter('appleMusic'),
       steam: openImporter('steam'),
       storyGraph: openImporter('storyGraph'),
+      hardcoverImport: openImporter('hardcoverImport'),
       tagHierarchy: openToolModal('tagHierarchy'),
       traktImport: openImporter('traktImport'),
       mediaServer: openImporter('mediaServer'),

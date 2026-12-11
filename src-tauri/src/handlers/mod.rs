@@ -12,6 +12,7 @@ pub mod concerts;
 pub mod discogs_value;
 pub mod itunes;
 pub mod acoustid;
+pub mod hardcover;
 pub mod deals;
 pub mod compat;
 pub mod speedrun;

@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Hardcover for Books: a new source with series, translator, genres and cover, and an importer for your Hardcover library with status, rating, dates, review and private notes. Uses a personal read-only token.
 Import your Apple Music library, from the Library.xml the Music app or iTunes exports or from Apple's data request. Songs are grouped into albums with their tracklist, year, genres and album rating.
 Recognize by sound in the music folder scan: albums in folders with unclear names are identified by how their songs sound (AcoustID), fixing their artist, title and year before importing. Uses a free AcoustID key.
 New iTunes source for Music: album covers at up to 3000 px, with no key, also filling title, artist, year, label and genre.

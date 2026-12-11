@@ -167,6 +167,8 @@ export interface Settings {
   /** Metron account: weekly comic releases, series and story arcs. */
   /** ListenBrainz username for the play sync (its statistics are public). */
   listenBrainzUser?: string
+  /** Hardcover personal token (read-only scopes are enough). */
+  hardcoverToken?: string
   /** AcoustID application key: recognises albums in a music folder by sound. */
   acoustidKey?: string
   /** Discogs account for record prices; the token is needed for marketplace data. */
