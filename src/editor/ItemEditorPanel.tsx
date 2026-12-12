@@ -299,7 +299,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
           {!editingId && (
             <button
               type="button"
-              className="ghost"
+              className="ghost-btn compact"
               title={t('Save the current status / tags / platforms as the default for new {label}', { label: current?.label ?? 'items' })}
               onClick={saveAsTemplate}
             >{t('Save as template')}</button>

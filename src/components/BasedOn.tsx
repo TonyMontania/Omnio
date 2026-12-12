@@ -55,7 +55,7 @@ export function BasedOnPicker({ currentItemId, value, onChange, allItems }: Pick
             <div className="based-on-linked-title">{linked.title}</div>
             <div className="based-on-linked-sub">{CATEGORIES.find((c) => c.id === linked.categoryId)?.label ?? linked.categoryId}</div>
           </div>
-          <button type="button" className="ghost" onClick={() => { onChange(''); setQuery('') }}>{t('Unlink')}</button>
+          <button type="button" className="ghost-btn compact" onClick={() => { onChange(''); setQuery('') }}>{t('Unlink')}</button>
         </div>
       ) : (
         <>

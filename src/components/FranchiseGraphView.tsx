@@ -660,7 +660,7 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
               </IconBtn>
             )}
 
-            <button type="button" className="ghost" onClick={clearAll}>{t('Clear all')}</button>
+            <button type="button" className="ghost-btn compact" onClick={clearAll}>{t('Clear all')}</button>
           </>
         )}
 
