@@ -2,6 +2,19 @@
 
 Versión en español de las notas de cada versión, la que muestra Omnio cuando la interfaz está en español. La referencia es [CHANGELOG.md](CHANGELOG.md), que también es el texto de cada [versión en GitHub](https://github.com/TonyMontania/Omnio/releases).
 
+## v0.6.1 — 2026-12-13
+
+Una versión pequeña con dos correcciones.
+
+### Correcciones
+
+- **Las bibliotecas nuevas aparecen para todos.** Si alguna vez activaste o desactivaste una biblioteca en Configuración, o elegiste tus bibliotecas en la pantalla de bienvenida, Novelas Ligeras, Juegos de Mesa, Figuras y Cartas Coleccionables quedaban ocultas, tanto en la barra lateral como en Mover a otra biblioteca. Ahora se activan una vez al actualizar; si desactivas alguna que no quieres, queda desactivada. Además, ya puedes desactivar Donghua aunque Anime esté activada.
+- **Editar un texto en el mapa de una franquicia conserva el resto del mapa.** Cambiarle el nombre a una flecha podía borrar las tarjetas del mapa, y editar una etiqueta de texto podía borrar sus flechas. Además, hacer doble clic en el mapa ya no lo acerca.
+
+### Ayuda y comentarios
+
+- **¿Encontraste un error o tienes una idea?** Reporta los errores con un [reporte de error](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) y envía tus sugerencias con una [solicitud de función](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), las dos en GitHub.
+
 ## v0.6.0 — 2026-12-13
 
 Omnio 0.6.0 es la versión más grande hasta ahora. Suma cuatro bibliotecas, una sección Gacha completa, portugués y francés, logros de cuatro plataformas, más de veinte importadores nuevos y un editor y una Configuración más claros. Primero lo más importante; después, cada novedad, cambio y corrección, agrupados por área.

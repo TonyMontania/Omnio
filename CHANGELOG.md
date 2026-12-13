@@ -4,6 +4,19 @@ All notable changes to Omnio are documented here. Format loosely follows [Keep a
 
 Each `## v<version>` section is the body of that tag's [GitHub Release](https://github.com/TonyMontania/Omnio/releases). Only user-visible changes land here — new features, fixes and behavior changes you'll actually notice while using the app.
 
+## v0.6.1 — 2026-12-13
+
+A small patch release with two fixes.
+
+### Fixed
+
+- **The new libraries show up for everyone.** If you had ever turned a library on or off in Settings, or picked your libraries on the welcome screen, Light Novels, Board Games, Figures and Trading Cards stayed hidden, both from the sidebar and from Move to library. They now turn on once when you update; turn off any you don't want and it stays off. Donghua can also be turned off now while Anime is on.
+- **Editing a label on a franchise map keeps the rest of the map.** Renaming an arrow could remove the map's cards, and editing a text label could remove its arrows. Double-clicking the map no longer zooms it either.
+
+### Help and feedback
+
+- **Found a bug or have an idea?** Report bugs with a [bug report](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) and send suggestions with a [feature request](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), both on GitHub.
+
 ## v0.6.0 — 2026-12-13
 
 Omnio 0.6.0 is the biggest release so far. It adds four libraries, a full Gacha section, Portuguese and French, achievements from four platforms, more than twenty new importers and a cleaner editor and Settings. The highlights come first; every other addition, change and fix follows, grouped by area.
