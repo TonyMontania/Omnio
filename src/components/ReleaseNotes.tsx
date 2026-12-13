@@ -1,6 +1,7 @@
 // "New in this release" in Settings → About. Reads this version's
 // section straight from CHANGELOG.md (the same text GitHub Releases
-// shows) or from CHANGELOG.es.md when the interface is in Spanish, so the
+// shows) or from CHANGELOG.<lang>.md when the interface is in Spanish,
+// Portuguese or French, so the
 // notes are written once and never drift. Supports the subset the
 // changelog uses: `### headings` and `#### subheadings`, `- ` items (two-space nesting),
 // **bold**, `code` and [links](url).
@@ -8,7 +9,11 @@
 import { Fragment, type ReactNode } from 'react'
 import changelogEn from '../../CHANGELOG.md?raw'
 import changelogEs from '../../CHANGELOG.es.md?raw'
+import changelogFr from '../../CHANGELOG.fr.md?raw'
+import changelogPt from '../../CHANGELOG.pt.md?raw'
 import { getLanguage } from '../i18n'
+
+const LOCALIZED: Record<string, string> = { es: changelogEs, pt: changelogPt, fr: changelogFr }
 
 interface Item { text: string; children: string[] }
 interface Section { heading: string; items: Item[] }
@@ -58,7 +63,8 @@ function inline(text: string, onLink: (url: string) => void): ReactNode[] {
 }
 
 export default function ReleaseNotes({ version, onOpenLink }: { version: string; onOpenLink: (url: string) => void }) {
-  const localized = getLanguage() === 'es' ? parseReleaseNotes(changelogEs, version) : []
+  const source = LOCALIZED[getLanguage()]
+  const localized = source ? parseReleaseNotes(source, version) : []
   const sections = localized.length ? localized : parseReleaseNotes(changelogEn, version)
   if (!sections.length) return null
   return (

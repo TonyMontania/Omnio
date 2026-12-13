@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import changelogEn from '../../CHANGELOG.md?raw'
 import changelogEs from '../../CHANGELOG.es.md?raw'
+import changelogFr from '../../CHANGELOG.fr.md?raw'
+import changelogPt from '../../CHANGELOG.pt.md?raw'
 import pkg from '../../package.json'
 import { parseReleaseNotes } from './ReleaseNotes'
 
 describe('release notes', () => {
-  it('has notes for the current version in both languages', () => {
+  it('has notes for the current version in every language', () => {
     const en = parseReleaseNotes(changelogEn, pkg.version)
-    const es = parseReleaseNotes(changelogEs, pkg.version)
     expect(en.length).toBeGreaterThan(0)
-    expect(es.map((s) => s.items.length)).toEqual(en.map((s) => s.items.length))
+    for (const source of [changelogEs, changelogPt, changelogFr]) {
+      expect(parseReleaseNotes(source, pkg.version).map((s) => s.items.length)).toEqual(en.map((s) => s.items.length))
+    }
   })
 
   it('reads headings, items and nested items of one version only', () => {
