@@ -24,7 +24,7 @@ import { useFolderPicker } from './components/FolderPickerHost'
 import {
   GAME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS,
   ANIME_STATUS_OPTIONS, SERIES_STATUS_OPTIONS,
-  BOOK_STATUS_OPTIONS,
+  BOOK_STATUS_OPTIONS, OWN_STATUS_OPTIONS, VN_STATUS_OPTIONS, isCollectibleCategory, isMangaLike,
 } from './types'
 import { t } from './i18n'
 
@@ -34,13 +34,14 @@ interface Props {
   onClose: () => void
 }
 
-type FieldTarget =
+export type FieldTarget =
   | 'ignore' | 'title' | 'rating' | 'notes' | 'tags' | 'genres'
   | 'status' | 'releaseYear' | 'releaseDate' | 'artist' | 'devs'
   | 'publishers' | 'platforms' | 'directors' | 'cast'
   | 'chaptersRead' | 'episodesWatched' | 'playTime'
   | 'authors' | 'publisher' | 'saga' | 'sagaIndex' | 'pagesRead' | 'totalPages' | 'isbn'
   | 'library' | 'cover' | 'finishedAt'
+  | 'pricePaid' | 'shop' | 'copies' | 'set' | 'maker'
 
 // Auto-detect header -> field mapping. Match on lower-cased, punctuation-
 // stripped column name.
@@ -52,6 +53,12 @@ const HEADER_ALIASES: Record<FieldTarget, string[]> = {
   tags: ['tags', 'tag', 'labels', 'etiquetas'],
   genres: ['genre', 'genres', 'genero', 'generos', 'category', 'categorias'],
   status: ['status', 'estado', 'progress', 'state'],
+  // Board games, figures and trading cards.
+  pricePaid: ['price', 'price paid', 'paid', 'cost', 'precio', 'precio pagado'],
+  shop: ['shop', 'store', 'seller', 'bought at', 'tienda'],
+  copies: ['quantity', 'qty', 'copies', 'count', 'cantidad', 'copias'],
+  set: ['set', 'set name', 'expansion', 'edicion'],
+  maker: ['maker', 'manufacturer', 'brand', 'company', 'fabricante', 'marca'],
   releaseYear: ['year', 'ano', 'release year', 'anio'],
   releaseDate: ['release', 'released', 'release date', 'date', 'fecha'],
   artist: ['artist', 'artists', 'band', 'artista'],
@@ -180,14 +187,23 @@ const STATUS_ALIASES: Record<string, Record<string, string>> = {
   },
   anime: { 'watching': 'watching', 'plan to watch': 'plan_to_watch', 'on-hold': 'paused', 'on hold': 'paused' },
   manga:  { 'reading': 'reading', 'plan to read': 'plan_to_read', 'on-hold': 'paused', 'on hold': 'paused' },
+  // Board games, figures and cards: wishlist / preordered / owned / sold.
+  collection: {
+    'wishlist': 'wishlist', 'wanted': 'wishlist', 'want': 'wishlist', 'want to buy': 'wishlist', 'wishlisted': 'wishlist',
+    'preorder': 'preordered', 'pre-order': 'preordered', 'preordered': 'preordered', 'pre-ordered': 'preordered', 'ordered': 'preordered',
+    'owned': 'owned', 'own': 'owned', 'have': 'owned', 'in collection': 'owned', 'collection': 'owned', 'yes': 'owned',
+    'sold': 'sold', 'traded': 'sold', 'sold or traded': 'sold', 'prevowned': 'sold', 'previously owned': 'sold',
+  },
 }
 
 function mapStatus(raw: string, categoryId: string): string | undefined {
   const n = raw.toLowerCase().trim()
   if (!n) return undefined
-  const aliasMap = STATUS_ALIASES[categoryId] ?? STATUS_ALIASES[categoryId === 'donghua' ? 'anime' : categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' || categoryId === 'light_novels' ? 'manga' : '']
+  const aliasMap = STATUS_ALIASES[categoryId] ?? STATUS_ALIASES[isCollectibleCategory(categoryId) ? 'collection' : categoryId === 'donghua' ? 'anime' : categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' || categoryId === 'light_novels' ? 'manga' : '']
   if (aliasMap && aliasMap[n]) return aliasMap[n]
-  const opts = categoryId === 'videojuegos' ? GAME_STATUS_OPTIONS
+  const opts: readonly { value: string; label: string }[] = isCollectibleCategory(categoryId) ? OWN_STATUS_OPTIONS
+    : categoryId === 'visual_novels' ? VN_STATUS_OPTIONS
+    : categoryId === 'videojuegos' ? GAME_STATUS_OPTIONS
     : categoryId === 'anime' || categoryId === 'donghua' ? ANIME_STATUS_OPTIONS
     : categoryId === 'series' ? SERIES_STATUS_OPTIONS
     : categoryId === 'libros' ? BOOK_STATUS_OPTIONS
@@ -213,7 +229,7 @@ function isoDay(value: string): string | undefined {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-function toItem(row: string[], mapping: FieldTarget[], targetCategory: CategoryId): Item | null {
+export function toItem(row: string[], mapping: FieldTarget[], targetCategory: CategoryId): Item | null {
   // Several columns can feed one field ("rating" in some notes, "Score" in
   // others); the first one with a value wins.
   const get = (target: FieldTarget) => {
@@ -260,6 +276,17 @@ function toItem(row: string[], mapping: FieldTarget[], targetCategory: CategoryI
   const cover = get('cover'); if (/^https?:\/\//i.test(cover)) item.cover = cover
   const finished = isoDay(get('finishedAt')); if (finished) item.finishedAt = finished
 
+  if (isCollectibleCategory(categoryId)) {
+    const price = get('pricePaid').replace(/[^\d.,]/g, '').replace(',', '.'); if (price && Number.isFinite(Number(price))) item.pricePaid = price
+    const shop = get('shop'); if (shop) item.shop = shop
+  }
+  if (categoryId === 'tcg_cards') {
+    const copies = get('copies').replace(/\D/g, ''); if (copies) item.cardQuantity = copies
+    const set = get('set'); if (set) item.cardSet = set
+  }
+  if (categoryId === 'figures') {
+    const maker = get('maker'); if (maker) item.figMaker = maker
+  }
   const statusRaw = get('status')
   if (statusRaw) {
     const mapped = mapStatus(statusRaw, categoryId)
@@ -268,7 +295,9 @@ function toItem(row: string[], mapping: FieldTarget[], targetCategory: CategoryI
       else if (categoryId === 'anime' || categoryId === 'donghua') item.watchStatus = mapped as Item['watchStatus']
       else if (categoryId === 'series') item.seriesStatus = mapped as Item['seriesStatus']
       else if (categoryId === 'libros') item.bookStatus = mapped as Item['bookStatus']
-      else item.mangaStatus = mapped as Item['mangaStatus']
+      else if (categoryId === 'visual_novels') item.visualNovelStatus = mapped as Item['visualNovelStatus']
+      else if (isCollectibleCategory(categoryId)) item.ownStatus = mapped as Item['ownStatus']
+      else if (isMangaLike(categoryId)) item.mangaStatus = mapped as Item['mangaStatus']
     }
   }
   return item as Item
@@ -282,6 +311,11 @@ const FIELD_LABELS: Record<FieldTarget, string> = {
   tags: t('Tags (comma-separated)'),
   genres: t('Genres (comma-separated)'),
   status: t('Status'),
+  pricePaid: t('Price paid'),
+  shop: t('Shop'),
+  copies: t('Copies'),
+  set: t('Set'),
+  maker: t('Maker'),
   releaseYear: t('Release year'),
   releaseDate: t('Release date (YYYY-MM-DD)'),
   artist: t('Artist'),

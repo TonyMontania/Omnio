@@ -7,7 +7,7 @@ import type { AnyItem, Item, MusicArtist, Collection } from '../types'
 import type { GachaGame } from '../types/gacha'
 import {
   DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS,
-  DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS,
+  DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, DEFAULT_COLLECTION_FIELDS,
 } from '../types'
 import { DEFAULT_SETTINGS, type Settings } from '../app/settings'
 import { assetBasename } from '../utils/files'
@@ -133,6 +133,7 @@ export function mergeSavedSettings(saved: Partial<Settings>): Settings {
     seriesFields: { ...DEFAULT_SERIES_FIELDS, ...saved.seriesFields },
     bookFields: { ...DEFAULT_BOOK_FIELDS, ...saved.bookFields },
     vnFields: { ...DEFAULT_VN_FIELDS, ...(saved.vnFields ?? {}) },
+    collectionFields: { ...DEFAULT_COLLECTION_FIELDS, ...(saved.collectionFields ?? {}) },
     enabledCategories: saved.enabledCategories && !saved.enabledCategories.includes('donghua') && saved.enabledCategories.includes('anime')
       ? [...saved.enabledCategories, 'donghua']
       : saved.enabledCategories,

@@ -123,6 +123,8 @@ export type BookField = 'title' | 'authors' | 'status' | 'pages' | 'rating' | 't
 export type VisualNovelStatus = 'plan_to_play' | 'playing' | 'paused' | 'completed' | 'dropped'
 export type VnLength = 'very_short' | 'short' | 'medium' | 'long' | 'very_long'
 export type VnField = 'title' | 'status' | 'length' | 'year' | 'rating' | 'tags'
+/** Card fields shared by Board Games, Figures and Trading Cards. */
+export type CollectionField = 'title' | 'status' | 'details' | 'rating' | 'tags'
 
 // A character in a VN. Role mirrors VNDB's own vocabulary: protagonist
 // (Main Character), main, side, appears. `seiyuu` is the voice actor when

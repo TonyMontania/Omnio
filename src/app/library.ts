@@ -4,17 +4,19 @@
 import { createElement, type ReactNode } from 'react'
 import { CompactIcon, GridIcon, ListIcon } from '../icons'
 import type { AnyItem, CategoryId, GameStatus, Platform } from '../types'
-import { ANIME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, SERIES_STATUS_OPTIONS, getGameStatusRank, parseDurationToSeconds } from '../types'
+import { ANIME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, OWN_STATUS_OPTIONS, SERIES_STATUS_OPTIONS, getGameStatusRank, parseDurationToSeconds } from '../types'
 import { expandTagSelection } from '../utils/tags'
 import { compareSaga } from '../utils/saga'
 import { t, tk } from '../i18n'
+import { parsePrice } from '../collectibles/money'
+import { cardValue } from '../collectibles/cards'
 
 export type Layout = 'list' | 'grid' | 'compact' | 'kanban' | 'timeline' | 'diary'
 export type GroupBy = 'none' | 'year' | 'decade' | 'status' | 'rating'
 export type SortBy =
   | 'alpha' | 'recent' | 'rating' | 'custom'
   | 'time' | 'status' | 'releaseAsc' | 'releaseDesc'
-  | 'yearAsc' | 'yearDesc' | 'duration'
+  | 'yearAsc' | 'yearDesc' | 'duration' | 'ownStatus' | 'value'
   | 'episodes' | 'animeStatus' | 'seriesStatus'
   | 'chapters' | 'mangaStatus'
   | 'artist' | 'saga'
@@ -181,8 +183,15 @@ export function sortOptionsFor(categoryId: CategoryId, inCollection: boolean): {
     case 'comics_west':
     case 'light_novels': return [...base, { value: 'mangaStatus', label: tk('Status') }, { value: 'chapters', label: tk('Chapters read') }]
     case 'libros': return [...base, { value: 'saga', label: tk('By series') }, ...yearSorts]
+    case 'board_games': return [...base, { value: 'ownStatus', label: tk('Status') }, ...yearSorts, { value: 'value', label: tk('Price paid') }]
+    case 'figures': return [...base, { value: 'ownStatus', label: tk('Status') }, { value: 'releaseAsc', label: tk('Release date ↑') }, { value: 'releaseDesc', label: tk('Release date ↓') }, { value: 'value', label: tk('Price paid') }]
+    case 'tcg_cards': return [...base, { value: 'ownStatus', label: tk('Status') }, { value: 'value', label: tk('Market value') }]
     default: return base
   }
+}
+
+function worth(it: AnyItem): number {
+  return it.categoryId === 'tcg_cards' ? cardValue(it) : parsePrice(it.pricePaid) ?? 0
 }
 
 export function filterAndSort<T extends AnyItem>(list: T[], search: string, filterTags: string[], filterStatus: GameStatus[], filterPlatforms: Platform[], filterGenres: string[], sortBy: SortBy | null, customOrder: string[] = [], minRating = 0, tagTree?: Record<string, string>): T[] {
@@ -213,6 +222,9 @@ export function filterAndSort<T extends AnyItem>(list: T[], search: string, filt
   else if (sortBy === 'releaseDesc') arr.sort((a, b) => compareDates(a.releaseDate, b.releaseDate, false))
   else if (sortBy === 'yearAsc') arr.sort((a, b) => (pickYear(a) || 9999) - (pickYear(b) || 9999))
   else if (sortBy === 'yearDesc') arr.sort((a, b) => pickYear(b) - pickYear(a))
+  else if (sortBy === 'ownStatus') arr.sort((a, b) => statusRank(a.ownStatus, 'owned', OWN_STATUS_OPTIONS) - statusRank(b.ownStatus, 'owned', OWN_STATUS_OPTIONS))
+  // Cards by what they're worth (market price × copies), the rest by what you paid.
+  else if (sortBy === 'value') arr.sort((a, b) => worth(b) - worth(a))
   else if (sortBy === 'duration') arr.sort((a, b) => pickDuration(b) - pickDuration(a))
   else if (sortBy === 'episodes') arr.sort((a, b) => (parseInt(b.episodesWatched || '0', 10) || 0) - (parseInt(a.episodesWatched || '0', 10) || 0))
   else if (sortBy === 'animeStatus') arr.sort((a, b) => statusRank(a.watchStatus, 'plan_to_watch', ANIME_STATUS_OPTIONS) - statusRank(b.watchStatus, 'plan_to_watch', ANIME_STATUS_OPTIONS))

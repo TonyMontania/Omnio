@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import { type Settings } from '../app/settings'
 import { t } from '../i18n'
 import { type PluginDef } from '../plugins/registry'
-import { ANIME_FIELD_OPTIONS, BOOK_FIELD_OPTIONS, GAME_FIELD_OPTIONS, MANGA_FIELD_OPTIONS, MOVIE_FIELD_OPTIONS, MUSIC_FIELD_OPTIONS, SERIES_FIELD_OPTIONS, VN_FIELD_OPTIONS } from '../types'
+import { ANIME_FIELD_OPTIONS, BOOK_FIELD_OPTIONS, COLLECTION_FIELD_OPTIONS, GAME_FIELD_OPTIONS, MANGA_FIELD_OPTIONS, MOVIE_FIELD_OPTIONS, MUSIC_FIELD_OPTIONS, SERIES_FIELD_OPTIONS, VN_FIELD_OPTIONS } from '../types'
 import { SettingsGroup, SettingsRow } from './SettingsLayout'
 
 interface Props {
@@ -11,18 +11,19 @@ interface Props {
   visiblePlugins: PluginDef[]
 }
 
-type FieldKey = 'gameFields' | 'musicFields' | 'mangaFields' | 'movieFields' | 'animeFields' | 'seriesFields' | 'bookFields' | 'vnFields'
+type FieldKey = 'gameFields' | 'musicFields' | 'mangaFields' | 'movieFields' | 'animeFields' | 'seriesFields' | 'bookFields' | 'vnFields' | 'collectionFields'
 interface Option { value: string; label: string }
 
 const LIBRARIES: { title: string; key: FieldKey; options: readonly Option[] }[] = [
   { title: 'Games', key: 'gameFields', options: GAME_FIELD_OPTIONS },
   { title: 'Music', key: 'musicFields', options: MUSIC_FIELD_OPTIONS },
-  { title: 'Manga, Manhwa, Manhua & Western Comics', key: 'mangaFields', options: MANGA_FIELD_OPTIONS },
+  { title: 'Manga, Manhwa, Manhua, Western Comics & Light Novels', key: 'mangaFields', options: MANGA_FIELD_OPTIONS },
   { title: 'Movies', key: 'movieFields', options: MOVIE_FIELD_OPTIONS },
   { title: 'Anime', key: 'animeFields', options: ANIME_FIELD_OPTIONS },
   { title: 'Series', key: 'seriesFields', options: SERIES_FIELD_OPTIONS },
   { title: 'Books', key: 'bookFields', options: BOOK_FIELD_OPTIONS },
   { title: 'Visual Novels', key: 'vnFields', options: VN_FIELD_OPTIONS },
+  { title: 'Board Games, Figures & Trading Cards', key: 'collectionFields', options: COLLECTION_FIELD_OPTIONS },
 ]
 
 function Pills({ options, isOn, toggle }: { options: readonly Option[]; isOn: (v: string) => boolean; toggle: (v: string) => void }) {

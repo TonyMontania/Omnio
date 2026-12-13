@@ -334,6 +334,7 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   seriesFields={settings.seriesFields}
                   bookFields={settings.bookFields}
                   vnFields={settings.vnFields}
+                  collectionFields={settings.collectionFields}
                 />
               </div>
             ) : (

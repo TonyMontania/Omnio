@@ -5,11 +5,11 @@ import type { LibraryDefaults } from './libraryDefaults'
 import type {
   AnimeStatus, BookStatus, FranchiseGraph, FranchiseSection, GameField, GameSource, GameStatus,
   MangaStatus, Ownership, Platform, SeriesStatus, VisualNovelStatus,
-  MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField,
+  MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField, CollectionField,
 } from '../types'
 import {
   DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS,
-  DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS,
+  DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, DEFAULT_COLLECTION_FIELDS,
 } from '../types'
 import type { LibraryCustomFieldDef } from '../types/customFields'
 import type { PinLock } from '../utils/pinLock'
@@ -85,6 +85,7 @@ export interface Settings {
   seriesFields: Record<SeriesField, boolean>
   bookFields: Record<BookField, boolean>
   vnFields: Record<VnField, boolean>
+  collectionFields: Record<CollectionField, boolean>
   // Last sort mode the user picked per category. Restored on switch so
   // "Rating" stays as your preference in Games without leaking into Music.
   categorySortModes?: Record<string, string>
@@ -251,4 +252,4 @@ export interface ItemTemplate {
   platforms?: Platform[]
 }
 
-export const DEFAULT_SETTINGS: Settings = { defaultLayout: 'grid', confirmDelete: true, theme: 'dark', accent: 'default', density: 'comfortable', motion: 'auto', startupCategory: 'last', gameFields: DEFAULT_GAME_FIELDS, musicFields: DEFAULT_MUSIC_FIELDS, mangaFields: DEFAULT_MANGA_FIELDS, movieFields: DEFAULT_MOVIE_FIELDS, animeFields: DEFAULT_ANIME_FIELDS, seriesFields: DEFAULT_SERIES_FIELDS, bookFields: DEFAULT_BOOK_FIELDS, vnFields: DEFAULT_VN_FIELDS, rememberCategorySort: true, categorySortModes: {}, cardZoom: 'md', autoStatusOnRate: true, autoFinishedAtOnComplete: true }
+export const DEFAULT_SETTINGS: Settings = { defaultLayout: 'grid', confirmDelete: true, theme: 'dark', accent: 'default', density: 'comfortable', motion: 'auto', startupCategory: 'last', gameFields: DEFAULT_GAME_FIELDS, musicFields: DEFAULT_MUSIC_FIELDS, mangaFields: DEFAULT_MANGA_FIELDS, movieFields: DEFAULT_MOVIE_FIELDS, animeFields: DEFAULT_ANIME_FIELDS, seriesFields: DEFAULT_SERIES_FIELDS, bookFields: DEFAULT_BOOK_FIELDS, vnFields: DEFAULT_VN_FIELDS, collectionFields: DEFAULT_COLLECTION_FIELDS, rememberCategorySort: true, categorySortModes: {}, cardZoom: 'md', autoStatusOnRate: true, autoFinishedAtOnComplete: true }

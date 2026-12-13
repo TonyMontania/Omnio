@@ -175,6 +175,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                         seriesFields={settings.seriesFields}
                         bookFields={settings.bookFields}
                         vnFields={settings.vnFields}
+                        collectionFields={settings.collectionFields}
                         libraryCustomFields={libraryCustomFields}
                         libraryCustomFieldsShown={libraryCustomFieldsShown}
                         onContextMenu={(it, x, y) => setCtxMenu({ item: it, x, y })}
@@ -214,6 +215,7 @@ export default function LibraryView({ activeCategory, current, settings, setItem
                           seriesFields={settings.seriesFields}
                           bookFields={settings.bookFields}
                           vnFields={settings.vnFields}
+                          collectionFields={settings.collectionFields}
                           onContextMenu={(it, x, y) => setCtxMenu({ item: it, x, y })}
                         />
                       ))}

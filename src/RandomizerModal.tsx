@@ -38,6 +38,8 @@ function inBacklog(it: Item): boolean {
   if (it.categoryId === 'libros') return it.bookStatus === 'plan_to_read'
   if (it.categoryId === 'peliculas') return !it.consumed
   if (it.categoryId === 'musica') return !it.consumed
+  // Board games you own but haven't played yet.
+  if (it.categoryId === 'board_games') return (it.ownStatus ?? 'owned') === 'owned' && !(it.bgPlays?.length)
   return false
 }
 

@@ -8,6 +8,7 @@ Each `## v<version>` section is the body of that tag's [GitHub Release](https://
 
 ### Added
 
+Board Games, Figures and Trading Cards have their own card fields in Settings (title, status, details, rating, tags), sort by status and by value (price paid, or market value for cards), and Random can pick a board game you own but haven't played. The Excel / CSV importer reads their status, price paid, shop, copies, set and maker.
 Light Novels can be marked as Light Novel or Web Novel; web novels say so on their card.
 Trading Cards library: search Magic (Scryfall), Pokémon TCG and Yu-Gi-Oh! (YGOPRODeck) by printing to fill set, number, rarity, type, illustrator, card text, image and market price. Track copies, foil, condition and language, update a card's price from its detail page, and see what your collection is worth.
 Figures library: character, the work it comes from, maker, line, scale, height, sculptor and barcode, whether it's still boxed, preorders with their release date, and what you paid and spent in total.
@@ -168,6 +169,7 @@ Arcade and Gacha now sit with the other libraries, in alphabetical order, in the
 
 ### Fixed
 
+Importing an Excel / CSV file into Visual Novels kept the status column out.
 The member timeline on an artist's page no longer cuts off long names: the name column fits the longest one.
 "Save as template" in the editor, "Unlink" in Based on and "Clear all" in the franchise graph use the app's button style instead of the system's grey one.
 Editor tabs with no fields for a library are hidden.

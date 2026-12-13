@@ -11,7 +11,7 @@ import type {
   MovieSource, MovieField, WatchLocation,
   BookStatus, BookFormat, BookSource, BookField,
   AgeRating, RelationKind, Platform, BandStatus, MemberStatus,
-  VisualNovelStatus, VnLength, VnField, VnCharacterRole, VnStaffRole, VnDevStatus,
+  VisualNovelStatus, VnLength, VnField, CollectionField, VnCharacterRole, VnStaffRole, VnDevStatus,
 } from './entities'
 import type { OwnStatus, CardGame, CardCondition } from './collectibles'
 import { t } from '../i18n'
@@ -462,6 +462,18 @@ export const VN_FIELD_OPTIONS: { value: VnField; label: string }[] = translated(
 
 export const DEFAULT_VN_FIELDS: Record<VnField, boolean> = {
   title: true, status: true, length: true, year: false, rating: true, tags: true,
+}
+
+export const COLLECTION_FIELD_OPTIONS: { value: CollectionField; label: string }[] = translated([
+  { value: 'title',   label: 'Title' },
+  { value: 'status',  label: 'Status' },
+  { value: 'details', label: 'Details (players, scale, set)' },
+  { value: 'rating',  label: 'Rating' },
+  { value: 'tags',    label: 'Tags' },
+])
+
+export const DEFAULT_COLLECTION_FIELDS: Record<CollectionField, boolean> = {
+  title: true, status: true, details: true, rating: true, tags: true,
 }
 
 export const VN_DEV_STATUS_OPTIONS: { value: VnDevStatus; label: string }[] = translated([

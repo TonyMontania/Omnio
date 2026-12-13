@@ -2,9 +2,9 @@ import { useRatingText } from './app/ratingScale'
 import { useCustomStatusName } from './app/customStatuses'
 import { adultCover } from './utils/adultContent'
 import { tracksChapters, unreadChapters } from './utils/chapterSync'
-import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from './types'
+import { getGameStatus, getCategoryLine, getMusicTypeLabel, getMangaStatus, isMangaLike, getAnimeStatus, getSeriesStatus, getBookStatus, renderMiniMarkdown, thumbSrc, DEFAULT_GAME_FIELDS, DEFAULT_MUSIC_FIELDS, DEFAULT_MANGA_FIELDS, DEFAULT_MOVIE_FIELDS, DEFAULT_ANIME_FIELDS, DEFAULT_SERIES_FIELDS, DEFAULT_BOOK_FIELDS, DEFAULT_VN_FIELDS, DEFAULT_COLLECTION_FIELDS, VN_STATUS_OPTIONS, VN_LENGTH_OPTIONS, WEEKDAY_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from './types'
 import { useLongPress } from './utils/useLongPress'
-import type { AnyItem, GameField, MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField } from './types'
+import type { AnyItem, GameField, MusicField, MangaField, MovieField, AnimeField, SeriesField, BookField, VnField, CollectionField } from './types'
 import { getUniversalStatusValue, statusTone } from './utils/statusUniversal'
 import type { LibraryCustomFieldDef } from './types/customFields'
 import { displayLibraryCustomValue } from './types/customFields'
@@ -34,6 +34,7 @@ interface Props {
   seriesFields?: Record<SeriesField, boolean>
   bookFields?: Record<BookField, boolean>
   vnFields?: Record<VnField, boolean>
+  collectionFields?: Record<CollectionField, boolean>
   // Sprint H — library-level custom fields declared in Settings +
   // per-field on/off flags picked by the user for the card view.
   // Only the flagged fields render on the card, everything else stays
@@ -42,7 +43,7 @@ interface Props {
   libraryCustomFieldsShown?: Record<string, boolean>
 }
 
-export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavorite, onContextMenu, onToggleSelect, selected, selectionActive, draggableEnabled, onDropItem, gameFields, musicFields, mangaFields, movieFields, animeFields, seriesFields, bookFields, vnFields, libraryCustomFields, libraryCustomFieldsShown }: Props) {
+export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavorite, onContextMenu, onToggleSelect, selected, selectionActive, draggableEnabled, onDropItem, gameFields, musicFields, mangaFields, movieFields, animeFields, seriesFields, bookFields, vnFields, collectionFields, libraryCustomFields, libraryCustomFieldsShown }: Props) {
   const rateText = useRatingText()
   const customStatusName = useCustomStatusName()
   const handleContextMenu = (e: React.MouseEvent) => {
@@ -78,11 +79,13 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   const sf = isSeries ? (seriesFields ?? DEFAULT_SERIES_FIELDS) : null
   const bf = isBook ? (bookFields ?? DEFAULT_BOOK_FIELDS) : null
   const vf = isVn ? (vnFields ?? DEFAULT_VN_FIELDS) : null
+  const isCollection = isCollectibleCategory(item.categoryId)
+  const cf = isCollection ? (collectionFields ?? DEFAULT_COLLECTION_FIELDS) : null
 
-  const showTitle = isGame ? gf!.title : isMusic ? mf!.title : isManga ? mgf!.title : isMovie ? movf!.title : isAnime ? anf!.title : isSeries ? sf!.title : isBook ? bf!.title : isVn ? vf!.title : true
-  const showLine = isGame ? gf!.playTime : isManga ? mgf!.chapters : isMovie ? movf!.year : isAnime ? anf!.episodes : isSeries ? sf!.episodes : isBook ? bf!.pages : isVn ? vf!.length : true
-  const showRating = isGame ? gf!.rating : isMusic ? mf!.rating : isManga ? mgf!.rating : isMovie ? movf!.rating : isAnime ? anf!.rating : isSeries ? sf!.rating : isBook ? bf!.rating : isVn ? vf!.rating : true
-  const showTags = isGame ? gf!.tags : isMusic ? mf!.tags : isManga ? mgf!.tags : isMovie ? movf!.tags : isAnime ? anf!.tags : isSeries ? sf!.tags : isBook ? bf!.tags : isVn ? vf!.tags : true
+  const showTitle = isGame ? gf!.title : isMusic ? mf!.title : isManga ? mgf!.title : isMovie ? movf!.title : isAnime ? anf!.title : isSeries ? sf!.title : isBook ? bf!.title : isVn ? vf!.title : isCollection ? cf!.title : true
+  const showLine = isGame ? gf!.playTime : isManga ? mgf!.chapters : isMovie ? movf!.year : isAnime ? anf!.episodes : isSeries ? sf!.episodes : isBook ? bf!.pages : isVn ? vf!.length : isCollection ? cf!.details : true
+  const showRating = isGame ? gf!.rating : isMusic ? mf!.rating : isManga ? mgf!.rating : isMovie ? movf!.rating : isAnime ? anf!.rating : isSeries ? sf!.rating : isBook ? bf!.rating : isVn ? vf!.rating : isCollection ? cf!.rating : true
+  const showTags = isGame ? gf!.tags : isMusic ? mf!.tags : isManga ? mgf!.tags : isMovie ? movf!.tags : isAnime ? anf!.tags : isSeries ? sf!.tags : isBook ? bf!.tags : isVn ? vf!.tags : isCollection ? cf!.tags : true
   const mangaAuthorsList = (item as unknown as { mangaAuthors?: string[] }).mangaAuthors
   const showMangaAuthors = isManga && mgf!.authors && mangaAuthorsList && mangaAuthorsList.length > 0
   const gs = isGame && gf!.status ? getGameStatus(item.gameStatus) : null
@@ -91,7 +94,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   const ss = isSeries && sf!.status ? getSeriesStatus(item.seriesStatus) : null
   const bs = isBook && bf!.status ? getBookStatus(item.bookStatus) : null
   const vns = isVn && vf!.status ? (VN_STATUS_OPTIONS.find((s) => s.value === (item.visualNovelStatus ?? 'plan_to_play')) ?? null) : null
-  const own = isCollectibleCategory(item.categoryId) ? (OWN_STATUS_OPTIONS.find((s) => s.value === (item.ownStatus ?? 'owned')) ?? null) : null
+  const own = isCollection && cf!.status ? (OWN_STATUS_OPTIONS.find((s) => s.value === (item.ownStatus ?? 'owned')) ?? null) : null
   const vnLength = isVn && vf!.length && item.vnLength ? (VN_LENGTH_OPTIONS.find((l) => l.value === item.vnLength)?.label ?? null) : null
   const showMovieStatus = isMovie && movf!.status
   const showBookAuthors = isBook && bf!.authors && item.authors && item.authors.length > 0

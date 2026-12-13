@@ -6,6 +6,7 @@ Versión en español de las notas de cada versión, la que muestra Omnio cuando 
 
 ### Novedades
 
+Juegos de Mesa, Figuras y Cartas Coleccionables tienen sus propios campos de tarjeta en Configuración (título, estado, detalles, puntuación, etiquetas), se ordenan por estado y por valor (precio pagado, o valor de mercado en las cartas), y Aleatorio puede elegir un juego de mesa que tienes pero no jugaste. El importador de Excel / CSV lee su estado, precio pagado, tienda, copias, edición y fabricante.
 En Novelas Ligeras puedes marcar cada entrada como Novela ligera o Novela web; las novelas web lo muestran en su tarjeta.
 Biblioteca de Cartas Coleccionables: busca cartas de Magic (Scryfall), Pokémon TCG y Yu-Gi-Oh! (YGOPRODeck) por impresión, y se completan edición, número, rareza, tipo, ilustrador, texto, imagen y precio de mercado. Anota copias, foil, estado e idioma, actualiza el precio de una carta desde su ficha y mira cuánto vale tu colección.
 Biblioteca de Figuras: personaje, obra de origen, fabricante, línea, escala, altura, escultor y código de barras, si sigue en su caja, reservas con su fecha de salida, y lo que pagaste y gastaste en total.
@@ -166,6 +167,7 @@ Arcade y Gacha ahora están junto a las demás bibliotecas, en orden alfabético
 
 ### Correcciones
 
+Importar un archivo de Excel / CSV en Novelas Visuales dejaba afuera la columna de estado.
 La línea de tiempo de integrantes en la página de un artista ya no corta los nombres largos: la columna de nombres se ajusta al más largo.
 "Guardar como plantilla" en el editor, "Desvincular" en Basado en y "Borrar todo" en el gráfico de franquicias usan el estilo de botón de la app en vez del gris del sistema.
 Las pestañas del editor que no tienen campos para una biblioteca se ocultan.
