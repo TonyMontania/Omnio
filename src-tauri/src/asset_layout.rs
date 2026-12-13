@@ -27,64 +27,79 @@ use tokio::fs;
 pub enum Lang {
     En,
     Es,
+    Pt,
+    Fr,
 }
 
 impl Lang {
     pub fn from_code(code: Option<&str>) -> Lang {
-        if code == Some("es") { Lang::Es } else { Lang::En }
+        match code {
+            Some("es") => Lang::Es,
+            Some("pt") => Lang::Pt,
+            Some("fr") => Lang::Fr,
+            _ => Lang::En,
+        }
+    }
+
+    fn pick(self, [en, es, pt, fr]: [&'static str; 4]) -> &'static str {
+        match self {
+            Lang::En => en,
+            Lang::Es => es,
+            Lang::Pt => pt,
+            Lang::Fr => fr,
+        }
     }
 }
 
 /// Library folder for a category id (plus "artists" / "groups").
 pub fn library_folder(cat: &str, lang: Lang) -> Option<&'static str> {
-    let (en, es) = match cat {
-        "videojuegos" => ("Games", "Juegos"),
-        "musica" => ("Music", "Música"),
-        "peliculas" => ("Movies", "Películas"),
-        "series" => ("Series", "Series"),
-        "anime" => ("Anime", "Anime"),
-        "donghua" => ("Donghua", "Donghua"),
-        "manga" => ("Manga", "Manga"),
-        "manhwa" => ("Manhwa", "Manhwa"),
-        "manhua" => ("Manhua", "Manhua"),
-        "comics_west" => ("Western Comics", "Cómics occidentales"),
-        "light_novels" => ("Light Novels", "Novelas ligeras"),
-        "libros" => ("Books", "Libros"),
-        "visual_novels" => ("Visual Novels", "Novelas visuales"),
-        "board_games" => ("Board Games", "Juegos de mesa"),
-        "figures" => ("Figures", "Figuras"),
-        "tcg_cards" => ("Trading Cards", "Cartas coleccionables"),
-        "artists" => ("Artists", "Artistas"),
-        "groups" => ("Groups", "Grupos"),
-        "arcade" => ("Arcade", "Arcade"),
-        "gacha" => ("Gacha", "Gacha"),
+    let names = match cat {
+        "videojuegos" => ["Games", "Juegos", "Jogos", "Jeux"],
+        "musica" => ["Music", "Música", "Música", "Musique"],
+        "peliculas" => ["Movies", "Películas", "Filmes", "Films"],
+        "series" => ["Series", "Series", "Séries", "Séries"],
+        "anime" => ["Anime", "Anime", "Anime", "Anime"],
+        "donghua" => ["Donghua", "Donghua", "Donghua", "Donghua"],
+        "manga" => ["Manga", "Manga", "Mangá", "Manga"],
+        "manhwa" => ["Manhwa", "Manhwa", "Manhwa", "Manhwa"],
+        "manhua" => ["Manhua", "Manhua", "Manhua", "Manhua"],
+        "comics_west" => ["Western Comics", "Cómics occidentales", "Quadrinhos ocidentais", "Comics occidentaux"],
+        "light_novels" => ["Light Novels", "Novelas ligeras", "Light novels", "Light novels"],
+        "libros" => ["Books", "Libros", "Livros", "Livres"],
+        "visual_novels" => ["Visual Novels", "Novelas visuales", "Visual novels", "Visual novels"],
+        "board_games" => ["Board Games", "Juegos de mesa", "Jogos de tabuleiro", "Jeux de société"],
+        "figures" => ["Figures", "Figuras", "Figuras", "Figurines"],
+        "tcg_cards" => ["Trading Cards", "Cartas coleccionables", "Cartas colecionáveis", "Cartes à collectionner"],
+        "artists" => ["Artists", "Artistas", "Artistas", "Artistes"],
+        "groups" => ["Groups", "Grupos", "Grupos", "Groupes"],
+        "arcade" => ["Arcade", "Arcade", "Arcade", "Arcade"],
+        "gacha" => ["Gacha", "Gacha", "Gacha", "Gacha"],
         _ => return None,
     };
-    Some(if lang == Lang::Es { es } else { en })
+    Some(lang.pick(names))
 }
 
 /// Folder for one kind of file inside a library.
 pub fn kind_folder(kind: &str, lang: Lang) -> &'static str {
-    let (en, es) = match kind {
-        "cover" => ("Covers", "Portadas"),
-        "banner" => ("Banners", "Banners"),
-        "logo" => ("Logos", "Logos"),
-        "photo" => ("Photos", "Fotos"),
-        "volumes" => ("Volumes", "Tomos"),
-        "singles" => ("Singles", "Sencillos"),
-        "editions" => ("Editions", "Ediciones"),
-        "bundle" => ("Bundle", "Paquete"),
-        "dlc" => ("DLC", "DLC"),
-        "screenshots" => ("Screenshots", "Capturas"),
-        "saves" => ("Saves", "Partidas guardadas"),
-        "achievements" => ("Achievements", "Logros"),
-        "portrait" => ("Portraits", "Retratos"),
-        "skills" => ("Skills", "Habilidades"),
-        "pulls" => ("Pulls", "Tiradas"),
-        "events" => ("Events", "Eventos"),
-        _ => ("Other", "Otros"),
-    };
-    if lang == Lang::Es { es } else { en }
+    lang.pick(match kind {
+        "cover" => ["Covers", "Portadas", "Capas", "Couvertures"],
+        "banner" => ["Banners", "Banners", "Banners", "Bannières"],
+        "logo" => ["Logos", "Logos", "Logos", "Logos"],
+        "photo" => ["Photos", "Fotos", "Fotos", "Photos"],
+        "volumes" => ["Volumes", "Tomos", "Volumes", "Volumes"],
+        "singles" => ["Singles", "Sencillos", "Singles", "Singles"],
+        "editions" => ["Editions", "Ediciones", "Edições", "Éditions"],
+        "bundle" => ["Bundle", "Paquete", "Pacote", "Pack"],
+        "dlc" => ["DLC", "DLC", "DLC", "DLC"],
+        "screenshots" => ["Screenshots", "Capturas", "Capturas de tela", "Captures d'écran"],
+        "saves" => ["Saves", "Partidas guardadas", "Jogos salvos", "Sauvegardes"],
+        "achievements" => ["Achievements", "Logros", "Conquistas", "Succès"],
+        "portrait" => ["Portraits", "Retratos", "Retratos", "Portraits"],
+        "skills" => ["Skills", "Habilidades", "Habilidades", "Compétences"],
+        "pulls" => ["Pulls", "Tiradas", "Tiragens", "Tirages"],
+        "events" => ["Events", "Eventos", "Eventos", "Événements"],
+        _ => ["Other", "Otros", "Outros", "Autres"],
+    })
 }
 
 /// "<Library>/<Owner>/<Kind>" for one file, or None when the library is
@@ -448,6 +463,11 @@ mod tests {
         assert_eq!(target_dir("videojuegos", "cover", "A Hat in Time", Lang::Es).as_deref(), Some("Juegos/A Hat in Time/Portadas"));
         assert_eq!(target_dir("videojuegos", "dlc", "A Hat in Time", Lang::En).as_deref(), Some("Games/A Hat in Time/DLC"));
         assert_eq!(target_dir("artists", "photo", "Metallica", Lang::Es).as_deref(), Some("Artistas/Metallica/Fotos"));
+        assert_eq!(target_dir("board_games", "cover", "Wingspan", Lang::Pt).as_deref(), Some("Jogos de tabuleiro/Wingspan/Capas"));
+        assert_eq!(target_dir("videojuegos", "screenshots", "Celeste", Lang::Fr).as_deref(), Some("Jeux/Celeste/Captures d'écran"));
+        assert_eq!(Lang::from_code(Some("pt")), Lang::Pt);
+        assert_eq!(Lang::from_code(Some("fr")), Lang::Fr);
+        assert_eq!(Lang::from_code(Some("de")), Lang::En);
         assert_eq!(target_dir("plugin-thing", "cover", "X", Lang::En), None);
         assert_eq!(target_dir("musica", "cover", "  ", Lang::En), None);
     }
