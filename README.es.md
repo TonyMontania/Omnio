@@ -4,7 +4,7 @@
 
 # Omnio
 
-[English](README.md) · **Español**
+[English](README.md) · **Español** · [Português](README.pt.md) · [Français](README.fr.md)
 
 **Todos tus pasatiempos en una sola app que vive en tu computadora.**
 

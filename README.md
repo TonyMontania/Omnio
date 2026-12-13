@@ -4,7 +4,7 @@
 
 # Omnio
 
-**English** · [Español](README.es.md)
+**English** · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md)
 
 **Every hobby you track, in one app that lives on your computer.**
 
