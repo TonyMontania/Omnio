@@ -16,6 +16,7 @@ A small patch release with two fixes.
 ### Help and feedback
 
 - **Found a bug or have an idea?** Report bugs with a [bug report](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) and send suggestions with a [feature request](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), both on GitHub.
+- **Sorry for the sudden update.** 0.6.0 came out only a few hours ago, but these two bugs could hide your new libraries or wipe part of a franchise map, so they couldn't wait.
 
 ## v0.6.0 — 2026-12-13
 

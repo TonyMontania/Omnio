@@ -14,6 +14,7 @@ Une petite version avec deux corrections.
 ### Aide et retours
 
 - **Un bug ou une idée ?** Signalez les bugs avec un [rapport de bug](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) et envoyez vos suggestions avec une [demande de fonctionnalité](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), toutes deux sur GitHub.
+- **Désolé pour cette mise à jour soudaine.** La 0.6.0 est sortie il y a quelques heures à peine, mais ces deux bugs pouvaient masquer vos nouvelles bibliothèques ou effacer une partie de la carte d'une franchise : ils ne pouvaient pas attendre.
 
 ## v0.6.0 — 2026-12-13
 

@@ -14,6 +14,7 @@ Una versión pequeña con dos correcciones.
 ### Ayuda y comentarios
 
 - **¿Encontraste un error o tienes una idea?** Reporta los errores con un [reporte de error](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) y envía tus sugerencias con una [solicitud de función](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), las dos en GitHub.
+- **Perdón por la actualización repentina.** La 0.6.0 salió hace apenas unas horas, pero estos dos errores podían ocultar tus bibliotecas nuevas o borrar parte del mapa de una franquicia, así que no podían esperar.
 
 ## v0.6.0 — 2026-12-13
 
