@@ -16,12 +16,13 @@ License: MIT
 LicenseUrl: https://github.com/TonyMontania/Omnio/blob/main/LICENSE
 Copyright: Copyright (c) 2026 Tony Montania
 CopyrightUrl: https://github.com/TonyMontania/Omnio/blob/main/LICENSE
-ShortDescription: Local-first hobby tracker for games, music, movies, series, anime and books.
+ShortDescription: Local-first hobby tracker for games, music, movies, series, anime, books, collections and more.
 Description: |-
   Omnio is a local desktop app to track every hobby you follow — games, music,
-  movies, series, anime, donghua, manga family, books and visual novels — in
+  movies, series, anime, donghua, manga family, books, visual novels, board
+  games, figures, trading cards, arcade and gacha — in
   one place. No accounts, no cloud, no telemetry. Your library lives in a
-  data/ folder you own. One-click metadata + covers from 14 sources
+  data/ folder you own. One-click metadata + covers from 20 sources
   (IGDB / TMDb / AniList / VNDB / MangaDex / MusicBrainz /
   OpenLibrary / Last.fm / …).
 Moniker: omnio

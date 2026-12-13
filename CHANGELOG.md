@@ -193,6 +193,7 @@ Omnio 0.6.0 is the biggest release so far. It adds four libraries, a full Gacha 
 - **Importing an Excel / CSV file into Visual Novels** no longer leaves the status column out.
 - **"Save as template", "Unlink" and "Clear all"** use the app's button style instead of the system's grey one.
 - **Editor tabs with no fields for a library** are hidden.
+- **Maintenance knows the new libraries.** Audit incomplete items checks Visual Novels and the status of board games, figures and trading cards; the image upload guide covers Visual Novels, Light Novels, Board Games, Figures, Trading Cards, Arcade and Gacha; and About and the welcome screen list every library.
 - **Edit game no longer shows weapon duplicates** for games without weapons, such as Arknights, NIKKE and Make Drama.
 - **Import and export buttons in Settings** no longer cut off long names.
 - **Covers and pictures** no longer break after switching languages a few times in a row.

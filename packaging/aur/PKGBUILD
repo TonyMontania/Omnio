@@ -13,7 +13,7 @@ pkgname=omnio-bin
 _pkgname=omnio
 pkgver=@VERSION@
 pkgrel=@PKGREL@
-pkgdesc="Local-first hobby tracker — games, music, movies, series, anime, manga family, books and visual novels in one desktop app"
+pkgdesc="Local-first hobby tracker — games, music, movies, series, anime, manga, books, visual novels, board games, figures, trading cards and gacha in one desktop app"
 # Upstream only publishes x86_64 Linux artifacts today. An aarch64
 # variant would need a matching build in .github/workflows/release.yml.
 arch=('x86_64')

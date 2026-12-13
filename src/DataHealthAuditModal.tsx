@@ -35,6 +35,7 @@ const RULE_FIELDS: Record<string, string[]> = {
   studios: ['Studios'], mangaStatus: ['Reading status'], pubStatus: ['Publication status'], authors: ['Authors'],
   totalChapters: ['Total chapters (if known)'], bookStatus: ['Status'], bookFormat: ['Format'], publisher: ['Publisher'],
   totalPages: ['Total pages'], bgDesigners: ['Designers'], bgPlayersMin: ['Players'], bgPlayTime: ['Play time (min)'], figMaker: ['Maker'], figCharacter: ['Character'], cardSet: ['Set'], cardRarity: ['Rarity'],
+  vnStatus: ['Status'], vnLength: ['Length'], ownStatus: ['Status'],
 }
 
 type Miss = { key: string; label: string }
@@ -147,19 +148,30 @@ const RULES_PER_CATEGORY: Record<string, Rule[]> = {
   ],
   tcg_cards: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
+    { key: 'ownStatus', label: t('Status'), missing: (i) => isEmptyString(i.ownStatus) },
     { key: 'cardSet', label: t('Set'), missing: (i) => isEmptyString(i.cardSet) },
     { key: 'cardRarity', label: t('Rarity'), missing: (i) => isEmptyString(i.cardRarity) },
   ],
   figures: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
+    { key: 'ownStatus', label: t('Status'), missing: (i) => isEmptyString(i.ownStatus) },
     { key: 'figMaker', label: t('Maker'), missing: (i) => isEmptyString(i.figMaker) },
     { key: 'figCharacter', label: t('Character'), missing: (i) => isEmptyString(i.figCharacter) },
   ],
   board_games: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
+    { key: 'ownStatus', label: t('Status'), missing: (i) => isEmptyString(i.ownStatus) },
     { key: 'bgDesigners', label: t('Designers'), missing: (i) => isEmptyArr(i.bgDesigners) },
     { key: 'bgPlayersMin', label: t('Players'), missing: (i) => isEmptyString(i.bgPlayersMin) && isEmptyString(i.bgPlayersMax) },
     { key: 'bgPlayTime', label: t('Play time (min)'), missing: (i) => isEmptyString(i.bgPlayTime) },
+  ],
+  visual_novels: [
+    { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },
+    { key: 'rating', label: t('Rating'), missing: (i) => !i.rating },
+    { key: 'vnStatus', label: t('Status'), missing: (i) => isEmptyString(i.visualNovelStatus) },
+    { key: 'devs', label: t('Developers'), missing: (i) => isEmptyArr(i.devs) },
+    { key: 'releaseDate', label: t('Release date'), missing: (i) => isEmptyString(i.releaseDate) && isEmptyString(i.releaseYear) },
+    { key: 'vnLength', label: t('Length'), missing: (i) => isEmptyString(i.vnLength) && isEmptyString(i.vnLengthHours) },
   ],
   libros: [
     { key: 'cover', label: t('Cover'), missing: (i) => isEmptyString(i.cover) },

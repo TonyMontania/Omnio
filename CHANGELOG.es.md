@@ -191,6 +191,7 @@ Omnio 0.6.0 es la versión más grande hasta ahora. Suma cuatro bibliotecas, una
 - **Importar un archivo de Excel / CSV en Novelas Visuales** ya no deja afuera la columna de estado.
 - **"Guardar como plantilla", "Desvincular" y "Borrar todo"** usan el estilo de botón de la app en vez del gris del sistema.
 - **Las pestañas del editor sin campos para una biblioteca** se ocultan.
+- **Mantenimiento conoce las bibliotecas nuevas.** Revisar elementos incompletos revisa las Novelas Visuales y el estado de juegos de mesa, figuras y cartas coleccionables; la guía de imágenes cubre Novelas Visuales, Novelas Ligeras, Juegos de Mesa, Figuras, Cartas Coleccionables, Arcade y Gacha; y Acerca de y la pantalla de bienvenida nombran todas las bibliotecas.
 - **Editar juego ya no muestra los duplicados de armas** en juegos sin armas, como Arknights, NIKKE y Make Drama.
 - **Los botones de importar y exportar en Configuración** ya no cortan los nombres largos.
 - **Las portadas e imágenes** ya no se rompen después de cambiar de idioma varias veces seguidas.

@@ -58,11 +58,42 @@ const SLOTS: { section: string; rows: Slot[] }[] = [
     ],
   },
   {
-    section: t('Manga · Manhwa · Manhua · Western comics · Books'),
+    section: t('Manga · Manhwa · Manhua · Western comics · Light novels · Books'),
     rows: [
       { scope: t('Cover'),            what: t('Poster / book cover'),            ratio: '2 : 3',  suggested: '512 × 768 px' },
       { scope: t('Banner (manga family)'), what: t('Wide backdrop'),             ratio: '16 : 6', suggested: '1920 × 720 px' },
       { scope: t('Volume covers'),    what: t('Per-volume artwork gallery'),     ratio: '2 : 3',  suggested: '512 × 768 px', notes: t('MangaDex volume covers are pulled at this size by default.') },
+    ],
+  },
+  {
+    section: t('Visual novels'),
+    rows: [
+      { scope: t('Cover'),            what: t('Package art'),                    ratio: '2 : 3',  suggested: '600 × 900 px', notes: t('VNDB covers come in many sizes; vertical ones fill the card best.') },
+      { scope: t('Screenshots'),      what: t('Gallery attached to a visual novel'), ratio: 'free', suggested: '1280 × 720 px or lower' },
+    ],
+  },
+  {
+    section: t('Board games · Figures · Trading cards'),
+    rows: [
+      { scope: t('Cover (Board games)'), what: t('Box art'),                     ratio: '2 : 3',  suggested: '800 × 1200 px', notes: t('BoardGameGeek box art is often square; the grid crops it to 2 : 3.') },
+      { scope: t('Cover (Figures)'),  what: t('Photo of the figure'),            ratio: '2 : 3',  suggested: '600 × 900 px' },
+      { scope: t('Cover (Trading cards)'), what: t('Card image'),                ratio: '5 : 7',  suggested: '745 × 1040 px', notes: t('Scryfall, Pokémon TCG and YGOPRODeck images fit as they come.') },
+    ],
+  },
+  {
+    section: t('Arcade'),
+    rows: [
+      { scope: t('Cover'),            what: t('Flyer or box art'),               ratio: '2 : 3',  suggested: '600 × 900 px' },
+      { scope: t('Banner'),           what: t('Wide backdrop on the game page'), ratio: '16 : 9', suggested: '1920 × 1080 px' },
+      { scope: t('Logo'),             what: t('Tile in the scores view'),        ratio: '16 : 9', suggested: '1280 × 720 px max', notes: t('PNG or WebP with alpha; shown whole inside the tile.') },
+    ],
+  },
+  {
+    section: t('Gacha'),
+    rows: [
+      { scope: t('Icon'),             what: t('Game icon in the header'),        ratio: '1 : 1',  suggested: '512 × 512 px' },
+      { scope: t('Cover'),            what: t('Upright cover in the games grid'), ratio: '2 : 3', suggested: '600 × 900 px', notes: t('The icon stands in when there is none.') },
+      { scope: t('Portrait'),         what: t('Character or weapon on the roster'), ratio: '1 : 1', suggested: '512 × 512 px', notes: t('Faces near the top fit best.') },
     ],
   },
   {

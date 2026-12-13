@@ -129,7 +129,7 @@ export default function MaintenanceSettings({ setSettings, setItems, setCollecti
       <SettingsGroup title={t('About')}>
         <div className="about-box">
           <p className="about-title">Omnio{' '}<span className="about-version">v{APP_VERSION}</span></p>
-          <p className="about-tagline">{t('A personal hobby backlog tracker for games, music, movies, series, anime, donghua, manga family, books and visual novels.')}</p>
+          <p className="about-tagline">{t('A personal hobby backlog tracker for games, music, movies, series, anime, donghua, manga family, light novels, books, visual novels, board games, figures, trading cards, arcade and gacha.')}</p>
           <p className="about-line">{t('Local-only. No accounts, no telemetry, no cloud. Your data lives on this machine.')}</p>
           <p className="about-section-title">{t('New in this release')}</p>
           <ReleaseNotes version={APP_VERSION} onOpenLink={openUrl} />
