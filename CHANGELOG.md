@@ -387,17 +387,15 @@ Omnio 0.6.0 is the biggest release so far. It adds four libraries, a full Gacha 
 - **In-app updater downloads land in the app's install folder** instead of `~/Downloads`. Portable users get the new ZIP next to their extracted `omnio.exe`, NSIS users get the new setup inside `%LocalAppData%\Programs\Omnio\`, AppImage users get the new AppImage next to the running one. Falls back to the OS Downloads folder (and then to the app-data dir) when the install location is read-only.
 - **Release title on GitHub is just the tag** (`v0.5.3` instead of `Omnio v0.5.3`). Cleaner in the releases list.
 
-## v0.5.2 — new delivery channels + updater fix
+## v0.5.2 — `.rpm` build + updater fix
 
-Small patch release. Three new delivery channels come online (`.rpm`, AUR `omnio-bin`, winget `TonyMontania.Omnio`), and the in-app updater picks the right asset for every install variant.
+Small patch release. A new `.rpm` build for Fedora and RHEL comes online, and the in-app updater picks the right asset for every install variant.
 
 Nothing on disk changes. Upgrade is a normal installer swap; your library stays where it is.
 
 ### Added
 
 - **Fedora / RHEL `.rpm` build.** Ships alongside the AppImage and `.deb`. Distros covered: Fedora, RHEL, CentOS Stream, Rocky, AlmaLinux, openSUSE, Amazon Linux 2023.
-- **AUR package `omnio-bin`.** For Arch, Manjaro, EndeavourOS. Install with `yay -S omnio-bin` (or your AUR helper).
-- **winget package `TonyMontania.Omnio`.** Install with `winget install TonyMontania.Omnio` on Windows.
 
 ### Fixed
 

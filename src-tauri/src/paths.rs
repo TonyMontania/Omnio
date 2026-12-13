@@ -150,7 +150,6 @@ impl Paths {
 pub enum WindowsInstall {
     Msi,
     Nsis,
-    Winget,
 }
 
 pub fn windows_install_kind(exe: &Path) -> Option<WindowsInstall> {
@@ -159,8 +158,6 @@ pub fn windows_install_kind(exe: &Path) -> Option<WindowsInstall> {
         Some(WindowsInstall::Msi)
     } else if p.contains("\\appdata\\local\\programs\\") {
         Some(WindowsInstall::Nsis)
-    } else if p.contains("\\appdata\\local\\microsoft\\winget\\") {
-        Some(WindowsInstall::Winget)
     } else {
         None
     }

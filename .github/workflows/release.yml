@@ -16,11 +16,6 @@
 #              `omnio_<version>_amd64.deb`
 #              `omnio-<version>-1.x86_64.rpm`
 #
-# A follow-up `package-channels` job stamps the AUR PKGBUILD + winget
-# manifests under `packaging/` with the release version + real SHA256s
-# and uploads them as extra release assets. Downstream automation
-# (submit to AUR, PR to microsoft/winget-pkgs) picks up from there.
-#
 # The in-app updater (`updates:check` → `updates:install-kind`)
 # matches assets on filename suffix (`-setup.exe`, `aarch64.dmg`,
 # `x64.dmg`, `.AppImage`, `.deb`, `.rpm`, `windows-portable.zip`,
@@ -274,10 +269,6 @@ jobs:
             "Omnio_${version}_windows-portable.zip" \
             --repo "${{ github.repository }}" --clobber
 
-  # Stamp the AUR + winget manifests with the release version + real
-  # SHA256s pulled from the freshly-uploaded assets, then upload the
-  # stamped files back to the release. Runs after every matrix build
-  # completes so the assets are guaranteed to exist.
   # Android APK (64-bit ARM phones), signed with the release key so the
   # in-app updater can install it over the previous version. Needs two
   # repository secrets: ANDROID_KEYSTORE_BASE64 (the .jks, base64) and
@@ -353,51 +344,3 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           gh release upload "$GITHUB_REF_NAME" "release/Omnio_${version}_android-arm64.apk" --repo "${{ github.repository }}" --clobber
-
-  package-channels:
-    needs: build-tauri
-    runs-on: ubuntu-22.04
-    if: startsWith(github.ref, 'refs/tags/v')
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - name: Download release assets
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p release-assets
-          gh release download "$GITHUB_REF_NAME" \
-            --repo "${{ github.repository }}" \
-            --dir release-assets
-
-      - name: Stamp packaging manifests
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          mkdir -p stamped
-          node scripts/stamp-packaging.mjs \
-            --version "$version" \
-            --assets-dir release-assets \
-            --out stamped
-
-      # The stamped AUR PKGBUILD + winget YAMLs are maintainer artifacts:
-      # they're the input to `git push` (AUR) or `wingetcreate submit`
-      # (winget-pkgs), NOT files a normal user should ever download. We
-      # store them as workflow artifacts so the maintainer can grab them
-      # from the Actions tab when they're ready to submit, without
-      # cluttering the Release page for end users.
-      - name: Upload stamped manifests as workflow artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: packaging-manifests-${{ github.ref_name }}
-          path: |
-            stamped/aur/PKGBUILD
-            stamped/winget/TonyMontania.Omnio.yaml
-            stamped/winget/TonyMontania.Omnio.installer.yaml
-            stamped/winget/TonyMontania.Omnio.locale.en-US.yaml
-          retention-days: 90

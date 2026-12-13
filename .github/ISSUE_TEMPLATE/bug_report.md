@@ -25,7 +25,7 @@ assignees: ''
 
 - **Omnio version:** (Settings → Data → About)
 - **OS:** (Windows 11 / macOS 14 / Ubuntu 22.04 / …)
-- **Install type:** portable EXE / NSIS installer / DMG / AppImage / .deb / winget / brew / snap / AUR / built from source
+- **Install type:** portable ZIP / Windows installer (setup.exe) / MSI / DMG / AppImage / .deb / .rpm / built from source
 
 ## Screenshots or a screencast
 
