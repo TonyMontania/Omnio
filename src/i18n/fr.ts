@@ -4259,7 +4259,7 @@ const fr: Record<string, string> = {
   'Game icon in the header': 'Icône du jeu dans l\'en-tête',
   'Upright cover in the games grid': 'Couverture verticale dans la grille des jeux',
   'The icon stands in when there is none.': 'À défaut, l\'icône est utilisée.',
-  'Character or weapon on the roster': 'Personnage ou arme dans l\'équipe',
+  'Character or weapon on the roster': 'Personnage ou arme dans l\'effectif',
   'Faces near the top fit best.': 'Mieux avec le visage près du haut.',
   'Adventure Rank': 'Rang d\'aventure',
   'Trailblaze Level': 'Niveau de pionnier',
