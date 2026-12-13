@@ -18,7 +18,7 @@ import {
 } from './registry'
 import WidgetPreview from './WidgetPreview'
 import type { PluginPageMeta } from '../plugins/registry'
-import { HomeIcon, PencilIcon } from '../icons'
+import { CheckIcon, HomeIcon, PencilIcon } from '../icons'
 import { greeting, welcomeLine } from './welcome'
 import { locale, t } from '../i18n'
 import { startPointerDrag } from '../utils/pointerDrag'
@@ -86,7 +86,7 @@ export default function HomeBoard(props: Props) {
           <span className="home-date">{dateLabel}</span>
           {editing && <button type="button" className="secondary-btn" onClick={() => setPickerOpen(true)}>{t('+ Add widget')}</button>}
           <button type="button" className={`home-edit-layout ${editing ? 'add-btn' : 'secondary-btn'}`} onClick={() => setEditing((v) => !v)}>
-            {editing ? t('✓ Done') : <><PencilIcon size={14} />{t('Edit layout')}</>}
+            {editing ? <><CheckIcon size={14} />{t('Done')}</> : <><PencilIcon size={14} />{t('Edit layout')}</>}
           </button>
         </div>
       ),

@@ -341,7 +341,7 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
               </div>
             </div>
             {upcoming.length === 0 ? (
-              <p className="hint">{t('Nothing on the horizon. Add items with future')}{' '}<code>{t('releaseDate')}</code>, <code>{t('airedFrom')}</code>, <code>{t('releaseYear')}</code> {t('or')} <code>{t('startYear')}</code>{' '}{t('and they\'ll show up here.')}</p>
+              <p className="hint">{t('Nothing on the horizon yet. Items with a release or air date still to come show up here.')}</p>
             ) : comingLayout === 'grid' ? (
               // Grid mode: cover-first cards laid out on an auto-fill grid.
               // Same click target as the list rows so tap-to-open still works.

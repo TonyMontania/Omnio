@@ -103,7 +103,7 @@ export default function VisualNovelEditorSection(props: VisualNovelEditorSection
   return (
     <>
       <div className="form-section-header" data-belongs-to="overview">
-        <span className="form-section-title">{t('Reading status')}</span>
+        <span className="form-section-title">{t('Play status')}</span>
       </div>
       <div className="field-grid two">
         <div className="field-group">

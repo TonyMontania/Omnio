@@ -10,6 +10,7 @@
 }
 
 .topnav {
+  container: topnav / inline-size;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -212,3 +213,12 @@
 }
 .ctl .filters-btn:hover, .ctl .filters-btn.active { color: var(--text); border-color: var(--accent); }
 .ctl .filters-wrap { position: relative; }
+
+/* When the bar is tight, the search box gives up room to the status tabs. */
+@container topnav (max-width: 1200px) {
+  .topnav-page-actions .search-box { width: 150px; }
+}
+/* Status tabs that don't all fit: fade the edge with more behind it. */
+.topnav-seg[data-more-end] { mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.topnav-seg[data-more-start] { mask-image: linear-gradient(90deg, transparent, #000 32px); }
+.topnav-seg[data-more-start][data-more-end] { mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); }

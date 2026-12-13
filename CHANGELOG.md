@@ -193,6 +193,10 @@ Omnio 0.6.0 is the biggest release so far. It adds four libraries, a full Gacha 
 - **"Save as template", "Unlink" and "Clear all"** use the app's button style instead of the system's grey one.
 - **Editor tabs with no fields for a library** are hidden.
 - **Long library names in the sidebar** ("Cartas Coleccionables", "Quadrinhos ocidentais", "Cartes à collectionner") are no longer cut off.
+- **Status tabs that don't fit in the top bar** fade at the edge so you can tell there are more, scroll with the mouse wheel, and get more room on narrow windows.
+- **Lists and the release calendar** show their counters in your language, and the empty calendar explains itself in plain words instead of field names.
+- **The Visual Novels editor** calls its status card Play status instead of Reading status.
+- **Edit and Done buttons** in Arcade, Home, artist pages and franchise notes use the same line icons as the rest of the app.
 - **Maintenance knows the new libraries.** Audit incomplete items checks Visual Novels and the status of board games, figures and trading cards; the image upload guide covers Visual Novels, Light Novels, Board Games, Figures, Trading Cards, Arcade and Gacha; and About and the welcome screen list every library.
 - **Edit game no longer shows weapon duplicates** for games without weapons, such as Arknights, NIKKE and Make Drama.
 - **Import and export buttons in Settings** no longer cut off long names.

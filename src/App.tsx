@@ -140,6 +140,7 @@ import MetadataMergeModal from './components/MetadataMergeModal'
 
 import './App.css'
 import { getLanguage, plural, setLanguage as applyUiLanguage, t, tk, type Language } from './i18n'
+import { useEdgeFade } from './app/useEdgeFade'
 import {
   type Layout, type GroupBy, type SortBy, type FolderSort, type ArtistSort,
   getUniqueTags, filterAndSort, sortOptionsFor, 
@@ -1891,7 +1892,7 @@ function App() {
             layout={classicLayout}
             layoutOptions={FOLDER_LAYOUTS}
             onLayout={setLayout}
-            extra={<button type="button" className="secondary-btn" onClick={() => openArtistEditPanel(viewingArtist)}>✎ {t('Edit')}</button>}
+            extra={<button type="button" className="secondary-btn" onClick={() => openArtistEditPanel(viewingArtist)}><PencilIcon size={13} />{t('Edit')}</button>}
           />
         ),
       }
@@ -2068,6 +2069,7 @@ function App() {
   // keyed body remounts the screens when it changes. Until settings load,
   // the language remembered from the last launch stays in place.
   const uiLanguage: Language = settings.language ?? getLanguage()
+  const statusStripRef = useEdgeFade<HTMLDivElement>()
   if (loaded) applyUiLanguage(uiLanguage)
   const switchLanguage = (language: Language) => {
     if (language === uiLanguage) return
@@ -2271,7 +2273,7 @@ function App() {
               </span>
             )}
             {navMeta.chips && (
-              <div className="seg topnav-seg" role="tablist" aria-label={t('Filter by status')}>
+              <div className="seg topnav-seg" role="tablist" aria-label={t('Filter by status')} ref={statusStripRef}>
                 {navMeta.chips.map((c) => (
                   <button
                     key={c.key}

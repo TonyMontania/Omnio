@@ -10,6 +10,7 @@ import type { Item, FranchiseSection, FranchiseGraph } from '../types'
 import { assetSrc } from '../types'
 import { CATEGORIES } from '../categories'
 import { plural, t } from '../i18n'
+import { PencilIcon } from '../icons'
 
 // Code-split so users who never open graph mode don't pay for xyflow.
 const FranchiseGraphView = lazy(() => import('./FranchiseGraphView'))
@@ -394,7 +395,7 @@ function OrganizeSectionsModal({ franchise, items, sections, onSave, onClose }: 
                           <span className="organize-item-title">{it.title}</span>
                           <span className="organize-item-year">{Number.isFinite(releaseYear(it)) ? releaseYear(it) : '—'}</span>
                           <button type="button" className="organize-item-note-toggle" onClick={() => setEditingNoteFor(editing ? null : id)}>
-                            {note ? t('Note ✎') : t('+ Note')}
+                            {note ? <><PencilIcon size={12} />{t('Note')}</> : t('+ Note')}
                           </button>
                           <button type="button" className="organize-item-remove" onClick={() => toggleItem(id)} title={t('Remove from section')}>✕</button>
                         </div>

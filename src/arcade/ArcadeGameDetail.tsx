@@ -11,7 +11,7 @@ import ArcadeMiniGrid from './ArcadeMiniGrid'
 import GridEditor from './GridEditor'
 import ScoreChart from './ScoreChart'
 import { locale, t } from '../i18n'
-import { MoreIcon, PencilIcon, TrashIcon } from '../icons'
+import { CheckIcon, MoreIcon, PencilIcon, TrashIcon } from '../icons'
 import { assetSrc } from '../types'
 import ArcadeImagesModal from './ArcadeImagesModal'
 import ArcadeCellPanel from './ArcadeCellPanel'
@@ -125,7 +125,7 @@ export default function ArcadeGameDetail(props: Props) {
             <button type="button" className="secondary-btn compact" onClick={() => setImagesOpen(true)}><PencilIcon size={13} />{t('Images')}</button>
             {isGrid && (
               <button type="button" className="add-btn" onClick={() => { setTab('grid'); setEditingAxes((v) => !v) }}>
-                {editingAxes ? t('✓ Done') : t('✎ Edit axes')}
+                {editingAxes ? <><CheckIcon size={13} />{t('Done')}</> : <><PencilIcon size={13} />{t('Edit axes')}</>}
               </button>
             )}
             <div className="pop-wrap" ref={menuRef}>
@@ -163,7 +163,7 @@ export default function ArcadeGameDetail(props: Props) {
           <>
             {editingAxes && <GridEditor game={game} onUpdate={onUpdate} />}
             {gridEmpty
-              ? !editingAxes && <p className="hint">{t('This grid has no axes yet. Click')}{' '}<b>{t('✎ Edit axes')}</b>{' '}{t('to add characters and difficulties.')}</p>
+              ? !editingAxes && <p className="hint">{t('This grid has no axes yet. Click')}{' '}<b>{t('Edit axes')}</b>{' '}{t('to add characters and difficulties.')}</p>
               : (
                 <div className="arcade-detail-grid-row">
                   <div className="arcade-detail-grid-wrap">

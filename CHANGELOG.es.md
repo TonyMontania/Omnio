@@ -191,6 +191,10 @@ Omnio 0.6.0 es la versión más grande hasta ahora. Suma cuatro bibliotecas, una
 - **"Guardar como plantilla", "Desvincular" y "Borrar todo"** usan el estilo de botón de la app en vez del gris del sistema.
 - **Las pestañas del editor sin campos para una biblioteca** se ocultan.
 - **Los nombres largos de bibliotecas en la barra lateral** ("Cartas Coleccionables", "Quadrinhos ocidentais", "Cartes à collectionner") ya no se cortan.
+- **Las pestañas de estado que no entran en la barra superior** se desvanecen en el borde para que se note que hay más, se desplazan con la rueda del mouse y tienen más espacio en ventanas angostas.
+- **Las listas y el calendario de lanzamientos** muestran sus contadores en tu idioma, y el calendario vacío se explica con palabras simples en vez de nombres de campos.
+- **El editor de Novelas Visuales** llama a su tarjeta de estado Estado de juego en vez de Estado de lectura.
+- **Los botones Editar y Listo** en Arcade, Inicio, artistas y notas de franquicias usan los mismos íconos de línea que el resto de la app.
 - **Mantenimiento conoce las bibliotecas nuevas.** Revisar elementos incompletos revisa las Novelas Visuales y el estado de juegos de mesa, figuras y cartas coleccionables; la guía de imágenes cubre Novelas Visuales, Novelas Ligeras, Juegos de Mesa, Figuras, Cartas Coleccionables, Arcade y Gacha; y Acerca de y la pantalla de bienvenida nombran todas las bibliotecas.
 - **Editar juego ya no muestra los duplicados de armas** en juegos sin armas, como Arknights, NIKKE y Make Drama.
 - **Los botones de importar y exportar en Configuración** ya no cortan los nombres largos.
