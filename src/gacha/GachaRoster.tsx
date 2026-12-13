@@ -4,18 +4,20 @@
 // added by hand (free characters, ones from before the log). A star marks
 // the ones you want; they can be on the roster with no copies yet. Games
 // with a public profile fill levels and duplicates from the account's
-// showcase (profile.ts).
+// showcase (profile.ts). Games that raise characters with shards (Make
+// Drama) show and edit the star level and the shards on hand instead.
 
 import { useMemo, useState } from 'react'
 import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { PencilIcon, StarIcon, TrashIcon } from '../icons'
 import { plural, t } from '../i18n'
-import { buildRoster, dupeLevel, dupeNamesOf, kindLabel, kindsLabel, kindsOf, raritiesOf, rarityClass, rarityLabel, ROSTER_SORTS, sortRoster, unitKey, type RosterEntry, type RosterSort } from './roster'
+import { buildRoster, dupeLevel, dupeNamesOf, starState, kindLabel, kindsLabel, kindsOf, raritiesOf, rarityClass, rarityLabel, ROSTER_SORTS, sortRoster, unitKey, type RosterEntry, type RosterSort } from './roster'
 import GachaNameInput from './GachaNameInput'
 import GachaImagePicker from './GachaImagePicker'
 import { fetchPortraits, portraitSourcesOf, withPortraits } from './wikiImages'
 import { thumbSrc } from '../types'
 import GachaUnitPage from './GachaUnitPage'
+import { withSkillLevel } from './levels'
 import { hasUnitInfo, infoOutdated, loadUnitInfo } from './unitInfo'
 import type { GachaUnitInfo } from '../types/gacha'
 import { hasRemoteImages, saveInfoImages } from './offlineIcons'
@@ -36,7 +38,7 @@ type Filter = 'all' | 'wanted' | GachaUnitKind
 const SORT_KEY = 'omnio.gachaRosterSort'
 const sortLabel = (s: RosterSort) => t(({ rarity: 'Rarity', copies: 'Copies', recent: 'Most recent', name: 'Name', element: 'Element' } as const)[s])
 
-interface Draft { name: string; kind: GachaUnitKind; rarity: number; copies: string; notes: string; portrait?: string; wanted?: boolean; sourceId?: string }
+interface Draft { name: string; kind: GachaUnitKind; rarity: number; copies: string; notes: string; portrait?: string; wanted?: boolean; sourceId?: string; stars?: number; shards?: string }
 const emptyDraft = (rarity = 5): Draft => ({ name: '', kind: 'character', rarity, copies: '1', notes: '' })
 
 function initials(name: string): string {
@@ -198,12 +200,19 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const startEdit = (e: RosterEntry) => {
     setAdding(false)
     setEditing(e.key)
-    setDraft({ name: e.name, kind: e.kind, rarity: e.rarity, copies: String(e.unit?.baseCopies ?? 0), notes: e.unit?.notes ?? '', portrait: e.unit?.portrait, wanted: e.unit?.wanted, sourceId: e.unit?.sourceId })
+    setDraft({ name: e.name, kind: e.kind, rarity: e.rarity, copies: String(e.unit?.baseCopies ?? 0), notes: e.unit?.notes ?? '', portrait: e.unit?.portrait, wanted: e.unit?.wanted, sourceId: e.unit?.sourceId, stars: e.unit?.stars, shards: e.unit?.shards ? String(e.unit.shards) : '' })
+  }
+  // Stars are kept only above the rarity they start at; no shards, none stored.
+  const starFields = (d: Draft): Pick<GachaUnit, 'stars' | 'shards'> => {
+    if (!game.starScale || d.kind !== 'character') return { stars: undefined, shards: undefined }
+    const shards = Math.max(0, Math.floor(Number(d.shards)) || 0)
+    const stars = d.stars != null && d.stars > d.rarity ? Math.min(d.stars, game.starScale.max) : undefined
+    return { stars, shards: shards || undefined }
   }
   const commitEdit = (e: RosterEntry) => {
     const name = draft.name.trim() || e.name
     const u = unitFor(e)
-    const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined, portrait: draft.portrait, wanted: draft.wanted || undefined, sourceId: draft.sourceId }
+    const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined, portrait: draft.portrait, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft) }
     // A new name is carried to the pulls logged under the old one.
     const renamed = unitKey(name) !== e.key
     const pulls = renamed ? game.pulls.map((p) => (p.name && unitKey(p.name) === e.key ? { ...p, name } : p)) : game.pulls
@@ -220,7 +229,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
       const u = unitFor(existing)
       saveUnit({ ...u, baseCopies: u.baseCopies + copies, portrait: draft.portrait ?? u.portrait, wanted: draft.wanted || u.wanted, sourceId: u.sourceId ?? draft.sourceId })
     } else {
-      saveUnit({ id: crypto.randomUUID(), name, kind: draft.kind, rarity: draft.rarity, baseCopies: copies, notes: draft.notes.trim() || undefined, portrait: draft.portrait, wanted: draft.wanted || undefined, sourceId: draft.sourceId, createdAt: Date.now() })
+      saveUnit({ id: crypto.randomUUID(), name, kind: draft.kind, rarity: draft.rarity, baseCopies: copies, notes: draft.notes.trim() || undefined, portrait: draft.portrait, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft), createdAt: Date.now() })
     }
     setAdding(false)
     setDraft(emptyDraft(topRarity))
@@ -258,6 +267,20 @@ export default function GachaRoster({ game, onUpdate }: Props) {
           <input type="number" min={0} value={draft.copies} onChange={(e) => setDraft({ ...draft, copies: e.target.value })} />
         </label>
       </div>
+      {game.starScale && draft.kind === 'character' && (
+        <div className="gacha-unit-form-row">
+          <label className="gacha-unit-copies">
+            {t('Stars')}
+            <select value={Math.max(draft.rarity, draft.stars ?? draft.rarity)} onChange={(e) => setDraft({ ...draft, stars: Number(e.target.value) })}>
+              {Array.from({ length: Math.max(1, game.starScale.max - Math.min(draft.rarity, game.starScale.max) + 1) }, (_, i) => Math.min(draft.rarity, game.starScale!.max) + i).map((n) => <option key={n} value={n}>{n}★</option>)}
+            </select>
+          </label>
+          <label className="gacha-unit-copies">
+            {t(game.starScale.shard)}
+            <input type="number" min={0} value={draft.shards ?? ''} onChange={(e) => setDraft({ ...draft, shards: e.target.value })} placeholder="0" />
+          </label>
+        </div>
+      )}
       <input value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} placeholder={t('Notes (optional)')} />
       <label className="arcade-cell-check">
         <input type="checkbox" checked={!!draft.wanted} onChange={(e) => setDraft({ ...draft, wanted: e.target.checked, copies: withName && e.target.checked && draft.copies === '1' ? '0' : draft.copies })} />
@@ -284,6 +307,11 @@ export default function GachaRoster({ game, onUpdate }: Props) {
           else delete modules[id]
           saveUnit({ ...u, modules: Object.keys(modules).length ? modules : undefined })
         }}
+        onSkillLevel={(skill, level) => {
+          const u = unitFor(openEntry)
+          saveUnit({ ...u, skillLevels: withSkillLevel(game, u, skill, level) })
+        }}
+        onUnitPatch={(patch) => saveUnit({ ...unitFor(openEntry), ...patch })}
       />
     )
   }
@@ -393,6 +421,11 @@ export default function GachaRoster({ game, onUpdate }: Props) {
                 </button>
                 <div className="gacha-unit-meta">
                   <span>{plural(e.copies, '{n} copy', '{n} copies')}{lv.extra > 0 && ` · ${t('+{n} past the top', { n: lv.extra })}`}</span>
+                  {(() => {
+                    const st = e.copies > 0 ? starState(game, e) : null
+                    if (!st) return null
+                    return <span>{st.need ? `${t(st.shard)} ${st.shards}/${st.need}` : `${t(st.shard)} ${st.shards}`}</span>
+                  })()}
                   {e.firstDate && <span>{t('First on {date}', { date: shortDate(new Date(e.firstDate + 'T00:00')) })}</span>}
                 </div>
                 {e.unit?.notes && <p className="gacha-unit-notes">{e.unit.notes}</p>}

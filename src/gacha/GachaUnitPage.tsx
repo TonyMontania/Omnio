@@ -7,12 +7,15 @@
 // stories and, for characters, the gallery of its art, outfits and
 // animations from the game's wiki (loaded when opened). Tab names follow the game (Talents, Traces, Forte; Potential,
 // Eidolons…). Data comes from the game's files (unitInfo.ts) and is kept
-// with the entry, its images saved locally.
+// with the entry, its images saved locally. Skills that level have a
+// level control within the game's range, and games that raise stars with
+// shards show the star level and the shards toward the next one.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { GachaGame, GachaInfoEntry, GachaModule, GachaUnitInfo } from '../types/gacha'
+import type { GachaGame, GachaInfoEntry, GachaModule, GachaUnit, GachaUnitInfo } from '../types/gacha'
 import type { RosterEntry } from './roster'
-import { dupeLevel, dupeScaleOf, dupeText, kindLabel, kindsLabel, rarityClass, rarityLabel, unitKey } from './roster'
+import { dupeLevel, dupeScaleOf, dupeText, kindLabel, kindsLabel, rarityClass, rarityLabel, shardsToTop, starState, unitKey } from './roster'
+import { skillCap, skillKey, skillLevel, skillRangeOf } from './levels'
 import { presetOf } from './presets'
 import { hasUnitInfo } from './unitInfo'
 import { hasGallery } from './gallery'
@@ -35,6 +38,10 @@ interface Props {
   onBack: () => void
   /** Sets how far a module is upgraded: 0 for not had, 1 to 3. */
   onModuleLevel: (id: string, level: number) => void
+  /** Sets a skill's level. */
+  onSkillLevel: (skill: GachaInfoEntry, level: number) => void
+  /** Saves star level or shards. */
+  onUnitPatch: (patch: Partial<GachaUnit>) => void
 }
 
 type Tab = 'summary' | 'skills' | 'talents' | 'dupes' | 'modules' | 'materials' | 'lore' | 'gallery'
@@ -94,30 +101,58 @@ function ModuleList({ list, owned, onLevel }: { list: GachaModule[]; owned: Reco
   )
 }
 
-function SkillList({ list }: { list: GachaInfoEntry[] }) {
+/** − level + for one skill, within its range. */
+function LevelStepper({ level, min, max, label, onChange }: { level: number; min: number; max: number; label: string; onChange: (n: number) => void }) {
+  return (
+    <span className={level >= max ? 'gacha-skill-level maxed' : 'gacha-skill-level'} role="group" aria-label={label}>
+      <button type="button" className="icon-btn" disabled={level <= min} onClick={() => onChange(level - 1)} aria-label={t('One level less')} title={t('One level less')}>−</button>
+      <span title={t('Level {n} of {max}', { n: level, max })}>{t('Lv. {n}', { n: level })}</span>
+      <button type="button" className="icon-btn" disabled={level >= max} onClick={() => onChange(level + 1)} aria-label={t('One level more')} title={t('One level more')}>+</button>
+    </span>
+  )
+}
+
+interface Levels { game: GachaGame; unit?: GachaUnit; onLevel: (skill: GachaInfoEntry, level: number) => void }
+
+function SkillList({ list, levels }: { list: GachaInfoEntry[]; levels?: Levels }) {
+  const range = levels ? skillRangeOf(levels.game) : null
+  // Where a whole kind shares one level, the control sits on its first skill.
+  const seen = new Set<string>()
   return (
     <ul className="gacha-skill-list">
-      {list.map((s, i) => (
+      {list.map((s, i) => {
+        const cap = levels && range ? skillCap(levels.game, s) : null
+        const key = levels ? skillKey(levels.game, s) : ''
+        const first = !seen.has(key)
+        seen.add(key)
+        return (
         <li key={i} className="gacha-skill">
           {s.icon && <span className="gacha-skill-icon"><img src={assetSrc(s.icon)} alt="" loading="lazy" /></span>}
           <div>
-            {s.kind && <small>{t(s.kind)}</small>}
+            <div className="gacha-skill-head">
+              {s.kind && <small>{t(s.kind)}</small>}
+              {levels && range && cap != null && first && (
+                <LevelStepper level={skillLevel(levels.game, levels.unit, s)} min={range.min} max={cap} label={t('Level of {name}', { name: s.name })} onChange={(n) => levels.onLevel(s, n)} />
+              )}
+            </div>
             <strong>{s.name}</strong>
             {s.description && <p>{s.description}</p>}
           </div>
         </li>
-      ))}
+        )
+      })}
     </ul>
   )
 }
 
-export default function GachaUnitPage({ game, entry, loading, error, onLoad, onToggleWanted, onEdit, onBack, onModuleLevel }: Props) {
+export default function GachaUnitPage({ game, entry, loading, error, onLoad, onToggleWanted, onEdit, onBack, onModuleLevel, onSkillLevel, onUnitPatch }: Props) {
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.scrollIntoView({ block: 'start' }) }, [entry.key])
 
   const info: GachaUnitInfo | undefined = entry.unit?.info
   const preset = presetOf(game)
   const lv = dupeLevel(game, entry)
+  const st = entry.copies > 0 ? starState(game, entry) : null
   const scale = dupeScaleOf(game)[entry.kind]
   const current = entry.copies > 0 ? Math.min(entry.copies - 1 + scale.from, scale.max) : -1
   const weapon = entry.kind !== 'character'
@@ -244,6 +279,33 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
                 </dl>
               </section>
             )}
+            {st && (
+              <section className="gacha-card">
+                <h3 className="gacha-card-title">{t('Stars')}</h3>
+                <div className="gacha-stars-row">
+                  <div className="gacha-stars-pick" role="radiogroup" aria-label={t('Stars')}>
+                    {/* Stars below the rarity come with the character and can't be taken off. */}
+                    {Array.from({ length: st.max }, (_, i) => i + 1).map((n) => (
+                      <button key={n} type="button" role="radio" aria-checked={n === st.stars} disabled={n < st.from} className={n <= st.stars ? 'on' : ''} onClick={() => onUnitPatch({ stars: n > st.from ? n : undefined })} title={`${n}★`}>
+                        <StarIcon size={16} />
+                      </button>
+                    ))}
+                  </div>
+                  <label className="gacha-shards">
+                    {t(st.shard)}
+                    <input type="number" min={0} value={st.shards} onChange={(e) => onUnitPatch({ shards: Math.max(0, Math.floor(Number(e.target.value)) || 0) || undefined })} />
+                  </label>
+                </div>
+                {st.need ? (
+                  <>
+                    <div className="gacha-shard-bar" aria-hidden><span style={{ width: `${Math.min(100, (st.shards / st.need) * 100)}%` }} /></div>
+                    <p className="hint">{st.shards >= st.need
+                      ? t('Enough {shard} for {n}★.', { shard: t(st.shard), n: st.stars + 1 })
+                      : t('{left} more {shard} for {n}★; {total} to reach {max}★.', { left: st.need - st.shards, shard: t(st.shard), n: st.stars + 1, total: shardsToTop(game, st), max: st.max })}</p>
+                  </>
+                ) : <p className="hint">{t('At the top: {n}★.', { n: st.max })}</p>}
+              </section>
+            )}
             <section className="gacha-card">
               <h3 className="gacha-card-title">{t('Your copies')}</h3>
               <p className="gacha-unit-mine">
@@ -278,7 +340,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
           </div>
         )}
 
-        {active === 'skills' && <SkillList list={skills} />}
+        {active === 'skills' && <SkillList list={skills} levels={!weapon && entry.copies > 0 ? { game, unit: entry.unit, onLevel: onSkillLevel } : undefined} />}
         {active === 'talents' && <SkillList list={talents} />}
 
         {active === 'dupes' && info && (

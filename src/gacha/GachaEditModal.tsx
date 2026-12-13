@@ -1,9 +1,12 @@
-// A gacha game's name, colour and banners with their pity rules. Removing
-// a banner also removes the pulls logged on it, after asking.
+// A gacha game's name, colour and banners with their pity rules, how its
+// characters grow (copies or stars with shards), its skill level range
+// and the player level cap. Removing a banner also removes the pulls
+// logged on it, after asking.
 
 import { useState } from 'react'
-import type { GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
+import type { GachaBanner, GachaGame, GachaUnitKind, StarScale } from '../types/gacha'
 import { bannerGives, dupeScaleOf, kindsLabel, kindsOf, rarityLabel } from './roster'
+import { presetOf } from './presets'
 import { parseWiki, parseWikis, wikiHost, wikisOf } from './wikiImages'
 import GachaImagePicker from './GachaImagePicker'
 import { plural, t } from '../i18n'
@@ -29,6 +32,14 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const [banners, setBanners] = useState<GachaBanner[]>(game.banners)
   const [dupes, setDupes] = useState(game.dupeNames ?? { character: 'C', weapon: 'R' })
   const [scale, setScale] = useState(dupeScaleOf(game))
+  const [stars, setStars] = useState<StarScale | undefined>(game.starScale)
+  const [costs, setCosts] = useState((game.starScale?.costs ?? []).join(', '))
+  const [skillMin, setSkillMin] = useState(game.skillRange ? String(game.skillRange.min) : '')
+  const [skillMax, setSkillMax] = useState(game.skillRange ? String(game.skillRange.max) : '')
+  const [levelMax, setLevelMax] = useState(game.playerLevelMax ? String(game.playerLevelMax) : '')
+  const presetStars = presetOf(game)?.stars
+  // Games without weapons (Arknights, NIKKE, Make Drama) don't show their duplicates.
+  const hasWeapons = kindsOf(game).includes('weapon')
 
   const patch = (id: string, p: Partial<GachaBanner>) => setBanners((list) => list.map((b) => (b.id === id ? { ...b, ...p } : b)))
   const remove = (b: GachaBanner) => {
@@ -46,10 +57,29 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
     const list = [...new Set(wikis.map(parseWiki).filter(Boolean))]
     return { wiki: list[0], wikis: list.length ? list : undefined }
   }
+  // Empty skill fields mean skills have no levels; an empty cap, no cap.
+  const levels = (): Partial<GachaGame> => {
+    const lo = num(skillMin) ?? (skillMax.trim() ? 1 : undefined)
+    const hi = num(skillMax)
+    const top = num(levelMax)
+    const starScale = stars ? { ...stars, shard: stars.shard.trim() || 'Shards', costs: costs.split(/[,;\s]+/).filter(Boolean).map((x) => Math.max(0, Math.floor(Number(x)) || 0)) } : undefined
+    return {
+      starScale,
+      skillRange: lo != null && hi != null ? { min: Math.min(lo, hi), max: Math.max(lo, hi) } : undefined,
+      playerLevelMax: top,
+      ...(top && game.playerLevel && game.playerLevel > top ? { playerLevel: top } : {}),
+    }
+  }
   const save = () => {
     const ids = new Set(banners.map((b) => b.id))
-    onSave({ title: title.trim() || game.title, color, cover, poster, ...savedWikis(), banners, dupeNames: { ...dupes, character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
+    onSave({ title: title.trim() || game.title, color, cover, poster, ...savedWikis(), banners, dupeNames: { ...dupes, character: dupes.character.trim() || 'C', weapon: dupes.weapon.trim() || 'R' }, dupeScale: scale, ...levels(), pulls: game.pulls.filter((p) => ids.has(p.bannerId)) })
     onClose()
+  }
+  const setGrowth = (v: string) => {
+    if (v === 'copies') { setStars(undefined); return }
+    const next = stars ?? presetStars ?? { max: 5, shard: t('Shards'), costs: [] }
+    setStars(next)
+    setCosts(next.costs.join(', '))
   }
 
   return (
@@ -78,8 +108,35 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
               <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
             </div>
           </div>
-          <div className="field-row">
-            <div className="field-group">
+          <div className="field-group">
+            <label>{t('How characters grow')}</label>
+            <div className="yesno" role="radiogroup" aria-label={t('How characters grow')}>
+              <button type="button" role="radio" aria-checked={!stars} className={!stars ? 'pill active' : 'pill'} onClick={() => setGrowth('copies')}>{t('By copies')}</button>
+              <button type="button" role="radio" aria-checked={!!stars} className={stars ? 'pill active' : 'pill'} onClick={() => setGrowth('stars')}>{t('By stars with shards')}</button>
+            </div>
+            <p className="hint">{stars
+              ? t('Each character starts at its rarity and climbs a star at a time with its own shards, as in Make Drama or Blue Archive.')
+              : t('Each copy raises the duplicate level (C0–C6, R1–R5…).')}</p>
+          </div>
+          {stars && (
+            <div className="field-row">
+              <div className="field-group">
+                <label>{t('Top star')}</label>
+                <input type="number" min={2} max={10} value={stars.max} onChange={(e) => setStars({ ...stars, max: Math.min(10, Math.max(2, Number(e.target.value) || 2)) })} />
+              </div>
+              <div className="field-group">
+                <label>{t('Shard name')}</label>
+                <input value={stars.shard} onChange={(e) => setStars({ ...stars, shard: e.target.value })} placeholder={t('e.g. Memories')} />
+              </div>
+              <div className="field-group">
+                <label>{t('Shards per star')}</label>
+                <input value={costs} onChange={(e) => setCosts(e.target.value)} placeholder="30, 80, 120, 140" />
+              </div>
+            </div>
+          )}
+          {stars && <p className="hint" style={{ marginTop: -6 }}>{t('Shards per star: what each step takes, from 1★ up, separated by commas.')}</p>}
+          {(!stars || hasWeapons) && <div className="field-row">
+            {!stars && <div className="field-group">
               <label>{t('Character duplicates')}</label>
               <div className="gacha-dupe-row">
                 <input value={dupes.character} maxLength={3} onChange={(e) => setDupes({ ...dupes, character: e.target.value })} placeholder="C" />
@@ -87,8 +144,8 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
                 <span>–</span>
                 <input type="number" min={1} max={20} value={scale.character.max} onChange={(e) => setScale({ ...scale, character: { ...scale.character, max: Math.max(1, Number(e.target.value) || 1) } })} aria-label={t('Last level')} title={t('Last level')} />
               </div>
-            </div>
-            <div className="field-group">
+            </div>}
+            {hasWeapons && <div className="field-group">
               <label>{t('Weapon duplicates')}</label>
               <div className="gacha-dupe-row">
                 <input value={dupes.weapon} maxLength={3} onChange={(e) => setDupes({ ...dupes, weapon: e.target.value })} placeholder="R" />
@@ -96,9 +153,24 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
                 <span>–</span>
                 <input type="number" min={1} max={20} value={scale.weapon.max} onChange={(e) => setScale({ ...scale, weapon: { ...scale.weapon, max: Math.max(1, Number(e.target.value) || 1) } })} aria-label={t('Last level')} title={t('Last level')} />
               </div>
+            </div>}
+          </div>}
+          {(!stars || hasWeapons) && <p className="hint" style={{ marginTop: -6 }}>{t('Letter and range of the duplicate level: C0–C6 for characters, R1–R5 for weapons, or whatever the game uses.')}</p>}
+          <div className="field-row">
+            <div className="field-group">
+              <label>{t('Skill levels')}</label>
+              <div className="gacha-dupe-row">
+                <input type="number" min={0} value={skillMin} onChange={(e) => setSkillMin(e.target.value)} placeholder="1" aria-label={t('Lowest level')} title={t('Lowest level')} />
+                <span>–</span>
+                <input type="number" min={1} value={skillMax} onChange={(e) => setSkillMax(e.target.value)} placeholder="10" aria-label={t('Highest level')} title={t('Highest level')} />
+              </div>
+            </div>
+            <div className="field-group">
+              <label>{t('Top player level')}</label>
+              <input type="number" min={1} value={levelMax} onChange={(e) => setLevelMax(e.target.value)} placeholder={t('No limit')} />
             </div>
           </div>
-          <p className="hint" style={{ marginTop: -6 }}>{t('Letter and range of the duplicate level: C0–C6 for characters, R1–R5 for weapons, or whatever the game uses.')}</p>
+          <p className="hint" style={{ marginTop: -6 }}>{t('Skill levels: the lowest and highest a skill reaches; leave them empty if skills don\'t level. Top player level: leave it empty if the game has no cap.')}</p>
           <div className="field-group">
             <label>{t('Wiki')}</label>
             {wikis.map((w, i) => (

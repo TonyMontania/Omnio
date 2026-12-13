@@ -130,6 +130,9 @@ export interface DupeLevel {
 
 export function dupeLevel(game: GachaGame, e: RosterEntry): DupeLevel {
   if (e.copies <= 0) return { label: '', extra: 0, maxed: false }
+  // Games that raise characters with shards show the star level instead.
+  const st = starState(game, e)
+  if (st) return { label: `★${st.stars}`, extra: 0, maxed: st.maxed }
   // By default characters count from 0 (the first copy is C0) up to 6,
   // weapons from 1 (R1) up to 5; games can set their own range.
   const scale = dupeScaleOf(game)[e.kind]
@@ -137,6 +140,42 @@ export function dupeLevel(game: GachaGame, e: RosterEntry): DupeLevel {
   const level = e.copies - 1 + scale.from
   const shown = Math.min(level, max)
   return { label: dupeText(game, e.kind, shown), extra: Math.max(0, level - max), maxed: level >= max }
+}
+
+export interface StarState {
+  stars: number
+  /** The character's rarity: where its stars start. */
+  from: number
+  max: number
+  shards: number
+  /** Shards the next star takes; none at the top. */
+  need?: number
+  maxed: boolean
+  /** What the game calls the shards. */
+  shard: string
+}
+
+/**
+ * Where a character stands in a game that raises stars with shards
+ * (Make Drama's Memories): its star level, from its rarity up to the
+ * top, and the shards on hand against the next step. Null in games
+ * that count copies, and for weapons.
+ */
+export function starState(game: GachaGame, e: Pick<RosterEntry, 'kind' | 'rarity' | 'unit'>): StarState | null {
+  const s = game.starScale
+  if (!s || e.kind !== 'character') return null
+  const from = Math.min(e.rarity, s.max)
+  const stars = Math.min(s.max, Math.max(from, e.unit?.stars ?? from))
+  const need = stars < s.max ? s.costs[stars - 1] : undefined
+  return { stars, from, max: s.max, shards: Math.max(0, e.unit?.shards ?? 0), need: need && need > 0 ? need : undefined, maxed: stars >= s.max, shard: s.shard }
+}
+
+/** Shards still to gather to reach the top from where the character is. */
+export function shardsToTop(game: GachaGame, st: StarState): number {
+  const costs = game.starScale?.costs ?? []
+  let n = 0
+  for (let star = st.stars; star < st.max; star++) n += costs[star - 1] ?? 0
+  return Math.max(0, n - st.shards)
 }
 
 /** One duplicate level the game's way: "C2", "R1", NIKKE's "LB3" or "Core 2". */

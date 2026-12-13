@@ -25,6 +25,7 @@ import { fetchPortraits, hasPortraitSource, withPortraits } from './wikiImages'
 import GachaImportModal from './GachaImportModal'
 import { HISTORY_SOURCES } from './historyImport'
 import { GACHA_PRESETS, newGachaGame, presetOf, presetUpdate } from './presets'
+import { playerLevelLabel } from './levels'
 import { accountIds, accountLabel, friendProblem, groupGames, groupKey, idIsNumber, idLabel, uidProblem } from './accounts'
 import GachaAccountModal, { type AccountFields } from './GachaAccountModal'
 import { pityOf } from './pity'
@@ -241,23 +242,25 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const accounts = group?.accounts ?? [game]
   const saveAccount = (fields: AccountFields) => {
     if (accountOpen === 'edit') {
-      onUpdate(game.id, { server: fields.server, uid: fields.uid, friendCode: fields.friendCode, account: fields.account, ...(fields.server !== game.server ? { eventsFetchedAt: undefined } : {}) })
+      onUpdate(game.id, { server: fields.server, uid: fields.uid, friendCode: fields.friendCode, account: fields.account, playerLevel: fields.playerLevel, ...(fields.server !== game.server ? { eventsFetchedAt: undefined } : {}) })
       return
     }
     // A new account: the game's look and wiki, its preset's banners, an empty log.
     const fresh = newGachaGame(game.preset ?? null, game.title, fields)
     const next: GachaGame = {
-      ...fresh, title: game.title, color: game.color, cover: game.cover, wiki: game.wiki, installDir: game.installDir, account: fields.account,
+      ...fresh, title: game.title, color: game.color, cover: game.cover, wiki: game.wiki, installDir: game.installDir, account: fields.account, playerLevel: fields.playerLevel,
+      starScale: game.starScale, skillRange: game.skillRange, playerLevelMax: game.playerLevelMax,
       ...(game.preset ? {} : { banners: game.banners.map((b) => ({ ...b, id: crypto.randomUUID(), lastImportedId: undefined })), dupeNames: game.dupeNames, dupeScale: game.dupeScale }),
     }
     onCreate(next)
     choose(next.id)
   }
-  // The game's name, colour, art and wiki are shared by its accounts.
+  // The game's name, colour, art and wiki, how its characters grow, its
+  // skill range and level cap are shared by its accounts.
   const saveGame = (patch: Partial<GachaGame>) => {
     onUpdate(game.id, patch)
     const shared: Partial<GachaGame> = {}
-    for (const k of ['title', 'color', 'cover', 'poster', 'wiki', 'wikis'] as const) if (k in patch) (shared as Record<string, unknown>)[k] = patch[k]
+    for (const k of ['title', 'color', 'cover', 'poster', 'wiki', 'wikis', 'starScale', 'skillRange', 'playerLevelMax'] as const) if (k in patch) (shared as Record<string, unknown>)[k] = patch[k]
     for (const a of accounts) if (a.id !== game.id && Object.keys(shared).length) onUpdate(a.id, shared)
   }
 
@@ -300,6 +303,9 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
               <button type="button" className="gacha-link" onClick={() => setAccountOpen('add')}><PlusIcon size={12} />{t('Add an account')}</button>
             </div>
             <div className="gacha-hero-stats">
+              <button type="button" className="gacha-stat gacha-stat-btn" onClick={() => setAccountOpen('edit')} title={t('Edit this account')}>
+                <strong>{game.playerLevel ?? '–'}{game.playerLevel && game.playerLevelMax ? <small>/{game.playerLevelMax}</small> : null}</strong><span>{t(playerLevelLabel(game))}</span>
+              </button>
               <span className="gacha-stat"><strong>{totalPulls}</strong><span>{t('pulls')}</span></span>
               <span className="gacha-stat"><strong>{tops.length}</strong><span>{t('top pulls')}</span></span>
               {avgTop != null && <span className="gacha-stat"><strong>{avgTop}</strong><span>{t('average pity')}</span></span>}

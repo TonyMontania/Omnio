@@ -3,7 +3,7 @@
 // operators), what it calls them, its rarities, servers and account ids.
 // Every banner value stays editable per game.
 
-import type { DupeNames, GachaBanner, GachaGame, GachaUnitKind } from '../types/gacha'
+import type { DupeNames, GachaBanner, GachaGame, GachaUnitKind, LevelRange, StarScale } from '../types/gacha'
 
 type BannerSpec = Omit<GachaBanner, 'id'> & {
   /** Names an older version of the preset used for this banner. */
@@ -57,6 +57,16 @@ export interface GachaPreset {
   friend?: { label: string; hint: string; pattern: RegExp }
   /** Titles of the character page tabs. */
   tabs: { skills: string; talents?: string; story: string }
+  /** Characters climb stars with their own shards instead of copies. */
+  stars?: StarScale
+  /**
+   * Skill levels: the usual range, skills that don't level (by kind),
+   * lower tops for some kinds, and whether a level belongs to a whole
+   * kind (Zenless Zone Zero levels Basic Attack, Dodge… as a group).
+   */
+  skills?: LevelRange & { fixed?: string[]; caps?: Record<string, number>; byKind?: boolean }
+  /** The account's level: what the game calls it and its cap, if it has one. */
+  player?: { label: string; max?: number }
 }
 
 // Genshin Impact and Honkai: Star Rail UIDs start with their server's digit.
@@ -101,6 +111,8 @@ export const GACHA_PRESETS: GachaPreset[] = [
     servers: [...HOYO_SERVERS, { id: 'bilibili', name: 'China (Bilibili)' }],
     uid: { hint: '9 or 10 digits, on the bottom right of the screen; friends add you with it.', digits: [9, 10], serverOf: hoyoServer },
     tabs: { skills: 'Talents', story: 'Story' },
+    skills: { min: 1, max: 10, fixed: ['Passive Talent'] },
+    player: { label: 'Adventure Rank', max: 60 },
     banners: [
       { ...five('Character event', 90, 74, true), sourceType: '301' },
       { ...five('Weapon event', 80, 63, true, 'weapon'), sourceType: '302' },
@@ -117,6 +129,8 @@ export const GACHA_PRESETS: GachaPreset[] = [
     servers: [...HOYO_SERVERS, { id: 'bilibili', name: 'China (Bilibili)' }],
     uid: { hint: '9 digits; the first one says the server. Friends add you with it.', digits: [9, 9], serverOf: hoyoServer },
     tabs: { skills: 'Traces', story: 'Story' },
+    skills: { min: 1, max: 10, fixed: ['Technique'], caps: { 'Basic ATK': 6 } },
+    player: { label: 'Trailblaze Level', max: 70 },
     banners: [
       { ...five('Character event', 90, 74, true), sourceType: '11' },
       { ...five('Light cone event', 80, 66, true, 'weapon'), sourceType: '12' },
@@ -133,6 +147,8 @@ export const GACHA_PRESETS: GachaPreset[] = [
     servers: HOYO_SERVERS,
     uid: { hint: '10 digits (8 in China), on your profile; the first two say the server. Friends add you with it.', digits: [8, 10], serverOf: zzzServer },
     tabs: { skills: 'Skills', story: 'Agent Intel' },
+    skills: { min: 1, max: 12, caps: { 'Core Skill': 7 }, byKind: true },
+    player: { label: 'Inter-Knot Level', max: 60 },
     banners: [
       { ...five('Exclusive channel', 90, 74, true), sourceType: '2' },
       { ...five('W-Engine channel', 80, 64, true, 'weapon'), sourceType: '3' },
@@ -152,6 +168,8 @@ export const GACHA_PRESETS: GachaPreset[] = [
     ],
     uid: { hint: '9 digits; friends add you with it.', digits: [9, 9] },
     tabs: { skills: 'Forte', story: 'Story' },
+    skills: { min: 1, max: 10, fixed: ['Inherent Skill', 'Outro Skill'] },
+    player: { label: 'Union Level', max: 80 },
     banners: [
       { ...five('Featured resonator', 80, 66, true), sourceType: '1' },
       { ...five('Featured weapon', 80, 66, false, 'weapon'), sourceType: '2' },
@@ -179,6 +197,9 @@ export const GACHA_PRESETS: GachaPreset[] = [
     uid: { hint: 'The number under your name in the lobby.', digits: [6, 12] },
     friend: { label: 'Friend ID', hint: 'Your nickname, # and its number, as Doctor#1234: friends search you with it.', pattern: /^[^#\s][^#]*#\d{1,8}$/ },
     tabs: { skills: 'Skills', talents: 'Talents', story: 'Archive' },
+    // Levels 1–7, then three masteries.
+    skills: { min: 1, max: 10 },
+    player: { label: 'Doctor level', max: 120 },
     banners: [
       six('Standard headhunting', 99, 51, { focus: 150 }),
       six('Kernel headhunting', 99, 51, { focus: 150 }),
@@ -203,6 +224,8 @@ export const GACHA_PRESETS: GachaPreset[] = [
     servers: [{ id: 'asia', name: 'Asia' }, { id: 'ameu', name: 'Americas / Europe' }, { id: 'cn', name: 'China' }],
     uid: { hint: '10 digits, on your profile; friends add you with it.', digits: [8, 12] },
     tabs: { skills: 'Skills', talents: 'Talents', story: 'Profile' },
+    skills: { min: 1, max: 12 },
+    player: { label: 'Authority Level', max: 60 },
     banners: [
       six('Chartered headhunting', 80, 65, { spark: 120 }),
       six('RE-Factor headhunting', 80, 65, { spark: 120 }),
@@ -229,6 +252,9 @@ export const GACHA_PRESETS: GachaPreset[] = [
     ],
     uid: { hint: 'On your profile, under your nickname.', digits: [6, 20] },
     tabs: { skills: 'Skills', story: 'Story' },
+    skills: { min: 1, max: 10, fixed: ['Normal Attack'] },
+    // The Commander level cap rises with updates.
+    player: { label: 'Commander level' },
     banners: [
       mileage('Pick Up recruit', 200, { minorPity: 10 }),
       { name: 'Ordinary recruit', hardPity: 0, topRarity: 3, guarantee: false, gives: 'character', minorPity: 10 },
@@ -237,8 +263,10 @@ export const GACHA_PRESETS: GachaPreset[] = [
   {
     // 3★ at 3%; on the rate-up summon 2% is the featured one, with no
     // pity: 200 pulls of mileage buy it, and the mileage carries over.
-    // The standard summon gives a 3★ by the 200th pull. Copies turn into
-    // the character's Memories, which raise its stars up to 5★.
+    // The standard summon gives a 3★ by the 200th pull. A repeat pull
+    // turns into the partner's Memories (1, 10 or 50 by rarity), which
+    // raise its stars up to 5★: 30, 80, 120 and 140 a step. Skills level
+    // to 10 and the Burst to 5; the basic attack and passives don't.
     id: 'makedrama', title: 'Make Drama: MAD', color: '#d94f9b', dupeTitle: 'Duplicates',
     dupeNames: { character: '+', weapon: 'R' },
     dupeScale: { character: { from: 0, max: 99 }, weapon: { from: 1, max: 5 } },
@@ -249,6 +277,9 @@ export const GACHA_PRESETS: GachaPreset[] = [
     uid: { label: 'ID', hint: 'Letters and numbers, on your profile.', pattern: /^[A-Za-z0-9]{4,24}$/ },
     friend: { label: 'Friend code', hint: 'Letters and numbers: the code friends add you with, on your profile.', pattern: /^[A-Za-z0-9]{4,24}$/ },
     tabs: { skills: 'Skills', story: 'Profile' },
+    stars: { max: 5, shard: 'Memories', costs: [30, 80, 120, 140] },
+    skills: { min: 1, max: 10, fixed: ['Normal Attack', 'Passive'], caps: { Ultimate: 5 } },
+    player: { label: 'Player level' },
     banners: [
       mileage('Rate-up summon', 200),
       { name: 'Standard summon', hardPity: 200, topRarity: 3, guarantee: false, gives: 'character' },
@@ -265,7 +296,7 @@ const bannerOf = (spec: BannerSpec): GachaBanner => {
 }
 
 /** Goes up when presets gain banners or rules that games added before should get. */
-export const PRESET_REV = 2
+export const PRESET_REV = 3
 
 /**
  * Banners a preset gained after the game was added, to append; and rules
@@ -290,11 +321,23 @@ export function presetUpdate(game: GachaGame): Partial<GachaGame> | null {
   const missing = preset.banners.filter((spec) => !has(spec))
   if (missing.length) { banners.push(...missing.map(bannerOf)); changed = true }
   const patch: Partial<GachaGame> = { presetRev: PRESET_REV, ...(changed ? { banners } : {}) }
+  // Star system, skill range and level cap came with revision 3; set
+  // only where the game has none of its own.
+  Object.assign(patch, presetLevels(preset, game))
   if (preset.id === 'endfield' && game.dupeNames?.weapon === 'R') {
     patch.dupeNames = preset.dupeNames
     patch.dupeScale = preset.dupeScale
   }
   return patch
+}
+
+/** The preset's star system, skill range and level cap, for what the game hasn't set. */
+function presetLevels(preset: GachaPreset, game?: Partial<GachaGame>): Partial<GachaGame> {
+  const out: Partial<GachaGame> = {}
+  if (preset.stars && !game?.starScale) out.starScale = preset.stars
+  if (preset.skills && !game?.skillRange) out.skillRange = { min: preset.skills.min, max: preset.skills.max }
+  if (preset.player?.max && game?.playerLevelMax == null) out.playerLevelMax = preset.player.max
+  return out
 }
 
 /** A new game from a preset, or a blank one with a single banner. */
@@ -315,6 +358,6 @@ export function newGachaGame(presetId: string | null, title: string, account: { 
     banners: banners.map(bannerOf),
     pulls: [],
     createdAt: Date.now(),
-    ...(preset ? { presetRev: PRESET_REV } : {}),
+    ...(preset ? { presetRev: PRESET_REV, ...presetLevels(preset) } : {}),
   }
 }

@@ -1,7 +1,8 @@
 // Adds an account to a game, or edits the current one: its server, its
 // id (each game names and writes it its own way; where its first digits
 // say the server, it's picked from there), the friend code in games that
-// have one apart from the id, and an optional name. Each account keeps
+// have one apart from the id, the player level (up to the game's cap,
+// if it has one), and an optional name. Each account keeps
 // its own pulls, roster and plan.
 
 import { useState } from 'react'
@@ -9,8 +10,9 @@ import type { GachaGame } from '../types/gacha'
 import { t } from '../i18n'
 import { presetOf } from './presets'
 import { clashes, friendProblem, idIsNumber, idLabel, uidProblem } from './accounts'
+import { clampPlayerLevel, playerLevelLabel } from './levels'
 
-export interface AccountFields { server?: string; uid?: string; friendCode?: string; account?: string }
+export interface AccountFields { server?: string; uid?: string; friendCode?: string; account?: string; playerLevel?: number }
 
 interface Props {
   /** The account being edited, or any account of the game when adding. */
@@ -27,6 +29,7 @@ export default function GachaAccountModal({ game, adding, accounts, onSave, onCl
   const [uid, setUid] = useState(adding ? '' : game.uid ?? '')
   const [friendCode, setFriendCode] = useState(adding ? '' : game.friendCode ?? '')
   const [name, setName] = useState(adding ? '' : game.account ?? '')
+  const [level, setLevel] = useState(adding || !game.playerLevel ? '' : String(game.playerLevel))
   const problem = uidProblem(game, uid)
   const friendIssue = friendProblem(game, friendCode)
   // Games of one's own: there's no telling, so both fields stay open.
@@ -75,13 +78,18 @@ export default function GachaAccountModal({ game, adding, accounts, onSave, onCl
             </div>
           )}
           <div className="field-group">
+            <label>{t(playerLevelLabel(game))}</label>
+            <input type="number" min={1} max={game.playerLevelMax} value={level} onChange={(e) => setLevel(e.target.value)} onBlur={() => setLevel((v) => String(clampPlayerLevel(game, v) ?? ''))} placeholder={t('Optional')} />
+            <p className="hint">{game.playerLevelMax ? t('From 1 to {n}.', { n: game.playerLevelMax }) : t('No cap in this game.')}</p>
+          </div>
+          <div className="field-group">
             <label>{t('Name (optional)')}</label>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Main, Alt')} />
           </div>
         </div>
         <div className="modal-footer">
           <button type="button" className="ghost-btn" onClick={onClose}>{t('Cancel')}</button>
-          <button type="button" className="primary-btn" disabled={!ok} onClick={() => { onSave({ server: server || undefined, uid: uid.trim() || undefined, friendCode: (friend && friendCode.trim()) || undefined, account: name.trim() || undefined }); onClose() }}>
+          <button type="button" className="primary-btn" disabled={!ok} onClick={() => { onSave({ server: server || undefined, uid: uid.trim() || undefined, friendCode: (friend && friendCode.trim()) || undefined, account: name.trim() || undefined, playerLevel: clampPlayerLevel(game, level) }); onClose() }}>
             {adding ? t('Add') : t('Save')}
           </button>
         </div>

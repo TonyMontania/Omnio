@@ -51,6 +51,22 @@ export interface DupeNames { character: string; weapon: string; bangboo?: string
 export interface DupeScale { character: DupeRange; weapon: DupeRange; bangboo?: DupeRange }
 
 /**
+ * Characters raised with their own shards instead of copies (Make
+ * Drama's Memories, like Blue Archive's Eleph): each starts at its
+ * rarity and climbs a star at a time up to `max`.
+ */
+export interface StarScale {
+  max: number
+  /** What the game calls the shards. */
+  shard: string
+  /** Shards each step takes, from 1★ up: [1★→2★, 2★→3★, …]. */
+  costs: number[]
+}
+
+/** Lowest and highest level of something (skills). */
+export interface LevelRange { min: number; max: number }
+
+/**
  * A character or weapon on the roster. Copies come from the pulls
  * logged with its name, plus `baseCopies` for ones got another way
  * (free, or before the log began). A unit only needs storing when it
@@ -75,6 +91,12 @@ export interface GachaUnit {
   level?: number
   /** Modules you have (Arknights), by module id: the level reached, 1 to 3. */
   modules?: Record<string, number>
+  /** Star level, in games that raise characters with shards; its rarity until set. */
+  stars?: number
+  /** Shards on hand for the next star. */
+  shards?: number
+  /** Each skill's level, by skill name. */
+  skillLevels?: Record<string, number>
   createdAt: number
 }
 
@@ -147,6 +169,14 @@ export interface GachaGame {
   dupeNames?: DupeNames
   /** First and last duplicate level (C0–C6 is 0 to 6, Arknights' P1–P6 is 1 to 6). */
   dupeScale?: DupeScale
+  /** Set when characters climb stars with shards instead of copies. */
+  starScale?: StarScale
+  /** Lowest and highest skill level; skills have no level without it. */
+  skillRange?: LevelRange
+  /** The account's level (Adventure Rank, Trailblaze Level…). */
+  playerLevel?: number
+  /** Highest player level; none when the game has no cap. */
+  playerLevelMax?: number
   /** What the player has to pull with, for the planner. */
   plan?: GachaPlan
   /** Banners and events: from the game's calendar, plus ones added by hand. */
