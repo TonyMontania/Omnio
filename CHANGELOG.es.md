@@ -160,7 +160,7 @@ Omnio 0.6.0 es la versión más grande hasta ahora. Suma cuatro bibliotecas, una
 - **Control de tamaño de las tarjetas** en la cuadrícula.
 - **Accesibilidad.** Una opción de Más contraste, ventanas que se anuncian y conservan el foco del teclado, campos y botones con nombre, mensajes que se leen en voz alta y un enlace Saltar al contenido.
 - **Soporte para gamepad,** con la cruceta o el stick para moverse, A para elegir y B para volver.
-- **Interfaz en portugués y francés.** Estas traducciones son nuevas; si hablas alguno de los dos idiomas y ves algo raro, un issue o un pull request es más que bienvenido.
+- **Interfaz en portugués y francés,** completa.
 
 #### Escritorio
 
@@ -202,6 +202,11 @@ Omnio 0.6.0 es la versión más grande hasta ahora. Suma cuatro bibliotecas, una
 - **Arrastrar en la app de escritorio en Windows** funciona para reordenar tarjetas, mover una tarjeta a otra biblioteca y acomodar los widgets del Inicio.
 - **Imágenes de Gacha:** los íconos de habilidades, potenciales y materiales ya no aparecen rotos, las imágenes de Arknights vienen de una fuente que se mantiene al día con los operadores nuevos, los retratos de Make Drama vienen de la base de datos de fans del juego, los modelos animados vuelven a moverse con sus fondos alineados, los operadores recientes de Arknights muestran sus datos y los controles de las imágenes ya no quedan debajo de los botones de la ventana.
 - **Correcciones menores:** las etiquetas de las casillas en Configuración se leen como texto normal; la vista previa del editor muestra el estado correcto de libros y novelas visuales; las bibliotecas largas ya no dejan de cargar a mitad de camino; los campos ocultos ya no cuentan como incompletos en la revisión de campos vacíos; los logos de Arcade de SteamGridDB se ven en las tablas; los errores de metadatos muestran la respuesta exacta del sitio; completar una lista de temas con el artista principal conserva los artistas que ya estaban; las portadas de DLC mantienen su forma en la cuadrícula.
+
+### Ayuda y comentarios
+
+- **El portugués y el francés son nuevos.** Si ves un error en alguna de las dos traducciones, cualquier ayuda para corregirlo es más que bienvenida: abre un [issue](https://github.com/TonyMontania/Omnio/issues) o envía un pull request.
+- **¿Encontraste un error o tienes una idea?** Reporta los errores con un [reporte de error](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) y envía tus sugerencias con una [solicitud de función](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), las dos en GitHub.
 
 ## v0.5.8 — 2026-10-27
 

@@ -160,7 +160,7 @@ Omnio 0.6.0 est la plus grosse version à ce jour. Elle ajoute quatre bibliothè
 - **Curseur de taille** pour les cartes de la grille.
 - **Accessibilité.** Une option Plus de contraste, des fenêtres annoncées qui gardent le focus clavier, des champs et boutons étiquetés, des messages lus à voix haute et un lien Aller au contenu.
 - **Prise en charge des manettes,** avec la croix ou le stick pour se déplacer, A pour sélectionner et B pour revenir.
-- **Interface en portugais et en français.** Ces traductions sont nouvelles ; si vous parlez l'une de ces langues et remarquez quelque chose d'étrange, une issue ou une pull request est la bienvenue.
+- **Interface entièrement en portugais et en français.**
 
 #### Bureau
 
@@ -202,3 +202,8 @@ Omnio 0.6.0 est la plus grosse version à ce jour. Elle ajoute quatre bibliothè
 - **Le glisser dans l'application de bureau sous Windows** fonctionne pour réordonner les cartes, déplacer une carte vers une autre bibliothèque et arranger les widgets de l'Accueil.
 - **Images du Gacha :** les icônes de compétences, potentiels et matériaux ne s'affichent plus cassées, les images d'Arknights viennent d'une source qui suit les nouveaux opérateurs, les portraits de Make Drama viennent de la base de données des fans du jeu, les modèles animés fonctionnent à nouveau avec leurs fonds alignés, les opérateurs récents d'Arknights montrent leurs détails, et les contrôles d'image ne passent plus sous les boutons de la fenêtre.
 - **Petites corrections :** les libellés des cases à cocher dans les Paramètres s'affichent en texte normal ; l'aperçu de l'éditeur montre le bon statut pour les livres et les visual novels ; les longues bibliothèques ne s'arrêtent plus de charger en cours de route ; les champs masqués ne comptent plus comme incomplets dans la vérification des champs manquants ; les logos Arcade de SteamGridDB s'affichent dans les tableaux ; les erreurs de métadonnées montrent la réponse exacte du site ; remplir une liste de morceaux avec l'artiste principal garde les artistes déjà présents ; les couvertures de DLC gardent leur forme dans la grille.
+
+### Aide et retours
+
+- **Le portugais et le français sont nouveaux.** Si vous repérez une erreur dans l'une des deux traductions, toute aide pour la corriger est plus que bienvenue : ouvrez une [issue](https://github.com/TonyMontania/Omnio/issues) ou proposez une pull request.
+- **Un bug ou une idée ?** Signalez les bugs avec un [rapport de bug](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) et envoyez vos suggestions avec une [demande de fonctionnalité](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), toutes deux sur GitHub.

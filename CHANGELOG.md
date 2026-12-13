@@ -162,7 +162,7 @@ Omnio 0.6.0 is the biggest release so far. It adds four libraries, a full Gacha 
 - **Card size slider** for grid cards.
 - **Accessibility.** A More contrast option, dialogs announced and keeping the keyboard focus, labelled form fields and buttons, messages read out and a Skip to content link.
 - **Game controller support,** with the d-pad or stick to move, A to select and B to go back.
-- **Portuguese and French** interface. These translations are new; if you speak either language and spot something off, an issue or pull request is very welcome.
+- **Portuguese and French** for the whole interface.
 
 #### Desktop
 
@@ -204,6 +204,11 @@ Omnio 0.6.0 is the biggest release so far. It adds four libraries, a full Gacha 
 - **Dragging in the desktop app on Windows** works for reordering cards, moving a card to another library and arranging Home widgets.
 - **Gacha pictures:** skill, potential and material icons no longer show broken, Arknights pictures come from a source that keeps up with new operators, Make Drama portraits come from the game's fan database, animated models play again with their backgrounds lined up, recent Arknights operators show their details, and picture controls no longer sit under the window buttons.
 - **Smaller fixes:** checkbox labels in Settings read as normal text; the editor preview shows the right status for books and visual novels; long libraries no longer stop loading partway through; hidden fields no longer count as incomplete in the missing-fields check; Arcade logos from SteamGridDB show in the tables; metadata errors show the site's exact answer; filling a song list with the main artist keeps the artists already there; DLC covers keep their shape in the grid.
+
+### Help and feedback
+
+- **Portuguese and French are new.** If you spot a mistake in either translation, any help fixing it is more than welcome: open an [issue](https://github.com/TonyMontania/Omnio/issues) or send a pull request.
+- **Found a bug or have an idea?** Report bugs with a [bug report](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) and send suggestions with a [feature request](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), both on GitHub.
 
 ## v0.5.8 — 2026-10-27
 
