@@ -298,6 +298,12 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
     onSaveGraph(g)
   }, [onSaveGraph, graph.nodes, graph.edges])
 
+  // Edge and text-label callbacks are baked into the nodes and edges when
+  // they're built, so they read the current graph from here instead of
+  // whatever it was back then.
+  const latest = useRef({ nodes: rfNodes, edges: rfEdges, persist })
+  useEffect(() => { latest.current = { nodes: rfNodes, edges: rfEdges, persist } })
+
   const onNodesChange = useCallback((changes: NodeChange[]) => {
     setRfNodes((ns) => {
       const next = applyNodeChanges(changes, ns)
@@ -343,23 +349,23 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
   }, [persist, rfNodes, editing, accentColor])
 
   function setEdgeLabel(id: string, label: string) {
-    setRfEdges((es) => {
-      const next = es.map((e) => e.id === id
-        ? { ...e, data: { ...(e.data as LabeledEdgeData), label } } as Edge
-        : e)
-      persist(rfNodes, next)
-      return next
-    })
+    const { nodes, edges, persist: save } = latest.current
+    const next = edges.map((e) => e.id === id
+      ? { ...e, data: { ...(e.data as LabeledEdgeData), label } } as Edge
+      : e)
+    latest.current.edges = next
+    setRfEdges(next)
+    save(nodes, next)
   }
 
   function updateLabelNodeText(id: string, text: string) {
-    setRfNodes((ns) => {
-      const next = ns.map((n) => n.id === id
-        ? { ...n, data: { ...n.data, text } }
-        : n)
-      persist(next, rfEdges)
-      return next
-    })
+    const { nodes, edges, persist: save } = latest.current
+    const next = nodes.map((n) => n.id === id
+      ? { ...n, data: { ...n.data, text } }
+      : n)
+    latest.current.nodes = next
+    setRfNodes(next)
+    save(next, edges)
   }
 
   const placedItemIds = useMemo(() => new Set(
@@ -727,6 +733,8 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
             nodesConnectable={editing}
             elementsSelectable={editing}
             deleteKeyCode={editing ? ['Backspace', 'Delete'] : null}
+            // Double-click edits labels and opens cards, so it never zooms.
+            zoomOnDoubleClick={false}
             fitView
             fitViewOptions={{ padding: 0.3, maxZoom: 1.2 }}
             defaultEdgeOptions={{
