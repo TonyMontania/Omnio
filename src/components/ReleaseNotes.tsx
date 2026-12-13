@@ -2,7 +2,7 @@
 // section straight from CHANGELOG.md (the same text GitHub Releases
 // shows) or from CHANGELOG.es.md when the interface is in Spanish, so the
 // notes are written once and never drift. Supports the subset the
-// changelog uses: `### headings`, `- ` items (two-space nesting),
+// changelog uses: `### headings` and `#### subheadings`, `- ` items (two-space nesting),
 // **bold**, `code` and [links](url).
 
 import { Fragment, type ReactNode } from 'react'
@@ -19,10 +19,14 @@ export function parseReleaseNotes(source: string, version: string): Section[] {
   const start = lines.findIndex((l) => new RegExp(`^## v${version.replace(/\./g, '\\.')}(?=\\s|$)`).test(l))
   if (start < 0) return []
   const sections: Section[] = []
+  let top = ''
   for (const line of lines.slice(start + 1)) {
     if (line.startsWith('## ')) break
     const heading = line.match(/^### (.+)/)
-    if (heading) { sections.push({ heading: heading[1].trim(), items: [] }); continue }
+    if (heading) { top = heading[1].trim(); sections.push({ heading: top, items: [] }); continue }
+    // `#### Games` under `### Added` reads "Added · Games".
+    const sub = line.match(/^#### (.+)/)
+    if (sub) { sections.push({ heading: top ? `${top} · ${sub[1].trim()}` : sub[1].trim(), items: [] }); continue }
     const current = sections[sections.length - 1]
     if (!current) continue
     const nested = line.match(/^ {2,}- (.+)/)

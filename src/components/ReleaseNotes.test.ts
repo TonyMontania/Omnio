@@ -24,4 +24,16 @@ describe('release notes', () => {
     expect(parseReleaseNotes(md, '1.2')).toEqual([])
     expect(parseReleaseNotes(md, '9.9.9')).toEqual([])
   })
+
+  it('groups items under subheadings and skips the intro and empty headings', () => {
+    const md = [
+      '## v2.0.0 — 2026-02-01', '', 'An intro paragraph.', '', '### Highlights', '', '- **Big.** Thing.', '',
+      '### Added', '', '#### Games', '', '- One', '', '#### Music', '', '- Two', '- Three',
+    ].join('\n')
+    expect(parseReleaseNotes(md, '2.0.0')).toEqual([
+      { heading: 'Highlights', items: [{ text: '**Big.** Thing.', children: [] }] },
+      { heading: 'Added · Games', items: [{ text: 'One', children: [] }] },
+      { heading: 'Added · Music', items: [{ text: 'Two', children: [] }, { text: 'Three', children: [] }] },
+    ])
+  })
 })

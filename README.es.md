@@ -18,7 +18,7 @@ Juegos · Música · Películas · Series · Anime · Donghua · Manga · Manhwa
 [![Tests](https://github.com/TonyMontania/Omnio/actions/workflows/test.yml/badge.svg)](https://github.com/TonyMontania/Omnio/actions/workflows/test.yml)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-c9a227)](LICENSE)
 
-![Plataformas: Windows · macOS · Linux · Android](https://img.shields.io/badge/plataformas-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Android-informational)
+![Plataformas: Windows · macOS · Linux](https://img.shields.io/badge/plataformas-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational)
 ![Local](https://img.shields.io/badge/local-sin%20cuenta%20%C2%B7%20sin%20telemetría-success)
 [![Hecho con Tauri](https://img.shields.io/badge/hecho%20con-Tauri%202-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
 [![Estrellas en GitHub](https://img.shields.io/github/stars/TonyMontania/Omnio?style=social)](https://github.com/TonyMontania/Omnio/stargazers)
@@ -30,7 +30,6 @@ Juegos · Música · Películas · Series · Anime · Donghua · Manga · Manhwa
 - **16 bibliotecas más Arcade y Gacha, una sola app**: no más un sitio distinto para cada pasatiempo.
 - **Metadatos con un clic desde 20 fuentes**: portadas, descripciones, listas de temas, reparto, etiquetas, precios de cartas.
 - **Pensada para coleccionistas**: logros de Steam, RetroAchievements, PlayStation y Xbox, copias físicas y estantes, juegos de mesa, figuras y cartas coleccionables con lo que valen, tabla de 1cc para juegos arcade y contador de pity para juegos gacha.
-- **En tu PC y en tu teléfono**: la app de Android se sincroniza con tu computadora por Wi-Fi.
 - **Tuyo y sin conexión**: sin cuentas, sin nube, sin telemetría. Tu biblioteca es una carpeta de archivos JSON que te pertenece.
 
 https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
@@ -63,7 +62,6 @@ https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
 | **Windows** | [Instalador `-setup.exe`](https://github.com/TonyMontania/Omnio/releases/latest), o el `.zip` portable |
 | **macOS** | [`.dmg`](https://github.com/TonyMontania/Omnio/releases/latest): `aarch64` para Apple Silicon, `x64` para Intel |
 | **Linux** | [`.AppImage`](https://github.com/TonyMontania/Omnio/releases/latest), `.deb` o `.rpm` |
-| **Android** | [`.apk`](https://github.com/TonyMontania/Omnio/releases/latest): se actualiza sola con cada versión |
 
 Las versiones no están firmadas, así que Windows SmartScreen y macOS Gatekeeper muestran un aviso la primera vez que abres la app. Abajo están los detalles de cada paquete.
 
@@ -195,7 +193,6 @@ Los datos se guardan en `~/.local/share/com.omnio.app/`.
 - **Gacha**: pity por banner con el 50/50 y el spark, fichas con copias y nivel de duplicado, páginas de personajes y armas con habilidades e historias, deseados, un planificador de tiradas, un calendario de banners, eventos y cumpleaños, estadísticas de suerte con una línea de tiempo de tiradas top, e importación del historial de tiradas de Genshin Impact, Honkai: Star Rail, Zenless Zone Zero y Wuthering Waves desde el enlace del juego o un archivo UIGF. Perfiles listos para Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights, Endfield, NIKKE y Make Drama
 - **Logros**: la lista completa de Steam con íconos y rareza, tus fechas de desbloqueo desde Steam, RetroAchievements, PlayStation y Xbox, separadas por DLC
 - **Tiempo de juego**: vincula un juego a su ejecutable y Omnio cuenta el tiempo mientras está abierto
-- **App de Android**: pantallas pensadas para el tacto, sincronización por Wi-Fi con tu PC registro por registro y actualizaciones con cada versión
 - **Extras de escritorio**: Discord Rich Presence, iniciar con Windows, ícono en la bandeja y un atajo global para Agregado rápido
 
 ## Fuentes de metadatos
