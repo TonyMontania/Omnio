@@ -8,7 +8,7 @@
 
 **Every hobby you track, in one app that lives on your computer.**
 
-Games · Music · Movies · Series · Anime · Donghua · Manga · Manhwa · Manhua · Comics · Books · Visual Novels
+Games · Music · Movies · Series · Anime · Donghua · Manga · Manhwa · Manhua · Comics · Light Novels · Books · Visual Novels · Board Games · Figures · Trading Cards · Arcade · Gacha
 
 [![Download](https://img.shields.io/badge/Download-latest%20release-c9a227?style=for-the-badge)](https://github.com/TonyMontania/Omnio/releases/latest)
 
@@ -27,9 +27,9 @@ Games · Music · Movies · Series · Anime · Donghua · Manga · Manhwa · Man
 
 **Your own Letterboxd, Backloggd, MyAnimeList and Goodreads in one app — on your computer, with no account.**
 
-- **12 libraries, one app** — stop juggling a site per hobby.
-- **One-click metadata from 14 sources** — covers, descriptions, tracklists, cast, tags.
-- **Made for collectors** — achievements from Steam and RetroAchievements, a 1cc chart for arcade games and a pity counter for gacha games.
+- **16 libraries plus Arcade and Gacha, one app** — stop juggling a site per hobby.
+- **One-click metadata from 20 sources** — covers, descriptions, tracklists, cast, tags, card prices.
+- **Made for collectors** — achievements from Steam, RetroAchievements, PlayStation and Xbox, physical copies and shelves, board games, figures and trading cards with what they're worth, a 1cc chart for arcade games and a pity counter for gacha games.
 - **On your PC and your phone** — the Android app syncs with your computer over Wi-Fi.
 - **Yours, offline** — no accounts, no cloud, no telemetry. Your library is a folder of JSON files you own.
 
@@ -53,7 +53,7 @@ https://github.com/user-attachments/assets/82b0c326-aa91-4cf0-a5a1-38c2cf101782
 <table>
 <tr><td colspan="2" valign="top"><img src="docs/screenshots/home.jpg" alt="Omnio home"><br><sub>Home: a board of widgets you can drag, resize and rearrange: what you're in the middle of, a cover carousel, big numbers, something to pick from your backlog and more.</sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/library.jpg" alt="Omnio library grid"><br><sub>Library: cover-first browsing with status filters, search, sorting, grouping and bulk actions.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/detail.jpg" alt="Omnio detail page"><br><sub>Detail page: banner, cover, your stats at a glance and everything the metadata sources filled in.</sub></td></tr>
-<tr><td width="50%" valign="top"><img src="docs/screenshots/editor.jpg" alt="Omnio editor"><br><sub>Editor: tabs for every part of an item, a live preview of the card and the detail page, and one-click metadata from 14 sources.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/stats.jpg" alt="Omnio statistics"><br><sub>Statistics: time invested per library, status breakdown, completion activity and your top developers, publishers and platforms.</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/editor.jpg" alt="Omnio editor"><br><sub>Editor: tabs for every part of an item, a live preview of the card and the detail page, and one-click metadata from 20 sources.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/stats.jpg" alt="Omnio statistics"><br><sub>Statistics: time invested per library, status breakdown, completion activity and your top developers, publishers and platforms.</sub></td></tr>
 </table>
 
 ## Install
@@ -136,13 +136,15 @@ Building from source? See [CONTRIBUTING.md → Running locally](CONTRIBUTING.md#
 
 **Track**
 
-- **12 libraries** — Games · Music · Movies · Series · Anime · Donghua · Manga · Manhwa · Manhua · Western Comics · Books · Visual Novels
-- **Tabbed editor** (Overview / Identity / Progress / Media / History / Related / Notes) with a live card + detail preview
+- **16 libraries** — Games · Music · Movies · Series · Anime · Donghua · Manga · Manhwa · Manhua · Western Comics · Light Novels · Books · Visual Novels · Board Games · Figures · Trading Cards, plus Arcade and Gacha in the same list
+- **Tabbed editor** with a card per section and a live card + detail preview; choose which fields each library shows and tabs left empty go away
 - **Views** — grid, list, compact, Kanban by status, release-year timeline and a diary of what you added and finished
 - **Custom fields** per library, shown in the editor and optionally as a chip on the card
 - **Bulk actions** — multi-select cards to change status, rating, tags, groups or move between libraries
 - **Tag hierarchy** — nest tags (`jrpg → turn-based`); filtering a parent matches every descendant
-- **Half-star ratings** in 0.5 steps
+- **Ratings your way** — 5 stars with halves, 5 whole stars, 1 to 10 or 1 to 100, per library
+- **Your own statuses** per library, like "Replaying" or "Waiting for the sequel"
+- **Tier lists** — rank a library into S to D rows and save them as an image
 - **Item templates** — save the defaults you want prefilled per category
 - **Playlists** — ordered lists that mix items from every library
 
@@ -151,16 +153,17 @@ Building from source? See [CONTRIBUTING.md → Running locally](CONTRIBUTING.md#
 
 **Discover**
 
-- **One-click metadata + covers** from 14 sources (see below). Cached locally for 24 h
+- **One-click metadata + covers** from 20 sources (see below), choosing field by field what to keep. Cached locally for 24 h
 - **Quick add** from the sidebar, or paste an IGDB / TMDb / AniList / VNDB / Steam URL into the title field, the fetcher opens pre-filled
 - **Global search (Ctrl+K)** across every library with operator syntax (`favorite:true`, `year:>2020`, `status:playing`)
 - **Home widget board** — Continue where you left off, Currently airing, Upcoming this week, Cover carousel, Big numbers, On this day, Rating spread, Top of the year, Genre spotlight, Pick from your backlog and more. Drag & drop, resize, and quick-add from the sidebar
 - **Release calendar** — upcoming releases and airing dates, exportable to iCal
 - **Airing shows** — next-episode countdown on anime cards, a season browser on AniList and optional desktop notifications for new episodes
 - **Random picker** — let Omnio choose the next thing from your backlog
+- **Where to watch, trailers and critics' scores** for movies and series, openings and endings for anime
 - **Franchise timeline** across libraries, by sections or as a free-form diagram
 - **Statistics view** — per-category distribution + activity heatmap, cross-library genre matrix, monthly added-vs-finished chart, top rated / artists / genres / labels / devs / publishers / platforms
-- **Arcade section** — score / 1cc tracker for shmups and arcade games. Grid mode adapted from [doopu/1ccTracker](https://github.com/doopu/1ccTracker)
+- **Compare two titles** side by side, and open titles beside the list in split view
 
 </td>
 <td width="33%" valign="top">
@@ -168,26 +171,32 @@ Building from source? See [CONTRIBUTING.md → Running locally](CONTRIBUTING.md#
 **Own your data**
 
 - **Fully local** — no accounts, no telemetry, no analytics
-- **Import** — MAL / AniList XML, Steam, Letterboxd, IMDb, Backloggd, Serializd, Spotify, RateYourMusic, Kindle highlights, Last.fm (CSV + API sync), local music folder scan, Trakt.tv, Discogs, StoryGraph, installed Steam / GOG / Epic games, Excel / CSV / Notion / TXT (Playnite, GOG and Goodreads exports are recognized automatically)
-- **Export** — static HTML site (searchable, light/dark), MAL XML, iCal for release calendar, per-category CSV, Yearly Wrapped PNG
-- **Rolling backups** — 5 automatic snapshots per save, restore any of them; optional scheduled copy to a folder (Dropbox, OneDrive…)
+- **Import** — MAL / AniList (file or username), Kitsu, Shikimori, VNDB, Steam, Playnite, GOG Galaxy, installed Steam / GOG / Epic games, Letterboxd, IMDb, Trakt.tv, Plex / Jellyfin / Kodi, Backloggd, Serializd, Yamtrack, Tonkatsu Box, Spotify, Apple Music, RateYourMusic, Last.fm, ListenBrainz, Discogs, local music folders, Goodreads, StoryGraph, Hardcover, Calibre, Kobo / KOReader, Kindle highlights, Komga / Kavita, Mihon / Tachiyomi, BoardGameGeek, BG Stats, Obsidian, Notion, Excel / CSV / TXT
+- **Export** — static HTML site with an RSS feed, Markdown / Obsidian vault, MAL XML, Letterboxd and Goodreads CSV, a PDF catalog of your collection, iCal for the release calendar, per-category CSV, share images and Yearly Wrapped
+- **Rolling backups** — 5 automatic snapshots per save, restore any of them; optional scheduled copy to a folder (Dropbox, OneDrive…) and password-protected backups
 - **Clean-up tools** — find duplicates, merge genre and role variants, audit missing fields, fix broken covers, check a music artist's discography for missing albums
 - **Updates itself** — downloads the build that matches how you installed Omnio, checks its SHA-256, installs it and reopens
-- **English and Spanish** interface
+- **English, Spanish, Brazilian Portuguese and French** interface
 - **HTTP proxy** support for every outbound request
-- **11 themes × 8 accents** — Dark / Light / AMOLED / Nord / Tokyo Night / Solarized / Dracula / Catppuccin / Rosé Pine / Gruvbox / Everforest
+- **11 themes × 8 accents** (or any colour you pick) — Dark / Light / AMOLED / Nord / Tokyo Night / Solarized / Dracula / Catppuccin / Rosé Pine / Gruvbox / Everforest, plus your own CSS
+- **PIN lock, accessibility options and gamepad support**
 
 </td>
 </tr>
 </table>
 
-**Extras**
+**For collectors**
 
-- **Arcade** — score and 1cc tracker for shmups and arcade games, with chart sheets like the ones players share, Touhou boards ready to add, a legend, run conditions and the chart as an image
+- **Board Games** — players, play time, weight, designers and mechanics, a log of every game night with its winner, details from BoardGameGeek and import from your BGG collection or BG Stats
+- **Figures** — maker, line, scale, sculptor, preorders with their release date and what you've spent
+- **Trading Cards** — Magic, Pokémon and Yu-Gi-Oh! by printing, with copies, foil, condition and market value from Scryfall, Pokémon TCG and YGOPRODeck
+- **Physical copies** — boxed games by console and region, manga volumes on your shelf with what's missing, and what your records are worth on Discogs
+- **Arcade** — score and 1cc tracker for shmups and arcade games, with chart sheets like the ones players share, Touhou boards ready to add, runs filled from Touhou replays, world records next to your best, videos for each run and the chart as an image
 - **Gacha** — pity per banner with the 50/50 and the spark, accounts per server with their id and friend code, a roster with copies and duplicate levels, character and weapon pages with tabs for skills, duplicates, materials, stories and a gallery of art, skins and animated models you can play and zoom, a wishlist, a pull planner, a calendar of banners, events and birthdays, luck stats with a timeline of top pulls, and the pull history of Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Wuthering Waves imported from the game's link or a UIGF file. Presets for Genshin, Star Rail, Zenless Zone Zero, Wuthering Waves, Arknights, Endfield, NIKKE and Make Drama
-- **Achievements** — the full list from Steam with icons and rarity, your unlock dates from Steam and RetroAchievements, split by DLC
+- **Achievements** — the full list from Steam with icons and rarity, your unlock dates from Steam, RetroAchievements, PlayStation and Xbox, split by DLC
 - **Play time** — link a game to its executable and Omnio counts the time while it runs
 - **Android app** — phone screens built for touch, Wi-Fi sync with your PC record by record, and updates from each release
+- **Desktop extras** — Discord Rich Presence, start with Windows, a tray icon and a system-wide Quick add shortcut
 
 ## Metadata sources
 
@@ -207,7 +216,9 @@ Sources are grouped by the library they feed. Anything marked *No key* works out
 
 | Source | What it fills | Auth |
 | --- | --- | --- |
-| [TMDb](https://www.themoviedb.org/) | Titles, cast, crew, backdrops, runtime, seasons + episodes | Free API key |
+| [TMDb](https://www.themoviedb.org/) | Titles, cast, crew, backdrops, runtime, seasons + episodes, where to watch | Free API key |
+| [TVmaze](https://www.tvmaze.com/) | Next episode of the series you're watching when there's no TMDb key | No key |
+| [OMDb](https://www.omdbapi.com/) | IMDb, Rotten Tomatoes and Metacritic scores | Free API key |
 
 **Anime & Donghua**
 
@@ -216,22 +227,29 @@ Sources are grouped by the library they feed. Anything marked *No key* works out
 | [AniList](https://anilist.co/) | Full metadata, tags, relations | No key |
 | [AniDB](https://anidb.net/) | Weighted tags, tighter cross-refs (paste AID) | Registered client name |
 | [Kitsu](https://kitsu.app/) | Age rating fallback that AniList lacks | No key |
+| [Bangumi](https://bgm.tv/) | The most complete catalogue for donghua; Chinese and Japanese names | No key |
+| [Shikimori](https://shikimori.one/) | Details with Russian names alongside romaji and English | No key |
 
-**Manga · Manhwa · Manhua · Western Comics**
+**Manga · Manhwa · Manhua · Western Comics · Light Novels**
 
 | Source | What it fills | Auth |
 | --- | --- | --- |
 | [AniList](https://anilist.co/) | Full metadata for manga family | No key |
 | [MangaDex](https://mangadex.org/) | Full metadata + MangaDex ID for "new chapters" deep link | No key |
 | [Kitsu](https://kitsu.app/) | Manga fallback | No key |
+| [Bangumi](https://bgm.tv/) and [Shikimori](https://shikimori.one/) | Manga family and light novels, manhua and Chinese novels especially | No key |
+| [MangaUpdates](https://www.mangaupdates.com/) | New chapters past the one you're on, English publishers | No key |
 | [ComicVine](https://comicvine.gamespot.com/) | Western Comics (Marvel, DC, Image, indies) | Free API key |
+| [Metron](https://metron.cloud/) | Western Comics, the week's releases and story arcs in reading order | Free account |
 
 **Music**
 
 | Source | What it fills | Auth |
 | --- | --- | --- |
 | [MusicBrainz](https://musicbrainz.org/) + [Cover Art Archive](https://coverartarchive.org/) | Title, artist, tracklist, producers, cover art, per-edition picker | No key |
+| [iTunes](https://www.apple.com/itunes/) | Album covers up to 3000 px, title, artist, year, label, genre | No key |
 | [lrclib](https://lrclib.net/) | Per-track lyrics (synced when available) | No key |
+| [Discogs](https://www.discogs.com/) | What your records are worth | Personal token |
 | [Last.fm](https://www.last.fm/) | Sync your top-scrobbled albums (marks matches as listened) | Free API key + username |
 
 **Books**
@@ -239,12 +257,30 @@ Sources are grouped by the library they feed. Anything marked *No key* works out
 | Source | What it fills | Auth |
 | --- | --- | --- |
 | [OpenLibrary](https://openlibrary.org/) | Title, authors, description, publisher, ISBN, cover | No key |
+| [Google Books](https://books.google.com/) | More editions, especially in Spanish and other languages | Optional free key |
+| [Hardcover](https://hardcover.app/) | Series, translator, genres, cover, and your Hardcover library | Personal token |
 
 **Visual Novels**
 
 | Source | What it fills | Auth |
 | --- | --- | --- |
-| [VNDB](https://vndb.org/) | Description, aliases, engine, tags, screenshots, characters + staff, multi-region covers, relations | No key |
+| [VNDB](https://vndb.org/) | Description, aliases, engine, tags, screenshots, characters + staff, multi-region covers, relations, translations | No key |
+
+**Board Games**
+
+| Source | What it fills | Auth |
+| --- | --- | --- |
+| [BoardGameGeek](https://boardgamegeek.com/) | Players, play time, weight, designers, mechanics, categories, cover; your collection and plays | Personal token |
+
+**Trading Cards**
+
+| Source | What it fills | Auth |
+| --- | --- | --- |
+| [Scryfall](https://scryfall.com/) | Magic: The Gathering, every printing with its price | No key |
+| [Pokémon TCG](https://pokemontcg.io/) | Pokémon cards by set, with TCGplayer and Cardmarket prices | No key |
+| [YGOPRODeck](https://ygoprodeck.com/) | Yu-Gi-Oh! cards by set, with prices | No key |
+
+Figures are entered by hand: no figure database offers a free API.
 
 ## Storage
 
@@ -254,20 +290,20 @@ Your library lives in two folders under the OS's app data directory (or next to 
 data/
   games.json  music.json  movies.json  series.json
   anime.json  donghua.json
-  manga.json  manhwa.json  manhua.json  comics_west.json
+  manga.json  manhwa.json  manhua.json  comics_west.json  light_novels.json
   books.json  visual_novels.json
-  collections.json  artists.json  arcadeGames.json
-  smartLists.json  playlists.json
+  board_games.json  figures.json  tcg_cards.json
+  collections.json  artists.json  arcadeGames.json  gachaGames.json
+  smartLists.json  playlists.json  tierLists.json
   settings.json  customOrders.json
-  cache/searches.json    ← 24 h TTL of metadata search results
   backups/1..5/          ← 5 rotating snapshots
+cache/                   ← metadata searches and downloads, safe to delete
 assets/
-  <category>/<kind>/<filename>
-  games/saves/<title>/…      ← per-game save files
-  games/screenshots/<title>/…
+  <Library>/<Title>/<Kind>/<file>
+  Games/A Hat in Time/Covers/A Hat in Time cover.png
 ```
 
-Each library is its own JSON — editing one game only rewrites `games.json`, so corruption of one file leaves the rest intact. Asset filenames use the item's title (`Hollow Knight cover.jpg`) so browsing `assets/` in Explorer / Finder stays meaningful.
+Each library is its own JSON — editing one game only rewrites `games.json`, so corruption of one file leaves the rest intact. Each item's covers, DLC, editions, saves and screenshots live together in a folder named after it, with library and kind folders in the interface language, so browsing `assets/` in Explorer / Finder stays meaningful.
 
 ## Keyboard shortcuts
 
@@ -286,7 +322,7 @@ Every shortcut can be changed or turned off in **Settings → Keyboard shortcuts
 ## Privacy
 
 - **No accounts, no telemetry, no analytics.** Nothing is sent home.
-- **Outbound requests only for what you use** — metadata lookups when you search, the update check against GitHub Releases at startup, and, while Omnio is open, a check every 15 minutes with AniList (and TMDb, if you added your key) for the next episode of the airing shows in your library.
+- **Outbound requests only for what you use** — metadata lookups when you search, the update check against GitHub Releases at startup, and, while Omnio is open, a check every 15 minutes with AniList (and TMDb, if you added your key) for the next episode of the airing shows in your library. Checks you turn on yourself (wishlist prices, new chapters, Steam screenshots, Discord status) only run while they're on, and Discord is reached on your own computer, not online.
 - **API keys** you paste into Settings → Integrations live in `data/settings.json` on your disk and are only used to sign that source's requests.
 - **No third-party trackers** in the app or in the exported HTML site.
 
