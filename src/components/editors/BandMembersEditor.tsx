@@ -6,6 +6,7 @@
 // roles + joinedIn/leftIn always represent the primary tenure; stints[]
 // only shows when explicitly added.
 
+import { XIcon } from '../../icons'
 import { useState } from 'react'
 import type { BandMember, MemberStint, MemberStatus } from '../../types'
 import { BAND_ROLE_SUGGESTIONS, MEMBER_STATUS_OPTIONS, getMemberStatus, isFormerMember } from '../../types'
@@ -129,7 +130,7 @@ export default function BandMembersEditor({ members, onChange }: {
             {m.roles.length > 0 && (
               <div className="tag-pill-list">
                 {m.roles.map((r) => (
-                  <span key={r} className="tag-pill">{r}<button type="button" onClick={() => removeRole(m.id, r)}>✕</button></span>
+                  <span key={r} className="tag-pill">{r}<button type="button" onClick={() => removeRole(m.id, r)} aria-label={t('Remove {name}', { name: r })}><XIcon size={12} /></button></span>
                 ))}
               </div>
             )}
@@ -186,7 +187,7 @@ export default function BandMembersEditor({ members, onChange }: {
                   {s.roles.length > 0 && (
                     <div className="tag-pill-list">
                       {s.roles.map((r) => (
-                        <span key={r} className="tag-pill">{r}<button type="button" onClick={() => removeStintRole(m.id, s.id, r)}>✕</button></span>
+                        <span key={r} className="tag-pill">{r}<button type="button" onClick={() => removeStintRole(m.id, s.id, r)} aria-label={t('Remove {name}', { name: r })}><XIcon size={12} /></button></span>
                       ))}
                     </div>
                   )}

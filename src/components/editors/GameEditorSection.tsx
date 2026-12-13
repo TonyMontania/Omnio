@@ -3,6 +3,7 @@
 // takes value + setter for every field it renders. See that file's
 // header comment for the design rationale.
 
+import { XIcon } from '../../icons'
 import StatusSelect from './StatusSelect'
 import type { AgeRating, AlbumEdition, AltCover, DeckCompat, DlcEntry, BundleGame, GameSource, GameStatus, Item, Ownership, Platform, Playthrough, ProtonRating, Purchase, RelatedItem, RewatchEntry, SaveFile, StoreLink, Achievement, Screenshot } from '../../types'
 import { OWNERSHIP_OPTIONS, GAME_STATUS_OPTIONS, GAME_SOURCE_OPTIONS, AGE_RATING_OPTIONS } from '../../types'
@@ -222,7 +223,7 @@ export default function GameEditorSection(props: GameEditorSectionProps) {
               <div className="tag-pill-list">
                 <span className="tag-pill">
                   {linked.title}
-                  <button type="button" onClick={() => setOriginalWorkId('')}>✕</button>
+                  <button type="button" onClick={() => setOriginalWorkId('')} aria-label={t('Unlink')}><XIcon size={12} /></button>
                 </span>
               </div>
             ) : (

@@ -148,6 +148,7 @@ Las páginas de gacha funcionan sin conexión: las galerías con sus imágenes y
 
 ### Cambios
 
+Las etiquetas del editor tienen bordes rectos y la fuente normal, con un botón para quitar que se pone rojo al pasar el mouse. Las opciones Sí / No son un solo control segmentado, y las sugerencias de plataforma tienen borde punteado para que se lean como "agrégame".
 El editor muestra cada sección de todas las bibliotecas como una tarjeta con su título y una explicación corta, como las páginas de Configuración.
 Arcade y Gacha ahora están junto a las demás bibliotecas, en orden alfabético, en la barra lateral y en Configuración › Bibliotecas.
 - **Los juegos de Gacha son pestañas en la barra de arriba.** Con más de un juego, cada uno tiene su pestaña para cambiar entre ellos.

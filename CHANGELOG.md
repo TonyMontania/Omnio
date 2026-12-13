@@ -150,6 +150,7 @@ Gacha pages work offline: galleries with their pictures and clips, animated mode
 
 ### Changed
 
+Editor chips have square corners and the regular font, with a remove button that turns red on hover. Yes / No choices are a single segmented control, and platform suggestions have a dashed edge so they read as "add me".
 The editor shows each section of every library as a card with its title and a short explanation, like the Settings pages.
 Arcade and Gacha now sit with the other libraries, in alphabetical order, in the sidebar and in Settings › Libraries.
 - **Gacha games are tabs in the top bar.** With more than one game, each has its own tab to switch between them.

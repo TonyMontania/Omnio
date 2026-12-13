@@ -1,5 +1,6 @@
 // Free-form tags input. Enter (or the Add button) commits the current draft.
 
+import { XIcon } from '../../icons'
 import { useState } from 'react'
 import { t } from '../../i18n'
 
@@ -21,7 +22,7 @@ export default function TagEditor({ tags, onAdd, onRemove, label = t('Tags'), pl
       </div>
       {tags.length > 0 && (
         <div className="tag-pill-list">
-          {tags.map((t, i) => <span key={i} className="tag-pill">{t}<button type="button" onClick={() => onRemove(i)}>✕</button></span>)}
+          {tags.map((tag, i) => <span key={i} className="tag-pill">{tag}<button type="button" onClick={() => onRemove(i)} aria-label={t('Remove {name}', { name: tag })}><XIcon size={12} /></button></span>)}
         </div>
       )}
     </div>

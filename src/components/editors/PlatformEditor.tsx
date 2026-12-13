@@ -1,6 +1,7 @@
 // Free-form platform picker with autocomplete from built-in suggestions
 // plus whatever platforms already exist across the user's library.
 
+import { XIcon } from '../../icons'
 import { useState } from 'react'
 import type { Platform } from '../../types'
 import { PLATFORM_SUGGESTIONS } from '../../types'
@@ -39,7 +40,7 @@ export default function PlatformEditor({ value, onChange, existing }: { value: P
       )}
       {value.length > 0 && (
         <div className="tag-pill-list">
-          {value.map((p) => <span key={p} className="tag-pill">{p}<button type="button" onClick={() => remove(p)}>✕</button></span>)}
+          {value.map((p) => <span key={p} className="tag-pill">{p}<button type="button" onClick={() => remove(p)} aria-label={t('Remove {name}', { name: p })}><XIcon size={12} /></button></span>)}
         </div>
       )}
     </div>
