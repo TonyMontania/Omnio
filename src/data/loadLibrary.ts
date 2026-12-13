@@ -11,6 +11,7 @@ import {
 } from '../types'
 import { DEFAULT_SETTINGS, type Settings } from '../app/settings'
 import { assetBasename } from '../utils/files'
+import { CATEGORIES } from '../categories'
 
 /** Saves an inline `data:` image as an asset file; returns its path, or null when it couldn't. */
 export type SaveImage = (categoryId: string, kind: string, dataUrl: string, basename?: string) => Promise<string | null>
@@ -134,10 +135,34 @@ export function mergeSavedSettings(saved: Partial<Settings>): Settings {
     bookFields: { ...DEFAULT_BOOK_FIELDS, ...saved.bookFields },
     vnFields: { ...DEFAULT_VN_FIELDS, ...(saved.vnFields ?? {}) },
     collectionFields: { ...DEFAULT_COLLECTION_FIELDS, ...(saved.collectionFields ?? {}) },
-    enabledCategories: saved.enabledCategories && !saved.enabledCategories.includes('donghua') && saved.enabledCategories.includes('anime')
-      ? [...saved.enabledCategories, 'donghua']
-      : saved.enabledCategories,
+    ...mergeEnabledLibraries(saved),
   }
+}
+
+// Libraries that came out in 0.6.0, before the app remembered which
+// libraries it had already offered. Saves without that record knew every
+// other library.
+const ADDED_IN_0_6 = ['light_novels', 'board_games', 'figures', 'tcg_cards']
+
+/**
+ * Turns on every library the user hasn't been offered yet, once. A saved
+ * list of enabled libraries otherwise leaves new ones hidden; after this,
+ * turning one off sticks.
+ */
+function mergeEnabledLibraries(saved: Partial<Settings>): Pick<Settings, 'enabledCategories' | 'knownCategories'> {
+  const all: string[] = CATEGORIES.map((c) => c.id)
+  if (!saved.enabledCategories) return { enabledCategories: undefined, knownCategories: all }
+  const enabled = [...saved.enabledCategories]
+  let known = saved.knownCategories
+  if (!known) {
+    known = all.filter((id) => !ADDED_IN_0_6.includes(id))
+    // Donghua came out before ADDED_IN_0_6 too, and was turned on for anyone with Anime.
+    if (enabled.includes('anime') && !enabled.includes('donghua')) enabled.push('donghua')
+  }
+  for (const id of all) {
+    if (!known.includes(id) && !enabled.includes(id)) enabled.push(id)
+  }
+  return { enabledCategories: enabled, knownCategories: all }
 }
 
 /** Maps an old asset path to its new one; anything else passes through. */

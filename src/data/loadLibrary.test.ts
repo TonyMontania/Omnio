@@ -5,6 +5,7 @@ import {
   renameGachaAssets, renameItemAssets, stripHowLongToBeat,
 } from './loadLibrary'
 import type { GachaGame } from '../types/gacha'
+import { CATEGORIES } from '../categories'
 
 const item = (over: Partial<AnyItem>): AnyItem => ({ id: 'x', categoryId: 'videojuegos', title: 'Game', createdAt: 0, ...over } as AnyItem)
 
@@ -106,9 +107,30 @@ describe('mergeSavedSettings', () => {
     expect(merged.gameFields.title).toBe(true)
   })
 
-  it('adds Donghua for libraries saved before it existed', () => {
-    expect(mergeSavedSettings({ enabledCategories: ['anime', 'libros'] }).enabledCategories).toEqual(['anime', 'libros', 'donghua'])
-    expect(mergeSavedSettings({ enabledCategories: ['libros'] }).enabledCategories).toEqual(['libros'])
+  const NEW_IN_0_6 = ['light_novels', 'board_games', 'figures', 'tcg_cards']
+
+  it('turns on the 0.6.0 libraries for lists saved before them', () => {
+    const enabled = (saved: string[]) => [...(mergeSavedSettings({ enabledCategories: saved }).enabledCategories ?? [])].sort()
+    expect(enabled(['anime', 'libros'])).toEqual(['anime', 'libros', 'donghua', ...NEW_IN_0_6].sort())
+    expect(enabled(['libros'])).toEqual(['libros', ...NEW_IN_0_6].sort())
+  })
+
+  it('remembers every library once it has offered them', () => {
+    const merged = mergeSavedSettings({ enabledCategories: ['libros'] })
+    expect([...(merged.knownCategories ?? [])].sort()).toEqual(CATEGORIES.map((c) => c.id).sort())
+    expect(mergeSavedSettings({}).knownCategories).toHaveLength(CATEGORIES.length)
+  })
+
+  it('keeps a library turned off after it was offered', () => {
+    const all = CATEGORIES.map((c) => c.id)
+    const merged = mergeSavedSettings({ enabledCategories: ['anime', 'libros'], knownCategories: all })
+    expect(merged.enabledCategories).toEqual(['anime', 'libros'])
+  })
+
+  it('turns on a library the saved record has not seen yet', () => {
+    const all = CATEGORIES.map((c) => c.id)
+    const merged = mergeSavedSettings({ enabledCategories: ['libros'], knownCategories: all.filter((id) => id !== 'figures') })
+    expect(merged.enabledCategories).toEqual(['libros', 'figures'])
   })
 })
 

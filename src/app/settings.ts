@@ -77,6 +77,8 @@ export interface Settings {
   lastCategory?: string
   welcomeShown?: boolean
   enabledCategories?: string[]
+  /** Every library the app has offered so far, so new ones get turned on once. */
+  knownCategories?: string[]
   gameFields: Record<GameField, boolean>
   musicFields: Record<MusicField, boolean>
   mangaFields: Record<MangaField, boolean>
