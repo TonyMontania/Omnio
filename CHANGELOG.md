@@ -177,7 +177,6 @@ Omnio 0.6.0 is the biggest release so far. It adds four libraries, a full Gacha 
 - **Squared chips and segmented Yes / No in the editors.** Chips have square corners and the regular font, with a remove button that turns red on hover; Yes / No choices are one segmented control, and platform suggestions have a dashed edge.
 - **Arcade and Gacha sit with the other libraries,** in alphabetical order, in the sidebar and in Settings, Libraries.
 - **Clearer Settings.** Every page is grouped into cards by topic, with each option on one line beside its control. Every service shows whether it's ready or still needs a key, keys stay hidden until you choose to show them, and the importers are sorted by library.
-- **Gacha games are tabs in the top bar.**
 - **Grids load and scroll faster with big covers.** Cards, Home widgets and lists show a small copy of each picture; the full picture still opens in the detail and the viewer.
 - **Large libraries open much faster.** Cards are drawn a page at a time as you scroll.
 - **Downloads Omnio keeps to save time** live in a cache folder of their own, so restoring a backup no longer copies them.
@@ -193,6 +192,7 @@ Omnio 0.6.0 is the biggest release so far. It adds four libraries, a full Gacha 
 - **Importing an Excel / CSV file into Visual Novels** no longer leaves the status column out.
 - **"Save as template", "Unlink" and "Clear all"** use the app's button style instead of the system's grey one.
 - **Editor tabs with no fields for a library** are hidden.
+- **Long library names in the sidebar** ("Cartas Coleccionables", "Quadrinhos ocidentais", "Cartes à collectionner") are no longer cut off.
 - **Maintenance knows the new libraries.** Audit incomplete items checks Visual Novels and the status of board games, figures and trading cards; the image upload guide covers Visual Novels, Light Novels, Board Games, Figures, Trading Cards, Arcade and Gacha; and About and the welcome screen list every library.
 - **Edit game no longer shows weapon duplicates** for games without weapons, such as Arknights, NIKKE and Make Drama.
 - **Import and export buttons in Settings** no longer cut off long names.

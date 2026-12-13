@@ -175,7 +175,6 @@ Omnio 0.6.0 es la versión más grande hasta ahora. Suma cuatro bibliotecas, una
 - **Etiquetas rectas y Sí / No segmentado en los editores.** Las etiquetas tienen bordes rectos y la fuente normal, con un botón para quitar que se pone rojo al pasar el mouse; las opciones Sí / No son un solo control segmentado, y las sugerencias de plataforma tienen borde punteado.
 - **Arcade y Gacha están junto a las demás bibliotecas,** en orden alfabético, en la barra lateral y en Configuración, Bibliotecas.
 - **Configuración más clara.** Cada página está agrupada en tarjetas por tema, con una opción por línea al lado de su control. Cada servicio muestra si está listo o si le falta una clave, las claves quedan ocultas hasta que eliges mostrarlas, y los importadores están ordenados por biblioteca.
-- **Los juegos de Gacha son pestañas en la barra superior.**
 - **Las cuadrículas cargan y se desplazan más rápido con portadas grandes.** Tarjetas, widgets del Inicio y listas muestran una copia chica de cada imagen; la imagen completa sigue abriéndose en el detalle y en el visor.
 - **Las bibliotecas grandes abren mucho más rápido.** Las tarjetas se dibujan de a una página a medida que bajas.
 - **Las descargas que Omnio guarda para ahorrar tiempo** están en una carpeta de caché propia, así que restaurar una copia de seguridad ya no las copia.
@@ -191,6 +190,7 @@ Omnio 0.6.0 es la versión más grande hasta ahora. Suma cuatro bibliotecas, una
 - **Importar un archivo de Excel / CSV en Novelas Visuales** ya no deja afuera la columna de estado.
 - **"Guardar como plantilla", "Desvincular" y "Borrar todo"** usan el estilo de botón de la app en vez del gris del sistema.
 - **Las pestañas del editor sin campos para una biblioteca** se ocultan.
+- **Los nombres largos de bibliotecas en la barra lateral** ("Cartas Coleccionables", "Quadrinhos ocidentais", "Cartes à collectionner") ya no se cortan.
 - **Mantenimiento conoce las bibliotecas nuevas.** Revisar elementos incompletos revisa las Novelas Visuales y el estado de juegos de mesa, figuras y cartas coleccionables; la guía de imágenes cubre Novelas Visuales, Novelas Ligeras, Juegos de Mesa, Figuras, Cartas Coleccionables, Arcade y Gacha; y Acerca de y la pantalla de bienvenida nombran todas las bibliotecas.
 - **Editar juego ya no muestra los duplicados de armas** en juegos sin armas, como Arknights, NIKKE y Make Drama.
 - **Los botones de importar y exportar en Configuración** ya no cortan los nombres largos.
