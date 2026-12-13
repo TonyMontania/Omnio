@@ -24,6 +24,33 @@ interface Props {
 // Extract the first 4-digit year in a free-text string. "March 1998" → 1998,
 // "?" → undefined, "" → undefined. Falls back to `undefined` on any parse
 // failure so downstream code can gate rendering behind Number.isFinite.
+// Width of a member name as drawn in the chart (11px body font), so the
+// name column fits the longest one instead of cutting it off.
+let measureCtx: CanvasRenderingContext2D | null | undefined
+function nameWidth(text: string): number {
+  if (measureCtx === undefined) {
+    measureCtx = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null
+    if (measureCtx) {
+      const family = getComputedStyle(document.documentElement).getPropertyValue('--font-body').trim() || 'sans-serif'
+      measureCtx.font = `11px ${family}`
+    }
+  }
+  return measureCtx ? measureCtx.measureText(text).width : text.length * 6.2
+}
+const MAX_LABEL_WIDTH = 320
+
+/** Only names wider than the widest column get shortened, with an ellipsis. */
+function fitLabel(text: string, max: number): string {
+  if (nameWidth(text) <= max) return text
+  let cut = text
+  while (cut.length > 1 && nameWidth(`${cut}…`) > max) cut = cut.slice(0, -1)
+  return `${cut.trimEnd()}…`
+}
+
+function memberLabel(m: BandMember): string {
+  return `${m.name}${m.deceased ? ' †' : ''}`
+}
+
 function pickYear(raw?: string): number | undefined {
   if (!raw) return undefined
   const m = /(\d{4})/.exec(raw)
@@ -210,10 +237,13 @@ export default function BandTimeline({ artist, releases }: Props) {
   // massive on wide screens.
   const rowHeight = 18
   const rowGap = 4
-  const leftLabelWidth = 130
+  const leftLabelWidth = Math.min(MAX_LABEL_WIDTH, Math.max(80, Math.ceil(Math.max(...rows.map((r) => nameWidth(memberLabel(r.member))))) + 14))
   const topPadding = 8
   const bottomPadding = 32   // room for year axis
-  const chartWidth = 720
+  // Same overall width as always (so the text keeps its size); a wider
+  // name column takes the room from the bars.
+  const totalWidth = 870
+  const chartWidth = totalWidth - 20 - leftLabelWidth
   const totalHeight = topPadding + rows.length * (rowHeight + rowGap) + bottomPadding
   const yearSpan = maxYear - minYear || 1
   const yearToX = (y: number) => leftLabelWidth + ((y - minYear) / yearSpan) * chartWidth
@@ -226,7 +256,7 @@ export default function BandTimeline({ artist, releases }: Props) {
 
   return (
     <div className="band-timeline">
-      <svg viewBox={`0 0 ${leftLabelWidth + chartWidth + 20} ${totalHeight}`} role="img" aria-label={t('Timeline for {name}', { name: artist.name })}>
+      <svg viewBox={`0 0 ${totalWidth} ${totalHeight}`} role="img" aria-label={t('Timeline for {name}', { name: artist.name })}>
         {/* Member rows: primary bar + optional inner overlay strip for
             simultaneous secondary stints + side-bar segments for stints
             that fall outside the primary tenure. Inner strip is ~45% of
@@ -241,8 +271,8 @@ export default function BandTimeline({ artist, releases }: Props) {
           return (
             <g key={row.member.id}>
               <text x={leftLabelWidth - 6} y={y + rowHeight * 0.72} textAnchor="end" className="band-timeline-name" style={{ fontSize: 11 }}>
-                {row.member.name}
-                {row.member.deceased ? ' †' : ''}
+                <title>{memberLabel(row.member)}</title>
+                {fitLabel(memberLabel(row.member), leftLabelWidth - 10)}
               </text>
               {/* Primary bar */}
               {(() => {

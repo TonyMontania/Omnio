@@ -166,6 +166,7 @@ Arcade y Gacha ahora están junto a las demás bibliotecas, en orden alfabético
 
 ### Correcciones
 
+La línea de tiempo de integrantes en la página de un artista ya no corta los nombres largos: la columna de nombres se ajusta al más largo.
 "Guardar como plantilla" en el editor, "Desvincular" en Basado en y "Borrar todo" en el gráfico de franquicias usan el estilo de botón de la app en vez del gris del sistema.
 Las pestañas del editor que no tienen campos para una biblioteca se ocultan.
 Los íconos de habilidades, potenciales y materiales de las fichas ya no se ven rotos después de que la app los ordena en la carpeta del juego, y las imágenes de Arknights salen de una fuente que se mantiene al día con los operadores nuevos.

@@ -168,6 +168,7 @@ Arcade and Gacha now sit with the other libraries, in alphabetical order, in the
 
 ### Fixed
 
+The member timeline on an artist's page no longer cuts off long names: the name column fits the longest one.
 "Save as template" in the editor, "Unlink" in Based on and "Clear all" in the franchise graph use the app's button style instead of the system's grey one.
 Editor tabs with no fields for a library are hidden.
 Skill, potential and material icons on character pages no longer show broken after the app files them into the game's folder, and Arknights pictures come from a source that keeps up with new operators.
