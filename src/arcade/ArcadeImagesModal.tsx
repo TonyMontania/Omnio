@@ -70,7 +70,7 @@ export default function ArcadeImagesModal({ game, sgdbApiKey, onUpdate, onClose 
           <SteamGridDbPicker
             apiKey={sgdbApiKey}
             initialQuery={game.title}
-            kind={sgdbFor.sgdb}
+            kinds={[sgdbFor.sgdb]}
             onPick={(rel) => onUpdate({ [sgdbFor.key]: rel })}
             onClose={() => setSgdbFor(null)}
           />

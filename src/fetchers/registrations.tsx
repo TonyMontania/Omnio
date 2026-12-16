@@ -27,6 +27,8 @@ const TmdbFetcher        = lazy(() => import('../TmdbFetcher'))
 const VndbFetcher        = lazy(() => import('../VndbFetcher'))
 const BggFetcher         = lazy(() => import('../collectibles/BggFetcher'))
 const CardFetcher        = lazy(() => import('../collectibles/CardFetcher'))
+const SteamGridDbPicker  = lazy(() => import('../SteamGridDbPicker'))
+const PcgwFetcher        = lazy(() => import('../components/editors/PcgwFetcher'))
 
 // AniList/Kitsu/Jikan/TMDb split their behavior by "kind". Anything
 // registered on both anime and manga (or peliculas and series) reads
@@ -221,6 +223,37 @@ const registrations: FetcherRegistration[] = [
         onClose: ctx.onClose,
       }),
     ),
+  },
+  {
+    id: 'steamgriddb',
+    label: t('SteamGridDB'),
+    categories: ['videojuegos'],
+    auth: 'sgdbApiKey',
+    hint: t('Cover, banner and logo artwork'),
+    render: (ctx: FetcherContext) => ctx.game ? suspense(
+      createElement(SteamGridDbPicker, {
+        apiKey: ctx.settings.sgdbApiKey,
+        initialQuery: ctx.initialQuery,
+        kinds: ['grids', 'heroes', 'logos'],
+        onPick: ctx.game.onArtwork,
+        onClose: ctx.onClose,
+      }),
+    ) : null,
+  },
+  {
+    id: 'pcgamingwiki',
+    label: t('PCGamingWiki'),
+    categories: ['videojuegos'],
+    auth: 'none',
+    hint: t('Where the game keeps its saves and settings'),
+    render: (ctx: FetcherContext) => ctx.game ? suspense(
+      createElement(PcgwFetcher, {
+        gameTitle: ctx.initialQuery,
+        pcgwPage: ctx.game.pcgwPage,
+        onPageMatched: ctx.game.onPcgwPage,
+        onClose: ctx.onClose,
+      }),
+    ) : null,
   },
   {
     id: 'musicbrainz',

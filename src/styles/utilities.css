@@ -579,6 +579,9 @@
 .fetch-asset-grid.heroes .fetch-asset img { aspect-ratio: 92 / 43; }
 .fetch-asset-grid.logos  .fetch-asset img { aspect-ratio: 16 / 9; object-fit: contain; padding: 12px; background: #0d0d10; }
 .fetch-asset.downloading { opacity: 0.6; cursor: wait; }
+.fetch-asset.picked { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.sgdb-kind-tabs { margin: 0 0 12px; align-self: flex-start; }
+.sgdb-kind-tabs button { display: inline-flex; align-items: center; gap: 6px; }
 .fetch-asset-status {
   position: absolute;
   inset: 0;

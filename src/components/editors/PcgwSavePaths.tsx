@@ -15,9 +15,11 @@ type Props = {
   gameTitle: string
   pcgwPage?: string
   onPageMatched: (pageName: string | undefined) => void
+  /** Search right away when no page is matched yet (the Fetch metadata window). */
+  autoSearch?: boolean
 }
 
-export default function PcgwSavePaths({ gameTitle, pcgwPage, onPageMatched }: Props) {
+export default function PcgwSavePaths({ gameTitle, pcgwPage, onPageMatched, autoSearch }: Props) {
   const [state, setState] = useState<
     | { kind: 'idle' }
     | { kind: 'searching' }
@@ -74,6 +76,12 @@ export default function PcgwSavePaths({ gameTitle, pcgwPage, onPageMatched }: Pr
     if (pcgwPage) loadPaths(pcgwPage)
     else setState({ kind: 'idle' })
   }, [pcgwPage, loadPaths])
+
+  // Opened on purpose from Fetch metadata: search once, straight away.
+  useEffect(() => {
+    if (autoSearch && !pcgwPage && gameTitle.trim()) runSearch()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handlePick = async (hit: SearchHit) => {
     onPageMatched(hit.title)

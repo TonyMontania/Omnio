@@ -61,6 +61,14 @@ export interface FetcherContext {
   settings: FetcherSettings
   onApply: (patch: Partial<Item>, coverPath?: string, bannerPath?: string, hints?: FetcherApplyHints) => void
   onClose: () => void
+  // Game sources that fill one part of the editor instead of a patch:
+  // SteamGridDB puts each artwork pick in its slot, PCGamingWiki remembers
+  // the wiki page it matched.
+  game?: {
+    onArtwork: (relativePath: string, kind: 'grids' | 'heroes' | 'logos') => void
+    pcgwPage?: string
+    onPcgwPage: (pageName: string | undefined) => void
+  }
 }
 
 export type FetcherAuth =

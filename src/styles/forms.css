@@ -238,6 +238,8 @@ select:-webkit-autofill {
   color: var(--text-faint);
   line-height: 1.3;
 }
+.metadata-source-btn.needs-key { border-style: dashed; }
+.metadata-source-btn.needs-key .ms-name { color: var(--text-dim); }
 
 .upload-btn {
   align-self: flex-start;

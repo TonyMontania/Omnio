@@ -81,6 +81,7 @@ const CompareModal = lazy(() => import('./components/CompareModal'))
 const RandomizerModal      = lazy(() => import('./RandomizerModal'))
 const GlobalSearch      = lazy(() => import('./GlobalSearch'))
 const SteamGridDbPicker = lazy(() => import('./SteamGridDbPicker'))
+import type { SgdbKind } from './SteamGridDbPicker'
 // Metadata fetchers (AniList, TMDb, IGDB, …) are lazy-loaded from
 // `fetchers/registrations.tsx`, not here — the registry owns them now.
 const ShareImageModal = lazy(() => import('./components/ShareImageModal'))
@@ -1064,6 +1065,22 @@ function App() {
 
   // Everything the source brings is shown first: new fields, fields it
   // would replace and fields that already match (MetadataMergeModal).
+  // Puts a SteamGridDB pick in its slot, dropping the previous pick of this
+  // session so re-picking doesn't leave stray files behind.
+  const applySgdbArtwork = (rel: string, kind: SgdbKind) => {
+    if (kind === 'grids') {
+      if (isLocalAssetPath(cover) && cover !== editingItem?.cover && cover !== rel) window.ipcRenderer.invoke('image:delete', cover)
+      setCover(rel)
+    } else if (kind === 'heroes') {
+      if (isLocalAssetPath(bannerImage) && bannerImage !== editingItem?.bannerImage && bannerImage !== rel) window.ipcRenderer.invoke('image:delete', bannerImage)
+      setBannerImage(rel)
+    } else {
+      if (isLocalAssetPath(logoImage) && logoImage !== editingItem?.logoImage && logoImage !== rel) window.ipcRenderer.invoke('image:delete', logoImage)
+      setLogoImage(rel)
+    }
+    setToast(t('Artwork downloaded'))
+  }
+
   const applyFetchedPatch = (
     patch: Partial<AnyItem>,
     coverPath?: string,
@@ -2817,24 +2834,8 @@ function App() {
         <SteamGridDbPicker
           apiKey={settings.sgdbApiKey}
           initialQuery={title}
-          kind={sgdbOpen}
-          onPick={(rel) => {
-            // Drop the prior transient asset so re-picking doesn't leak.
-            const savedCover = editingItem?.cover
-            const savedBanner = editingItem?.bannerImage
-            const savedLogo = editingItem?.logoImage
-            if (sgdbOpen === 'grids') {
-              if (isLocalAssetPath(cover) && cover !== savedCover && cover !== rel) window.ipcRenderer.invoke('image:delete', cover)
-              setCover(rel)
-            } else if (sgdbOpen === 'heroes') {
-              if (isLocalAssetPath(bannerImage) && bannerImage !== savedBanner && bannerImage !== rel) window.ipcRenderer.invoke('image:delete', bannerImage)
-              setBannerImage(rel)
-            } else if (sgdbOpen === 'logos') {
-              if (isLocalAssetPath(logoImage) && logoImage !== savedLogo && logoImage !== rel) window.ipcRenderer.invoke('image:delete', logoImage)
-              setLogoImage(rel)
-            }
-            setToast(t('Artwork downloaded'))
-          }}
+          kinds={[sgdbOpen]}
+          onPick={applySgdbArtwork}
           onClose={() => setSgdbOpen(null)}
         />
       )}
@@ -2843,7 +2844,7 @@ function App() {
         <SteamGridDbPicker
           apiKey={settings.sgdbApiKey}
           initialQuery={bundleSgdbFor.title}
-          kind="grids"
+          kinds={['grids']}
           saveAsKind={bundleSgdbFor.list === 'altCovers' ? 'cover' : bundleSgdbFor.list ?? 'bundle'}
           onPick={(rel) => {
             if (bundleSgdbFor.list === 'altCovers') {
@@ -2890,6 +2891,7 @@ function App() {
           settings,
           onApply: (p, c, b, h) => applyFetchedPatch(p, c, b, reg.label, h),
           onClose: () => setActiveFetcher(null),
+          game: { onArtwork: applySgdbArtwork, pcgwPage, onPcgwPage: setPcgwPage },
         })
       })()}
 
