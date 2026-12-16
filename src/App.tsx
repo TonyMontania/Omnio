@@ -2892,6 +2892,17 @@ function App() {
           onApply: (p, c, b, h) => applyFetchedPatch(p, c, b, reg.label, h),
           onClose: () => setActiveFetcher(null),
           game: { onArtwork: applySgdbArtwork, pcgwPage, onPcgwPage: setPcgwPage },
+          manga: {
+            item: { title, categoryId: activeCategory, alternativeTitles, releaseYear, mangaupdatesId: editingItem?.mangaupdatesId },
+            licenses,
+            onLicenses: setLicenses,
+          },
+          music: {
+            artist,
+            tracks,
+            onLyrics: (id, lyrics) => setTracks((prev) => prev.map((tr) => (tr.id === id ? { ...tr, lyrics } : tr))),
+            onCover: (rel) => applySgdbArtwork(rel, 'grids'),
+          },
         })
       })()}
 

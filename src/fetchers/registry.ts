@@ -13,6 +13,7 @@
 
 import type { ReactElement } from 'react'
 import type { Item } from '../types'
+import type { License, Track } from '../types/entities'
 
 // Runtime settings the fetchers actually read. Kept as a structural
 // subtype of the full Settings so the registry doesn't have to import
@@ -68,6 +69,19 @@ export interface FetcherContext {
     onArtwork: (relativePath: string, kind: 'grids' | 'heroes' | 'logos') => void
     pcgwPage?: string
     onPcgwPage: (pageName: string | undefined) => void
+  }
+  // Manga-like libraries: MangaUpdates adds to the Licenses list.
+  manga?: {
+    item: Pick<Item, 'title' | 'categoryId' | 'alternativeTitles' | 'mangaupdatesId' | 'releaseYear'>
+    licenses: License[]
+    onLicenses: (next: License[]) => void
+  }
+  // Music: LRCLIB fills each track's lyrics, Music Hoarders the cover.
+  music?: {
+    artist: string
+    tracks: Track[]
+    onLyrics: (trackId: string, lyrics: string) => void
+    onCover: (relativePath: string) => void
   }
 }
 

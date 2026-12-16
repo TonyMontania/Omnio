@@ -28,7 +28,10 @@ const VndbFetcher        = lazy(() => import('../VndbFetcher'))
 const BggFetcher         = lazy(() => import('../collectibles/BggFetcher'))
 const CardFetcher        = lazy(() => import('../collectibles/CardFetcher'))
 const SteamGridDbPicker  = lazy(() => import('../SteamGridDbPicker'))
-const PcgwFetcher        = lazy(() => import('../components/editors/PcgwFetcher'))
+const PcgwFetcher        = lazy(() => import('./windows/PcgwFetcher'))
+const LicensesFetcher    = lazy(() => import('./windows/LicensesFetcher'))
+const LyricsFetcher      = lazy(() => import('./windows/LyricsFetcher'))
+const MusicHoardersFetcher = lazy(() => import('./windows/MusicHoardersFetcher'))
 
 // AniList/Kitsu/Jikan/TMDb split their behavior by "kind". Anything
 // registered on both anime and manga (or peliculas and series) reads
@@ -251,6 +254,53 @@ const registrations: FetcherRegistration[] = [
         gameTitle: ctx.initialQuery,
         pcgwPage: ctx.game.pcgwPage,
         onPageMatched: ctx.game.onPcgwPage,
+        onClose: ctx.onClose,
+      }),
+    ) : null,
+  },
+  {
+    id: 'mangaupdates',
+    label: t('MangaUpdates'),
+    categories: ['manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'],
+    auth: 'none',
+    hint: t('Who publishes it in English and Spanish'),
+    render: (ctx: FetcherContext) => ctx.manga ? suspense(
+      createElement(LicensesFetcher, {
+        item: ctx.manga.item,
+        value: ctx.manga.licenses,
+        onChange: ctx.manga.onLicenses,
+        onClose: ctx.onClose,
+      }),
+    ) : null,
+  },
+  {
+    id: 'lrclib',
+    label: t('LRCLIB'),
+    categories: ['musica'],
+    auth: 'none',
+    hint: t('Lyrics for every track'),
+    render: (ctx: FetcherContext) => ctx.music ? suspense(
+      createElement(LyricsFetcher, {
+        tracks: ctx.music.tracks,
+        mainArtist: ctx.music.artist,
+        albumTitle: ctx.initialQuery,
+        onLyrics: ctx.music.onLyrics,
+        onClose: ctx.onClose,
+      }),
+    ) : null,
+  },
+  {
+    id: 'musichoarders',
+    label: t('Music Hoarders'),
+    categories: ['musica'],
+    auth: 'none',
+    hint: t('Covers from Apple Music, Deezer, Bandcamp and more'),
+    render: (ctx: FetcherContext) => ctx.music ? suspense(
+      createElement(MusicHoardersFetcher, {
+        artist: ctx.music.artist,
+        album: ctx.initialQuery,
+        country: ctx.settings.priceCountry,
+        onCover: ctx.music.onCover,
         onClose: ctx.onClose,
       }),
     ) : null,
