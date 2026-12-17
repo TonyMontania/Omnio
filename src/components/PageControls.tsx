@@ -3,7 +3,8 @@
 // button that asks for a name, and any extra buttons. Same look as
 // LibraryControls (styles/controls.css).
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { usePopover } from '../hooks/usePopover'
 import { t } from '../i18n'
 import { SettingsIcon } from '../icons'
 
@@ -21,20 +22,6 @@ interface Props<S extends string, L extends string> {
   onLayout?: (v: L) => void
   create?: { label: string; placeholder: string; onCreate: (name: string) => void }
   extra?: ReactNode
-}
-
-function usePopover() {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [open])
-  return { open, setOpen, ref }
 }
 
 export default function PageControls<S extends string, L extends string>(p: Props<S, L>) {

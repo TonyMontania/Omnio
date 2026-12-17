@@ -3,7 +3,8 @@
 // stats and tabs. Grid games get Grid / Runs / Progression; score logs skip
 // the grid.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { usePopover } from '../hooks/usePopover'
 import type { ArcadeGame, Run } from '../types/arcade'
 import { cellKey } from '../types/arcade'
 import ArcadeRunEditor from './ArcadeRunEditor'
@@ -66,17 +67,7 @@ export default function ArcadeGameDetail(props: Props) {
   const [cell, setCell] = useState<{ character: string; difficulty: string } | null>(null)
   // Bumped to restart the run form with a clicked cell filled in.
   const [preset, setPreset] = useState<{ character: string; difficulty: string; n: number } | null>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onDown = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false) }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [menuOpen])
+  const { open: menuOpen, setOpen: setMenuOpen, ref: menuRef } = usePopover()
 
   const gridEmpty = isGrid && ((game.grid?.characters.length ?? 0) === 0 || (game.grid?.difficulties.length ?? 0) === 0)
   const pbSub = pb.run ? [pb.run.character, pb.run.difficulty, pb.run.date].filter(Boolean).join(' · ') : ''

@@ -3,7 +3,8 @@
 // layout, smart lists) and a "more" menu (groups, delete mode, export).
 // Same look as the plugin library controls (styles/controls.css).
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
+import { usePopover } from '../hooks/usePopover'
 import CardSizeSlider, { type CardSizeControl } from './CardSizeSlider'
 import { t } from '../i18n'
 import { DownloadIcon, MoreIcon, SettingsIcon, TrashIcon } from '../icons'
@@ -42,20 +43,6 @@ interface Props<S extends string, G extends string, L extends string> {
   extra?: ReactNode
   addLabel: string
   onAdd: () => void
-}
-
-function usePopover() {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [open])
-  return { open, setOpen, ref }
 }
 
 export default function LibraryControls<S extends string, G extends string, L extends string>(p: Props<S, G, L>) {

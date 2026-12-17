@@ -3,7 +3,8 @@
 // quick stats, actions) and underline tabs. Each library only decides
 // which facts, stats and tabs it has.
 
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useState, type ReactNode } from 'react'
+import { usePopover } from '../../hooks/usePopover'
 import { adultCover } from '../../utils/adultContent'
 import type { AnyItem } from '../../types'
 import { assetSrc } from '../../types'
@@ -46,20 +47,10 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
   const covers = item.cover && altCovers && altCovers.length > 0 ? [item.cover, ...altCovers] : []
   const shown = tabs.filter((t) => !t.hidden)
   const [tab, setTab] = useState(shown[0]?.id ?? '')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const { open: menuOpen, setOpen: setMenuOpen, ref: menuRef } = usePopover()
 
   // A different item (related / franchise navigation) starts on its first tab.
   useEffect(() => { setTab(shown[0]?.id ?? '') }, [item.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onDown = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false) }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [menuOpen])
 
   const current = shown.find((t) => t.id === tab) ?? shown[0]
   const backdrop = banner || item.cover
