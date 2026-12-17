@@ -1,12 +1,3 @@
-// The player's own trophies and achievements on consoles, with unlock
-// dates, in the same shape as the Steam and RetroAchievements imports
-// (src/utils/achievementSync.ts).
-//
-// PlayStation has no public API: this uses the one the PlayStation app
-// uses, signed in with the NPSSO token the player copies from their
-// playstation.com session. It's unofficial and may stop working. Xbox goes
-// through OpenXBL (xbl.io), with the player's free OpenXBL key.
-
 use crate::net::{describe_send_error, get_http_client};
 use crate::state::AppState;
 use reqwest::{Client, StatusCode};
@@ -22,18 +13,12 @@ fn err(msg: impl Into<String>) -> Value {
     json!({ "ok": false, "error": msg.into() })
 }
 
-// -- PlayStation -------------------------------------------------------
-
 const PSN_AUTH: &str = "https://ca.account.sony.com/api/authz/v3/oauth";
 const PSN_TROPHY: &str = "https://m.np.playstation.com/api/trophy/v1";
-// The PlayStation app's public client id / secret and redirect, as used by
-// every PSN trophy tool.
 const PSN_CLIENT_ID: &str = "09515159-7237-4370-9b40-3806e67c0891";
 const PSN_BASIC: &str = "Basic MDk1MTUxNTktNzIzNy00MzcwLTliNDAtMzgwNmU2N2MwODkxOnVjUGprYTV0bnRCMktxc1A=";
 const PSN_REDIRECT: &str = "com.scee.psxandroid.scecompcall://redirect";
 
-/// NPSSO token → access token. Two steps: an authorization code read from
-/// a redirect (so this client must not follow redirects), then the token.
 async fn psn_token(npsso: &str) -> Result<String, String> {
     let npsso = npsso.trim();
     if npsso.is_empty() {
@@ -96,7 +81,6 @@ async fn psn_get(client: &Client, token: &str, url: &str, language: &str) -> Res
     }
 }
 
-/// Every game with trophies on the player's account.
 #[command]
 pub async fn psn_titles(npsso: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let token = match psn_token(&npsso).await {
@@ -136,7 +120,6 @@ pub async fn psn_titles(npsso: String, state: State<'_, AppState>) -> Result<Val
     Ok(ok(json!({ "titles": titles })))
 }
 
-/// A game's trophies with the player's unlock dates.
 #[command]
 pub async fn psn_trophies(npsso: String, id: String, service: Option<String>, language: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let token = match psn_token(&npsso).await {
@@ -170,7 +153,6 @@ pub async fn psn_trophies(npsso: String, id: String, service: Option<String>, la
         let unlocked = me.filter(|m| m["earned"].as_bool() == Some(true)).and_then(|m| m["earnedDateTime"].as_str());
         let group = t["trophyGroupId"].as_str().filter(|g| *g != "default").and_then(|g| group_names.get(g));
         json!({
-            // The service ("trophy" before PS5, "trophy2" on PS5) is kept so a later sync asks the same way.
             "apiName": format!("psn:{}@{service}:{tid}", id.trim()),
             "name": t["trophyName"],
             "description": t["trophyDetail"],
@@ -187,8 +169,6 @@ pub async fn psn_trophies(npsso: String, id: String, service: Option<String>, la
     }
     Ok(ok(json!({ "achievements": list })))
 }
-
-// -- Xbox (OpenXBL) ----------------------------------------------------
 
 const XBL: &str = "https://xbl.io/api/v2";
 
@@ -211,7 +191,6 @@ async fn xbl_get(client: &Client, key: &str, url: &str, language: &str) -> Resul
     }
 }
 
-/// Every game with achievements on the player's Xbox account.
 #[command]
 pub async fn xbox_titles(key: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let client = get_http_client(&state);
@@ -229,7 +208,6 @@ pub async fn xbox_titles(key: String, state: State<'_, AppState>) -> Result<Valu
     Ok(ok(json!({ "titles": titles })))
 }
 
-/// A game's achievements with the player's unlock dates.
 #[command]
 pub async fn xbox_achievements(key: String, id: String, language: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let client = get_http_client(&state);

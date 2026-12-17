@@ -1,14 +1,3 @@
-// Welcome screen shown once on a brand-new install (items.length === 0
-// AND settings.welcomeShown !== true). Not a tutorial — just a launcher
-// that surfaces the three friction points a first-time user hits:
-//
-//   1. "How do I get my existing library in here?" → jump to importers
-//   2. "How do I add my first item?" → open a category with the add panel
-//   3. "How do I set up API keys for TMDb / IGDB / …?" → settings shortcut
-//
-// Dismissed permanently the first time the user takes any of the three
-// actions, or via the "skip" button.
-
 import { useEffect } from 'react'
 import { CATEGORIES } from './categories'
 import { DownloadIcon, KeyIcon, PlusIcon, SyncIcon } from './icons'
@@ -20,12 +9,10 @@ interface Props {
   onAddFirst: (categoryId: CategoryId) => void
   onOpenIntegrations: () => void
   onDismiss: () => void
-  /** Phone only: bring the library over from Omnio on a PC. */
   onSyncFromPc?: () => void
 }
 
 export default function FirstRunWizard({ onImport, onAddFirst, onOpenIntegrations, onDismiss, onSyncFromPc }: Props) {
-  // Escape (and Android's back gesture, which sends it) skips the welcome.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onDismiss() }
     document.addEventListener('keydown', onKey)

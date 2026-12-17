@@ -1,15 +1,9 @@
-/* Phone layout. Applies while .app has data-layout="mobile" (window up to
-   720px wide, see hooks/useIsMobile.ts): bottom bar instead of the
-   sidebar, single-column pages, full-screen editors and dialogs. */
-
-/* The sidebar wrapper doesn't take part in layout. */
 .sidebar-slot { display: contents; }
 
 .app[data-layout="mobile"] {
   --mobile-nav-h: calc(58px + env(safe-area-inset-bottom, 0px));
 }
 
-/* ---- Bottom bar ---- */
 .mobile-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 800;
   height: var(--mobile-nav-h);
@@ -29,13 +23,11 @@
   margin-top: -6px; background: var(--accent); color: var(--bg);
 }
 
-/* While typing, the keyboard needs the room more than the bar does. */
 :root:has(input:focus, textarea:focus, [contenteditable="true"]:focus) .app[data-layout="mobile"] {
   --mobile-nav-h: 0px;
 }
 :root:has(input:focus, textarea:focus, [contenteditable="true"]:focus) .app[data-layout="mobile"] .mobile-nav { display: none; }
 
-/* ---- Page frame ---- */
 .app[data-layout="mobile"] .main-column { padding-bottom: var(--mobile-nav-h); min-width: 0; }
 .app[data-layout="mobile"] .content { --content-pad-x: 12px; padding-top: 12px; }
 .app[data-layout="mobile"] .topnav { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
@@ -46,21 +38,18 @@
 .app[data-layout="mobile"] .topnav-page-actions::-webkit-scrollbar { display: none; }
 .app[data-layout="mobile"] .update-banner { flex-wrap: wrap; gap: 8px; }
 
-/* ---- Library cards: 3 across on most phones ---- */
 .app[data-layout="mobile"] .list.grid,
 .app[data-layout="mobile"][data-card-zoom] .list.grid {
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 14px 10px;
 }
 .app[data-layout="mobile"] .folder-grid-grid.groups { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
 
-/* ---- Home: plain sections with swipeable rows, like a phone app ---- */
 .home-edit-layout { display: inline-flex; align-items: center; gap: 6px; }
 .app[data-layout="mobile"] .home-edit-layout { display: none; }
 .app[data-layout="mobile"] .home-board { grid-template-columns: minmax(0, 1fr); gap: 26px; }
 .app[data-layout="mobile"] .home-board > * { grid-column: 1 / -1 !important; }
 .app[data-layout="mobile"] .home-widget { padding: 0; gap: 10px; background: none; border: 0; border-radius: 0; }
 .app[data-layout="mobile"] .home-widget-header h2 { font-size: 13px; }
-/* A section with nothing to show yet is left out rather than shown empty. */
 .app[data-layout="mobile"] .home-widget:has(> .home-widget-body > p.hint:only-child) { display: none; }
 
 .app[data-layout="mobile"] .home-bignum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -73,7 +62,6 @@
 }
 .app[data-layout="mobile"] .home-currently-hero-cover { width: 84px; font-size: 28px; }
 
-/* Cover rows scroll sideways and snap, edge to edge. */
 .app[data-layout="mobile"] :is(.home-current-list, .home-currently-rest) {
   display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
   scroll-padding-inline: var(--content-pad-x, 12px);
@@ -85,7 +73,6 @@
 }
 .app[data-layout="mobile"] .home-current-title { font-size: 12.5px; }
 
-/* ---- Detail pages: cover above the title ---- */
 .app[data-layout="mobile"] .hero-body { flex-direction: column; align-items: flex-start; gap: 12px; padding: 0 14px; margin-top: -48px; }
 .app[data-layout="mobile"] .item-hero .hero-body { margin-top: -64px; }
 .app[data-layout="mobile"] .hero-stage { height: clamp(110px, 18vh, 170px); }
@@ -95,7 +82,6 @@
 .app[data-layout="mobile"] .hero-stats div { min-width: 0; flex: 1 1 40%; }
 .app[data-layout="mobile"] .hero-logo { left: 14px; top: 12px; max-width: 60%; }
 
-/* ---- Editors and dialogs fill the screen ---- */
 .app[data-layout="mobile"] .panel-backdrop { padding: 0; }
 .app[data-layout="mobile"] .detail-panel,
 .app[data-layout="mobile"] .detail-panel.fullscreen {
@@ -103,13 +89,11 @@
   height: calc(100dvh - var(--titlebar-h, 0px)); max-height: calc(100dvh - var(--titlebar-h, 0px));
   border-radius: 0; border: 0;
 }
-/* Editors and dialogs cover the bottom bar while open. */
 .app[data-layout="mobile"] .panel-backdrop,
 .app[data-layout="mobile"] .modal-overlay,
 .app[data-layout="mobile"] .cmdk-backdrop { z-index: 850; }
 .app[data-layout="mobile"] .panel-header { padding: 12px 14px; gap: 8px; }
 .app[data-layout="mobile"] .panel-header h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Footer: secondary actions on top, Cancel and Save across the width. */
 .app[data-layout="mobile"] .panel-footer {
   flex-wrap: wrap; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
 }
@@ -117,10 +101,8 @@
 .app[data-layout="mobile"] .panel-footer .bulk-drop > button { padding: 7px 10px; font-size: 13px; }
 .app[data-layout="mobile"] .panel-footer-right { flex: 1 1 100%; display: flex; gap: 8px; margin: 0; }
 .app[data-layout="mobile"] .panel-footer-right button { flex: 1; }
-/* The live preview needs width a phone doesn't have. */
 .app[data-layout="mobile"] .edit-preview-col { display: none; }
 .app[data-layout="mobile"] .editor-tabs-bar { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
-/* Dialogs rise from the bottom as sheets, the way Android shows them. */
 .app[data-layout="mobile"] .modal-overlay { padding: 0; align-items: flex-end; }
 .app[data-layout="mobile"] .modal-box,
 .app[data-layout="mobile"] .modal-panel {
@@ -133,16 +115,13 @@
   content: ''; display: block; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--border);
 }
 .app[data-motion="reduced"] :is(.modal-box, .modal-panel) { animation: none; }
-/* The artist editor is an editor, so it gets the whole screen like the others. */
 .app[data-layout="mobile"] .modal-panel.artist-editor-modal {
   height: 100dvh; max-height: 100dvh !important; border-radius: 0; padding-bottom: 0; animation: none;
   display: flex; flex-direction: column;
 }
 .app[data-layout="mobile"] .modal-panel.artist-editor-modal::before { display: none; }
 .app[data-layout="mobile"] .artist-editor-modal .modal-body { flex: 1 1 auto; overflow-y: auto; padding: 16px; }
-/* Back arrow in the top bar: a plain icon, not a boxed desktop button. */
 .app[data-layout="mobile"] .topnav-back { width: 40px; height: 40px; border: 0; background: none; margin-left: -8px; }
-/* Search is a full screen with a back arrow, not a floating palette. */
 .cmdk-back { display: none; }
 .app[data-layout="mobile"] .cmdk-backdrop { padding: 0; align-items: stretch; background: var(--bg); }
 .app[data-layout="mobile"] .cmdk-panel {
@@ -157,7 +136,6 @@
 .app[data-layout="mobile"] .cmdk-input { font-size: 17px; }
 .app[data-layout="mobile"] .cmdk-foot { display: none; }
 
-/* ---- Settings: a list of sections, each opening as its own screen ---- */
 .settings-nav-chevron { display: none; }
 .app[data-layout="mobile"] .settings-layout {
   grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; margin: -12px -12px 0; padding: 12px;
@@ -180,10 +158,8 @@
 .app[data-layout="mobile"] .settings-nav-chevron { display: inline-flex; margin-left: auto; color: var(--text-faint); }
 .app[data-layout="mobile"] .theme-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 
-/* ---- Release calendar: upcoming list above the month (the columns are inline styles) ---- */
 .app[data-layout="mobile"] .release-calendar-cols { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
 
-/* ---- Editors: an Android-style screen instead of a desktop dialog ---- */
 .mobile-editor-bar {
   display: flex; align-items: center; gap: 2px; flex: 0 0 auto;
   height: 56px; padding: 0 12px 0 4px;
@@ -204,7 +180,6 @@
   background: var(--accent); color: #1a1408; font: inherit; font-size: 14px; font-weight: 600;
 }
 
-/* Bottom sheet for the ⋮ menu. */
 .mobile-sheet-backdrop { position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, .5); }
 .mobile-sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 901;
@@ -226,14 +201,12 @@
 @keyframes mobile-sheet-in { from { transform: translateY(100%); } }
 .app[data-motion="reduced"] .mobile-sheet { animation: none; }
 
-/* The editor fills the screen: bar, tabs, then the form scrolls. */
 .app[data-layout="mobile"] .detail-panel.fullscreen { display: flex; flex-direction: column; }
 .app[data-layout="mobile"] .detail-panel .edit-columns { flex: 1 1 auto; min-height: 0; }
 .app[data-layout="mobile"] .detail-panel .edit-form-col {
   height: auto; max-height: none; padding: 0 28px 32px;
 }
 
-/* Tabs: a full-width strip that stays put while the form scrolls. */
 .app[data-layout="mobile"] .detail-panel .editor-tabs-bar,
 .app[data-layout="mobile"] .artist-editor-modal .editor-tabs-bar {
   position: sticky; top: 0; z-index: 3;
@@ -247,7 +220,6 @@
   flex: 0 0 auto; min-height: 48px; padding: 0 16px; font-size: 12.5px;
 }
 
-/* Fields sized for a thumb. */
 .app[data-layout="mobile"] :is(.detail-panel, .artist-editor-modal, .modal-panel, .modal-box) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select) {
   min-height: 44px; font-size: 16px;
 }
@@ -255,8 +227,6 @@
 .app[data-layout="mobile"] .rating-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .app[data-layout="mobile"] .rating-dot { width: 100%; min-width: 0; height: 40px; font-size: 14px; }
 
-/* Editor rows built as fixed desktop columns (tracks, achievements,
-   volumes, playthroughs…) wrap instead, so nothing runs off the screen. */
 .app[data-layout="mobile"] :is(.detail-panel, .artist-editor-modal) .field-row { flex-wrap: wrap; }
 .app[data-layout="mobile"] :is(.detail-panel, .artist-editor-modal) .field-row > .field-group { flex: 1 1 140px; min-width: 0; }
 .app[data-layout="mobile"] :is(.detail-panel, .artist-editor-modal) :is(
@@ -276,10 +246,6 @@
 .app[data-layout="mobile"] .achievement-add-row input { font-size: 16px !important; padding: 10px 12px !important; }
 .app[data-layout="mobile"] .rewatch-kind { min-width: 0; flex: 1 1 140px; }
 
-/* Menus and popovers (detail ⋯, the library bar's view options, more and
-   filters) open as bottom sheets. The ::before is the dimmed backdrop; a
-   tap on it reaches the menu element, and App.tsx turns that into an
-   outside click so each menu closes the way it already does. */
 .app[data-layout="mobile"] :is(.hero-actions .pop, .er-menu, .topnav .pop, .filters-menu) {
   position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 901;
   width: auto; max-height: 75dvh; overflow-y: auto; margin: 0;
@@ -298,11 +264,8 @@
 .app[data-layout="mobile"] .hero-actions .pop .pop-list button,
 .app[data-layout="mobile"] .er-menu button { border: 0; background: none; text-align: left; width: 100%; }
 .app[data-layout="mobile"] .filters-menu .pill { min-height: 36px; }
-/* While one is open, its containers drop their own stacking layer so the
-   sheet can sit above the bottom bar. */
 .app[data-layout="mobile"] :has(.hero-actions .pop, .er-menu, .topnav .pop, .filters-menu):not(.app) { z-index: auto; }
 
-/* ---- Libraries tab: library tiles, then the other sections ---- */
 .mlib { display: flex; flex-direction: column; gap: 22px; padding-bottom: 16px; }
 .mlib-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mlib-tile {
@@ -332,13 +295,11 @@
 .mlib-row-icon svg { width: 20px; height: 20px; }
 .mlib-row-chevron { margin-left: auto; display: inline-flex; color: var(--text-faint); }
 
-/* Achievement rows: the Unlocked toggle and delete drop to a second line. */
 .app[data-layout="mobile"] .achievement-row { flex-wrap: wrap; row-gap: 8px; }
 .app[data-layout="mobile"] .achievement-row .achievement-body { flex-basis: calc(100% - 46px); }
 .app[data-layout="mobile"] .achievement-unlock { margin-left: 46px; min-height: 36px; }
 .app[data-layout="mobile"] .achievement-delete { margin-left: auto; min-width: 36px; min-height: 36px; }
 .app[data-layout="mobile"] .achievement-row { align-items: flex-start; }
-/* Exception to the 44px field rule above: these rows stack four fields. */
 .app[data-layout="mobile"] .detail-panel .achievement-row input { min-height: 30px !important; font-size: 14px !important; }
 .app[data-layout="mobile"] .detail-panel .achievement-row .achievement-desc { font-size: 13px; }
 .app[data-layout="mobile"] .achievement-view-label { display: none; }

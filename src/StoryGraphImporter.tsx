@@ -1,23 +1,3 @@
-// Goodreads and StoryGraph CSV importer → Books library. The file's
-// columns tell which one it is; Goodreads' is read in utils/goodreads
-// (shelves, series, edition, review, notes), StoryGraph's here.
-//
-// StoryGraph's account export (Profile → Manage account → Manage your
-// data → Export data) drops a single CSV with every book you have on
-// your shelf. Key columns:
-//   Title, Authors, Read Status ("read" | "currently-reading" | "to-read"
-//   | "did-not-finish"), Star Rating (0-5, half-star), Last Date Read
-//   (YYYY/MM/DD), Read Count, ISBN/UID.
-//
-// Star Ratings in StoryGraph come in 0.25 increments (their UI); we
-// snap to the nearest 0.5 to match Omnio's rating precision.
-//
-// Read Status maps to Omnio's bookStatus:
-//   read              → completed
-//   currently-reading → reading
-//   to-read           → plan_to_read
-//   did-not-finish    → dropped
-
 import { useMemo, useState } from 'react'
 import type { Item, BookStatus } from './types'
 import { parseCsv, colIndex } from './utils/csv'
@@ -39,7 +19,6 @@ type Row = {
   finishedAt?: string
   isbn?: string
   readCount?: number
-  /** Goodreads brings the rest of the book too. */
   extra?: Omit<GoodreadsBook, 'title' | 'authors' | 'status' | 'rating' | 'finishedAt' | 'isbn' | 'readCount'>
 }
 

@@ -1,7 +1,3 @@
-// Apple Music library → Music albums, with their tracklist, year, genres,
-// album rating and whether you've played them. See
-// utils/appleMusicImport.ts for the two files it reads.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'

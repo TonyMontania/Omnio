@@ -1,13 +1,7 @@
-// Thin wrapper — Episode maps "watched" onto the shared `done` and enables
-// the filler column.
-
 import type { Episode } from '../../types'
 import { UnitListEditor } from './UnitListEditor'
 import { t } from '../../i18n'
 
-// AniDB-style prefix legend: S / C / T / P / O carry meaning. Show it
-// as a hover tooltip on the # cell so users don't have to remember
-// which letter maps to which category.
 function anidbNumberTooltip(number: string): string | undefined {
   const first = number.charAt(0).toUpperCase()
   switch (first) {
@@ -19,10 +13,6 @@ function anidbNumberTooltip(number: string): string | undefined {
     default: return undefined
   }
 }
-// Section header — grouped by the AniDB prefix so the table breaks
-// into visually distinct blocks between regulars, specials, credits,
-// trailers, parodies and other. Regular numbers return undefined so
-// the top block stays untitled (matches user expectation).
 function anidbNumberGroup(number: string): string | undefined {
   const first = number.charAt(0).toUpperCase()
   switch (first) {

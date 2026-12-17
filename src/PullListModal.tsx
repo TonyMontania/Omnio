@@ -1,7 +1,3 @@
-// The week's comics: new issues of the Western Comics you follow (linked
-// to Metron and not finished or dropped), week by week. Comics come out
-// on Wednesdays; the list can be copied as a shopping list.
-
 import { useEffect, useMemo, useState } from 'react'
 import type { AnyItem } from './types'
 import { plural, t } from './i18n'
@@ -17,7 +13,6 @@ interface Props {
   onClose: () => void
 }
 
-/** Metron allows 30 requests a minute; a pull list rarely needs more. */
 const MAX_SERIES = 25
 
 interface Row { item: AnyItem; issues: MetronIssueHit[] }

@@ -1,16 +1,3 @@
-// Last.fm and ListenBrainz sync.
-//
-// ListenBrainz needs only a username: its statistics are public.
-//
-// Alternative to the CSV-based LastfmImporter: no export tool needed,
-// just an API key + username in Settings. Calls `user.getTopAlbums`
-// and matches results against the Music library by artist + title.
-// Accepting a match marks the album as consumed and appends a note
-// entry to its History log with the playcount and today's date.
-//
-// Never overwrites an existing "Last.fm" note on the same album —
-// re-runs skip already-synced items so playcounts don't compound.
-
 import { useMemo, useState } from 'react'
 import type { Item, RewatchEntry } from './types'
 import { assetSrc } from './types'
@@ -52,8 +39,6 @@ interface Row {
 
 function normalize(s: string): string {
   return s.toLowerCase()
-    // Strip common bracket suffixes ("[Deluxe]", "(Remastered 2022)")
-    // so a scrobbled Deluxe Edition matches the plain library entry.
     .replace(/[[(][^)\]]{1,30}[\])]/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
@@ -80,7 +65,6 @@ function pickImage(images?: { size?: string; '#text'?: string }[]): string | und
   return url && url.length > 10 ? url : undefined
 }
 
-/** ListenBrainz's names for the same periods. */
 const LB_RANGE: Record<Period, string> = {
   overall: 'all_time', '7day': 'week', '1month': 'month', '3month': 'quarter', '6month': 'half_yearly', '12month': 'year',
 }

@@ -1,7 +1,3 @@
-// Google Books: search and volume details, with more Spanish editions
-// than other sources. A free API key is optional, but Google's shared
-// anonymous quota runs out often, so its absence is reported clearly.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::Method;

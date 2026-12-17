@@ -36,7 +36,6 @@ export default function CustomCssSettings({ settings, setSettings }: Props) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
-            // Tab indents instead of leaving the box.
             if (e.key !== 'Tab' || e.shiftKey) return
             e.preventDefault()
             const el = e.currentTarget

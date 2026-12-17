@@ -1,5 +1,3 @@
-// Labels and summaries for a movie's viewing log.
-
 import type { MovieFormat, MovieViewing, ScreenFormat } from '../types/entities'
 import { tk } from '../i18n'
 
@@ -26,7 +24,6 @@ export const SCREEN_OPTIONS: { value: ScreenFormat; label: string }[] = [
 
 const NAMES = new Set(['IMAX', '3D', 'IMAX 3D', 'Dolby Cinema', '4DX', 'ScreenX', '70mm'])
 
-/** "Theater / cinema · IMAX · Cinema City · Seat H12 · $12", translated. */
 export function viewingSummary(v: MovieViewing, translate: (s: string) => string): string {
   const label = <V extends string>(list: { value: V; label: string }[], value?: V) => {
     const l = list.find((o) => o.value === value)?.label

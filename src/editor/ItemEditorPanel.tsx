@@ -37,8 +37,6 @@ import { useIsMobile } from '../hooks/useIsMobile'
 import MobileEditorBar from '../mobile/MobileEditorBar'
 import { shortDate } from '../utils/datePrefs'
 
-// Label of a stored option value for the live preview ("owned" →
-// "Owned"); unknown values show as they are.
 function optionLabel<T extends string>(options: { value: T; label: string }[], value: T | ''): string {
   return options.find((o) => o.value === value)?.label ?? value
 }
@@ -94,8 +92,6 @@ interface Props {
   askConfirm: (message: string, onConfirm: () => void, suppressible?: boolean, onCancel?: () => void) => void
 }
 
-// The full-screen add / edit panel: live preview on the left, the tabbed
-// form on the right and the action bar at the bottom.
 export default function ItemEditorPanel({ form, ...ctx }: Props) {
   const {
     activeCategory, current, isVideojuegos, isSeriesLike, isAnime, isManga, settings, setSettings,
@@ -167,16 +163,11 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     writers,
   } = form
 
-  // Tabs left with nothing to show (every field in them hidden).
   const [emptyTabs, setEmptyTabs] = useState('')
   useEffect(() => {
     if (emptyTabs.split(',').includes(editorTab)) setEditorTab('overview')
   }, [emptyTabs, editorTab, setEditorTab])
 
-  // Toggle `.editor-hidden` per section based on the active tab, then keep
-  // it in sync as fetchers add nodes post-render. Sections without
-  // data-belongs-to default to 'notes'. attributes is deliberately not
-  // observed so our own class writes don't self-trigger.
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('.form[data-editor-tab]')
     if (!root) return
@@ -184,14 +175,11 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
       const headers = Array.from(root.querySelectorAll<HTMLElement>('.form-section-header'))
       if (headers.length === 0) return
       const firstHeader = headers[0]
-      // Section 0 (fetch-metadata + basic-info block) shows only in overview.
       let node: ChildNode | null = root.firstChild
       while (node && node !== firstHeader) {
         if (node instanceof HTMLElement) node.classList.toggle('editor-hidden', editorTab !== 'overview')
         node = node.nextSibling
       }
-      // Fields hidden in Settings → Library fields; a section with no
-      // field left hides too, and a tab with no section left.
       const hidden = hiddenLabels(settings.hiddenFields?.[activeCategory])
       const tabHasContent = new Map<string, boolean>()
       const isOff = (g: Element, title: string) => hidden.has(fieldNameOf(g, title))
@@ -220,14 +208,10 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
         h.classList.toggle('field-off', !sectionHasContent)
         tabHasContent.set(belongsTo, (tabHasContent.get(belongsTo) ?? false) || sectionHasContent)
       }
-      // A tab no section belongs to is empty too.
       const empty = (['identity', 'progress', 'media', 'history', 'related', 'notes'] as const).filter((tab) => !tabHasContent.get(tab)).sort().join(',')
       setEmptyTabs((prev) => (prev === empty ? prev : empty))
       measure()
     }
-    // Each section is drawn as a card (like Settings): the header's
-    // ::before spans down to the lowest visible field of its section,
-    // so the flat header-then-fields markup every library uses stays.
     const measure = () => {
       const headers = Array.from(root.querySelectorAll<HTMLElement>('.form-section-header'))
       headers.forEach((h, i) => {
@@ -244,7 +228,6 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
     apply()
     const observer = new MutationObserver(apply)
     observer.observe(root, { childList: true, subtree: true })
-    // Fields growing (text areas, images loading, a narrower window) move the card edges.
     const resize = new ResizeObserver(measure)
     resize.observe(root)
     return () => { observer.disconnect(); resize.disconnect() }
@@ -325,8 +308,8 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                 <ItemCard
                   item={previewItem}
                   layout="grid"
-                  onOpen={() => { /* preview only */ }}
-                  onDelete={() => { /* preview only */ }}
+                  onOpen={() => {}}
+                  onDelete={() => {}}
                   gameFields={settings.gameFields}
                   musicFields={settings.musicFields}
                   mangaFields={settings.mangaFields}
@@ -402,7 +385,6 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                     </div>
                   </div>
 
-                  {/* Category-specific field rows */}
                   {isVideojuegos && (
                     <div className="pd-fields">
                       {devs.length > 0 && <div className="pd-field-row"><span className="pd-key">{t('Developers')}</span><span className="pd-val">{devs.join(', ')}</span></div>}
@@ -564,16 +546,10 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   <span className="metadata-sources-hint">{t('Auto-fills title, cover, and category-specific fields')}</span>
                 </div>
                 <div className="metadata-sources-grid">
-                  {/* Iterated from the fetcher registry — see
-                      src/fetchers/registrations.tsx. Alphabetical by
-                      label so ordering stays stable regardless of
-                      registration order. */}
                   {getFetchersFor(activeCategory)
                     .slice()
                     .sort((a: FetcherRegistration, b: FetcherRegistration) => a.label.localeCompare(b.label))
                     .map((reg) => {
-                      // Without its key the source still opens and explains
-                      // where to add it; the card says so up front.
                       const ready = authReady(reg.auth, settings)
                       return (
                         <button
@@ -603,7 +579,6 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                   value={title}
                   onChange={(e) => {
                     const v = e.target.value
-                    // Paste-a-URL: recognize a fetcher URL and open its picker.
                     const available = getFetchersFor(activeCategory).map((r) => r.id)
                     const match = detectQuickAddUrl(v, available)
                     if (match) {

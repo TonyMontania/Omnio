@@ -1,17 +1,10 @@
-// Right-click / long-press menu that appears over any ItemCard. Renders
-// as a fixed-position popover clamped to the viewport, so it never spills
-// off the screen even in a top-right card. Consumer decides which
-// actions to include via the actions prop; each entry is { label, kind,
-// onClick, danger? } and the menu handles keyboard navigation + Escape
-// dismiss on its own.
-
 import { useEffect, useRef } from 'react'
 
 export interface CardMenuAction {
   label: string
   onClick: () => void
   danger?: boolean
-  divider?: boolean       // renders as a horizontal separator; label/onClick ignored
+  divider?: boolean
 }
 
 interface Props {
@@ -25,7 +18,6 @@ export default function CardContextMenu({ x, y, actions, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // Clamp against viewport so a right-edge card doesn't clip the menu.
     const el = ref.current
     if (!el) return
     const r = el.getBoundingClientRect()
@@ -34,7 +26,6 @@ export default function CardContextMenu({ x, y, actions, onClose }: Props) {
     if (nx + r.width > vw - 8) nx = vw - r.width - 8
     if (ny + r.height > vh - 8) ny = vh - r.height - 8
     el.style.left = `${Math.max(8, nx)}px`
-    // Never under the app's title bar.
     const top = parseFloat(getComputedStyle(el).getPropertyValue('--titlebar-h')) || 0
     el.style.top = `${Math.max(top + 8, ny)}px`
   }, [x, y, actions.length])

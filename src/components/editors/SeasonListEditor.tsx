@@ -1,7 +1,3 @@
-// Seasons for a Series. Each row can be expanded to also manage per-episode
-// rows (title, watched, rating). "Bulk add" fills N seasons at once, and
-// "Fill from total" auto-generates episode rows from the season's episode count.
-
 import { useState } from 'react'
 import type { Season, Episode } from '../../types'
 import { StarRatingInput } from '../../StarRating'

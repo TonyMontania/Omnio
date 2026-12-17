@@ -1,15 +1,9 @@
-// Calibre keeps its library in a folder with a `metadata.db` SQLite file
-// and one folder per book holding its files and `cover.jpg`. The database
-// is opened read-only; nothing is written and nothing leaves the PC.
-
 use rusqlite::{Connection, OpenFlags};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::Path;
 use tauri::command;
 
-/// Two-column rows (book id, text); a table missing in some Calibre
-/// version just yields nothing.
 fn by_book(db: &Connection, sql: &str) -> HashMap<i64, Vec<String>> {
     let mut out: HashMap<i64, Vec<String>> = HashMap::new();
     let Ok(mut stmt) = db.prepare(sql) else { return out };
@@ -37,7 +31,6 @@ fn first(map: &HashMap<i64, Vec<String>>, id: i64) -> Option<String> {
     map.get(&id).and_then(|v| v.first().cloned())
 }
 
-/// A custom column by its lookup name ("pages", "read"…), if the user has one.
 fn custom(db: &Connection, labels: &[&str], kinds: &[&str]) -> HashMap<i64, Vec<String>> {
     let Ok(mut stmt) = db.prepare("SELECT id, label, datatype FROM custom_columns") else { return HashMap::new() };
     let cols: Vec<(i64, String, String)> = match stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))) {
@@ -89,7 +82,6 @@ pub fn read_library(folder: &Path) -> Result<Vec<Value>, String> {
 
     let mut out = Vec::new();
     for (id, title, pubdate, path, has_cover, index, added) in rows.flatten() {
-        // Calibre writes 0101-01-01 when the date is unknown.
         let year = pubdate.as_deref().and_then(|d| d.get(0..4)).filter(|y| y.parse::<u32>().map(|n| n > 1000).unwrap_or(false));
         let cover = folder.join(&path).join("cover.jpg");
         let series_name = first(&series, id);
@@ -102,7 +94,6 @@ pub fn read_library(folder: &Path) -> Result<Vec<Value>, String> {
             "series": series_name,
             "seriesIndex": series_name.as_ref().and(index),
             "tags": tags.get(&id).cloned().unwrap_or_default(),
-            // Calibre stores stars as 0–10.
             "rating": first(&ratings, id).and_then(|r| r.parse::<f64>().ok()).filter(|r| *r > 0.0).map(|r| r / 2.0),
             "description": first(&comments, id),
             "isbn": first(&isbns, id),

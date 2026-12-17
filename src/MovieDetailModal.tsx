@@ -24,8 +24,6 @@ interface Props {
   item: MovieItem
   groups: Collection[]
   allMovies: AnyItem[]
-  // All items, not just Movies — cross-library adaptation links
-  // (BasedOnDisplay) need to resolve targets in any category.
   allItems?: AnyItem[]
   onClose: () => void
   onEdit: () => void
@@ -35,9 +33,7 @@ interface Props {
   franchiseSections?: FranchiseSection[]
   franchiseViewMode?: 'year' | 'sections' | 'graph'
   franchiseGraph?: FranchiseGraph
-  /** Set when a TMDb key is: the related tab then shows the franchise's whole TMDb collection. */
   tmdbApiKey?: string
-  /** Adds a TMDb movie; with a collection it joins that franchise. */
   onAddFromCollection?: (part: CollectionPart, collection?: TmdbCollection) => Promise<void>
 }
 

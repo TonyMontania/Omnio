@@ -1,6 +1,3 @@
-// Turns the album Omnio's VGMdb window sends (read off the album page by
-// src-tauri/src/handlers/vgmdb_picker.js) into fields of a Music item.
-
 import type { Item, MusicSource, MusicType, Track } from '../types'
 import { creditLine, vgmdbTrackCredits } from './vgmdbTrackCredits'
 
@@ -10,18 +7,15 @@ export interface VgmdbAlbum {
   id: string
   url: string
   titles: { en?: string; ja?: string; 'ja-Latn'?: string }
-  /** Rows of the release table, by their English label ("Catalog Number", "Release Date"…). */
   info: Record<string, string>
   credits: { role: string; names: string }[]
   discs: VgmdbDisc[]
-  /** The Notes block, one line per line break. */
   notes?: string
   cover: string
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
-/** "Sep 04, 2025" → full date; "Jun 2017" or "2017" → year only. */
 export function parseVgmdbDate(raw: string | undefined): { year?: string; date?: string } {
   const s = (raw ?? '').trim()
   const full = s.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}), (\d{4})/)
@@ -33,7 +27,6 @@ export function parseVgmdbDate(raw: string | undefined): { year?: string; date?:
   return year ? { year: year[1] } : {}
 }
 
-/** Names in a credit cell: "A, B / C" → [A, B, C]. Notes in parentheses go. */
 export function splitNames(raw: string): string[] {
   return raw
     .replace(/\([^)]*\)/g, '')
@@ -58,7 +51,6 @@ function typeOf(classification: string): { type?: MusicType; source?: MusicSourc
   return {}
 }
 
-/** Album length as "m:ss" → seconds, ignoring blanks. */
 function seconds(time: string): number {
   const parts = time.split(':').map(Number)
   if (parts.length < 2 || parts.some((n) => !Number.isFinite(n))) return 0
@@ -80,7 +72,6 @@ export function vgmdbToPatch(album: VgmdbAlbum, newId: () => string = () => cryp
   const composers = namesFor(album, /^(composer|music|composition)/i)
   const performers = namesFor(album, /^(performer|vocals?|arranger|arrangement)/i)
   const artist = (composers.length > 0 ? composers : performers).join(', ')
-  // Company names carry commas ("SQUARE ENIX CO., LTD."), so only " / " separates them.
   const label = (album.info.Label ?? album.info.Publisher ?? album.info.Organizations ?? '').split(/\s+\/\s+/)[0].trim()
   const producers = namesFor(album, /producer/i)
 
@@ -97,7 +88,6 @@ export function vgmdbToPatch(album: VgmdbAlbum, newId: () => string = () => cryp
     for (const tr of disc.tracks) {
       if (!tr.title) continue
       const credits = perTrack.get(`${dn}:${Number(tr.number) || 0}`) ?? []
-      // Singers first, then the composer; only kept when it isn't the album's artist.
       const lead = (credits.find((c) => c.role === 'Vocals') ?? credits.find((c) => c.role.startsWith('Composer')))?.names.join(', ')
       tracks.push({
         id: newId(),
@@ -129,7 +119,6 @@ export function vgmdbToPatch(album: VgmdbAlbum, newId: () => string = () => cryp
   return { patch, coverUrl }
 }
 
-/** A plain object with the album's shape, or null when the window sent something else. */
 export function asVgmdbAlbum(value: unknown): VgmdbAlbum | null {
   if (!value || typeof value !== 'object') return null
   const v = value as Partial<VgmdbAlbum>

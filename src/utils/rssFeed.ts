@@ -1,7 +1,3 @@
-// RSS feed of what you've finished, saved as feed.xml next to the
-// exported site's index.html: the 50 most recent, each with its library,
-// rating and the start of your review.
-
 import type { Item } from '../types'
 import { CATEGORIES } from '../categories'
 import { reviewOf } from './itemStatus'

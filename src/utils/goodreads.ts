@@ -1,10 +1,3 @@
-// Goodreads' library export (My Books → Import and export → Export
-// library): one CSV row a book with its exclusive shelf (read, currently
-// reading, to read, or one of your own), your other shelves, rating,
-// dates, review, private notes, read count and edition details. Titles
-// carry their series in brackets ("The Way of Kings (The Stormlight
-// Archive, #1)"), which becomes the book's saga and number.
-
 import type { BookFormat, BookStatus } from '../types'
 import { colIndex, parseCsv } from './csv'
 
@@ -34,7 +27,6 @@ const SHELF_STATUS: Record<string, BookStatus> = {
   'read': 'completed',
   'currently-reading': 'reading',
   'to-read': 'plan_to_read',
-  // Common shelves people make for these.
   'did-not-finish': 'dropped',
   'dnf': 'dropped',
   'abandoned': 'dropped',
@@ -42,7 +34,6 @@ const SHELF_STATUS: Record<string, BookStatus> = {
   'paused': 'paused',
 }
 
-/** "Kindle Edition", "Mass Market Paperback", "Audible Audio"… */
 export function bookFormatOf(binding?: string): BookFormat | undefined {
   const b = (binding ?? '').toLowerCase()
   if (!b) return undefined
@@ -53,7 +44,6 @@ export function bookFormatOf(binding?: string): BookFormat | undefined {
   return 'other'
 }
 
-/** "Title (Series, #2)" → title, series and number. */
 export function splitSeries(title: string): { title: string; saga?: string; sagaIndex?: string } {
   const m = /^(.*\S)\s+\(([^()]+?),?\s+#([\d.]+)(?:-[\d.]+)?\)$/.exec(title.trim())
   return m ? { title: m[1], saga: m[2].trim(), sagaIndex: m[3] } : { title: title.trim() }
@@ -63,9 +53,7 @@ const date = (raw?: string) => {
   const m = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/.exec(raw?.trim() ?? '')
   return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : undefined
 }
-// ISBNs come wrapped as ="0765326353" so spreadsheets keep the zeros.
 const isbnOf = (raw?: string) => raw?.replace(/^="?|"$/g, '').replace(/"/g, '').trim() || undefined
-// Reviews keep Goodreads' line breaks as <br/>.
 const textOf = (raw?: string) => raw?.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim() || undefined
 
 export function readGoodreads(text: string): GoodreadsBook[] {
@@ -82,8 +70,6 @@ export function readGoodreads(text: string): GoodreadsBook[] {
     const authors = [at(row, 'Author'), ...(at(row, 'Additional Authors')?.split(/,\s*/) ?? [])].filter((a): a is string => !!a)
     const exclusive = at(row, 'Exclusive Shelf')?.toLowerCase() ?? 'to-read'
     const shelves = (at(row, 'Bookshelves')?.split(/,\s*/) ?? []).map((s) => s.trim()).filter(Boolean)
-    // Your own exclusive shelf tells the status when its name does; it stays a tag either way.
-    // A book on "read" that is also on a shelf like "dnf" was dropped, not finished.
     const fromShelves = shelves.map((s) => SHELF_STATUS[s.toLowerCase()]).find(Boolean)
     const status = (exclusive === 'read' && (fromShelves === 'dropped' || fromShelves === 'paused') ? fromShelves : SHELF_STATUS[exclusive]) ?? fromShelves ?? 'plan_to_read'
     const rating = Number(at(row, 'My Rating'))

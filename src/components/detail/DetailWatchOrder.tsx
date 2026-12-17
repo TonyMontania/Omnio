@@ -1,7 +1,3 @@
-// The franchise this anime belongs to, in release order, from AniList
-// relations: seasons, movies, OVAs and specials. Entries you have open
-// their page; the rest can be added in one click.
-
 import { useEffect, useState } from 'react'
 import type { AnyItem } from '../../types'
 import { getAnimeFormatLabel, thumbSrc } from '../../types'

@@ -1,9 +1,3 @@
-// Fetch metadata → VGMdb. vgmdb.net only lets real browsers in and has
-// no working API, so the desktop app opens it in a window of its own,
-// already searching for this album. On an album page the window shows a
-// "Use this album in Omnio" button; the album it sends comes back here
-// to check before Done fills the item.
-
 import { useEffect, useState } from 'react'
 import type { Item } from '../../types'
 import { plural, t } from '../../i18n'
@@ -51,7 +45,6 @@ export default function VgmdbFetcher({ initialQuery, onApply, onClose }: Props) 
     if (!album) { onClose(); return }
     setSaving(true)
     const { patch, coverUrl } = vgmdbToPatch(album)
-    // Without the cover the rest still applies.
     const cover = coverUrl
       ? await (downloadImageAsset(coverUrl, 'musica', 'cover', assetBasename(patch.title ?? query, 'cover')) as Promise<string | null>).catch(() => null)
       : null
@@ -61,7 +54,6 @@ export default function VgmdbFetcher({ initialQuery, onApply, onClose }: Props) 
   }
 
   const preview = album ? vgmdbToPatch(album, () => '') : null
-  // "N/A" is how VGMdb marks releases without one.
   const catalog = album?.info['Catalog Number']?.replace(/\s*\(.*\)$/, '')
   const showCatalog = catalog && !/^n\/a$/i.test(catalog)
 

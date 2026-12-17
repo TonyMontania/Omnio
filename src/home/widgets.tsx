@@ -1,6 +1,3 @@
-// Built-in home widgets. Importing the module registers each one as a
-// side effect via `registerHomeWidget`.
-
 import React from 'react'
 import RatingText from '../components/RatingText'
 import { adultCover } from '../utils/adultContent'
@@ -220,20 +217,6 @@ registerHomeWidget({
   },
 })
 
-// (Library totals KPI widget was retired alongside the compact library
-// chips — the sidebar already surfaces per-library counts, and the KPI
-// tiles just added noise for anyone with more than a handful of
-// libraries enabled.)
-
-// Deliberately a placeholder — the feature itself isn't built yet, but
-// having the widget registered validates that "new feature = drop-in
-// widget" is the actual shape of the board. When 1cc lands, this file
-// gets replaced with a real implementation.
-
-// Backlog roulette. Answers "what should I actually pick next?" by
-// surfacing a small random sample of items sitting in a backlog-style
-// status. Reshuffles on click of the ↻ button so it isn't stuck on the
-// same three every time you open Home.
 function isBacklogItem(it: Item): boolean {
   if (it.gameStatus === 'backlog') return true
   if (it.watchStatus === 'plan_to_watch') return true
@@ -308,9 +291,6 @@ registerHomeWidget({
   render: (ctx, size) => <BacklogPickWidget ctx={ctx} size={size} />,
 })
 
-// Weekly simulcast grid — one column per weekday with covers of
-// currently-airing anime/donghua/series that have `airingDay` set. The
-// "today" column gets a subtle highlight so you spot new episodes fast.
 registerHomeWidget({
   id: 'weekly-airing',
   label: t('This week (airing)'),
@@ -371,9 +351,6 @@ registerHomeWidget({
   },
 })
 
-// "Continue where you left off": for each in-progress series, anime,
-// manga or book, the next episode / chapter / page (utils/upNext.ts),
-// with a button that marks it done. Sorted by recency.
 function unitLabel(next: NextUnit): { label: string; sub?: string } {
   const label = next.unit === 'episode' ? t('Episode {next}', { next: next.number })
     : next.unit === 'chapter' ? t('Chapter {next}', { next: next.number })
@@ -555,10 +532,7 @@ registerHomeWidget({
   },
 })
 
-// Birthdays of the characters on the gacha rosters, coming up in the next
-// month. Birthdays come with each character's game data.
 registerHomeWidget({
-  // The id predates library characters; kept so saved layouts still find it.
   id: 'gacha-birthdays',
   label: t('Character birthdays'),
   description: t('Birthdays coming up for characters in your visual novels and on your gacha rosters.'),
@@ -612,11 +586,6 @@ registerHomeWidget({
     )
   },
 })
-
-// A row of scrapbook-style totals — no comparisons, no deltas, no
-// "you did less than last month" framing (per the design note that
-// insights never guilt-trip). Just current-state accumulators the
-// user might feel good about glancing at.
 
 function totalHoursLogged(items: Item[]): number {
   let mins = 0
@@ -672,10 +641,6 @@ registerHomeWidget({
   },
 })
 
-// Companion to the 30-day `upcoming` widget. Same data source, tighter
-// window — for users who want the "what's imminent" row instead of the
-// whole month.
-
 registerHomeWidget({
   id: 'upcoming-week',
   label: t('Upcoming this week'),
@@ -719,11 +684,6 @@ registerHomeWidget({
   },
 })
 
-// Anime / donghua / series flagged as `airing` (or series with
-// `seriesStatus === 'ongoing'`) that you've marked as watching or
-// backlogged. Distinct from "upcoming" — this is stuff that's ALREADY
-// running, so new episodes drop weekly.
-
 registerHomeWidget({
   id: 'currently-airing',
   label: t('Currently airing'),
@@ -734,11 +694,6 @@ registerHomeWidget({
     const airingCats = new Set(['anime', 'donghua', 'series'])
     const list = ctx.items
       .filter((i) => airingCats.has(i.categoryId))
-      // Accept items whose airingStatus is 'airing' AS WELL
-      // AS items where the derived airing check passes. That covers
-      // shows the user added bare (title + season + seasonYear) without
-      // touching the status flag: if season+year matches the current
-      // calendar quarter, the show still shows up here.
       .filter((i) => isCurrentlyAiring(i))
       .sort((a, b) => recencyScore(b) - recencyScore(a))
     if (list.length === 0) return <p className="hint">{t('Nothing airing in your library right now.')}</p>
@@ -760,10 +715,6 @@ registerHomeWidget({
   },
 })
 
-// Decorative auto-scrolling strip of covers pulled from the whole
-// library. Duplicated once so the CSS marquee loop reads seamless.
-// Purely visual — clicking a cover opens the item.
-
 registerHomeWidget({
   id: 'cover-carousel',
   label: t('Cover carousel'),
@@ -773,10 +724,8 @@ registerHomeWidget({
   render: (ctx) => {
     const withCover = ctx.items.filter((i) => !!i.cover)
     if (withCover.length === 0) return <p className="hint">{t('Add items with covers to fill this carousel.')}</p>
-    // Deterministic shuffle so re-renders don't reshuffle mid-hover.
     const seeded = withCover.slice().sort((a, b) => (a.id > b.id ? 1 : -1))
     const strip = seeded.slice(0, 40)
-    // Duplicate so the marquee has enough content to loop seamlessly.
     const doubled = [...strip, ...strip]
     return (
       <div className="home-carousel">
@@ -798,14 +747,6 @@ registerHomeWidget({
   },
 })
 
-// Anniversary flashback: items you finished on today's month + day in
-// past years. Groups by "N year(s) ago". Reads `finishedAt` (ISO
-// yyyy-mm-dd) — anything without a date is skipped, and if nothing
-// matches at all the widget hides itself rather than nag with an
-// "you haven't finished anything on this day" empty state. Fully
-// respects the no-guilt rule: no comparisons, no counters, no
-// "start something today".
-
 interface AnniversaryHit { item: Item; year: number; yearsAgo: number }
 
 function collectAnniversaries(items: Item[], now: Date): AnniversaryHit[] {
@@ -825,8 +766,6 @@ function collectAnniversaries(items: Item[], now: Date): AnniversaryHit[] {
     if (yearsAgo <= 0) continue
     hits.push({ item: it, year: yr, yearsAgo })
   }
-  // Sort by yearsAgo ascending, then by rating desc so best-loved stuff
-  // wins the tiebreak within the same year bucket.
   hits.sort((a, b) => a.yearsAgo - b.yearsAgo || (b.item.rating ?? 0) - (a.item.rating ?? 0))
   return hits
 }
@@ -843,8 +782,6 @@ registerHomeWidget({
     if (hits.length === 0) return null
     const cap = size === 'small' ? 3 : size === 'medium' ? 6 : 12
     const list = hits.slice(0, cap)
-    // Group by yearsAgo so the reader sees "1 year ago: X" then "5
-    // years ago: Y" instead of a flat list they have to squint at.
     const groups = new Map<number, AnniversaryHit[]>()
     for (const h of list) {
       const g = groups.get(h.yearsAgo) ?? []
@@ -898,9 +835,6 @@ registerHomeWidget({
 })
 
 
-// Rating spread — small horizontal bar chart showing how many items you
-// rated per star bucket. Buckets are floor(rating) so ★4.5 lands in the
-// ★4 column. Purely informational, no comparisons across time.
 registerHomeWidget({
   id: 'rating-spread',
   label: t('Rating spread'),
@@ -941,8 +875,6 @@ registerHomeWidget({
   },
 })
 
-// Finished this week — items completed / finished within the last 7 days,
-// oldest first so today lands at the bottom (chronological reading).
 registerHomeWidget({
   id: 'finished-this-week',
   label: t('Finished this week'),
@@ -984,9 +916,6 @@ registerHomeWidget({
   },
 })
 
-// Top of the year (so far) — highlights ★4+ items you finished this
-// calendar year. Sorted rating-first, then by recency so the strongest
-// picks lead. Hides itself entirely if nothing qualifies yet.
 registerHomeWidget({
   id: 'top-of-year',
   label: t('Top of the year (so far)'),
@@ -1020,9 +949,6 @@ registerHomeWidget({
   },
 })
 
-// Random from favorites — same shuffle mechanic as "Pick from your backlog"
-// but scoped to ★5 items. A rediscovery widget: "you loved this, did you
-// forget about it?".
 // eslint-disable-next-line react-refresh/only-export-components
 const FavoritesShuffleWidget = ({ ctx, size }: { ctx: import('./registry').HomeContext; size: WidgetSize }) => {
   const favorites = React.useMemo(() => ctx.items.filter((i) => (i.rating ?? 0) >= 5), [ctx.items])
@@ -1087,9 +1013,6 @@ registerHomeWidget({
   render: (ctx, size) => <FavoritesShuffleWidget ctx={ctx} size={size} />,
 })
 
-// Genre spotlight — top 5 genres by count across the whole library, with
-// a mini cover strip per genre so the row reads more like a magazine
-// than a bar chart.
 registerHomeWidget({
   id: 'genre-spotlight',
   label: t('Genre spotlight'),

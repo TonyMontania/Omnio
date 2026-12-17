@@ -1,10 +1,3 @@
-// Calendar tab: the game's banners, events and challenges, running ones
-// first with how far along they are, then upcoming ones. Fetched where
-// the game has a calendar source (refreshed when older than a few
-// hours); entries can always be added by hand. Units marked as wanted
-// stand out on their banners, and birthdays of the roster's characters
-// coming up in the next weeks are listed.
-
 import { useEffect, useMemo, useState } from 'react'
 import type { GachaEvent, GachaGame } from '../types/gacha'
 import { CalendarIcon, StarIcon, SyncIcon, TrashIcon } from '../icons'
@@ -50,14 +43,11 @@ export default function GachaCalendar({ game, onUpdate }: Props) {
   }
   useEffect(() => {
     if (canFetch && Date.now() - (game.eventsFetchedAt ?? 0) > STALE) void refresh()
-    // Once per account opened, and again when its server changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.id, game.server])
 
-  // Event art, saved for offline the first time it shows.
   const keptArt = useKeptUrls((game.events ?? []).map((e) => e.image))
 
-  // Portraits of featured names already on the roster, and the wanted ones.
   const roster = useMemo(() => buildRoster(game), [game])
   const portraits = useMemo(() => {
     const m = new Map<string, string>()

@@ -10,11 +10,6 @@ export interface SyncServerInfo {
   error?: string | null
 }
 
-/**
- * The PC side of phone sync: runs the local-network server while
- * `enabled` is on, and calls `onApplied` when the phone has written a
- * merged library, so the window can reload it.
- */
 export function useSyncServer(loaded: boolean, server: { enabled: boolean; code: string } | undefined, onApplied: () => void): SyncServerInfo | null {
   const [info, setInfo] = useState<SyncServerInfo | null>(null)
   const available = isTauriHost() && !isPhoneApp()

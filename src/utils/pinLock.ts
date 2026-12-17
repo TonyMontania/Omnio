@@ -1,7 +1,3 @@
-// PIN lock: only a salted PBKDF2 hash of the PIN is saved, never the PIN.
-// It keeps other people at this computer out of Omnio; it doesn't
-// encrypt the library files.
-
 export interface PinLock {
   salt: string
   hash: string
@@ -10,9 +6,7 @@ export interface PinLock {
 
 const ITERATIONS = 150_000
 
-/** Wrong tries allowed before the lock screen makes you wait. */
 export const PIN_TRIES = 5
-/** How long that wait is. */
 export const PIN_COOLDOWN_MS = 30_000
 
 export const isValidPin = (pin: string) => /^\d{4,8}$/.test(pin)
@@ -34,7 +28,6 @@ export async function createPinLock(pin: string, iterations = ITERATIONS): Promi
 export async function checkPin(pin: string, lock: PinLock): Promise<boolean> {
   if (!isValidPin(pin)) return false
   const hash = await derive(pin, fromBase64(lock.salt), lock.iterations)
-  // Same length always; compare every character so timing says nothing.
   let diff = hash.length ^ lock.hash.length
   for (let i = 0; i < hash.length; i++) diff |= hash.charCodeAt(i) ^ (lock.hash.charCodeAt(i) || 0)
   return diff === 0

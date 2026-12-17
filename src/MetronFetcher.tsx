@@ -1,7 +1,3 @@
-// Metron metadata for Western Comics: search a series, then bring its
-// details, the first issue's cover and its writers and artists. Uses the
-// user's free Metron account from Settings → Integrations.
-
 import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'

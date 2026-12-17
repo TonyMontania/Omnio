@@ -1,18 +1,9 @@
-// Every character and weapon a game has, from the same sources as the
-// character pages, to pick from when typing a name. Some games have more
-// than one unit under one name (Arknights' three Amiyas, the Traveler of
-// each element, the Trailblazer of each Path); those get the part that
-// tells them apart in brackets, and keep the source's own id so their
-// page loads the right one.
-
 import type { GachaUnitKind } from '../types/gacha'
 import { loadMadCatalog } from './makeDrama'
 import { loadNikkeCatalog } from './nikke'
 
 export interface CatalogEntry {
-  /** The source's id (yatta, encore, game data) or the wiki page title. */
   id: string
-  /** Unique within the game: "Amiya (Guard)", "Traveler (Anemo)". */
   name: string
   kind: GachaUnitKind
   rarity: number
@@ -31,10 +22,6 @@ async function fetchJson(url: string): Promise<Json> {
 
 const items = (data: Json) => Object.values(obj(obj(data.data).items)).map(obj)
 
-/**
- * Names that more than one entry share get `detail` in brackets; entries
- * that end up with the same name (the Traveler's two twins) are one.
- */
 export function tellApart(list: (CatalogEntry & { detail?: string })[]): CatalogEntry[] {
   const count = new Map<string, number>()
   for (const e of list) count.set(e.name.toLowerCase(), (count.get(e.name.toLowerCase()) ?? 0) + 1)
@@ -126,12 +113,10 @@ const LOADERS: Record<string, Partial<Record<GachaUnitKind, Loader>>> = {
 
 export const hasCatalog = (preset: string | undefined, kind: GachaUnitKind) => !!preset && !!LOADERS[preset]?.[kind]
 
-// One load per game and kind a session; kept a week so typing works offline.
 const loaded = new Map<string, Promise<CatalogEntry[]>>()
 const STORE = 'omnio.gachaCatalog.v2.'
 const MAX_AGE = 7 * 24 * 3600 * 1000
 
-/** Names without the markup some sources keep in them ("LV.<unbreak>999</unbreak>"). */
 const plainNames = (list: CatalogEntry[]) => list.map((e) => (/[<>]/.test(e.name) ? { ...e, name: e.name.replace(/<[^>]*>/g, '').trim() } : e))
 
 export function loadCatalog(preset: string | undefined, kind: GachaUnitKind): Promise<CatalogEntry[]> {
@@ -147,10 +132,10 @@ export function loadCatalog(preset: string | undefined, kind: GachaUnitKind): Pr
       if (Date.now() - saved.at < MAX_AGE) { p = Promise.resolve(plainNames(saved.list)); loaded.set(key, p); return p }
       stale = plainNames(saved.list)
     }
-  } catch { /* fetched again */ }
+  } catch {}
   p = load().then((list) => {
     const clean = plainNames(list).filter((e) => e.name && e.id)
-    try { localStorage.setItem(STORE + key, JSON.stringify({ at: Date.now(), list: clean })) } catch { /* not kept */ }
+    try { localStorage.setItem(STORE + key, JSON.stringify({ at: Date.now(), list: clean })) } catch {}
     return clean
   }).catch((e: unknown) => {
     loaded.delete(key)
@@ -161,7 +146,6 @@ export function loadCatalog(preset: string | undefined, kind: GachaUnitKind): Pr
   return p
 }
 
-/** The entry a typed name stands for, if the catalog has it. */
 export const findInCatalog = (list: CatalogEntry[], name: string) => {
   const n = name.trim().toLowerCase()
   return n ? list.find((e) => e.name.toLowerCase() === n) : undefined

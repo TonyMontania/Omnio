@@ -1,6 +1,3 @@
-// Series-specific slice of the item editor form. Same extraction
-// pattern as the other *EditorSection components.
-
 import StatusSelect from './StatusSelect'
 import type { Item, RelatedItem, RewatchEntry, Season, SeriesFormat, SeriesStatus, WatchLocation } from '../../types'
 import { SERIES_STATUS_OPTIONS, SERIES_FORMAT_OPTIONS, WATCH_LOCATION_OPTIONS } from '../../types'

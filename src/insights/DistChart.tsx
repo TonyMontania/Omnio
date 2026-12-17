@@ -1,5 +1,3 @@
-// Pie / bar chart for status distribution. Data comes from getDistribution().
-
 import type { DistSlice } from './stats'
 import { t } from '../i18n'
 

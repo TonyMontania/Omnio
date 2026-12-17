@@ -1,7 +1,3 @@
-// Openings and endings from AnimeThemes, read out of their API's `anime`
-// list into what the detail page shows. Videos stream from their CDN;
-// only the list is cached here, for a few days.
-
 import { ttlCache } from './ttlCache'
 
 export interface ThemeVideo { url: string; resolution?: number }
@@ -23,7 +19,6 @@ const arr = (v: unknown): Raw[] => (Array.isArray(v) ? v.map(obj) : [])
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
 
-/** The best video of an entry: the highest resolution that isn't a lyrics or overlap cut, when there's a choice. */
 function bestVideo(videos: Raw[]): ThemeVideo | undefined {
   const usable = videos.filter((v) => str(v.link) || str(v.basename))
   const clean = usable.filter((v) => !v.lyrics && (v.overlap === undefined || v.overlap === 'None'))
@@ -33,7 +28,6 @@ function bestVideo(videos: Raw[]): ThemeVideo | undefined {
   return { url, resolution: num(pick.resolution) }
 }
 
-/** The first anime in an AnimeThemes response, or null when there's none. */
 export function parseAnimeThemes(data: unknown): AnimeThemesResult | null {
   const anime = arr(obj(data).anime)[0]
   if (!anime) return null
@@ -63,5 +57,4 @@ export function parseAnimeThemes(data: unknown): AnimeThemesResult | null {
   return { name: str(anime.name) ?? '', slug: str(anime.slug) ?? '', themes }
 }
 
-/** Cached answers by title, so reopening a page doesn't ask again. */
 export const themesCache = ttlCache<AnimeThemesResult | null>('omnio-animethemes-cache', 3 * 86_400_000)

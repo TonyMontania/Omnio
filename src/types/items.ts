@@ -1,33 +1,3 @@
-// Discriminated-union item types. Every item on disk still lives inside
-// the same `data/{category}.json` file it always did — this module only
-// changes what TypeScript knows about it.
-//
-// The legacy `Item` interface (in `entities.ts`) is a bag of ~130
-// optional fields, so `item.gameStatus` compiles even on a music entry
-// even though it can never be defined there. The strict types below
-// carve that bag into one variant per category:
-//
-//   GameItem   — `categoryId: 'videojuegos'`
-//   MusicItem  — `categoryId: 'musica'`
-//   MangaItem  — `categoryId: 'manga' | 'manhwa' | 'manhua' | 'comics_west'`
-//   AnimeItem  — `categoryId: 'anime' | 'donghua'`
-//   MovieItem  — `categoryId: 'peliculas'`
-//   SeriesItem — `categoryId: 'series'`
-//   BookItem   — `categoryId: 'libros'`
-//   VnItem     — `categoryId: 'visual_novels'`
-//
-// A component that already knows what category it renders (a detail
-// modal, an editor section) declares its prop as the matching variant
-// — inside, `item.gameStatus` is safe and `item.vnCharacters` is a
-// compile error. Cross-category code takes `TypedItem` and narrows via
-// the `isGameItem` / `isMusicItem` type guards or a `categoryId` switch.
-//
-// The loose `Item` bag still exists alongside; callers opt in to the
-// strict shape where it helps.
-
-// Alias re-export so `import { Item } from './types'` resolves to the
-// loose bag from `./entities`. The strict variants + type guards below
-// are opt-in.
 export type { AnyItem as Item } from './entities'
 
 import type {
@@ -49,11 +19,6 @@ import type {
 } from './entities'
 import type { CollectibleFields } from './collectibles'
 
-// ---------------------------------------------------------------------
-// CategoryId — literal union of every valid `categoryId` string. Every
-// place that used to compare `activeCategory === 'visual_novels'` will
-// switch to this so a typo becomes a compile error.
-// ---------------------------------------------------------------------
 export type GameCategoryId = 'videojuegos'
 export type MusicCategoryId = 'musica'
 export type MangaCategoryId = 'manga' | 'manhwa' | 'manhua' | 'comics_west' | 'light_novels'
@@ -62,7 +27,6 @@ export type MovieCategoryId = 'peliculas'
 export type SeriesCategoryId = 'series'
 export type BookCategoryId = 'libros'
 export type VnCategoryId = 'visual_novels'
-/** Collection libraries (board games, figures, cards): one shared shape. */
 export type CollectibleCategoryId = 'board_games' | 'figures' | 'tcg_cards'
 
 export type CategoryId =
@@ -76,22 +40,12 @@ export type CategoryId =
   | VnCategoryId
   | CollectibleCategoryId
 
-// ---------------------------------------------------------------------
-// BaseItem — fields every category actually uses. Cover, notes, tags,
-// rating, favorite, custom fields. `description` is here because it
-// appears in enough categories (games / books / VN / music genres line
-// etc.) that pushing it into every variant only duplicated the field.
-// Same reasoning for `bannerImage` / `logoImage` (rendered on every
-// detail modal that has hero art) and the release/franchise metadata
-// which is used across almost every category.
-// ---------------------------------------------------------------------
 export interface BaseItem {
   id: string
   categoryId: CategoryId
   title: string
   createdAt: number
   favorite?: boolean
-  // Set when the item is pinned to Home; the timestamp keeps pin order.
   pinnedAt?: number
   cover?: string
   bannerImage?: string
@@ -101,11 +55,8 @@ export interface BaseItem {
   tags?: string[]
   rating?: number
   finishedAt?: string
-  // One of your own statuses for this library (Settings > Behavior); shows while the item is on the status it counts as.
   customStatus?: string
-  // Added with just a title; Omnio still has to look it up and fill in what's empty (utils/autoFill).
   autoFillPending?: boolean
-  // Semi-universal metadata — used by ≥5 categories.
   releaseDate?: string
   releaseYear?: string
   alternativeTitles?: string[]
@@ -113,25 +64,13 @@ export interface BaseItem {
   franchise?: string
   ageRating?: AgeRating
   hasSpoilers?: boolean
-  // Cross-library adaptation link. Points at another item in the
-  // library — typically the original work an adaptation is based on
-  // (Anime → Manga, Movie → Book, Series → Comic, Game → its source
-  // novel, etc.). Unlike `originalWorkId` (games-only, remake chain),
-  // this crosses categories. Rendering the reverse edge (all items
-  // that link back to `me`) is done at render-time — no second field.
   basedOnItemId?: string
   startDate?: string
-  // History + graph edges — every category has them.
   rewatches?: RewatchEntry[]
   relatedItems?: RelatedItem[]
   recommendedItems?: string[]
-  // Notion-style extras rendered on every detail view.
   customFields?: CustomField[]
 }
-
-// ---------------------------------------------------------------------
-// Per-category field sets. Anything only relevant to one variant.
-// ---------------------------------------------------------------------
 
 export interface GameFields {
   gameStatus?: GameStatus
@@ -154,22 +93,16 @@ export interface GameFields {
   addonsList?: DlcEntry[]
   isBundle?: boolean
   bundleContents?: BundleGame[]
-  // Covers besides the main one (games only).
   altCovers?: AltCover[]
-  // Editions of the game (Standard, Deluxe, GOTY…), each with its own cover.
   editions?: AlbumEdition[]
   pcgwPage?: string
-  // Executable Omnio watches to count time played (never launches it).
   exePath?: string
   originalWorkId?: string
-  // Structured playthroughs / runs (see entities.ts).
   playthroughs?: import('./entities').Playthrough[]
-  // Store links, purchase log, compat flags.
   storeLinks?: import('./entities').StoreLink[]
   purchases?: import('./entities').Purchase[]
   deckCompat?: import('./entities').DeckCompat
   protonRating?: import('./entities').ProtonRating
-  // On the wishlist: its price is checked once a day.
   wishlist?: boolean
   priceWatch?: import('./entities').PriceWatch
   speedruns?: import('./entities').SpeedrunRecord[]
@@ -201,7 +134,6 @@ export interface MusicFields {
 export interface MangaFields {
   mangaStatus?: MangaStatus
   mangaSource?: MangaSource
-  /** Light Novels only. */
   novelFormat?: NovelFormat
   pubStatus?: PublicationStatus
   authors?: string[]
@@ -224,7 +156,6 @@ export interface MangaFields {
   publisher?: string
   physicalVolumes?: PhysicalVolumes
   licenses?: License[]
-  /** Metron series id: weekly releases and story arcs. */
   metronId?: number
 }
 
@@ -253,7 +184,6 @@ export interface AnimeFields {
   animeDescription?: string
 }
 
-// Critics' scores from OMDb, as it writes them ("8.1", "93%", "74").
 export interface ExternalRatings { imdb?: string; rottenTomatoes?: string; metacritic?: string; checkedAt: number }
 
 export interface MovieFields {
@@ -344,19 +274,11 @@ export interface VnFields {
   vnReview?: string
   vndbId?: string
   nsfw?: boolean
-  // Shared with games — devs / publishers / platforms / playTime are
-  // legitimate on a VN too (studios that shipped it, engine platforms,
-  // how long you played). Duplicated to stay accessible on VnItem
-  // without pulling in the rest of GameFields.
   devs?: string[]
   publishers?: string[]
   platforms?: Platform[]
   playTime?: string
 }
-
-// ---------------------------------------------------------------------
-// The variants. Each is BaseItem + one discriminator + one field set.
-// ---------------------------------------------------------------------
 
 export type GameItem   = BaseItem & GameFields   & { categoryId: GameCategoryId }
 export type MusicItem  = BaseItem & MusicFields  & { categoryId: MusicCategoryId }
@@ -368,15 +290,6 @@ export type BookItem   = BaseItem & BookFields   & { categoryId: BookCategoryId 
 export type VnItem     = BaseItem & VnFields     & { categoryId: VnCategoryId }
 export type CollectibleItem = BaseItem & CollectibleFields & { categoryId: CollectibleCategoryId; publishers?: string[] }
 
-// The discriminated union. Consumers that know they're dealing with a
-// concrete category — after a `switch (item.categoryId)` or an
-// `isGameItem(item)` guard — get a strict per-variant type where
-// accessing a field from another category is a compile error.
-//
-// `TypedItem` is the same union, kept as an explicit name for the rare
-// consumer that wants to say "specifically one of the strict variants,
-// not the loose bag". Cross-category consumers keep using `Item` (see
-// note in `types/entities.ts`).
 export type TypedItem =
   | GameItem
   | MusicItem
@@ -387,12 +300,6 @@ export type TypedItem =
   | BookItem
   | VnItem
   | CollectibleItem
-
-// ---------------------------------------------------------------------
-// Type guards. Every consumer that used `activeCategory === 'X'` moves
-// to `isXItem(item)` — the narrowing is the same but the compiler
-// stops accepting typos and refuses fields that don't belong.
-// ---------------------------------------------------------------------
 
 export function isGameItem(item: { categoryId: string }): item is GameItem {
   return item.categoryId === 'videojuegos'
@@ -439,9 +346,6 @@ export function isCollectibleItem(item: { categoryId: string }): item is Collect
   return isCollectibleCategory(item.categoryId)
 }
 
-// Exhaustive-switch helper. Callers use it in the default branch of a
-// switch to force TypeScript to complain when a new category is added
-// and this switch wasn't updated.
 export function assertNeverCategory(x: never): never {
   throw new Error(`unhandled categoryId variant: ${JSON.stringify(x)}`)
 }

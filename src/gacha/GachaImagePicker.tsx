@@ -1,7 +1,3 @@
-// Picks an image for a gacha game or roster entry: click to choose a
-// file, or drop one on it. The file is saved like library images and
-// moved to Gacha/<game>/ on the next save (asset_layout.rs).
-
 import { useRef } from 'react'
 import { assetSrc } from '../types'
 import { assetBasename, imageDropHandlers, pickImageToDataUrl } from '../utils/files'
@@ -10,7 +6,6 @@ import { t } from '../i18n'
 interface Props {
   value?: string
   kind: 'portrait' | 'cover' | 'pulls' | 'events'
-  /** Name the file is saved under. */
   hint: string
   round?: boolean
   onChange: (path: string | undefined) => void

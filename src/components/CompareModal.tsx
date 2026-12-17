@@ -1,7 +1,3 @@
-// Two titles side by side: status, rating, year, who made them, progress,
-// dates, and the genres and tags they share. Opened from the selection
-// bar when exactly two titles are selected.
-
 import { useEffect, type ReactNode } from 'react'
 import { useCustomStatusName } from '../app/customStatuses'
 import { useRatingText } from '../app/ratingScale'

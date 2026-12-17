@@ -1,8 +1,3 @@
-// Horizontal cover-only strip used by every detail modal for Related /
-// Recommendations / Derived works / Original work sections. Same DOM in
-// every category — only the section label, the item list and (optionally)
-// the per-cover badge change.
-
 import type { Item, RelationKind } from '../../types'
 import { adultCover } from '../../utils/adultContent'
 import { getRelationLabel, assetSrc } from '../../types'
@@ -10,7 +5,7 @@ import { t } from '../../i18n'
 
 export interface StripEntry {
   item: Item
-  badge?: RelationKind | string   // shown as a small pill overlaying the cover
+  badge?: RelationKind | string
 }
 
 export default function DetailCoverStrip({ label, entries, onNavigate }: {
@@ -42,8 +37,6 @@ export default function DetailCoverStrip({ label, entries, onNavigate }: {
   )
 }
 
-// Tiny lookup so we can distinguish arbitrary badge strings (e.g. game source
-// labels used in derivedWorks) from actual RelationKind values.
 const RELATION_KIND_LABELS: Record<string, true> = {
   sequel: true, prequel: true, side_story: true, spin_off: true, standalone: true,
   dlc_expansion: true, remake: true, remaster: true, reboot: true, port: true,

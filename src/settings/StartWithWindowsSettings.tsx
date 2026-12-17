@@ -1,7 +1,3 @@
-// Settings > Behavior, Windows only: open Omnio when you sign in, in a
-// window or minimized. Windows keeps the setting (handlers/desktop.rs),
-// so turning it off in Task Manager shows up here too.
-
 import { useEffect, useState } from 'react'
 import { t } from '../i18n'
 import { SettingsRow, YesNo } from './SettingsLayout'

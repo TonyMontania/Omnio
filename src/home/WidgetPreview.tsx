@@ -1,7 +1,3 @@
-// Small schematic drawing of each Home widget for the "Add widget" picker,
-// so the choice is visual instead of a wall of descriptions. Colours come
-// from the theme via the .wp-* classes in home.css.
-
 import type { ReactElement } from 'react'
 import { t } from '../i18n'
 

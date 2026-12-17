@@ -1,6 +1,3 @@
-// Add/preview/remove volume covers for a manga entry.
-// Each cover is uploaded as a data URL that the parent later persists to disk.
-
 import { useState, useRef } from 'react'
 import type { MangaVolume } from '../../types'
 import { assetSrc } from '../../types'

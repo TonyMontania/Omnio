@@ -1,7 +1,3 @@
-// Saves a gacha game's summary as one PNG, like the Arcade chart export:
-// the totals, where the top pulls landed on the pity scale, and the most
-// recent top pulls. It can be saved as a file or copied to the clipboard.
-
 import { useMemo, useState } from 'react'
 import type { GachaGame } from '../types/gacha'
 import { locale, t } from '../i18n'
@@ -70,7 +66,6 @@ function render(game: GachaGame, dark: boolean, recent: number): HTMLCanvasEleme
   ctx.fillStyle = accent
   ctx.fillRect(0, 0, W, 5)
 
-  // Title
   let y = PAD
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
@@ -82,7 +77,6 @@ function render(game: GachaGame, dark: boolean, recent: number): HTMLCanvasEleme
   ctx.fillText(new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }), PAD, y + 44)
   y += 54
 
-  // Totals
   const cellW = (W - PAD * 2) / stats.length
   stats.forEach(([v, label], i) => {
     const x = PAD + i * cellW
@@ -95,7 +89,6 @@ function render(game: GachaGame, dark: boolean, recent: number): HTMLCanvasEleme
   })
   y += 78
 
-  // Histogram
   if (histH) {
     ctx.fillStyle = soft2
     ctx.font = `600 12px ${FONT}`
@@ -126,7 +119,6 @@ function render(game: GachaGame, dark: boolean, recent: number): HTMLCanvasEleme
     y += histH + 24
   }
 
-  // Recent top pulls, two columns
   if (shown.length) {
     ctx.fillStyle = soft2
     ctx.font = `600 12px ${FONT}`
@@ -161,7 +153,6 @@ function render(game: GachaGame, dark: boolean, recent: number): HTMLCanvasEleme
   return canvas
 }
 
-/** Whether the app's current theme is a dark one, from its background. */
 function appIsDark(): boolean {
   const m = getComputedStyle(document.querySelector('.app') ?? document.body).backgroundColor.match(/\d+/g)
   if (!m || m.length < 3) return true
@@ -190,7 +181,7 @@ export default function GachaShareModal({ game, onClose }: Props) {
       if (!blob) return
       navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
         .then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600) })
-        .catch(() => { /* the clipboard refused; Save still works */ })
+        .catch(() => {})
     }, 'image/png')
   }
 

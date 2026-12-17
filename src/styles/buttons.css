@@ -1,30 +1,3 @@
-/* Consolidated button language for Omnio.
-   Single file that pins every button family to a shared rhythm — the
-   same vertical padding, the same border weight, the same hover +
-   focus rings — so the app reads as one system regardless of which
-   surface a button sits on (toolbar, editor, settings, modal, list
-   item). Individual class files kept below add semantics (danger,
-   ghost, pill-chip) but never override the base.
-
-   Language:
-     .primary-btn  — accent-filled CTA. Save / Confirm / +Add.
-     .secondary-btn — surface tile with an outline. Supporting actions.
-     .add-btn      — alias of primary. Kept for legacy call-sites.
-     .filters-btn  — same look as .sort-select; row-mate for dropdowns.
-     .pill         — small rounded chip for on/off toggles + tags.
-     .danger-btn   — destructive action; danger accent, ghost look.
-
-   Shared:
-     - padding: 9px 14px (medium); 6px 12px (pill).
-     - border-radius: var(--radius-sm) for rectangular; 999px for pills.
-     - font-size: 13px; font-family: inherit.
-     - transition: 150ms on color / background / border.
-     - :focus-visible ring in accent so keyboard users can see the target.
-     - :disabled: 50% opacity + not-allowed cursor.
-*/
-
-/* ---------- Shared base --------------------------------------- */
-
 .primary-btn,
 .secondary-btn,
 .add-btn,
@@ -63,8 +36,6 @@
   cursor: not-allowed;
 }
 
-/* ---------- Primary CTA --------------------------------------- */
-
 .primary-btn,
 .add-btn {
   background: var(--accent);
@@ -77,8 +48,6 @@
   background: var(--accent-hover);
   border-color: var(--accent-hover);
 }
-
-/* ---------- Secondary (outlined) ------------------------------ */
 
 .secondary-btn {
   background: var(--surface-2);
@@ -96,8 +65,6 @@
   background: color-mix(in srgb, var(--danger) 10%, var(--surface-2));
 }
 
-/* ---------- Toolbar row-mates (filter dropdown look) ---------- */
-
 .filters-btn {
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -109,8 +76,6 @@
 }
 .filters-btn.active { border-color: var(--accent); color: var(--accent); }
 
-/* ---------- Danger action ------------------------------------- */
-
 .danger-btn {
   background: var(--danger-soft);
   border: 1px solid var(--danger);
@@ -121,8 +86,6 @@
   background: var(--danger);
   color: #fff;
 }
-
-/* ---------- Pill (chip toggle) -------------------------------- */
 
 .pill {
   background: var(--surface-2);
@@ -142,13 +105,9 @@
 .pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .pill.active:hover:not(:disabled) { background: var(--accent-soft); }
 
-/* ---------- Compact modifier ---------------------------------- */
-
 .primary-btn.compact,
 .secondary-btn.compact,
 .danger-btn.compact { padding: 6px 10px; font-size: 12px; }
-
-/* ---------- Importer button with a service logo ------------- */
 
 .importer-btn {
   display: inline-flex;
@@ -161,8 +120,6 @@
   border-radius: 4px;
 }
 .importer-btn span { line-height: 1.2; }
-
-/* ---------- Icon-only round button --------------------------- */
 
 .icon-btn {
   background: transparent;
@@ -190,10 +147,6 @@
   background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
-/* ---------- Buttons with no style of their own ------------------
-   A button that no class or parent rule dresses would show the
-   system's grey button; it takes the secondary look instead. Zero
-   specificity, so any other rule wins. */
 :where(button:not([class])) {
   font: inherit;
   font-size: 12.5px;
@@ -209,10 +162,6 @@
 :where(button:not([class]):hover:not(:disabled)) { border-color: var(--accent); color: var(--accent); }
 :where(button:not([class]):disabled) { opacity: .5; cursor: not-allowed; }
 
-/* ---------- Ghost button -----------------------------------------
-   The quiet one next to a primary action (Cancel, Default colours,
-   All / None): transparent with a hairline border. Modal footers size
-   it on their own (panels.css). */
 .ghost-btn {
   font-family: var(--font-body);
   font-size: 13px;

@@ -1,9 +1,3 @@
-// The series on the user's own comic and manga server: Komga or Kavita.
-// Each is reached at the address the user gives, usually on their own
-// network, with an API key. This only reads; nothing changes on the
-// server. The raw answers go back to the app, which turns them into
-// library items (src/utils/readingServer.ts).
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::Method;
@@ -74,7 +68,6 @@ async fn kavita(client: &reqwest::Client, base: &str, key: &str) -> Result<Value
     Ok(json!({ "libraries": libraries, "series": series }))
 }
 
-/// Every series the server has, in its own shape, with its libraries.
 #[command]
 pub async fn readingserver_library(kind: String, url: String, key: String, state: State<'_, AppState>) -> Result<Value, String> {
     let client = get_http_client(&state);

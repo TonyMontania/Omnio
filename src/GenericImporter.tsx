@@ -1,18 +1,3 @@
-// Bulk import from Excel (.xlsx / .xls), CSV (including Notion database
-// exports) and plain .txt (one title per line). Companion to MalImporter,
-// which handles the MyAnimeList / AniList XML format specifically.
-//
-// Flow:
-//   1. User picks a file. We sniff the extension and route to the right
-//      parser: SheetJS for xlsx/xls, hand-rolled CSV for csv/tsv, one line
-//      per title for txt.
-//   2. Rows are shown with detected headers plus a column-mapping UI. Common
-//      names (title, rating, status, tags, notes, year) are auto-mapped.
-//   3. User picks the target library and confirms. Each row becomes an Item
-//      with the mapped fields; unmapped columns are dropped silently.
-//
-// txt files skip step 2 — the whole line is the title.
-
 import { useMemo, useState } from 'react'
 import * as XLSX from 'xlsx'
 import type { Item } from './types'
@@ -43,8 +28,6 @@ export type FieldTarget =
   | 'library' | 'cover' | 'finishedAt'
   | 'pricePaid' | 'shop' | 'copies' | 'set' | 'maker'
 
-// Auto-detect header -> field mapping. Match on lower-cased, punctuation-
-// stripped column name.
 const HEADER_ALIASES: Record<FieldTarget, string[]> = {
   ignore: [],
   title: ['title', 'name', 'nombre', 'titulo', 'series', 'game', 'movie', 'album'],
@@ -53,7 +36,6 @@ const HEADER_ALIASES: Record<FieldTarget, string[]> = {
   tags: ['tags', 'tag', 'labels', 'etiquetas'],
   genres: ['genre', 'genres', 'genero', 'generos', 'category', 'categorias'],
   status: ['status', 'estado', 'progress', 'state'],
-  // Board games, figures and trading cards.
   pricePaid: ['price', 'price paid', 'paid', 'cost', 'precio', 'precio pagado'],
   shop: ['shop', 'store', 'seller', 'bought at', 'tienda'],
   copies: ['quantity', 'qty', 'copies', 'count', 'cantidad', 'copias'],
@@ -71,11 +53,6 @@ const HEADER_ALIASES: Record<FieldTarget, string[]> = {
   episodesWatched: ['episodes watched', 'episode', 'episodes', 'episodios'],
   playTime: ['playtime', 'time played', 'hours', 'horas'],
   authors: ['author', 'authors', 'autor', 'autores', 'by', 'writer'],
-  // Playnite export uses: Name, Platform(s), Genre(s), Playtime, Source,
-  // Developer(s), Publisher(s), CompletionStatus, ReleaseDate, LastActivity.
-  // GOG Galaxy: Title, Platform, Playtime, Rating.
-  // Header aliases above already cover title / platforms / devs /
-  // publishers / genres / playtime / releaseDate / rating / status.
   publisher: ['publisher', 'publishers', 'editorial', 'editor', 'publisher s'],
   saga: ['saga', 'series', 'collection'],
   sagaIndex: ['book number', 'volume number', 'series index', 'book in series', 'n in series'],
@@ -98,9 +75,6 @@ function autoMap(header: string): FieldTarget {
   }
   return 'ignore'
 }
-
-// CSV parsing lives in utils/csv.ts — shared with LetterboxdImporter,
-// LastfmImporter, and any future CSV importer.
 
 interface ParsedTable {
   headers: string[]
@@ -141,11 +115,9 @@ async function parseFile(file: File): Promise<{ table?: ParsedTable; error?: str
   return { error: t('Unsupported file. Pick a .xlsx, .csv, .tsv or .txt file.') }
 }
 
-// Folders an Obsidian vault or a Notion export keeps beside the notes.
 const SKIP_DIRS = new Set(['.obsidian', '.trash', '.git', 'node_modules', 'assets', 'attachments'])
 const MAX_NOTES = 5000
 
-/** Every .md note under root, a few folders deep. */
 async function readNotesFolder(root: string, onProgress: (n: number) => void): Promise<NoteFile[]> {
   const notes: NoteFile[] = []
   const sep = root.includes('\\') ? '\\' : '/'
@@ -167,10 +139,6 @@ async function readNotesFolder(root: string, onProgress: (n: number) => void): P
   return notes
 }
 
-// External-tracker status vocabulary → Omnio's internal enum. Playnite
-// uses NotPlayed / Played / Beaten / Completed / Playing / Abandoned /
-// OnHold / Plan to Play. Goodreads uses to-read / currently-reading /
-// read. Handled here so imports don't need per-tool presets.
 const STATUS_ALIASES: Record<string, Record<string, string>> = {
   videojuegos: {
     'not played': 'backlog', 'plan to play': 'backlog', 'wishlist': 'backlog',
@@ -187,7 +155,6 @@ const STATUS_ALIASES: Record<string, Record<string, string>> = {
   },
   anime: { 'watching': 'watching', 'plan to watch': 'plan_to_watch', 'on-hold': 'paused', 'on hold': 'paused' },
   manga:  { 'reading': 'reading', 'plan to read': 'plan_to_read', 'on-hold': 'paused', 'on hold': 'paused' },
-  // Board games, figures and cards: wishlist / preordered / owned / sold.
   collection: {
     'wishlist': 'wishlist', 'wanted': 'wishlist', 'want': 'wishlist', 'want to buy': 'wishlist', 'wishlisted': 'wishlist',
     'preorder': 'preordered', 'pre-order': 'preordered', 'preordered': 'preordered', 'pre-ordered': 'preordered', 'ordered': 'preordered',
@@ -214,13 +181,11 @@ function mapStatus(raw: string, categoryId: string): string | undefined {
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
-/** The library a row names (by name or id), if it names one. */
 function libraryNamed(value: string): CategoryId | undefined {
   const v = fold(value)
   return v ? CATEGORIES.find((c) => fold(c.label) === v || c.id === v)?.id as CategoryId | undefined : undefined
 }
 
-/** A date in any common form as YYYY-MM-DD. */
 function isoDay(value: string): string | undefined {
   if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10)
   const ms = Date.parse(value)
@@ -230,8 +195,6 @@ function isoDay(value: string): string | undefined {
 }
 
 export function toItem(row: string[], mapping: FieldTarget[], targetCategory: CategoryId): Item | null {
-  // Several columns can feed one field ("rating" in some notes, "Score" in
-  // others); the first one with a value wins.
   const get = (target: FieldTarget) => {
     for (let i = 0; i < mapping.length; i++) {
       const v = mapping[i] === target ? (row[i] ?? '').trim() : ''
@@ -264,8 +227,6 @@ export function toItem(row: string[], mapping: FieldTarget[], targetCategory: Ca
   const chaptersRead = get('chaptersRead'); if (chaptersRead) item.chaptersRead = chaptersRead
   const episodesWatched = get('episodesWatched'); if (episodesWatched) item.episodesWatched = episodesWatched
   const playTime = get('playTime'); if (playTime) item.playTime = playTime
-  // Book-specific fields — authors reuse the manga authors[] slot so
-  // Books share the "list of writers" pattern with manga cleanly.
   const authors = get('authors'); if (authors) item.authors = authors.split(/[,;|]/).map((a) => a.trim()).filter(Boolean)
   const publisher = get('publisher'); if (publisher) item.publisher = publisher
   const saga = get('saga'); if (saga) item.saga = saga

@@ -1,8 +1,3 @@
-// Turns what data:load returns into the shape the app works with: moves
-// images that older versions stored inline into asset files, upgrades
-// legacy fields, and merges saved settings with the current defaults.
-// Also the rename helpers used when the backend renames asset files.
-
 import type { AnyItem, Item, MusicArtist, Collection } from '../types'
 import type { GachaGame } from '../types/gacha'
 import {
@@ -13,10 +8,8 @@ import { DEFAULT_SETTINGS, type Settings } from '../app/settings'
 import { assetBasename } from '../utils/files'
 import { CATEGORIES } from '../categories'
 
-/** Saves an inline `data:` image as an asset file; returns its path, or null when it couldn't. */
 export type SaveImage = (categoryId: string, kind: string, dataUrl: string, basename?: string) => Promise<string | null>
 
-/** Moves inline images to files and upgrades legacy item fields. */
 export async function migrateItems(list: AnyItem[], saveImage: SaveImage): Promise<{ list: AnyItem[]; changed: boolean }> {
   let changed = false
   const persist = async (val: string | undefined, categoryId: string, kind: string, basename?: string): Promise<string | undefined> => {
@@ -41,8 +34,6 @@ export async function migrateItems(list: AnyItem[], saveImage: SaveImage): Promi
       changed = true
     }
     let publishers = it.publishers
-    // Only games carried the legacy single `publisher`; books use that
-    // field for real and keep it.
     let stripLegacyPublisher = false
     if (!publishers && typeof legacy.publisher === 'string' && legacy.publisher && it.categoryId === 'videojuegos') {
       publishers = [legacy.publisher.trim()].filter(Boolean)
@@ -54,7 +45,6 @@ export async function migrateItems(list: AnyItem[], saveImage: SaveImage): Promi
   return { list: migrated, changed }
 }
 
-/** Moves inline artist photos and banners to files. */
 export async function migrateArtists(list: MusicArtist[], saveImage: SaveImage): Promise<{ list: MusicArtist[]; changed: boolean }> {
   let changed = false
   const persist = async (val: string | undefined, kind: string, basename?: string): Promise<string | undefined> => {
@@ -71,11 +61,6 @@ export async function migrateArtists(list: MusicArtist[], saveImage: SaveImage):
   return { list: migrated, changed }
 }
 
-/**
- * Concerts used to live on music items; they belong to the artist. Moves
- * them over (creating the artist when needed), skips duplicates by date +
- * venue, and clears them from the items. Running it twice changes nothing.
- */
 export function moveConcertsToArtists(items: AnyItem[], artists: MusicArtist[], now = Date.now()): { items: AnyItem[]; artists: MusicArtist[] } {
   const withConcerts = items.filter((i) => i.categoryId === 'musica' && Array.isArray(i.concerts) && i.concerts.length > 0)
   if (withConcerts.length === 0) return { items, artists }
@@ -107,7 +92,6 @@ export function moveConcertsToArtists(items: AnyItem[], artists: MusicArtist[], 
   }
 }
 
-/** HowLongToBeat was removed; drops the times older libraries still carry. */
 export function stripHowLongToBeat(items: AnyItem[]): AnyItem[] {
   return items.map((i) => {
     if (!('hltbHours' in i || 'hltbHoursCompletionist' in i || 'hltbHoursExtras' in i)) return i
@@ -117,11 +101,6 @@ export function stripHowLongToBeat(items: AnyItem[]): AnyItem[] {
   })
 }
 
-/**
- * Saved settings over the current defaults, field visibility merged per
- * library so new card fields appear switched on. Libraries that had Anime
- * enabled before Donghua existed get Donghua too.
- */
 export function mergeSavedSettings(saved: Partial<Settings>): Settings {
   return {
     ...DEFAULT_SETTINGS,
@@ -139,16 +118,8 @@ export function mergeSavedSettings(saved: Partial<Settings>): Settings {
   }
 }
 
-// Libraries that came out in 0.6.0, before the app remembered which
-// libraries it had already offered. Saves without that record knew every
-// other library.
 const ADDED_IN_0_6 = ['light_novels', 'board_games', 'figures', 'tcg_cards']
 
-/**
- * Turns on every library the user hasn't been offered yet, once. A saved
- * list of enabled libraries otherwise leaves new ones hidden; after this,
- * turning one off sticks.
- */
 function mergeEnabledLibraries(saved: Partial<Settings>): Pick<Settings, 'enabledCategories' | 'knownCategories'> {
   const all: string[] = CATEGORIES.map((c) => c.id)
   if (!saved.enabledCategories) return { enabledCategories: undefined, knownCategories: all }
@@ -156,7 +127,6 @@ function mergeEnabledLibraries(saved: Partial<Settings>): Pick<Settings, 'enable
   let known = saved.knownCategories
   if (!known) {
     known = all.filter((id) => !ADDED_IN_0_6.includes(id))
-    // Donghua came out before ADDED_IN_0_6 too, and was turned on for anyone with Anime.
     if (enabled.includes('anime') && !enabled.includes('donghua')) enabled.push('donghua')
   }
   for (const id of all) {
@@ -165,7 +135,6 @@ function mergeEnabledLibraries(saved: Partial<Settings>): Pick<Settings, 'enable
   return { enabledCategories: enabled, knownCategories: all }
 }
 
-/** Maps an old asset path to its new one; anything else passes through. */
 export type AssetSwap = <T extends string | undefined>(path: T) => T
 
 export function renameItemAssets(it: AnyItem, swap: AssetSwap): AnyItem {
@@ -195,11 +164,6 @@ export function renameCollectionAssets(g: Collection, swap: AssetSwap): Collecti
   return { ...g, cover: swap(g.cover) }
 }
 
-/**
- * Every image a gacha game holds: its icon and cover, pull screenshots,
- * event art, and each unit's portrait, art and skill, duplicate and
- * material icons. A page left pointing at a moved file shows it broken.
- */
 export function renameGachaAssets(g: GachaGame, swap: AssetSwap): GachaGame {
   const icons = <T extends { icon?: string }>(list?: T[]) => list?.map((e) => ({ ...e, icon: swap(e.icon) }))
   return {
@@ -216,7 +180,6 @@ export function renameGachaAssets(g: GachaGame, swap: AssetSwap): GachaGame {
   }
 }
 
-/** Builds the swap function from the renames the backend reports. */
 export function assetSwap(rewrites: { from: string; to: string }[]): AssetSwap {
   const map = new Map(rewrites.map((r) => [r.from, r.to]))
   return (<T extends string | undefined>(v: T): T => (v && map.has(v) ? map.get(v)! as T : v)) as AssetSwap

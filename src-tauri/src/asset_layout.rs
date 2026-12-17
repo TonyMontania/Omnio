@@ -1,21 +1,3 @@
-// Where each image and file of the library lives on disk:
-//
-//   assets/<Library>/<Owner>/<Kind>/<file>
-//   assets/Juegos/A Hat in Time/Portadas/A Hat in Time cover.png
-//   assets/Games/A Hat in Time/DLC/Seal the Deal cover.png
-//
-// Library and kind folders are named in the interface language, so
-// switching the language moves everything to the matching names on the
-// next save. The owner folder is the item's title (or the artist's /
-// group's name). New files are first written to a staging folder
-// (images.rs) and moved here by the save pass in data.rs, which reports
-// every move to the renderer.
-//
-// Windows doesn't tell "games" from "Games": a folder that differs only
-// in case is renamed to the expected case instead of being treated as
-// another folder, so paths written here match what's on disk on every
-// platform the library syncs to.
-
 use crate::paths;
 use crate::util::{file_exists, safe_relative};
 use std::collections::HashMap;
@@ -51,7 +33,6 @@ impl Lang {
     }
 }
 
-/// Library folder for a category id (plus "artists" / "groups").
 pub fn library_folder(cat: &str, lang: Lang) -> Option<&'static str> {
     let names = match cat {
         "videojuegos" => ["Games", "Juegos", "Jogos", "Jeux"],
@@ -79,7 +60,6 @@ pub fn library_folder(cat: &str, lang: Lang) -> Option<&'static str> {
     Some(lang.pick(names))
 }
 
-/// Folder for one kind of file inside a library.
 pub fn kind_folder(kind: &str, lang: Lang) -> &'static str {
     lang.pick(match kind {
         "cover" => ["Covers", "Portadas", "Capas", "Couvertures"],
@@ -102,8 +82,6 @@ pub fn kind_folder(kind: &str, lang: Lang) -> &'static str {
     })
 }
 
-/// "<Library>/<Owner>/<Kind>" for one file, or None when the library is
-/// unknown or the owner has no usable name.
 pub fn target_dir(cat: &str, kind: &str, owner: &str, lang: Lang) -> Option<String> {
     let lib = library_folder(cat, lang)?;
     let owner = owner.trim().trim_end_matches(['.', ' ']);
@@ -124,9 +102,6 @@ fn same_dir(a: &str, b: &str) -> bool {
     if cfg!(windows) { a.to_lowercase() == b.to_lowercase() } else { a == b }
 }
 
-/// On Windows, renames any existing folder along `rel_dir` whose name
-/// differs from the wanted one only in case. Elsewhere such folders are
-/// different folders and nothing needs fixing.
 async fn ensure_dir_case(rel_dir: &str) {
     if !cfg!(windows) {
         return;
@@ -145,7 +120,6 @@ async fn ensure_dir_case(rel_dir: &str) {
         }
         if let Some(name) = found {
             if name != part {
-                // Case-only rename needs a stop in between on Windows.
                 let from = current.join(&name);
                 let tmp = current.join(format!("{part}.omnio-case"));
                 if fs::rename(&from, &tmp).await.is_ok() && fs::rename(&tmp, current.join(part)).await.is_err() {
@@ -157,7 +131,6 @@ async fn ensure_dir_case(rel_dir: &str) {
     }
 }
 
-/// Removes now-empty folders from `dir` up towards the assets root.
 async fn prune_empty_dirs(dir: &Path) {
     let root = paths::get().assets_root.clone();
     let mut cur: Option<PathBuf> = Some(dir.to_path_buf());
@@ -165,7 +138,6 @@ async fn prune_empty_dirs(dir: &Path) {
         if d == root || !d.starts_with(&root) || d.parent() == Some(root.as_path()) && d.ends_with("plugins") {
             break;
         }
-        // remove_dir only succeeds on an empty folder.
         if fs::remove_dir(&d).await.is_err() {
             break;
         }
@@ -192,9 +164,6 @@ async fn free_name(dir: &Path, stem: &str, ext: &str, current: Option<&Path>) ->
     candidate
 }
 
-/// Moves (and renames, when `desired_stem` is given) one stored file to
-/// `desired_dir`. Returns the new relative path, or None when nothing
-/// changed or the file isn't there.
 pub async fn place(rel: &str, desired_dir: &str, desired_stem: Option<&str>) -> Option<String> {
     let (dir, name) = split_rel(rel);
     let (stem, ext) = match name.rsplit_once('.') {
@@ -222,7 +191,6 @@ pub async fn place(rel: &str, desired_dir: &str, desired_stem: Option<&str>) -> 
     }
     let new_stem = if stem_ok { stem } else { desired_stem.unwrap_or(stem) };
     let target = if same_dir(dir, desired_dir) && stem_ok {
-        // Only the case of the folder changed: same file, new spelling.
         target_dir.join(name)
     } else {
         free_name(&target_dir, new_stem, ext, Some(&abs)).await
@@ -241,21 +209,10 @@ pub async fn place(rel: &str, desired_dir: &str, desired_stem: Option<&str>) -> 
     if new_rel == rel { None } else { Some(new_rel) }
 }
 
-// -- Stray copies --------------------------------------------------------
-//
-// Phone sync used to copy every file one side had and the other didn't,
-// so a device still on an older folder layout sent back copies of files
-// already moved here (Games/cover/x.png next to Juegos/X/Portadas/x.png).
-// A copy is a file nothing in the library points to, with the same name
-// and size as one that is used. Copies are deleted and their emptied
-// folders removed. Files changed in the last hour are left alone, since
-// an editor may be holding one it just saved.
-
 fn ref_key(rel: &str) -> String {
     if cfg!(windows) { rel.to_lowercase() } else { rel.to_string() }
 }
 
-/// Every file under the assets folder: relative path, size, modified time.
 async fn all_asset_files() -> Vec<(String, u64, Option<std::time::SystemTime>)> {
     let root = paths::get().assets_root.clone();
     let mut out = Vec::new();
@@ -266,7 +223,6 @@ async fn all_asset_files() -> Vec<(String, u64, Option<std::time::SystemTime>)> 
             let p = e.path();
             let Ok(meta) = e.metadata().await else { continue };
             if meta.is_dir() {
-                // Offline copies of web files aren't the library's.
                 let offline = p.strip_prefix(&root).is_ok_and(|r| r.to_string_lossy().replace('\\', "/") == crate::handlers::web_mirror::MIRROR_DIR);
                 if !(dir == root && e.file_name() == "plugins") && !offline {
                     stack.push(p);
@@ -289,8 +245,6 @@ fn collect_strings(v: &serde_json::Value, out: &mut std::collections::HashSet<St
     }
 }
 
-/// Every path-like string in a JSON file, or in all JSON files under a
-/// folder, so items in the trash count as using their files.
 async fn strings_in_json(path: &Path, out: &mut std::collections::HashSet<String>) {
     let mut stack = vec![path.to_path_buf()];
     while let Some(p) = stack.pop() {
@@ -309,7 +263,6 @@ async fn strings_in_json(path: &Path, out: &mut std::collections::HashSet<String
     }
 }
 
-/// Deletes stray copies of files the library uses. Returns how many went.
 pub async fn remove_stray_copies(referenced: &std::collections::HashSet<String>) -> usize {
     let mut refs: std::collections::HashSet<String> = referenced.iter().map(|r| ref_key(r)).collect();
     let data_dir = paths::get().data_dir.clone();
@@ -343,12 +296,6 @@ pub async fn remove_stray_copies(referenced: &std::collections::HashSet<String>)
     removed
 }
 
-// -- Moves journal -----------------------------------------------------
-//
-// Every move is remembered in data/asset-moves.json, so a path written
-// before the move (a restored backup, a copy synced from another device,
-// an editor that was open) still finds its file.
-
 static JOURNAL: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 const JOURNAL_FILE: &str = "asset-moves.json";
 const MAX_JOURNAL: usize = 100_000;
@@ -369,10 +316,6 @@ async fn journal_loaded() {
     }
 }
 
-/// Paths the journal links to `rel`: its later moves first, then any path
-/// moved into one of those. Moves can go back and forth (two saves that
-/// overlapped while the language changed), so this stops on a repeat
-/// instead of following a loop.
 fn journal_neighbours(map: &HashMap<String, String>, rel: &str) -> Vec<String> {
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
     let mut order: Vec<String> = Vec::new();
@@ -400,7 +343,6 @@ fn journal_neighbours(map: &HashMap<String, String>, rel: &str) -> Vec<String> {
     order
 }
 
-/// Where a path that no longer exists was moved to, if that file is there.
 pub async fn moved_to(rel: &str) -> Option<String> {
     journal_loaded().await;
     let candidates = {
@@ -417,7 +359,6 @@ pub async fn moved_to(rel: &str) -> Option<String> {
     None
 }
 
-/// Remembers a batch of moves (old path → new path).
 pub async fn record_moves(moves: &[(String, String)]) {
     if moves.is_empty() {
         return;
@@ -480,33 +421,24 @@ mod tests {
         std::fs::write(assets.join("games/cover/A Hat in Time cover.png"), b"img").unwrap();
         std::fs::write(assets.join("games/cover/other.png"), b"img2").unwrap();
 
-        // Staging file → Spanish layout, renamed to the wanted name.
         let es = target_dir("videojuegos", "cover", "A Hat in Time", Lang::Es).unwrap();
         let moved = place("games/cover/other.png", &es, Some("A Hat in Time cover")).await.unwrap();
         assert_eq!(moved, "Juegos/A Hat in Time/Portadas/A Hat in Time cover.png");
-        // A second file with the same wanted name gets " 2".
         let second = place("games/cover/A Hat in Time cover.png", &es, Some("A Hat in Time cover")).await.unwrap();
         assert_eq!(second, "Juegos/A Hat in Time/Portadas/A Hat in Time cover 2.png");
-        // The emptied staging folder is gone.
         assert!(!assets.join("games/cover").exists());
-        // Already in place: nothing to do.
         assert_eq!(place(&moved, &es, Some("A Hat in Time cover")).await, None);
 
-        // Switching to English moves it again.
         let en = target_dir("videojuegos", "cover", "A Hat in Time", Lang::En).unwrap();
         let back = place(&moved, &en, Some("A Hat in Time cover")).await.unwrap();
         assert_eq!(back, "Games/A Hat in Time/Covers/A Hat in Time cover.png");
         assert!(assets.join(&back).exists());
-        // Missing files are left alone.
         assert_eq!(place("Games/Nope/Covers/x.png", &en, None).await, None);
 
-        // A path from before the moves still finds the file.
         record_moves(&[("games/cover/other.png".into(), moved.clone()), (moved.clone(), back.clone())]).await;
         assert_eq!(moved_to("games/cover/other.png").await.as_deref(), Some(back.as_str()));
         assert_eq!(moved_to("games/cover/never.png").await, None);
 
-        // A copy synced back to the old folder goes; files nothing uses
-        // but with no used twin stay.
         std::fs::create_dir_all(assets.join("Old/cover")).unwrap();
         std::fs::write(assets.join("Old/cover/A Hat in Time cover.png"), b"img2").unwrap();
         std::fs::write(assets.join("Old/cover/lonely.png"), b"zz").unwrap();

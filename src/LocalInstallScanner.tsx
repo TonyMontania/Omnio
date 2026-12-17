@@ -1,14 +1,3 @@
-// Local installation scanner UI.
-//
-// Calls the Rust `install:scan` command, which walks default
-// Steam/GOG/Epic install folders on the user's machine plus any
-// custom roots the user configures here. Detected folders are
-// cross-referenced against the current Games library so the user
-// can pick which ones aren't tracked yet and add them as new items.
-//
-// The scan is filesystem-only — we never open the exes. Everything
-// runs locally, no cloud calls.
-
 import { useMemo, useState } from 'react'
 import type { AnyItem, Platform } from './types'
 import { plural, t } from './i18n'
@@ -27,8 +16,6 @@ interface Props {
   onClose: () => void
 }
 
-// Platform id in the Rust output → Omnio's Platform enum. Every entry
-// below is one of the values in the Games library's platform picker.
 function mapPlatform(p: string): Platform | undefined {
   switch (p.toLowerCase()) {
     case 'steam':
@@ -74,7 +61,6 @@ export default function LocalInstallScanner({ existingItems, onImport, onClose }
     try {
       const res = await window.ipcRenderer.invoke('install:scan', customRoots.length > 0 ? customRoots : undefined) as DetectedGame[]
       setDetected(res || [])
-      // Pre-select every folder that isn't already a game in the library
       const pre = new Set<string>()
       for (const g of res) if (!findExisting(existingItems, g.name)) pre.add(g.installPath)
       setSelected(pre)

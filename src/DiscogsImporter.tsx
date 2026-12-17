@@ -1,18 +1,3 @@
-// Discogs collection importer → Music library.
-//
-// Reads a user's Discogs collection (folder 0 = "All") via the public
-// API through the discogs:collection IPC proxy. Public collections work
-// with just a username; private ones need a Personal Access Token from
-// Settings → Developers on discogs.com.
-//
-// Each release comes back with basic_information (title, artists, year,
-// labels, cover_image, formats, genres, styles) plus per-user data
-// (rating on a 0-5 scale, date_added). We map to Music items — Omnio's
-// title = release title, artist = joined artist names, releaseYear,
-// label, genres (merged with styles for the classic Discogs feel).
-// Cover URLs are stored as-is (remote); the user can re-fetch via
-// MusicBrainz / VGMdb after import if they want on-disk copies.
-
 import { useMemo, useState } from 'react'
 import type { Item, MusicType } from './types'
 import { plural, t } from './i18n'
@@ -26,10 +11,8 @@ interface Props {
   onClose: () => void
 }
 
-// Shape we keep locally after normalizing each Discogs release. Rating on
-// the Discogs 0-5 scale maps 1:1 to Omnio's rating field.
 type Release = {
-  key: string           // `${artistLc}::${titleLc}`
+  key: string
   discogsId: number
   title: string
   artist: string
@@ -42,9 +25,6 @@ type Release = {
   dateAdded?: string
 }
 
-// Discogs artist names can carry disambiguation suffixes like "Radiohead (2)".
-// Strip trailing "(N)" so the artist matches how MusicBrainz / AniList /
-// the user themselves would write it.
 function cleanArtistName(raw: string): string {
   return raw.replace(/\s*\(\d+\)\s*$/, '').trim()
 }
@@ -57,15 +37,11 @@ function joinArtists(list: { name?: string; join?: string; anv?: string }[] | un
     if (name) parts.push(name)
     if (a.join && a.join.trim()) parts.push(a.join.trim())
   }
-  // Fallback: no artist join annotations, comma-separate.
   if (parts.length === 0) return ''
   const joined = parts.join(' ').replace(/\s+/g, ' ').trim()
   return joined || list.map((a) => cleanArtistName(a.name || '')).filter(Boolean).join(', ')
 }
 
-// Guess the Omnio MusicType from Discogs format tags. Discogs uses lots of
-// format-specific values ("LP", "Album", "EP", "Single"); we pick the
-// closest one Omnio understands and leave 'album' as the safe default.
 function inferMusicType(formats: string[] | undefined): MusicType | undefined {
   if (!formats || formats.length === 0) return undefined
   const set = new Set(formats.map((f) => f.toLowerCase()))
@@ -152,13 +128,9 @@ export default function DiscogsImporter({ existingItems, onImport, onClose }: Pr
       const normalized = res.data.releases
         .map((r) => normalizeRelease(r))
         .filter((r): r is Release => !!r)
-      // Dedupe by (artist, title) across the release list itself — users
-      // often have multiple pressings of the same album; Omnio tracks
-      // albums, not pressings.
       const byKey = new Map<string, Release>()
       for (const r of normalized) {
         const prev = byKey.get(r.key)
-        // Prefer entries with cover / rating / year over emptier duplicates.
         if (!prev) byKey.set(r.key, r)
         else {
           const better: Release = {
@@ -177,7 +149,6 @@ export default function DiscogsImporter({ existingItems, onImport, onClose }: Pr
       setReleases(unique)
       setTruncated(res.data.truncated)
       setTotalPages(res.data.totalPages)
-      // Default: apply when the library matches, create otherwise.
       const init: Record<string, Action> = {}
       for (const r of unique) init[r.key] = findExisting(existingItems, r.artist, r.title) ? 'apply' : 'create'
       setActions(init)
@@ -209,8 +180,6 @@ export default function DiscogsImporter({ existingItems, onImport, onClose }: Pr
       if (a === 'apply') {
         const match = matches.get(r.key)
         if (!match) continue
-        // Enrich the existing item without overwriting user-authored fields.
-        // Only fill blanks; the user's ratings, genres, cover stay.
         const patch: Partial<Item> = {}
         if (!match.discogsId && r.discogsId) patch.discogsId = r.discogsId
         if (!match.cover && r.coverUrl) patch.cover = r.coverUrl

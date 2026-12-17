@@ -1,13 +1,3 @@
-// Keyboard-shortcut editor rendered inside the Settings pane.
-//
-// One row per KEYBOARD_ACTIONS entry. Each row shows the current
-// binding (the user's override, or the built-in default), plus a
-// "Record" button that captures the next keystroke into a new
-// override. A "Reset" button drops the override so the default takes
-// over again. Duplicate combos are allowed on purpose — some users
-// legitimately want two rows firing off the same combo (e.g. rebind
-// the "shortcuts cheat sheet" onto F1 alongside "?").
-
 import { useEffect, useRef, useState } from 'react'
 import { KEYBOARD_ACTIONS, formatCombo } from '../utils/keyboardActions'
 import { t } from '../i18n'
@@ -27,14 +17,12 @@ export default function ShortcutsEditor({ overrides, onChange }: Props) {
     const capture = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { cancel(); return }
       const combo = formatCombo(e)
-      if (!combo) return   // still pressing modifiers alone
+      if (!combo) return
       e.preventDefault()
       e.stopPropagation()
       onChange({ ...overrides, [recordingId]: combo })
       setRecordingId(null)
     }
-    // Capture phase so we intercept before App.tsx's own dispatcher
-    // reroutes the combo to whatever action is currently mapped.
     window.addEventListener('keydown', capture, true)
     return () => window.removeEventListener('keydown', capture, true)
   }, [recordingId, overrides, onChange])

@@ -1,8 +1,3 @@
-// Anime openings and endings from AnimeThemes (no key needed). Looked up
-// when the detail page's tab is opened: by AniList id when the item has
-// one, otherwise by title. Nothing is stored; the videos stream from
-// their CDN.
-
 use crate::net::get_http_client;
 use crate::state::AppState;
 use serde_json::Value;
@@ -12,7 +7,6 @@ const API: &str = "https://api.animethemes.moe/anime";
 const UA: &str = "Omnio/0.5.0 ( https://github.com/TonyMontania/Omnio )";
 const INCLUDE: &str = "animethemes.animethemeentries.videos,animethemes.song.artists";
 
-/// The AnimeThemes `anime` list for the match (at most one entry).
 #[command]
 pub async fn animethemes_lookup(anilist_id: Option<i64>, title: String, state: State<'_, AppState>) -> Result<Value, String> {
     let client = get_http_client(&state);

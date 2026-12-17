@@ -1,9 +1,3 @@
-// E-reader databases, opened read-only:
-//  - Kobo: `.kobo/KoboReader.sqlite` on the device. Books with their
-//    reading status, percent read, time spent and highlights.
-//  - KOReader: `settings/statistics.sqlite3`. Books with pages and time,
-//    and the pages read each day, which become reading sessions.
-
 use rusqlite::{Connection, OpenFlags};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -32,7 +26,6 @@ fn number(r: &rusqlite::Row, i: usize) -> Option<f64> {
     }
 }
 
-/// The device drive or the database file itself both work.
 fn kobo_db(path: &Path) -> PathBuf {
     if path.is_dir() { path.join(".kobo").join("KoboReader.sqlite") } else { path.to_path_buf() }
 }
@@ -66,7 +59,6 @@ pub fn read_kobo(path: &Path) -> Result<Vec<Value>, String> {
                 "id": id,
                 "title": text(r, 1),
                 "authors": text(r, 2).map(|a| a.split(" & ").map(str::trim).map(String::from).collect::<Vec<_>>()).unwrap_or_default(),
-                // 0 unread, 1 reading, 2 finished.
                 "readStatus": number(r, 3),
                 "percent": number(r, 4),
                 "seconds": number(r, 5),
@@ -94,7 +86,6 @@ pub fn read_koreader(path: &Path) -> Result<Vec<Value>, String> {
         return Err("No statistics.sqlite3 here. Pick KOReader's folder or its settings/statistics.sqlite3 file.".into());
     }
     let db = open(&file)?;
-    // Pages read and seconds spent each day, per book.
     let mut days: HashMap<i64, Vec<Value>> = HashMap::new();
     if let Ok(mut stmt) = db.prepare(
         "SELECT id_book, date(start_time, 'unixepoch', 'localtime') AS day, COUNT(DISTINCT page), SUM(duration), MAX(page), MAX(total_pages)

@@ -1,9 +1,3 @@
-// Series from the user's own Komga or Kavita server, turned into library
-// items. The server's library names pick Omnio's library (a "Manhwa" or
-// "Webtoons" library goes to Manhwa, "Comics" to Western Comics), and so
-// do Komga's language and webtoon reading direction. Progress comes as
-// books read: volumes for manga, issues for comics.
-
 import type { AnyItem, CategoryId } from '../types'
 import type { PublicationStatus } from '../types/entities'
 import { statusFields } from './appImports'
@@ -28,14 +22,11 @@ function newItem(category: CategoryId, title: string, rest: Partial<AnyItem>): A
 
 const isComic = (c: CategoryId) => c === 'comics_west'
 
-/** Books read go to issues for comics and to volumes for everything else. */
 function progress(category: CategoryId, read?: number, total?: number): Partial<AnyItem> {
   const r = read && read > 0 ? String(read) : undefined
   const t = total && total > 0 ? String(total) : undefined
   return isComic(category) ? { chaptersRead: r, totalChapters: t } : { volumesRead: r, totalVolumes: t }
 }
-
-// -- Komga -------------------------------------------------------------------
 
 const KOMGA_STATUS: Record<string, PublicationStatus> = { ENDED: 'finished', ONGOING: 'publishing', ABANDONED: 'cancelled', HIATUS: 'hiatus' }
 
@@ -75,8 +66,6 @@ export function readKomga(raw: unknown): AnyItem[] {
   })
 }
 
-// -- Kavita ------------------------------------------------------------------
-
 export function readKavita(raw: unknown): AnyItem[] {
   const data = obj(raw)
   const libraryName = new Map(list(data.libraries).map((l) => [num(obj(l).id), str(obj(l).name) ?? '']))
@@ -91,7 +80,6 @@ export function readKavita(raw: unknown): AnyItem[] {
     const rating = num(x.userRating)
     return [newItem(category, title, {
       alternativeTitles: [str(x.name), str(x.originalName)].filter((t): t is string => !!t && t !== title),
-      // Kavita rates out of 5, like Omnio.
       rating: rating && rating > 0 ? Math.round(Math.min(5, rating) * 2) / 2 : undefined,
       finishedAt: tone === 'done' ? day(x.latestReadDate) : undefined,
       ...statusFields(category, tone),

@@ -1,7 +1,3 @@
-// Anime / Donghua slice of the item editor form. Same extraction
-// pattern as MovieEditorSection / GameEditorSection — all state stays
-// on App.tsx, this component takes value + setter for every field.
-
 import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, Episode,

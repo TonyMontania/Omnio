@@ -14,13 +14,9 @@ describe('formatBytes', () => {
 
 describe('formatIsoDate', () => {
   it('parses YYYY-MM-DD locally so no TZ shift', () => {
-    // The whole point of the helper — new Date("2009-04-28") parses as UTC
-    // midnight, which in any TZ west of UTC formats as the previous day.
-    // formatIsoDate builds a local-midnight date instead.
     const out = formatIsoDate('2009-04-28')
     expect(out).toContain('2009')
     expect(out).toMatch(/4\/28|28\/4|Apr 28|28 Apr|04\/28/)
-    // Must not be off-by-one to the 27th.
     expect(out).not.toMatch(/4\/27|27\/4|Apr 27|27 Apr|04\/27/)
   })
 
@@ -35,7 +31,6 @@ describe('formatIsoDate', () => {
   })
 
   it('falls back to native Date on garbage input', () => {
-    // Not-a-date string returns the raw string so callers can debug.
     expect(formatIsoDate('nonsense')).toBe('nonsense')
   })
 })

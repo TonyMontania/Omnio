@@ -1,8 +1,3 @@
-// Shared shell for every metadata fetcher. Callers only wire up how to
-// search and how to apply a hit; state, loading UI, Escape handling,
-// auto-search on mount and the results live here. Hits come back best
-// match first, and when they have covers they show as a grid.
-
 import { useEffect, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
 import { isExactMatch, parseRankQuery, rankHits } from '../utils/searchRank'
@@ -14,13 +9,10 @@ export interface FetcherHit {
   sub?: string
   thumbUrl?: string
   desc?: string
-  /** Other names it goes by, so a search for any of them finds it. */
   alt?: (string | null | undefined)[]
-  /** Release year (or a date that starts with it), to tell remakes apart. */
   year?: number | string | null
 }
 
-/** The cover's proportions in the grid: book or poster, album, or banner. */
 export type ThumbShape = 'poster' | 'square' | 'wide'
 
 export interface FetcherResult<T> {
@@ -41,7 +33,6 @@ interface Props<T> {
   onApply: (hit: T) => Promise<void>
   renderHit: (hit: T) => FetcherHit
   thumbShape?: ThumbShape
-  /** The service's name for error messages; defaults to the title's first part. */
   source?: string
   onClose: () => void
 }
@@ -55,7 +46,6 @@ export function FetcherModal<T>({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [applyingKey, setApplyingKey] = useState<string | number | null>(null)
-  // The query the shown results answer, for marking exact matches.
   const [searched, setSearched] = useState('')
 
   useEffect(() => {
@@ -68,7 +58,6 @@ export function FetcherModal<T>({
     if (disabled || !query.trim()) return
     const q = query.trim()
     setLoading(true); setError(null)
-    // "Berserk (1997)": sources get the title, the year only orders the hits.
     const parsed = parseRankQuery(q)
     const r = await onSearch(parsed.yearExplicit ? parsed.text : q)
     setLoading(false)
@@ -93,11 +82,8 @@ export function FetcherModal<T>({
     finally { setApplyingKey(null) }
   }
 
-  // Covers make a grid; sources that mostly have none keep the list.
   const grid = results.length > 0 && results.filter((h) => renderHit(h).thumbUrl).length * 2 >= results.length
 
-  // No overlay-click dismiss on purpose — a stray outside click while
-  // typing a search would lose the query. Esc and the ✕ still close.
   return (
     <div className="modal-overlay">
       <div className={grid ? 'modal-panel fetch-modal wide' : 'modal-panel fetch-modal'} onClick={(e) => e.stopPropagation()}>

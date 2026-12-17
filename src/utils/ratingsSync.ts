@@ -1,9 +1,3 @@
-// IMDb, Rotten Tomatoes and Metacritic scores of movies and series, from
-// OMDb with the user's key. A title is looked up by its IMDb id when it
-// has one, else by title and year; scores are refreshed once a month and
-// a miss is retried after a week. OMDb's free key allows 1000 requests a
-// day, so each run only checks a handful.
-
 import type { AnyItem, ExternalRatings } from '../types'
 import { LOOKUP_RETRY_MS, type ItemPatch } from './airingSync'
 
@@ -67,7 +61,6 @@ export async function syncRatings(items: AnyItem[], api: RatingsApi, opts: { now
   return patches
 }
 
-/** "IMDb 8.1 · RT 93% · Metacritic 74", or null when nothing is known. */
 export function ratingsLine(r?: ExternalRatings): string | null {
   if (!r) return null
   const parts = [r.imdb && `IMDb ${r.imdb}`, r.rottenTomatoes && `RT ${r.rottenTomatoes}`, r.metacritic && `Metacritic ${r.metacritic}`].filter(Boolean)

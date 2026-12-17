@@ -1,6 +1,3 @@
-// Boxed copies of games: option lists for the editor and the
-// collection grouped by console.
-
 import type { AnyItem } from '../types'
 import type { CopyCompleteness, CopyCondition, CopyFormat, CopyRegion, PhysicalCopy } from '../types/entities'
 import { tk } from '../i18n'
@@ -44,10 +41,6 @@ export const labelOf = <V extends string>(list: { value: V; label: string }[], v
 export interface ShelfEntry { item: AnyItem; copy: PhysicalCopy }
 export interface Shelf { platform: string; entries: ShelfEntry[] }
 
-/**
- * Every copy grouped by console, biggest shelf first. A copy without a
- * console falls back to the game's only platform, else "No console".
- */
 export function shelvesByPlatform(items: AnyItem[], noPlatform: string): Shelf[] {
   const map = new Map<string, ShelfEntry[]>()
   for (const item of items) {
@@ -64,7 +57,6 @@ export function shelvesByPlatform(items: AnyItem[], noPlatform: string): Shelf[]
     .sort((a, b) => b.entries.length - a.entries.length || a.platform.localeCompare(b.platform))
 }
 
-/** "PS2 · PAL · Complete in box · Very good", translated. */
 export function copySummary(copy: PhysicalCopy, translate: (s: string) => string): string {
   return [
     copy.platform,

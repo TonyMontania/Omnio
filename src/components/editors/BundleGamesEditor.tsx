@@ -1,15 +1,9 @@
-// Editor for a game's sub-entries that carry their own cover: bundled
-// games (Metal Gear Solid HD Collection → MGS2 + MGS3), DLC / expansions
-// (both with a status) and editions (Standard, Deluxe, GOTY…, cover
-// only). The parent Item carries the shared metadata.
-
 import { useRef, useState } from 'react'
 import type { GameStatus } from '../../types'
 import { assetSrc, GAME_STATUS_OPTIONS } from '../../types'
 import { pickImageToDataUrl, assetBasename } from '../../utils/files'
 import { t } from '../../i18n'
 
-/** What every sub-entry has; bundles and DLC add a status. */
 export interface SubEntry {
   id: string
   name: string
@@ -25,14 +19,12 @@ export default function BundleGamesEditor<T extends SubEntry>({
   showStatus = true,
 }: {
   enabled?: boolean
-  /** Without it the list is always open (no yes / no question). */
   onToggle?: (v: boolean) => void
   entries: T[]
   onChange: (next: T[]) => void
   onRequestSgdb?: (entryId: string, title: string) => void
   question?: string
   placeholder?: string
-  /** Kind of file the covers are (asset_layout.rs folders). */
   assetKind?: 'bundle' | 'dlc' | 'editions'
   showStatus?: boolean
 }) {
@@ -94,8 +86,6 @@ function BundleRow({ entry, assetKind, showStatus, onPatch, onRemove, onRequestS
   const fileInput = useRef<HTMLInputElement>(null)
 
   const uploadCover = pickImageToDataUrl(async (dataUrl) => {
-    // Saved to a staging folder; the next save moves it into the game's
-    // own folder for this kind (asset_layout.rs).
     const rel = await window.ipcRenderer.invoke('image:save', 'videojuegos', assetKind, dataUrl, assetBasename(entry.name, 'cover'))
     if (rel) onPatch({ cover: rel })
   })

@@ -26,7 +26,6 @@ describe('applyHistory', () => {
     const state = pityOf(g, char)
     expect(state.tops.map((t) => [t.pull.name, t.at, t.pull.lostFiftyFifty])).toEqual([['Qiqi', 77, true]])
     expect(state).toMatchObject({ pity: 10, guaranteed: true, minors: 1 })
-    // 3★ runs are split by day: 70, 5 and 10.
     expect(g.pulls.filter((p) => p.bannerId === char.id && p.rarity === 0).map((p) => p.count)).toEqual([70, 5, 10])
     expect(importedSince(g)['301']).toBe(records[86].id)
   })

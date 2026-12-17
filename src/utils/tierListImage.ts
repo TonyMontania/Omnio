@@ -1,6 +1,3 @@
-// A tier list drawn as a PNG: a title, then each row with its coloured
-// label and the covers placed in it, wrapping when a row is long.
-
 import type { Item } from '../types'
 import type { TierList } from '../types/tierLists'
 import { cover, FONT, rounded, wrapLines, type Images, type ShareTheme } from './shareImage'
@@ -14,13 +11,10 @@ const CELL_H = 120
 const GAP = 6
 const FOOT = 60
 
-/** How many covers fit on one line of a row. */
 export const perLine = Math.floor((W - PAD * 2 - LABEL_W - GAP) / (CELL_W + GAP))
 
-/** The height of a row holding n covers (at least one line). */
 export const rowHeight = (n: number) => Math.max(1, Math.ceil(n / perLine)) * (CELL_H + GAP) + GAP
 
-/** Dark text on light row colours, light text on dark ones. */
 function inkOn(hex: string): string {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
   if (!m) return '#111'

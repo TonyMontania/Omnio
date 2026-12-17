@@ -1,7 +1,3 @@
-// Upcoming concerts of the artists in your Music library, from
-// Ticketmaster, optionally in one country. Looked up when asked, one
-// artist at a time, so the free key's limits are never reached.
-
 import { useState } from 'react'
 import type { AnyItem, MusicArtist } from './types'
 import { plural, t } from './i18n'
@@ -19,7 +15,6 @@ interface Props {
   onClose: () => void
 }
 
-/** Discovery allows 5 requests a second and 5000 a day. */
 const MAX_ARTISTS = 150
 const GAP_MS = 250
 

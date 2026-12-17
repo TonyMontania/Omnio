@@ -1,14 +1,6 @@
-// Touhou replays (.rpy): the game, character, difficulty, score, date and
-// whether it was a clear, read from the replay's info block. From Mountain
-// of Faith on the block is plain text; Imperishable Night and Phantasmagoria
-// of Flower View use an older layout; Embodiment of Scarlet Devil keeps it
-// behind a simple cipher. Read-only, nothing is sent anywhere.
-
 export interface ReplayInfo {
-  /** Game abbreviation, as on the Touhou boards (MoF, LoLK…). */
   game?: string
   player?: string
-  /** YYYY-MM-DD */
   date?: string
   character?: string
   difficulty?: string
@@ -27,10 +19,8 @@ const MAGIC: Record<string, string> = {
   t18r: 'UM', t185: '100BM', t19r: 'UDoALG', t20r: 'FW',
 }
 
-/** Japanese titles in the info block's first line, for files that share a magic. */
 const TITLES: [string, string][] = [['輝針城', 'DDC'], ['神霊廟', 'TD']]
 
-/** Spell-card and photo games: their info block is encrypted and has no clear to log. */
 const UNSUPPORTED = new Set(['PCB', 'StB', 'DS', 'ISC', 'VD', '100BM'])
 
 const JP_NAMES: Record<string, string> = {
@@ -46,7 +36,6 @@ function englishName(raw: string): string {
   return parts[0] ?? raw.trim()
 }
 
-/** "22/08/15 07:08", "2018/05/25 21:47:26", "19/09/20" → YYYY-MM-DD (year first). */
 function ymd(raw?: string): string | undefined {
   const m = /^(\d{2}|\d{4})\/(\d{2})\/(\d{2})/.exec(raw?.trim() ?? '')
   if (!m) return undefined
@@ -67,7 +56,6 @@ function userBlock(b: Uint8Array, at: number): string | undefined {
   return new TextDecoder('shift_jis').decode(b.slice(at + 12, Math.min(b.length, at + len))).replace(/\0+/g, '')
 }
 
-/** EoSD: the header after byte 15 is shifted by a running key. */
 function readEosd(b: Uint8Array): ReplayInfo {
   const d = b.slice(15, 15 + 40)
   let key = b[14]
@@ -83,12 +71,10 @@ function readEosd(b: Uint8Array): ReplayInfo {
     date: date ? `20${date[3]}-${date[1]}-${date[2]}` : undefined,
     player: text(10, 9) || undefined,
     score: u32(d, 21),
-    // EoSD has no stage line; a replay can't be saved after a continue.
     cleared: false,
   }
 }
 
-/** IN: tab-separated, always in the same order. */
 function readIn(text: string): ReplayInfo {
   const v = text.split(/\r?\n/).map((l) => l.split('\t').filter(Boolean).slice(1).join(' ').trim())
   const stage = v[5]
@@ -99,7 +85,6 @@ function readIn(text: string): ReplayInfo {
   }
 }
 
-/** "Key value" lines (MoF on) or "キー\tvalue" (PoFV). */
 function fields(text: string, titled: boolean): Map<string, string> {
   const out = new Map<string, string>()
   for (const line of text.split(/\r?\n/).slice(titled ? 1 : 0)) {
@@ -128,7 +113,6 @@ export function readReplay(bytes: ArrayBuffer | Uint8Array): ReplayInfo {
   const get = (...keys: string[]) => keys.map((k) => f.get(k.toLowerCase())).find((v) => v != null && v !== '')
   const stage = get('Stage', '最終ステージ')
   const rawChara = get('Chara', 'Route', '使用キャラ')
-  // From MoF on the info block shows the score without its last digit (always 0).
   const score = num(get('Score', 'スコア'))
   return {
     game,
@@ -144,13 +128,11 @@ export function readReplay(bytes: ArrayBuffer | Uint8Array): ReplayInfo {
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 
-/** The grid column for a replay's character ("MarisaO" → "Marisa Otter"), when only one fits. */
 export function matchColumn(value: string | undefined, columns: string[]): string | undefined {
   if (!value) return undefined
   const v = norm(value)
   const exact = columns.find((c) => norm(c) === v)
   if (exact) return exact
-  // Name plus the first letter of the shot: "MarisaO" ↔ "Marisa Otter".
   const m = /^([A-Za-z]+?)([A-Z0-9][a-z0-9]*)?$/.exec(value.replace(/\s+/g, ''))
   if (m?.[2]) {
     const hits = columns.filter((c) => {
@@ -163,7 +145,6 @@ export function matchColumn(value: string | undefined, columns: string[]): strin
   return prefix.length === 1 ? prefix[0] : undefined
 }
 
-/** The grid row for a replay's difficulty ("Lunatic" → "Lunatic" or the only "Lunatic …"). */
 export function matchRow(value: string | undefined, rows: string[]): string | undefined {
   return matchColumn(value, rows)
 }

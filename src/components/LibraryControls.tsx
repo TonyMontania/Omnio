@@ -1,15 +1,9 @@
-// One-row controls for a library page, rendered in the top bar next to the
-// status segments: search, filters, a view popover (sort, grouping,
-// layout, smart lists) and a "more" menu (groups, delete mode, export).
-// Styles live in styles/controls.css.
-
 import type { ReactNode, RefObject } from 'react'
 import { usePopover } from '../hooks/usePopover'
 import CardSizeSlider, { type CardSizeControl } from './CardSizeSlider'
 import { t } from '../i18n'
 import { DownloadIcon, MoreIcon, SettingsIcon, TrashIcon } from '../icons'
 
-// Touch screens have no keyboard to show the shortcut for.
 const touchOnly = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 
 export interface Choice<T extends string> { value: T; label: string; icon?: ReactNode }
@@ -29,7 +23,6 @@ interface Props<S extends string, G extends string, L extends string> {
   layout: L
   layoutOptions: Choice<L>[]
   onLayout: (v: L) => void
-  /** Shown under the layouts while the grid is on. */
   cardSize?: CardSizeControl
   smartLists: { id: string; name: string }[]
   activeSmartListId: string | null

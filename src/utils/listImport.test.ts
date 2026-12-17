@@ -37,7 +37,6 @@ describe('MyAnimeList lists', () => {
       start_date_string: '09-21-03',
     }, 'anime')!
     expect(e).toMatchObject({ id: 48, title: '.hack//Sign', altTitles: [], status: 'Completed', score: 7, tags: ['fantasy', 'adventure'], cover: 'https://cdn.myanimelist.net/images/anime/1244/138851.jpg' })
-    // Dates are in the user's own format: not guessed.
     expect(e.startDate).toBeUndefined()
     expect(toItem(e)).toMatchObject({ watchStatus: 'completed', totalEpisodes: '26', rating: 3.5 })
   })

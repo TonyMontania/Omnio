@@ -2,11 +2,6 @@ import { useEffect, type Dispatch, type SetStateAction } from 'react'
 import type { Settings } from '../app/settings'
 import { t } from '../i18n'
 
-/**
- * Scheduled auto-backup: checks hourly (first 20 s after start) and copies
- * the library to the chosen folder once the daily or weekly cadence has
- * passed. Silent on success, shows a toast on failure.
- */
 export function useAutoBackup(settings: Settings, setSettings: Dispatch<SetStateAction<Settings>>, setToast: (message: string) => void) {
   useEffect(() => {
     const interval = settings.autoBackupInterval ?? 'off'
@@ -23,7 +18,6 @@ export function useAutoBackup(settings: Settings, setSettings: Dispatch<SetState
     const first = setTimeout(check, 20_000)
     const hourly = setInterval(check, 60 * 60 * 1000)
     return () => { clearTimeout(first); clearInterval(hourly) }
-    // setSettings / setToast are stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.autoBackupInterval, settings.autoBackupTarget, settings.autoBackupLastAt])
 }

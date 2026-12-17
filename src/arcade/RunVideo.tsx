@@ -1,5 +1,3 @@
-// A run's video: a link to it, or a small field to add one.
-
 import { useState } from 'react'
 import { t } from '../i18n'
 import { LinkIcon, PencilIcon } from '../icons'

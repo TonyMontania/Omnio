@@ -1,9 +1,3 @@
-// A name field that suggests the game's own characters and weapons
-// (catalog.ts) besides the ones already on the roster. When more than one
-// unit goes by the typed name (Ch'en and Ch'en the Holungday, the three
-// Amiyas, the Traveler of each element, NIKKE's "Anis: Sparkling Summer"),
-// their versions show under the field to pick from.
-
 import { useEffect, useId, useMemo, useState } from 'react'
 import type { GachaGame, GachaUnitKind } from '../types/gacha'
 import { t } from '../i18n'
@@ -12,13 +6,10 @@ import { kindLabel, rarityLabel } from './roster'
 
 interface Props {
   game: GachaGame
-  /** Kinds to suggest; all of the game's when left out. */
   kinds: GachaUnitKind[]
   value: string
   onChange: (name: string) => void
-  /** A name from the game's list was typed or picked. */
   onPick?: (entry: CatalogEntry) => void
-  /** Names to offer first (the roster). */
   known?: string[]
   placeholder?: string
   ariaLabel?: string
@@ -40,7 +31,6 @@ export default function GachaNameInput({ game, kinds, value, onChange, onPick, k
     return () => { live = false }
   }, [wantList, game.preset, kindKey])
 
-  // Versions of the typed name: the name itself and "Name (…)" / "Name the …".
   const versions = useMemo(() => {
     const n = value.trim().toLowerCase()
     if (n.length < 2) return []

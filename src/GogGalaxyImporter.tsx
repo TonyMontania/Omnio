@@ -1,6 +1,3 @@
-// GOG Galaxy 2 importer: reads the launcher's local database, which
-// holds every store connected to it (GOG, Steam, Epic, Xbox…).
-
 import type { AnyItem, Item } from './types'
 import { t } from './i18n'
 import LauncherImporter from './LauncherImporter'

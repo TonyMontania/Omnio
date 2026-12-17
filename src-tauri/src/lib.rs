@@ -1,12 +1,3 @@
-// Omnio Tauri POC — app setup, shared by the desktop binary (main.rs)
-// and the Android build (mobile_entry_point).
-//
-// App lifecycle + registration of every command. The bulk of the work
-// lives in `handlers/*.rs`.
-//
-// Shared state (proxy URL, search cache) lives in `state::AppState`,
-// threaded through commands via `tauri::State<AppState>`.
-
 mod asset_protocol;
 mod thumbs;
 mod handlers;
@@ -27,41 +18,23 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_shell::init())
         .manage(AppState::default())
-        // `omnio-asset://<category>/<kind>/<file>` serves files out of
-        // `assets_root` for the renderer's `<img src="omnio-asset://...">`.
         .register_uri_scheme_protocol("omnio-asset", asset_protocol::handle)
-        // Scaling a big picture takes a moment: off the webview's thread.
         .register_asynchronous_uri_scheme_protocol("omnio-thumb", |_ctx, req, responder| {
             tauri::async_runtime::spawn_blocking(move || responder.respond(thumbs::handle(req)));
         })
-        // Offline copies of the gacha pages' web files, keeping their folders.
         .register_asynchronous_uri_scheme_protocol("omnio-web", |_ctx, req, responder| {
             tauri::async_runtime::spawn_blocking(move || responder.respond(handlers::web_mirror::handle(req)));
         })
         .setup(|app| {
-            // Storage-root + on-disk layout has to wait until the
-            // AppHandle exists (only then can we ask Tauri for
-            // app_data_dir on non-packaged builds). Every downstream
-            // command / helper reads from paths::get() from here on.
-            //
-            // `expect` is the right escape hatch here — a failure to
-            // resolve app_data_dir at boot means we can't operate at
-            // all, and there is no meaningful recovery path.
             paths::init(app.handle()).expect("paths::init failed at boot");
 
-            // The Quick add shortcut is registered later, from Settings.
             #[cfg(desktop)]
             app.handle().plugin(tauri_plugin_global_shortcut::Builder::new().build())?;
-            // Started by Windows with "start minimized", and a moved portable copy.
             #[cfg(desktop)]
             handlers::desktop::on_launch(app.handle());
 
-            // Leftovers from an in-app update (old portable exe,
-            // downloaded installers) are cleared on the next start.
             handlers::updates::cleanup_after_update(app.handle());
 
-            // Runs before the renderer ever calls `data:load`, so the
-            // first `data:load` sees the moved files.
             let root = paths::get().storage_root.clone();
             tauri::async_runtime::block_on(async move {
                 paths::migrate_from_install_dir(&root).await;
@@ -69,7 +42,6 @@ pub fn run() {
             });
             Ok(())
         })
-        // With the tray icon on, closing the window keeps Omnio in the tray.
         .on_window_event(|window, event| {
             #[cfg(desktop)]
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -155,7 +127,6 @@ pub fn run() {
             handlers::updates::updates_download,
             handlers::updates::updates_reveal,
             handlers::updates::updates_apply,
-            // Fetchers
             handlers::fetchers::sgdb_search,
             handlers::fetchers::sgdb_assets,
             handlers::vgmdb::vgmdb_open,

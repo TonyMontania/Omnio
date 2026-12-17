@@ -1,16 +1,3 @@
-// Image + blob storage.
-//
-//   image:save                  — write a data-URL image (renderer file picker)
-//   image:delete                — unlink one asset by relative path
-//   image:download              — fetch a remote URL with retry
-//   asset-blob:save/delete/reveal — per-item opaque blobs (saves, screenshots)
-//   storage:audit-broken-assets — DB scan for dangling refs
-//   storage:clear-asset-ref(s)  — surgical + bulk field-blank
-//
-// Every filesystem path resolution goes through `util::safe_relative`
-// so a renderer-supplied "../.././etc/passwd" gets rejected before we
-// touch disk.
-
 use crate::net::get_http_client;
 use crate::paths;
 use crate::state::AppState;
@@ -28,8 +15,6 @@ use std::sync::LazyLock as Lazy;
 use tauri::{command, State};
 use tokio::fs;
 use uuid::Uuid;
-
-// -- Result shapes ---------------------------------------------------
 
 #[derive(Serialize)]
 pub struct BlobEntry {
@@ -72,17 +57,9 @@ pub struct AuditResult {
     pub broken: Vec<BrokenRef>,
 }
 
-// -- Data-URL regex (compiled once) ---------------------------------
-
 static DATA_URL_RE: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"^data:([^;]+);base64,(.+)$").expect("DATA_URL_RE"));
 
-// Strip EXIF / XMP / other metadata blocks from an in-memory image
-// buffer. Non-destructive on the pixel data — img-parts operates on the
-// container-level chunks (JPEG APPn segments, PNG ancillary chunks,
-// WebP RIFF chunks) without re-encoding, so quality is preserved. On
-// any unknown format or parse failure we fall back to the original
-// buffer so a save never fails because of the sanitizer.
 fn strip_image_metadata(mime: &str, buf: Vec<u8>) -> Vec<u8> {
     use img_parts::{jpeg::Jpeg, png::Png, webp::WebP, Bytes, ImageEXIF, ImageICC};
 
@@ -118,8 +95,6 @@ fn strip_image_metadata(mime: &str, buf: Vec<u8>) -> Vec<u8> {
     out.unwrap_or(buf)
 }
 
-// Sanitize category / kind name to alphanumerics + dash + underscore.
-// Same char class the TS side uses (`/[^a-z0-9_-]/gi`).
 static NAME_ALLOW: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"[^a-zA-Z0-9_\-]").expect("NAME_ALLOW"));
 
@@ -127,11 +102,6 @@ fn safe_dir_fragment(s: &str) -> String {
     NAME_ALLOW.replace_all(s, "").to_string()
 }
 
-// -- image:save ------------------------------------------------------
-//
-// Original: line 76. Parse data URL → base64-decode → mkdir → write.
-// Returns the relative path the renderer stores in the item record,
-// or None when the data URL is malformed.
 #[command]
 pub async fn image_save(
     #[allow(non_snake_case)] categoryId: String,
@@ -144,9 +114,6 @@ pub async fn image_save(
     let payload = caps.get(2)?.as_str();
     let ext = ext_from_mime(mime).unwrap_or("bin");
     let raw = B64.decode(payload).ok()?;
-    // Drop EXIF / XMP / ICC before hitting disk so covers people export
-    // later can't leak GPS or hardware fingerprints from the source
-    // photo. No-op on unknown formats.
     let buf = strip_image_metadata(mime, raw);
 
     let safe_category = safe_dir_fragment(paths::asset_folder_for_category(&categoryId));
@@ -161,10 +128,6 @@ pub async fn image_save(
     Some(format!("{safe_category}/{safe_kind}/{filename}"))
 }
 
-// -- image:delete ----------------------------------------------------
-//
-// Original: line 91. Unlink one relative asset path. Returns whether
-// the file was actually removed — same shape (bool) as the TS.
 #[command]
 pub async fn image_delete(rel: String) -> bool {
     let Some(abs) = safe_relative(&rel) else {
@@ -173,14 +136,6 @@ pub async fn image_delete(rel: String) -> bool {
     fs::remove_file(&abs).await.is_ok()
 }
 
-// -- asset-blob:save -------------------------------------------------
-//
-// Original: line 111. Persist opaque bytes (screenshots, save files)
-// under assets/<cat>/<kind>/<title>/<filename>. Collision suffixes
-// preserve history on repeated uploads.
-
-/// Where a blob goes: the absolute file (with a free name) and its
-/// relative asset path.
 async fn blob_target(kind: &str, category_id: &str, title: &str, filename: &str) -> Result<(PathBuf, String, String), String> {
     if !paths::is_blob_kind(kind) {
         return Err(format!("Unknown asset kind \"{kind}\""));
@@ -222,11 +177,6 @@ pub async fn asset_blob_save(
     blob_entry(&abs, rel, resolved).await
 }
 
-// -- asset-blob:save-from-path -----------------------------------------
-//
-// Same as asset-blob:save for a file already on disk (dropped on the
-// window or picked in the native dialog): copied straight from its
-// path, so archives and large files don't travel through the IPC bridge.
 #[command]
 pub async fn asset_blob_save_from_path(
     kind: String,
@@ -251,10 +201,6 @@ pub async fn asset_blob_save_from_path(
     blob_entry(&abs, rel, resolved).await
 }
 
-// -- image:read-path ---------------------------------------------------
-//
-// An image dropped on the window arrives as a path; editors expect a data
-// URL (the same thing an upload produces), so read it into one.
 #[command]
 pub async fn image_read_path(path: String) -> Option<String> {
     let mime = mime_guess::from_path(&path).first_or_octet_stream();
@@ -269,10 +215,6 @@ pub async fn image_read_path(path: String) -> Option<String> {
     Some(format!("data:{};base64,{}", mime.essence_str(), B64.encode(bytes)))
 }
 
-// -- asset-blob:delete -----------------------------------------------
-//
-// Original: line 139. Unlink + best-effort rmdir of the per-title
-// parent folder so browsing assets/ stays tidy.
 #[command]
 pub async fn asset_blob_delete(rel: String) -> bool {
     let Some(abs) = safe_relative(&rel) else {
@@ -282,17 +224,11 @@ pub async fn asset_blob_delete(rel: String) -> bool {
         return false;
     }
     if let Some(parent) = abs.parent() {
-        // rmdir refuses non-empty dirs — that's what we want. Ignore
-        // the error either way (same as TS: "try to prune, don't
-        // complain if you can't").
         let _ = fs::remove_dir(parent).await;
     }
     true
 }
 
-// -- asset-blob:reveal -----------------------------------------------
-//
-// Open the file's folder in the OS file manager with the file selected.
 #[command]
 pub async fn asset_blob_reveal(rel: String) -> bool {
     let Some(abs) = safe_relative(&rel) else {
@@ -301,12 +237,6 @@ pub async fn asset_blob_reveal(rel: String) -> bool {
     crate::reveal::reveal_file(&abs)
 }
 
-// -- image:download --------------------------------------------------
-//
-// Original: line 169. Fetch a remote URL with up to 3 retries on
-// network / 5xx errors and short backoff, then file the bytes the
-// same way image:save does. Retries only on retriable errors
-// (408/429/5xx/network); a 404 gives up immediately.
 #[command]
 pub async fn image_download(
     url: String,
@@ -318,8 +248,6 @@ pub async fn image_download(
     Ok(download_image(&get_http_client(&state), url, categoryId, kind, basename).await)
 }
 
-// Some image hosts (wiki.gg) refuse requests that don't say what's
-// asking, with a 403.
 const IMAGE_USER_AGENT: &str = concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)");
 
 async fn download_image(
@@ -378,15 +306,11 @@ async fn download_image(
                         }
                         Err(e) => {
                             last_err = e.to_string();
-                            // Body read failure is retriable — could be a
-                            // reset mid-stream.
                         }
                     }
                 }
             }
             Err(e) => {
-                // Network-level error (DNS, connection reset, timeout);
-                // always retry.
                 last_err = e.to_string();
             }
         }
@@ -397,10 +321,6 @@ async fn download_image(
     DownloadResult::Err { ok: false, error: last_err }
 }
 
-// -- storage:audit-broken-assets ------------------------------------
-//
-// Original: line 219. Walk every asset reference across items /
-// artists / groups and return the ones whose file is missing on disk.
 #[command]
 pub async fn storage_audit_broken_assets() -> AuditResult {
     let mut broken: Vec<BrokenRef> = Vec::new();
@@ -504,7 +424,6 @@ async fn push_if_broken(
         return;
     }
     let lower = rel.to_ascii_lowercase();
-    // External / inline — not our disk, not broken.
     if ["data:", "http://", "https:", "blob:"]
         .iter()
         .any(|p| lower.starts_with(p))
@@ -512,7 +431,7 @@ async fn push_if_broken(
         return;
     }
     let Some(abs) = safe_relative(rel) else {
-        return;  // path-traversal reject — treat as valid, we won't touch it
+        return;
     };
     if file_exists(&abs).await {
         return;
@@ -526,24 +445,16 @@ async fn push_if_broken(
     });
 }
 
-// -- Helpers --------------------------------------------------------
-
 fn pick_extension(content_type: &str, url: &str) -> &'static str {
-    // Content-Type wins; strip params (image/jpeg;charset=…) same way
-    // the TS `.split(';')[0].trim()` does.
     let ct_primary = content_type.split(';').next().unwrap_or("").trim();
     if let Some(ext) = ext_from_mime(ct_primary) {
         return ext;
     }
-    // Fall back to the URL suffix — strip querystring first.
     let clean = url.split('?').next().unwrap_or(url);
     let url_ext = clean.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
     ext_from_url_ext(&url_ext).unwrap_or("bin")
 }
 
-// Same ISO-8601 stamp `new Date().toISOString()` produces. Hand-formatted
-// from SystemTime to avoid a chrono dep for one call site — same
-// approach used in storage.rs today_iso_date.
 fn iso_now() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
     let dur = SystemTime::now()
@@ -566,9 +477,6 @@ fn civil_and_time(z_secs: i64) -> (i32, u32, u32, u32, u32, u32) {
     (y, mo, d, h, mi, se)
 }
 
-// Howard Hinnant's civil-from-days (public domain). Same helper used
-// in storage.rs — kept per-file to avoid a util.rs API surface for one
-// caller each.
 fn civil_from_days(z: i64) -> (i32, u32, u32) {
     let z = z + 719_468;
     let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
@@ -583,7 +491,6 @@ fn civil_from_days(z: i64) -> (i32, u32, u32) {
     (y as i32, m, d)
 }
 
-// silence unused import when target != windows
 #[allow(dead_code)]
 fn _unused_pathbuf_hint(_: PathBuf) {}
 
@@ -615,18 +522,12 @@ mod tests {
     #[test]
     fn iso_now_shape() {
         let s = iso_now();
-        // shape: YYYY-MM-DDTHH:MM:SS.mmmZ (24 chars)
         assert_eq!(s.len(), 24);
         assert!(s.ends_with('Z'));
         assert_eq!(&s[10..11], "T");
     }
 }
 
-// -- image:fetch-url ---------------------------------------------------
-//
-// An image dropped or pasted from a web browser arrives as a link. Fetch
-// it here (the web view can't, most hosts block cross-origin reads) and
-// hand it back as a data URL, so it goes through the same path as a file.
 #[command]
 pub async fn image_fetch_url(url: String, state: State<'_, AppState>) -> Result<Option<String>, ()> {
     Ok(fetch_image_data_url(&get_http_client(&state), &url).await)

@@ -1,7 +1,3 @@
-// GOG Galaxy 2 keeps every connected launcher's library (GOG, Steam,
-// Epic, Xbox, PlayStation…) in one local SQLite file. It is opened
-// read-only; nothing is sent anywhere.
-
 use rusqlite::{Connection, OpenFlags};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
@@ -13,8 +9,6 @@ fn default_db() -> Option<PathBuf> {
     Some(PathBuf::from(base).join("GOG.com").join("Galaxy").join("storage").join("galaxy-2.0.db"))
 }
 
-/// Rows of a two-column query; a table missing in some Galaxy version
-/// just yields nothing.
 fn pairs(db: &Connection, sql: &str) -> Vec<(String, String)> {
     let Ok(mut stmt) = db.prepare(sql) else { return Vec::new() };
     let rows = stmt.query_map([], |r| {
@@ -33,7 +27,6 @@ fn pairs(db: &Connection, sql: &str) -> Vec<(String, String)> {
     }
 }
 
-/// `piece` JSON values of one GamePieceType, by release key.
 fn pieces(db: &Connection, kind: &str) -> HashMap<String, Value> {
     let sql = format!(
         "SELECT gp.releaseKey, gp.value FROM GamePieces gp JOIN GamePieceTypes t ON t.id = gp.gamePieceTypeId WHERE t.type = '{kind}'"
@@ -73,8 +66,6 @@ fn read_library(path: &PathBuf) -> Result<Vec<Value>, String> {
         .map(|(k, _)| k)
         .collect();
 
-    // One entry per game: Galaxy links the same game bought on several
-    // stores through `allGameReleases`.
     let mut games: BTreeMap<String, Value> = BTreeMap::new();
     let mut seen: HashMap<String, String> = HashMap::new();
     for key in owned {
@@ -117,7 +108,6 @@ fn read_library(path: &PathBuf) -> Result<Vec<Value>, String> {
         }));
         seen.insert(key, group_key);
     }
-    // Play time, last played and tags add up across a game's releases.
     for (key, group) in &seen {
         let Some(g) = games.get_mut(group) else { continue };
         if let Some(m) = minutes.get(key) {
@@ -140,7 +130,6 @@ fn read_library(path: &PathBuf) -> Result<Vec<Value>, String> {
     Ok(games.into_values().collect())
 }
 
-/// `{ ok, data: { games, path } }`; errors: "not-found", "empty", or SQLite's message.
 #[command]
 pub async fn gog_galaxy_library(path: Option<String>) -> Result<Value, ()> {
     let path = match path.filter(|p| !p.trim().is_empty()) {

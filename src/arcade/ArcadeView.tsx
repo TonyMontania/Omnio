@@ -1,10 +1,3 @@
-// Top-level Arcade view, in two looks the user switches between: cards
-// with each game's cover, like the Games library (grid games show how
-// much of their board is cleared), or the doopu-style tables, with grid
-// games as mini charts and score logs as small cards. The top bar
-// (title, filters, search, + Add game) is published through setPageMeta
-// like the library pages. A selected game routes to the detail view.
-
 import { useEffect, useMemo, useState } from 'react'
 import type { ArcadeGame, Run } from '../types/arcade'
 import type { PageMeta } from '../app/pageMeta'
@@ -38,7 +31,6 @@ function readSort(): ArcadeSort {
   try { const v = localStorage.getItem(SORT_KEY); return SORTS.some((x) => x.value === v) ? v as ArcadeSort : 'number' } catch { return 'number' }
 }
 
-// The chart page's switches, like the 1cc chart sheets have.
 interface ChartOptions { extra: boolean; easy: boolean; legend: boolean; short: boolean; group: boolean }
 const CHART_KEY = 'omnio.arcadeChart'
 function readChart(): ChartOptions {
@@ -69,7 +61,7 @@ export default function ArcadeView(props: Props) {
   const [look, setLook] = useState<Look>(readLook)
   const chooseLook = (v: Look) => {
     setLook(v)
-    try { localStorage.setItem(LOOK_KEY, v) } catch { /* not remembered */ }
+    try { localStorage.setItem(LOOK_KEY, v) } catch {}
   }
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [newOpen, setNewOpen] = useState(false)
@@ -79,12 +71,12 @@ export default function ArcadeView(props: Props) {
   const [sort, setSort] = useState<ArcadeSort>(readSort)
   const chooseSort = (v: ArcadeSort) => {
     setSort(v)
-    try { localStorage.setItem(SORT_KEY, v) } catch { /* not remembered */ }
+    try { localStorage.setItem(SORT_KEY, v) } catch {}
   }
   const [chart, setChart] = useState<ChartOptions>(readChart)
   const setChartOption = (key: keyof ChartOptions, on: boolean) => setChart((c) => {
     const next = { ...c, [key]: on }
-    try { localStorage.setItem(CHART_KEY, JSON.stringify(next)) } catch { /* not remembered */ }
+    try { localStorage.setItem(CHART_KEY, JSON.stringify(next)) } catch {}
     return next
   })
   const [cellSel, setCellSel] = useState<{ gameId: string; character: string; difficulty: string } | null>(null)
@@ -111,9 +103,6 @@ export default function ArcadeView(props: Props) {
   }, [games, filter, query, sort])
 
   const franchises = useMemo(() => Array.from(new Set(games.map((g) => g.franchise?.trim()).filter((f): f is string => !!f))).sort((a, b) => a.localeCompare(b)), [games])
-  // With "Group by franchise" on, each franchise gets its own block,
-  // alphabetically, games inside in the chosen order; games without a
-  // franchise go last.
   const byFranchise = (list: ArcadeGame[]): { name: string; games: ArcadeGame[] }[] => {
     if (!chart.group) return [{ name: '', games: list }]
     const out = new Map<string, ArcadeGame[]>()
@@ -159,7 +148,6 @@ export default function ArcadeView(props: Props) {
         </div>
       ),
     })
-    // chooseLook only writes state and storage.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, games.length, gridCount, scoreCount, filter, search, look, sort, setPageMeta])
 

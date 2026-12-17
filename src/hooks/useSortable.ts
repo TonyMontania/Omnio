@@ -1,7 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { t } from '../i18n'
 
-/** Moves one entry of a list to another position. */
 export function arrayMove<T>(list: readonly T[], from: number, to: number): T[] {
   const next = list.slice()
   const [moved] = next.splice(from, 1)
@@ -9,15 +8,6 @@ export function arrayMove<T>(list: readonly T[], from: number, to: number): T[] 
   return next
 }
 
-/**
- * Drag a row by its handle to reorder a list. Built on pointer events
- * rather than HTML5 drag and drop, which the Windows app's native file
- * drop catches, so it works the same with a mouse, a finger or a pen.
- * The handle also takes ↑ / ↓ from the keyboard.
- *
- * Put `listRef` on the list, `rowProps(i)` on each row (its direct
- * children) and `handleProps(i)` on the grip inside the row.
- */
 export function useSortable(count: number, onMove: (from: number, to: number) => void) {
   const listRef = useRef<HTMLElement | null>(null)
   const [drag, setDrag] = useState<{ from: number; to: number; dy: number } | null>(null)
@@ -61,7 +51,6 @@ export function useSortable(count: number, onMove: (from: number, to: number) =>
     if (to < 0 || to >= count) return
     e.preventDefault()
     onMove(i, to)
-    // Keep the grip of the moved row focused.
     const handle = e.currentTarget
     requestAnimationFrame(() => {
       const target = rows()[to]?.querySelector('[data-sort-handle]') as HTMLElement | null

@@ -1,6 +1,3 @@
-// The zoom buttons of a viewer: out, the zoom as a percentage (a click
-// goes back to fit), in.
-
 import type { useZoomPan } from './useZoomPan'
 import { t } from '../i18n'
 

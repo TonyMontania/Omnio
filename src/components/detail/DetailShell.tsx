@@ -1,8 +1,3 @@
-// Shared layout for every library's detail page: hero header (banner or
-// blurred cover backdrop, cover overlapping it, chips, title, creators,
-// quick stats, actions) and underline tabs. Each library only decides
-// which facts, stats and tabs it has.
-
 import { useContext, useEffect, useState, type ReactNode } from 'react'
 import { usePopover } from '../../hooks/usePopover'
 import { adultCover } from '../../utils/adultContent'
@@ -19,14 +14,12 @@ export interface DetailTab {
   label: string
   count?: number
   content: ReactNode
-  /** Hidden when the library has nothing for it on this item. */
   hidden?: boolean
 }
 
 interface Props {
   item: AnyItem
   coverShape?: 'poster' | 'square'
-  /** Wide artwork; defaults to the item's banner image. */
   banner?: string
   chips: (string | null | undefined | false)[]
   subtitle?: ReactNode
@@ -36,22 +29,18 @@ interface Props {
   onEdit: () => void
   onDuplicate: () => void
   onExport: () => void
-  /** Other covers of the item, shown as thumbnails under the main one. */
   altCovers?: string[]
-  /** Extra buttons before Edit (a movie's trailer). */
   actions?: ReactNode
 }
 
 export default function DetailShell({ item, coverShape = 'poster', banner = item.bannerImage, chips, subtitle, meta, stats, tabs, onEdit, onDuplicate, onExport, altCovers, actions }: Props) {
   const onDelete = useContext(DetailDeleteContext)
-  // Hovering a cover thumbnail previews it in the main slot.
   const [previewCover, setPreviewCover] = useState<string | null>(null)
   const covers = item.cover && altCovers && altCovers.length > 0 ? [item.cover, ...altCovers] : []
   const shown = tabs.filter((t) => !t.hidden)
   const [tab, setTab] = useState(shown[0]?.id ?? '')
   const { open: menuOpen, setOpen: setMenuOpen, ref: menuRef } = usePopover()
 
-  // A different item (related / franchise navigation) starts on its first tab.
   useEffect(() => { setTab(shown[0]?.id ?? '') }, [item.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const current = shown.find((t) => t.id === tab) ?? shown[0]
@@ -103,8 +92,6 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
             <div className="pop-wrap" ref={menuRef}>
               <button type="button" className={`icon-btn${menuOpen ? ' on' : ''}`} aria-label={t('More actions')} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><MoreIcon /></button>
               {menuOpen && (
-                // On phones the menu is a bottom sheet; a tap on its dimmed
-                // backdrop lands on this element and closes it.
                 <div className="pop" role="menu" onClick={(e) => { if (e.target === e.currentTarget) setMenuOpen(false) }}>
                   <div className="pop-list">
                     <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDuplicate() }}><span className="pop-icon" aria-hidden><CopyIcon /></span>{t('Duplicate')}</button>
@@ -138,7 +125,6 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
   )
 }
 
-/** Label / value grid used on the Overview tab. Empty values are skipped. */
 export function DetailFacts({ facts }: { facts: [string, ReactNode][] }) {
   const hidden = useContext(HiddenFieldsContext)
   const shown = facts.filter(([k, v]) => !hidden.has(k) && v !== null && v !== undefined && v !== '' && v !== false && !(Array.isArray(v) && v.length === 0))
@@ -146,7 +132,6 @@ export function DetailFacts({ facts }: { facts: [string, ReactNode][] }) {
   return <dl className="facts">{shown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 }
 
-/** Titled block inside a tab. */
 export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
   const hidden = useContext(HiddenFieldsContext)
   if (hidden.has(title)) return null
@@ -158,7 +143,6 @@ export function DetailSection({ title, children }: { title: string; children: Re
   )
 }
 
-/** Chip row (genres, tags, platforms, groups). Renders nothing when empty. */
 export function DetailChips({ values }: { values?: string[] }) {
   if (!values || values.length === 0) return null
   return <div className="detail-chips">{values.map((v) => <span key={v}>{v}</span>)}</div>

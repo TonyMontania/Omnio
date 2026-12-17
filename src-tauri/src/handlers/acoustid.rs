@@ -1,8 +1,3 @@
-// Recognises the album in a music folder by how its songs sound: a
-// Chromaprint fingerprint of the first two minutes of a few tracks is
-// looked up on AcoustID, which answers with the MusicBrainz recordings
-// and albums it matches. Needs the user's free AcoustID application key.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use base64::Engine;
@@ -19,7 +14,6 @@ use symphonia::core::meta::MetadataOptions;
 use symphonia::core::probe::Hint;
 use tauri::{command, State};
 
-/// AcoustID fingerprints cover the start of a song, like fpcalc.
 const FINGERPRINT_SECONDS: u64 = 120;
 const DECODABLE: &[&str] = &["mp3", "flac", "m4a", "mp4", "aac", "ogg", "oga", "wav"];
 const TRACKS_PER_ALBUM: usize = 3;
@@ -29,7 +23,6 @@ pub struct Print {
     pub duration: u64,
 }
 
-/// Fingerprint of an audio file and its length in seconds.
 pub fn fingerprint_file(path: &Path) -> Result<Print, String> {
     let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut hint = Hint::new();
@@ -111,7 +104,6 @@ fn audio_files(dir: &Path, depth: u8, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// A few tracks spread over the album: the first, one from the middle, the last.
 pub fn sample_tracks(files: &[PathBuf]) -> Vec<PathBuf> {
     let n = files.len();
     let mut picks: Vec<usize> = match n {
@@ -123,7 +115,6 @@ pub fn sample_tracks(files: &[PathBuf]) -> Vec<PathBuf> {
     picks.into_iter().map(|i| files[i].clone()).collect()
 }
 
-/// AcoustID answers for a few tracks of the album in a folder.
 #[command]
 pub async fn acoustid_album(key: String, folder: String, state: State<'_, AppState>) -> Result<Value, String> {
     if key.trim().is_empty() {
@@ -160,7 +151,6 @@ pub async fn acoustid_album(key: String, folder: String, state: State<'_, AppSta
             return Err(format!("AcoustID: {msg}"));
         }
         answers.push(json!({ "results": v.get("results").cloned().unwrap_or(Value::Array(vec![])) }));
-        // AcoustID asks for at most three requests a second.
         tokio::time::sleep(std::time::Duration::from_millis(350)).await;
     }
     if answers.is_empty() {
@@ -183,7 +173,6 @@ mod tests {
 
     #[test]
     fn fingerprints_a_generated_tone() {
-        // One second of a 440 Hz tone, written as a WAV file.
         let dir = std::env::temp_dir().join(format!("omnio-acoustid-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("tone.wav");

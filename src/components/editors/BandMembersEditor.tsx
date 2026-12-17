@@ -1,11 +1,3 @@
-// Editor for a band's line-up. Each member has a name, one or more roles
-// (free-form with autocomplete from BAND_ROLE_SUGGESTIONS), a "former"
-// toggle to split current from past members, an optional † deceased mark,
-// and optional extra stints for members who switched instruments over
-// time (bassist → rhythm guitarist, drummer → vocalist, …). The top-level
-// roles + joinedIn/leftIn always represent the primary tenure; stints[]
-// only shows when explicitly added.
-
 import { XIcon } from '../../icons'
 import { useState } from 'react'
 import type { BandMember, MemberStint, MemberStatus } from '../../types'
@@ -16,7 +8,6 @@ export default function BandMembersEditor({ members, onChange }: {
   members: BandMember[]
   onChange: (next: BandMember[]) => void
 }) {
-  // Per-input role drafts keyed by "memberId" or "memberId::stintId".
   const [roleDraft, setRoleDraft] = useState<Record<string, string>>({})
 
   const addMember = () => onChange([...members, { id: crypto.randomUUID(), name: '', roles: [] }])
@@ -36,7 +27,6 @@ export default function BandMembersEditor({ members, onChange }: {
     if (m) patchMember(id, { roles: m.roles.filter((r) => r !== role) })
   }
 
-  // --- Stint helpers ---
   const addStint = (memberId: string) => {
     const m = members.find((x) => x.id === memberId)
     if (!m) return
@@ -89,9 +79,6 @@ export default function BandMembersEditor({ members, onChange }: {
                 value={getMemberStatus(m)}
                 onChange={(e) => {
                   const next = e.target.value as MemberStatus
-                  // Also mirror the legacy `former` flag so any external
-                  // consumer that still reads it stays in sync. It's the
-                  // deprecated path; membership is the source of truth.
                   patchMember(m.id, {
                     membership: next,
                     former: next === 'former' || next === 'former-touring',
@@ -151,9 +138,6 @@ export default function BandMembersEditor({ members, onChange }: {
               </div>
             )}
 
-            {/* Extra stints — role changes over time. Only rendered when
-                the user has added at least one, keeping the common
-                one-role case free of noise. */}
             {(m.stints ?? []).map((s) => {
               const stintKey = `${m.id}::${s.id}`
               const sDraft = roleDraft[stintKey] ?? ''

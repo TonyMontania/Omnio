@@ -1,7 +1,3 @@
-// Visual Novels slice of the item editor form. VNDB-shaped; every field
-// the fetcher fills has a corresponding editor row so the user can tweak
-// what came back before saving.
-
 import StatusSelect from './StatusSelect'
 import { useRef } from 'react'
 import type {

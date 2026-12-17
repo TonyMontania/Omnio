@@ -1,7 +1,3 @@
-// Saves the grid games as one shareable PNG, like the 1cc chart sheets:
-// main games, then the Extra block, then a legend. Options: transparent
-// background, Extra games, Easy rows and the legend.
-
 import { useEffect, useMemo, useState } from 'react'
 import type { ArcadeGame } from '../types/arcade'
 import { cellView, columnLabels, shortDifficulty } from './cells'
@@ -52,7 +48,6 @@ function blockFor(ctx: CanvasRenderingContext2D, game: ArcadeGame, opts: Options
   return { game, rows, rowLabels, labelW, w, h: HEAD + rows.length * CELL + CODES }
 }
 
-/** Places blocks left to right, wrapping at `maxW`. Returns positions and the total height. */
 function flow(blocks: Block[], maxW: number, top: number) {
   const out: { b: Block; x: number; y: number }[] = []
   let x = PAD, y = top, rowH = 0
@@ -193,7 +188,7 @@ export default function ArcadeExportModal({ games, onClose }: Props) {
     try { return render(games, opts).toDataURL('image/png') } catch { return null }
   }, [games, opts])
   useEffect(() => {
-    try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)) } catch { /* not remembered */ }
+    try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)) } catch {}
   }, [opts])
 
   const save = () => {

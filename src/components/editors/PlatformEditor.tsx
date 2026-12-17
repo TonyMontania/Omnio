@@ -1,6 +1,3 @@
-// Free-form platform picker with autocomplete from built-in suggestions
-// plus whatever platforms already exist across the user's library.
-
 import { XIcon } from '../../icons'
 import { useState } from 'react'
 import type { Platform } from '../../types'

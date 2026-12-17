@@ -1,6 +1,3 @@
-// Where a movie or show can be watched, per country, as TMDb reports it
-// (the data comes from JustWatch). Cached for a day per title.
-
 import { ttlCache } from './ttlCache'
 
 export interface Provider { id: number; name: string; logo?: string }
@@ -19,7 +16,6 @@ function providers(list: unknown): Provider[] {
       : [])
 }
 
-/** TMDb's `watch/providers` answer (as the desktop app relays it), or null. */
 export function parseWatchProviders(data: unknown): WatchProviders | null {
   const d = obj(data)
   if (typeof d.tmdbId !== 'number') return null
@@ -32,11 +28,8 @@ export function parseWatchProviders(data: unknown): WatchProviders | null {
   return { tmdbId: d.tmdbId, regions }
 }
 
-// ── Country ──────────────────────────────────────────────────────────
-
 const REGION_KEY = 'omnio-watch-region'
 
-/** The country to show: the one picked before, else the system locale's, else the US. */
 export function watchRegion(): string {
   const saved = localStorage.getItem(REGION_KEY)
   if (saved && /^[A-Z]{2}$/.test(saved)) return saved
@@ -52,5 +45,4 @@ export function regionName(code: string, lang: string): string {
   try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code } catch { return code }
 }
 
-/** Cached answers by title, so reopening a page doesn't ask again. */
 export const providersCache = ttlCache<WatchProviders | null>('omnio-watch-providers-cache', 86_400_000)

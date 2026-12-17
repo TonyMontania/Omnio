@@ -5,10 +5,6 @@ import type { AnyItem } from '../types'
 import { isTauriHost } from '../utils/ipc-shim'
 import { importSteamShots, listSteamShots, newShots, steamShotsAppId } from '../utils/steamScreenshots'
 
-/**
- * When the player opts in, opening a game linked to Steam brings in the
- * screenshots Steam took of it since last time (once per game per session).
- */
 export function useSteamScreenshotSync(
   viewing: AnyItem | null,
   settings: Settings,
@@ -39,10 +35,8 @@ export function useSteamScreenshotSync(
         if (updated) setViewing(updated)
         setToast(plural(added.length, '{n} screenshot brought in from Steam.', '{n} screenshots brought in from Steam.'))
       } catch {
-        // Steam not installed or the folder unreadable: nothing to bring in.
       }
     })()
-    // Runs when a different game's page opens, not on every edit of it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewingId, settings.steamScreenshotsAuto])
 }

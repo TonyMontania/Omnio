@@ -1,10 +1,4 @@
-// Channel → ordered arg-name list, mapping the shim's positional
-// `invoke(channel, a, b)` to Tauri's `{ name: value }` object shape.
-// A missing entry silently sends an empty payload, so every new
-// command needs both a Rust registration AND a row here.
-
 export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
-  // -- system --------------------------------------------------------
   'proxy:apply': ['url'],
   'cache:clear-searches': [],
   'item:export-json': ['item', 'suggestedName'],
@@ -49,7 +43,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'fs:mkdir': ['path'],
   'fs:read-text-file': ['path'],
 
-  // -- storage -------------------------------------------------------
   'storage:root': [],
   'storage:copy-data-to': ['targetDir'],
   'storage:clean-orphan-assets': [],
@@ -57,13 +50,11 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'storage:cleanup-migration-artifacts': [],
   'storage:rename-all-assets': [],
 
-  // -- data ----------------------------------------------------------
   'data:save': ['data'],
   'data:load': [],
   'data:list-backups': [],
   'data:restore-backup': ['name'],
 
-  // -- images / blob / broken-asset audit ---------------------------
   'image:save': ['categoryId', 'kind', 'dataUrl', 'basename'],
   'image:delete': ['rel'],
   'image:download': ['url', 'categoryId', 'kind', 'basename'],
@@ -72,7 +63,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'asset-blob:reveal': ['rel'],
   'storage:audit-broken-assets': [],
 
-  // -- updates -------------------------------------------------------
   'updates:check': ['currentVersion'],
   'updates:install-kind': [],
   'updates:open-url': ['url'],
@@ -80,7 +70,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'updates:reveal': ['filePath'],
   'updates:apply': ['filePath', 'kind'],
 
-  // -- fetchers -----------------------------------------------------
   'sgdb:search': ['apiKey', 'term'],
   'sgdb:assets': ['apiKey', 'kind', 'gameId'],
   'vgmdb:open': ['query', 'button'],
@@ -138,7 +127,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'desktop:set-zoom': ['scale'],
   'playtime:watch': ['entries'],
 
-  // -- PC <-> phone sync (handlers/sync.rs) ------------------------
   'sync:server-set': ['enabled', 'code'],
   'sync:discover': [],
   'sync:remote': ['address', 'code', 'method', 'path', 'body'],
@@ -172,8 +160,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'install:scan': ['customRoots'],
 }
 
-// 'storage:copy-data-to' → 'storage_copy_data_to' — collapse both `-`
-// and `:` to the `snake_case` command name Rust exposes.
 export function tauriCommandFor(channel: string): string {
   return channel.replace(/[-:]/g, '_')
 }

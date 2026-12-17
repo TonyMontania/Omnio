@@ -1,11 +1,3 @@
-// Backlog burndown chart. Two bars per month over the last 12 months:
-//   - Added this month (createdAt fell in that window)
-//   - Completed this month (finishedAt fell in that window)
-//
-// Purely descriptive — no "backlog is growing" alerts, no
-// comparisons, no red numbers. Just the two counts side by side so
-// the user can see their own patterns.
-
 import { useMemo, useState } from 'react'
 import type { Item } from '../types'
 import { CATEGORIES } from '../categories'
@@ -55,7 +47,6 @@ function parseFinishedDate(it: Item): Date | null {
 function buildBuckets(items: Item[], months: number, now: Date): MonthBucket[] {
   const buckets: MonthBucket[] = []
   const cursor = startOfMonth(now)
-  // Walk backwards to build the ordered list, then reverse.
   for (let i = 0; i < months; i++) {
     const d = new Date(cursor.getFullYear(), cursor.getMonth() - i, 1)
     buckets.push({ key: monthKey(d), label: monthLabel(d), added: 0, completed: 0 })

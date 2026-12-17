@@ -1,7 +1,3 @@
-// AniList metadata fetcher. Given an anime/manga title, search AniList,
-// show a picker of matches, and hand back a shaped Partial<Item> the
-// caller can merge into its editor state.
-
 import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'

@@ -1,9 +1,3 @@
-// Backlog randomizer — for the "I have 200 games / 500 movies and can't
-// decide what to start next" case. Filters items to the backlog / plan-
-// to-* / not-consumed pool, optionally narrows by library, and picks
-// one uniformly. Re-roll button until the user likes the pick, then
-// "Open" jumps to the detail view.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { assetSrc } from './types'
@@ -11,9 +5,6 @@ import { CATEGORIES } from './categories'
 import { DiceIcon } from './icons'
 import { plural, t } from './i18n'
 
-// Each library has a canonical cover ratio so the pick preview doesn't
-// distort or scroll. Music covers are square; movies use the theatrical
-// 2:3 poster; series/anime/manga/books/comics all follow book-style 3:4.
 function coverAspect(categoryId: string): string {
   if (categoryId === 'musica') return '1 / 1'
   if (categoryId === 'peliculas') return '2 / 3'
@@ -27,9 +18,6 @@ interface Props {
   onClose: () => void
 }
 
-// "In backlog" per category — the status label each library uses for
-// "haven't started yet". Music has no formal backlog status so we treat
-// !consumed as the pool. Movies same.
 function inBacklog(it: Item): boolean {
   if (it.categoryId === 'videojuegos') return (it.gameStatus ?? 'backlog') === 'backlog'
   if (it.categoryId === 'anime' || it.categoryId === 'donghua') return it.watchStatus === 'plan_to_watch'
@@ -38,7 +26,6 @@ function inBacklog(it: Item): boolean {
   if (it.categoryId === 'libros') return it.bookStatus === 'plan_to_read'
   if (it.categoryId === 'peliculas') return !it.consumed
   if (it.categoryId === 'musica') return !it.consumed
-  // Board games you own but haven't played yet.
   if (it.categoryId === 'board_games') return (it.ownStatus ?? 'owned') === 'owned' && !(it.bgPlays?.length)
   return false
 }
@@ -57,8 +44,6 @@ export default function RandomizerModal({ items, enabledCategories, onOpenItem, 
     })
   }, [items, enabledCategories, category])
 
-  // Deterministic roll on mount + on nonce change so React renders match.
-  // Not cryptographically random — Math.random is fine for "surprise me".
   useMemo(() => {
     if (pool.length === 0) { setPick(null); return }
     setPick(pool[Math.floor(Math.random() * pool.length)])

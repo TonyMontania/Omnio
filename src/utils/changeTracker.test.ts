@@ -18,7 +18,6 @@ describe('ChangeTracker', () => {
     const edited = { ...a, title: 'new' }
     const out = t.track('item', [edited, b], 2000)
     expect(out.map((r) => r.updatedAt)).toEqual([2000, 250])
-    // Unchanged on the next save keeps the stamp.
     expect(t.track('item', [edited, b], 3000).map((r) => r.updatedAt)).toEqual([2000, 250])
   })
 

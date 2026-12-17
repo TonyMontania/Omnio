@@ -1,18 +1,9 @@
-// Installs `window.ipcRenderer`, the app's IPC surface
-// (`invoke(channel, ...args)`, `on`, `off`), and routes every call
-// through Tauri's invoke/listen primitives. Tauri commands take named
-// args; the positional-to-named translation table lives in
-// ipc-tauri-map.ts.
-
 import { CHANNEL_ARG_NAMES, tauriCommandFor } from './ipc-tauri-map'
 
-// `__TAURI_INTERNALS__` is Tauri v2's runtime marker; a plain browser lacks it.
 export function isTauriHost(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 }
 
-// Cached at shim install so assetSrc() can build fetchable URLs
-// without waiting for a round-trip on every image.
 let tauriAssetsRoot: string | null = null
 
 export function getTauriAssetsRoot(): string | null {
@@ -21,12 +12,10 @@ export function getTauriAssetsRoot(): string | null {
 
 let convertFileSrcFn: ((p: string, protocol?: string) => string) | null = null
 
-/** A webview URL for a path through one of the app's protocols (Tauri's file protocol by default). */
 export function convertFileSrc(path: string, protocol?: string): string | null {
   return convertFileSrcFn ? convertFileSrcFn(path, protocol) : null
 }
 
-// Dynamic import so the browser fallback never loads Tauri packages.
 async function loadTauri() {
   const [core, eventMod] = await Promise.all([
     import('@tauri-apps/api/core'),
@@ -35,8 +24,6 @@ async function loadTauri() {
   return { invoke: core.invoke, listen: eventMod.listen, convertFileSrc: core.convertFileSrc }
 }
 
-// Tracks handler → unlisten association so
-// `.off(channel, handler)` can find its Tauri unlisten fn.
 type UnlistenFn = () => void
 type Listener = (event: unknown, ...args: unknown[]) => void
 
@@ -53,9 +40,6 @@ function positionalToNamed(channel: string, args: unknown[]): Record<string, unk
   return payload
 }
 
-// Idempotent installer. Under Tauri: installs the routing shim. Under
-// a plain browser (vite
-// preview, jsdom): installs the localStorage fallback so boot succeeds.
 export async function installIpcShim(): Promise<void> {
   if (!isTauriHost()) {
     if (!(window as Window & { ipcRenderer?: unknown }).ipcRenderer) {
@@ -72,8 +56,6 @@ export async function installIpcShim(): Promise<void> {
   try {
     const storageRoot = await tauri.invoke<string>('storage_root', {})
     if (storageRoot) {
-      // convertFileSrc percent-encodes the whole path so the OS-native
-      // separator can stay as-is.
       const sep = storageRoot.includes('\\') ? '\\' : '/'
       tauriAssetsRoot = `${storageRoot}${sep}assets`
     }
@@ -88,8 +70,6 @@ export async function installIpcShim(): Promise<void> {
       return tauri.invoke(command, payload)
     },
     on(channel: string, listener: Listener) {
-      // Listeners receive `(event, ...args)`; Tauri emits
-      // `{ event, payload }`. Bridge: synthetic null event + payload.
       const promise = tauri.listen(channel, (event) => {
         listener(null, event.payload)
       })
@@ -97,29 +77,20 @@ export async function installIpcShim(): Promise<void> {
     },
     off(channel: string, ...args: unknown[]) {
       void channel
-      // Only per-handler cleanup — Tauri's listen returns an unlisten
-      // scoped to a single call. `.off(channel)` without a handler
-      // (unbind-all) has no Tauri equivalent.
       const listener = args[0] as Listener | undefined
       if (!listener) return
       const promise = listeners.get(listener)
       if (!promise) return
       listeners.delete(listener)
-      promise.then((unlisten) => unlisten()).catch(() => { /* absent = fine */ })
+      promise.then((unlisten) => unlisten()).catch(() => {})
     },
     send(channel: string, ...args: unknown[]) {
-      // Fire-and-forget IPC has no Tauri equivalent (commands
-      // always return). Only used for dev channels Rust never emits, so
-      // dropping is safe.
       void channel; void args
     },
   }
 
   ;(window as Window & { ipcRenderer: Window['ipcRenderer'] }).ipcRenderer = shim
 }
-
-// Browser fallback — reachable outside Tauri (vite preview,
-// jsdom). Keeps a minimal library in localStorage so the app boots.
 
 const BROWSER_STORE_KEY = 'omnio-browser-store'
 
@@ -133,7 +104,7 @@ function readBrowserStore(): Record<string, unknown> {
 }
 function writeBrowserStore(next: Record<string, unknown>): void {
   try { localStorage.setItem(BROWSER_STORE_KEY, JSON.stringify(next)) }
-  catch { /* quota exceeded — silent */ }
+  catch {}
 }
 
 function browserRoute(channel: string, args: unknown[]): unknown {
@@ -163,8 +134,6 @@ function browserRoute(channel: string, args: unknown[]): unknown {
     case 'updates:check':
       return { ok: true, hasUpdate: false }
     default:
-      // Rust-only commands return a shaped "not available" reply so
-      // the UI can render an error instead of crashing on undefined.
       return { ok: false, error: 'not available in browser mode' }
   }
 }

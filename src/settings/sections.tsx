@@ -1,5 +1,3 @@
-// The sections of the Settings page, in order, grouped in the side list.
-
 import { tk } from '../i18n'
 import { ArchiveIcon, GearIcon, GridIcon, KeyboardIcon, LinkIcon, ListIcon, PaletteIcon, PencilIcon, StackIcon, SyncIcon, WrenchIcon } from '../icons'
 

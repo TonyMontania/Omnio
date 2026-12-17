@@ -4,7 +4,6 @@ interface Props {
   setShortcutsOpen: (open: boolean) => void
 }
 
-// The keyboard-shortcut cheat sheet opened with `?`.
 export default function ShortcutsCheatsheet({ setShortcutsOpen }: Props) {
   return (
     <div className="modal-overlay" onClick={() => setShortcutsOpen(false)}>

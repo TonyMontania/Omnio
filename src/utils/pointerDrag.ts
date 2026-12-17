@@ -1,25 +1,12 @@
-// Dragging built on pointer events instead of HTML5 drag and drop.
-// The Windows app's webview answers every drag that carries no files
-// with "nothing can be dropped here", so HTML5 drags between parts of
-// the page never land there. Pointer events behave the same in every
-// host.
-
 export type PointerDragOptions = {
-  /** Pixels the pointer must travel before the drag starts, so a click stays a click. */
   threshold?: number
-  /** Builds the element that follows the pointer while dragging. */
   ghost?: () => HTMLElement | null
-  /** Called once the pointer has moved far enough. */
   onStart?: () => void
-  /** Called on every move with the element under the pointer (the ghost excluded). */
   onMove?: (under: Element | null, x: number, y: number) => void
-  /** Called on release with the element under the pointer. */
   onDrop?: (under: Element | null, x: number, y: number) => void
-  /** Called when the drag ends without a drop: Escape, or the pointer was lost. */
   onCancel?: () => void
 }
 
-/** Starts watching a pointer press that may turn into a drag. Call it from onPointerDown. */
 export function startPointerDrag(e: { button: number; pointerId: number; clientX: number; clientY: number }, opts: PointerDragOptions): void {
   if (e.button !== 0) return
   const threshold = opts.threshold ?? 6
@@ -72,8 +59,6 @@ export function startPointerDrag(e: { button: number; pointerId: number; clientX
     if (ev.pointerId !== e.pointerId) return
     cleanup()
     if (!started) return
-    // The release also fires a click on whatever is underneath; a drag
-    // shouldn't open the card it started on.
     const swallow = (c: MouseEvent) => { c.stopPropagation(); c.preventDefault() }
     window.addEventListener('click', swallow, { capture: true, once: true })
     setTimeout(() => window.removeEventListener('click', swallow, true), 0)

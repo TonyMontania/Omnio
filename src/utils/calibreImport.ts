@@ -1,5 +1,3 @@
-// Calibre library rows (read in Rust from metadata.db) → Books items.
-
 import type { AnyItem, BookFormat } from '../types'
 import { plainText } from './googleBooks'
 
@@ -25,13 +23,11 @@ export interface CalibreBook {
 
 const AUDIO = ['MP3', 'M4B', 'M4A', 'AAC', 'OGG', 'FLAC', 'OPUS']
 
-/** Calibre holds files, so a book is an ebook unless it only has audio. */
 export function formatOf(formats: string[]): BookFormat | undefined {
   if (!formats.length) return undefined
   return formats.every((f) => AUDIO.includes(f.toUpperCase())) ? 'audiobook' : 'ebook'
 }
 
-/** 1.0 → "1", 2.5 → "2.5". */
 export function indexText(n?: number | null): string | undefined {
   return n == null ? undefined : String(Number.isInteger(n) ? n : Math.round(n * 100) / 100)
 }

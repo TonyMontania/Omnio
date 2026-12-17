@@ -1,7 +1,3 @@
-/* Hero header for detail pages (artist now, library items next): wide
-   artwork with a blurred backdrop, avatar or cover overlapping its lower
-   edge, chips, title and a stats line, then underline tabs. */
-
 .hero { position: relative; margin-bottom: 8px; }
 .hero-stage {
   position: relative; height: clamp(150px, 26vh, 260px); overflow: hidden;
@@ -35,9 +31,6 @@
 .hero-chips span:first-child { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
 .hero-meta { margin: 0; font-size: 13px; color: var(--text-dim); }
 
-/* Scrolls sideways when the tabs don't fit. The divider is an inset shadow
-   the active underline paints over, so nothing overhangs the row and no
-   vertical scrollbar appears. */
 .hero-tabs { display: flex; gap: 4px; margin: 18px 0 18px; box-shadow: inset 0 -1px 0 var(--border-soft); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .hero-tabs::-webkit-scrollbar { display: none; }
 .hero-tabs button {
@@ -75,7 +68,6 @@
   .hero-avatar { width: 96px; height: 96px; font-size: 34px; }
 }
 
-/* Item detail pages (components/detail/DetailShell). */
 .detail-page { padding-top: 4px; }
 .hero-cover {
   flex-shrink: 0; width: 156px; aspect-ratio: 2 / 3; overflow: hidden;
@@ -114,7 +106,6 @@
   font-size: 12px; padding: 3px 10px; border-radius: 999px;
   background: var(--surface); border: 1px solid var(--border-soft); color: var(--text-dim);
 }
-/* Existing detail blocks (field-group + label) read as titled sections. */
 .detail-tab-body .field-group { gap: 10px; }
 .detail-tab-body .field-group > label {
   font-family: var(--font-display); font-size: 12px; font-weight: 600;
@@ -128,14 +119,11 @@
   .hero-actions { padding-bottom: 0; }
 }
 
-/* Section heading shared by full pages (calendar, stats, playlists). */
 .page-section-title {
   margin: 0; font-family: var(--font-display); font-size: 12px; font-weight: 600;
   letter-spacing: .07em; text-transform: uppercase; color: var(--accent);
 }
 
-/* Games with more than one cover: thumbnails under the main one; hover
-   previews, click opens the viewer with all of them. */
 .hero-cover-col { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
 .hero-cover-strip {
   display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 16px) / 5); gap: 4px;
@@ -150,8 +138,6 @@
 @media (max-width: 760px) { .hero-cover-strip { width: 110px; } }
 .app[data-layout="mobile"] .hero-cover-strip { width: 112px; }
 
-/* A detail page in the narrow split-view pane gets the same stacked hero
-   as a narrow window. */
 @container detail (max-width: 640px) {
   .hero-body { flex-direction: column; align-items: flex-start; padding: 0 12px; }
   .item-hero .hero-body { margin-top: -60px; }

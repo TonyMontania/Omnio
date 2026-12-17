@@ -1,7 +1,3 @@
-// The item's rating on its library's scale: numbered pills for stars and
-// 1–10 (clicking the current value clears it), a number box for 1–100.
-// Whatever the scale, the value handed back is the stored 0–5.
-
 import { useContext } from 'react'
 import { EditorLibraryContext, fromScale, pickerSteps, toScale, useRatingScale } from '../../app/ratingScale'
 import { t } from '../../i18n'

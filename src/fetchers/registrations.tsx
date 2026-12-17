@@ -1,10 +1,3 @@
-// Built-in fetcher registrations. Imported for side effects from
-// `src/fetchers/index.ts`; each call to `registerFetcher` seeds the
-// registry so `getFetchersFor(categoryId)` can enumerate every source
-// wired to the current category. Lazy imports mirror the existing
-// App.tsx behaviour — the modal JS is only pulled when the user
-// actually opens a fetcher.
-
 import { lazy, Suspense, createElement } from 'react'
 import { registerFetcher, type FetcherContext, type FetcherRegistration } from './registry'
 import { t } from '../i18n'
@@ -37,11 +30,6 @@ const LyricsFetcher      = lazy(() => import('./windows/LyricsFetcher'))
 const MusicHoardersFetcher = lazy(() => import('./windows/MusicHoardersFetcher'))
 const VgmdbFetcher = lazy(() => import('./windows/VgmdbFetcher'))
 
-// AniList/Kitsu/TMDb split their behavior by "kind". Anything
-// registered on both anime and manga (or peliculas and series) reads
-// `ctx.kind` to pick the right mode. `resolveKind` is a small helper
-// that turns categoryId into the fetcher's kind vocab when the caller
-// didn't set it explicitly.
 type AnimeMangaKind = 'anime' | 'manga'
 const animeMangaKind = (categoryId: string, override?: string): AnimeMangaKind => {
   if (override === 'anime' || override === 'manga') return override
@@ -55,7 +43,6 @@ const movieTvKind = (categoryId: string, override?: string): MovieSeriesKind => 
   return 'movie'
 }
 
-// Wraps `render()` output in Suspense so lazy children can settle.
 const suspense = (child: React.ReactElement) =>
   createElement(Suspense, { fallback: null }, child)
 
@@ -63,18 +50,12 @@ const registrations: FetcherRegistration[] = [
   {
     id: 'anilist',
     label: t('AniList'),
-    // comics_west is included for parity with the previous panel wiring
-    // (the button was drawn unconditionally under `isMangaLike`); AniList
-    // doesn't actually index western comics, so the fetch will typically
-    // return no results there.
     categories: ['anime', 'donghua', 'manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'],
     auth: 'none',
     hint: (cat) => (cat === 'anime' || cat === 'donghua') ? t('Metadata + cover + banner') : t('Metadata + cover'),
     render: (ctx: FetcherContext) => suspense(
       createElement(AniListFetcher, {
         initialQuery: ctx.initialQuery,
-        // AniList's GraphQL schema uses uppercase MediaType enum values.
-        // Light novels are MANGA there, narrowed to the NOVEL format.
         kind: ctx.categoryId === 'light_novels' ? 'NOVEL' : animeMangaKind(ctx.categoryId, ctx.kind) === 'anime' ? 'ANIME' : 'MANGA',
         categoryId: ctx.categoryId,
         onApply: ctx.onApply,
@@ -85,7 +66,6 @@ const registrations: FetcherRegistration[] = [
   {
     id: 'kitsu',
     label: t('Kitsu'),
-    // Kitsu tackles anime, manga and light novels. Western comics use ComicVine.
     categories: ['anime', 'donghua', 'manga', 'manhwa', 'manhua', 'light_novels'],
     auth: 'none',
     hint: t('Fallback when other sources miss it'),
@@ -219,8 +199,6 @@ const registrations: FetcherRegistration[] = [
         clientId: ctx.settings.igdbClientId,
         clientSecret: ctx.settings.igdbClientSecret,
         initialQuery: ctx.initialQuery,
-        // IGDB is the only source that passes hints (parentGameTitle for
-        // franchise seeding) — everyone else drops the arg.
         onApply: (p, c, b, h) => ctx.onApply(p, c, b, h),
         onClose: ctx.onClose,
       }),

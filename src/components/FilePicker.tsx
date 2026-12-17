@@ -1,20 +1,3 @@
-// In-app file browser — replaces the OS "Save as / Open" dialog when
-// the user wants a picker that matches the app's visual language.
-//
-// Layout: sidebar with common locations (Home / Desktop / Downloads
-// / drives on Windows) + a main pane showing the current folder's
-// entries with a breadcrumb + path input above it. Two modes:
-//   - `mode="save"` renders a filename input at the bottom and a
-//     Save button that resolves to `<cwd>/<filename>.<ext>`.
-//   - `mode="open"` renders no filename input and returns whichever
-//     entry the user picks (only files that match the extension are
-//     enabled).
-//
-// Kept intentionally single-file. The OS dialog is still available
-// as a fallback for advanced flows — this picker is here to make the
-// common case (drop something into a folder the user knows) look
-// consistent with the rest of Omnio.
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { invoke } from '../utils/ipc'
 import { FileIcon, FolderIcon } from '../icons'
@@ -28,13 +11,11 @@ interface Props {
   title: string
   mode: 'save' | 'open' | 'folder'
   initialPath?: string
-  suggestedFilename?: string   // save mode only
-  extension?: string           // no dot; save mode filters shown files by it too
+  suggestedFilename?: string
+  extension?: string
   onCancel: () => void
-  // save mode: fired with the resolved `<folder>/<name>.<ext>`
-  // folder mode: fired with the current directory path
   onPickFolder?: (folderPath: string) => void
-  onPickFile?: (filePath: string) => void       // open mode
+  onPickFile?: (filePath: string) => void
 }
 
 function joinPath(folder: string, name: string): string {
@@ -63,20 +44,17 @@ export default function FilePicker({
   const [newFolderName, setNewFolderName] = useState('')
   const listRef = useRef<HTMLUListElement>(null)
 
-  // Load common locations once when the picker opens.
   useEffect(() => {
     if (!open) return
     void invoke('fs:common-locations').then((rows) => setLocations(rows))
   }, [open])
 
-  // Seed cwd from prop or the first common location on open.
   useEffect(() => {
     if (!open) return
     if (initialPath) setCwd(initialPath)
     else if (locations.length > 0) setCwd(locations[0].path)
   }, [open, initialPath, locations])
 
-  // Reset the filename buffer every time the picker opens.
   useEffect(() => {
     if (!open) return
     setFilename(suggestedFilename ?? '')
@@ -84,7 +62,6 @@ export default function FilePicker({
     setNewFolderMode(false)
   }, [open, suggestedFilename])
 
-  // Load the listing whenever cwd changes.
   const loadListing = useCallback(async (path: string) => {
     if (!path) return
     setBusy(true)
@@ -123,7 +100,6 @@ export default function FilePicker({
     if (info.exists && info.isDir) {
       setCwd(info.canonical)
     } else if (info.exists && !info.isDir) {
-      // Landed on a file — navigate into its parent.
       if (info.parent) setCwd(info.parent)
       if (mode === 'save') setFilename(pathInput.split(/[\\/]/).pop() ?? '')
     } else {

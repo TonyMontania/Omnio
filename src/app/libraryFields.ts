@@ -1,21 +1,12 @@
-// Fields the user can hide per library (Settings → Library fields). A
-// field is recognized on screen by its label, translated, so the editors
-// and detail pages need no extra markup: the item editor hides matching
-// field groups, a section with nothing left disappears, and so does a
-// tab with nothing left. The list per library comes from the editor
-// itself (LIBRARY_FIELDS below); labels are translation keys.
-
 import { t, tk } from '../i18n'
 import type { EditorTab } from '../editor/tabLabels'
 import type { CategoryId } from '../types/items'
 
 export interface LibraryField {
   tab: EditorTab
-  /** The field's label (translation key). */
   label: string
 }
 
-/** First piece of text of a label, without hints or counters inside it. */
 function labelText(label: Element): string {
   for (const n of Array.from(label.childNodes)) {
     if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) return n.textContent.trim()
@@ -23,10 +14,6 @@ function labelText(label: Element): string {
   return (label as HTMLElement).innerText?.trim().split('\n')[0] ?? ''
 }
 
-/**
- * How a field group on screen is named: its own label, else the first
- * label inside it, else the title of the section it sits in.
- */
 export function fieldNameOf(group: Element, sectionTitle: string): string {
   const own = group.querySelector(':scope > label')
   if (own) return labelText(own)
@@ -36,7 +23,6 @@ export function fieldNameOf(group: Element, sectionTitle: string): string {
   return sectionTitle
 }
 
-// Shared by libraries with the same editor.
 const PUBLICATION: LibraryField[] = [
   { tab: 'overview', label: tk('Rating') },
   { tab: 'identity', label: tk('Authors') }, { tab: 'identity', label: tk('Artists') }, { tab: 'identity', label: tk('Description') },
@@ -51,7 +37,6 @@ const PUBLICATION: LibraryField[] = [
   { tab: 'related', label: tk('Related manga') }, { tab: 'related', label: tk('Recommendations') }, { tab: 'related', label: tk('Chapter list?') },
 ]
 
-// What every collection library (board games, figures, cards) shares.
 const COLLECTION_PURCHASE = (tab: EditorTab): LibraryField[] => [
   { tab, label: tk('Price paid') }, { tab, label: tk('Shop') }, { tab, label: tk('Release date') }, { tab, label: tk('Arrived on') },
 ]
@@ -75,7 +60,6 @@ const ANIME: LibraryField[] = [
   { tab: 'notes', label: tk('Franchise') },
 ]
 
-// Review, notes, tags… close every editor.
 const NOTES: LibraryField[] = [
   { tab: 'notes', label: tk('Review') },
   { tab: 'notes', label: tk('Notes (supports **bold**, *italic*, and "- " lists)') },
@@ -211,7 +195,6 @@ export const LIBRARY_FIELDS: Record<CategoryId, LibraryField[]> = {
   ],
 }
 
-/** Labels hidden in a library, translated to the interface language. */
 export function hiddenLabels(hidden: string[] | undefined): Set<string> {
   return new Set((hidden ?? []).map((k) => t(k)))
 }

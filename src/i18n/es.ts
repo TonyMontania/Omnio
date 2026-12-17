@@ -1,9 +1,4 @@
-// Spanish interface strings, keyed by the English text used in the code.
-// Missing entries fall back to English. `{name}` placeholders must be kept
-// as they are.
-
 const es: Record<string, string> = {
-  // Libraries
   'Books': 'Libros',
   'Games': 'Juegos',
   'Movies': 'Películas',
@@ -226,7 +221,6 @@ const es: Record<string, string> = {
   'visual novel': 'novela visual',
   'comic': 'cómic',
 
-  // Settings → Appearance
   'Language': 'Idioma',
   'Paste an AniDB URL (anidb.net/anime/12345) or a numeric AID.': 'Pega una URL de AniDB (anidb.net/anime/12345) o un AID numérico.',
   'Set your AniDB client name in Settings → Data → Integrations first.': 'Primero configura tu nombre de cliente de AniDB en Configuración → Datos → Integraciones.',
@@ -3254,7 +3248,6 @@ const es: Record<string, string> = {
   'Show in folder': 'Mostrar en la carpeta',
   'Installing… Omnio will open again in a moment.': 'Instalando… Omnio se va a volver a abrir en un momento.',
   'The update couldn\'t be installed: {message}': 'No se pudo instalar la actualización: {message}',
-  // PC <-> phone sync
   'Sync': 'Sincronización',
   'Sync with your phone': 'Sincronizar con el teléfono',
   'Sync with your PC': 'Sincronizar con la PC',
@@ -3291,7 +3284,6 @@ const es: Record<string, string> = {
   'Library synced with your phone': 'Biblioteca sincronizada con tu teléfono',
   'Bring your library from your PC': 'Trae tu biblioteca de la PC',
   'Already use Omnio on a computer? Sync this phone with it over your Wi-Fi. Or skip this and use Omnio on this phone on its own.': '¿Ya usas Omnio en una computadora? Sincroniza este teléfono con ella por tu Wi-Fi. O sáltate esto y usa Omnio en este teléfono por su cuenta.',
-  // Achievements imported from Steam
   '{pct}% of players': '{pct}% de los jugadores',
   'Add the game\'s Steam store link, or paste its Steam app ID or URL here.': 'Agrega el enlace de Steam del juego, o pega aquí su ID de Steam o su URL.',
   'Hidden achievement — tap to reveal': 'Logro oculto: toca para verlo',
@@ -3301,7 +3293,6 @@ const es: Record<string, string> = {
   'Steam import failed: {error}': 'Falló la importación de Steam: {error}',
   'Update from Steam': 'Actualizar desde Steam',
   'DLC cover downloaded': 'Portada del DLC descargada',
-  // Play time counted from a linked executable
   'Count play time from the game\'s executable': 'Contar el tiempo de juego desde el ejecutable',
   'Choose the game\'s executable': 'Elegir el ejecutable del juego',
   'Choose…': 'Elegir…',
@@ -3309,7 +3300,6 @@ const es: Record<string, string> = {
   'While this program is running, Omnio adds the time to Time played. Omnio doesn\'t open the game; play it however you like.': 'Mientras este programa esté abierto, Omnio suma el tiempo a Tiempo jugado. Omnio no abre el juego: juégalo como quieras.',
   'Counting play time: {title}': 'Contando tiempo de juego: {title}',
   '{title}: {time} played this session': '{title}: {time} jugados en esta sesión',
-  // Achievement unlocks from Steam / RetroAchievements accounts
   'Steam Web API key…': 'Clave de la Web API de Steam…',
   'Your Steam profile (URL, ID or custom name)': 'Tu perfil de Steam (URL, ID o nombre personalizado)',
   'Your profile\'s "Game details" have to be public.': 'Los "Detalles de juego" de tu perfil tienen que ser públicos.',
@@ -3338,7 +3328,6 @@ const es: Record<string, string> = {
   'Couldn\'t add {name}: {error}': 'No se pudo agregar {name}: {error}',
   'Choose save files': 'Elegir partidas guardadas',
   'Choose screenshots': 'Elegir capturas',
-  // Bulk-editing achievements
   'Select…': 'Seleccionar…',
   '{n} achievement selected': '{n} logro seleccionado',
   '{n} achievements selected': '{n} logros seleccionados',
@@ -3347,7 +3336,6 @@ const es: Record<string, string> = {
   'Move to DLC': 'Mover al DLC',
   'Mark locked': 'Marcar bloqueados',
   'Select {name}': 'Seleccionar {name}',
-  // Editor tabs named after what each library keeps in them
   'Details': 'Detalles',
   'Review & notes': 'Reseña y notas',
   'Covers': 'Portadas',
@@ -3398,7 +3386,6 @@ const es: Record<string, string> = {
   'Mark unlocked': 'Marcar desbloqueado',
   'Unlocked': 'Desbloqueado',
   'Section — e.g. the DLC this achievement comes from': 'Sección: por ejemplo, el DLC del que viene este logro',
-  // In-app updates on Android
   'Install': 'Instalar',
   'Download complete and verified. Tap Install to update Omnio.': 'Descarga completa y verificada. Toca Instalar para actualizar Omnio.',
   'Android asks you to confirm the update. The first time, it also asks you to allow Omnio to install apps.': 'Android te pide confirmar la actualización. La primera vez también te pide permitir que Omnio instale apps.',

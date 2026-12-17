@@ -1,6 +1,3 @@
-// ListenBrainz statistics in the shape the play sync reads (Last.fm's
-// top albums), with Cover Art Archive thumbnails.
-
 export interface LbRelease { artist_name?: string; release_name?: string; listen_count?: number; caa_release_mbid?: string; caa_id?: number }
 export interface TopAlbum { name: string; playcount: string; artist?: { name?: string }; image?: { size?: string; '#text'?: string }[] }
 

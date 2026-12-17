@@ -1,6 +1,3 @@
-// Thin wrapper around RelatedListEditor for the recommendations flavor.
-// Kept as its own import so the existing call sites don't need to change.
-
 import type { Item } from '../../types'
 import RelatedListEditor from './RelatedListEditor'
 

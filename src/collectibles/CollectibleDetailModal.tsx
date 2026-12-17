@@ -1,5 +1,3 @@
-// Detail view of the collection libraries (board games, figures, cards).
-
 import { useCustomStatusName } from '../app/customStatuses'
 import RatingText from '../components/RatingText'
 import type { AnyItem, Collection, Item } from '../types'
@@ -29,7 +27,6 @@ interface Props {
   onEdit: () => void
   onDuplicate: () => void
   onNavigate: (id: string) => void
-  /** Saves a change made here (plays logged from the detail view). */
   onPatch?: (patch: Partial<AnyItem>) => void
 }
 

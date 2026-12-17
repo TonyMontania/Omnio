@@ -20,8 +20,6 @@ interface Props {
   onOpenSettings: () => void
 }
 
-// The phone's Libraries tab: what the desktop sidebar lists, as a screen
-// of library tiles and a list of the other sections.
 export default function MobileLibrariesView(p: Props) {
   const libraries = CATEGORIES.filter((c) => !p.enabledCategories || p.enabledCategories.includes(c.id))
   const count = (id: string) => p.items.filter((i) => i.categoryId === id).length

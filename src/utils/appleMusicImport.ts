@@ -1,11 +1,3 @@
-// Apple Music library → Music albums. Two files work:
-//  - "Library.xml" from the Music app or iTunes (File → Library →
-//    Export Library), an Apple property list with every track.
-//  - "Apple Music Library Tracks.json" from Apple's data request
-//    (privacy.apple.com), inside the Apple Media Services folder.
-// Songs are grouped into albums with their tracklist, year, genres,
-// play counts and album rating. Videos, podcasts and audiobooks are left out.
-
 import type { Track } from '../types'
 
 export interface AppleTrack {
@@ -19,7 +11,6 @@ export interface AppleTrack {
   disc?: number
   durationMs?: number
   plays: number
-  /** Album rating on Apple's 0–100 scale, when set by hand. */
   albumRating?: number
 }
 
@@ -31,7 +22,6 @@ export interface AppleAlbum {
   genres: string[]
   tracks: Track[]
   plays: number
-  /** 0–5 stars. */
   rating?: number
 }
 
@@ -59,7 +49,6 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : undefined
 }
 
-/** Tracks of a Library.xml export. */
 export function readLibraryXml(text: string): AppleTrack[] {
   const doc = new DOMParser().parseFromString(text, 'application/xml')
   const root = doc.querySelector('plist > dict')
@@ -88,7 +77,6 @@ export function readLibraryXml(text: string): AppleTrack[] {
   })
 }
 
-/** Tracks of the data request's "Apple Music Library Tracks.json". */
 export function readLibraryJson(text: string): AppleTrack[] {
   const data = JSON.parse(text) as unknown
   if (!Array.isArray(data)) throw new Error('Not an Apple Music library file')
@@ -124,7 +112,6 @@ const mmss = (ms?: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-/** Songs grouped into albums, in artist then title order. */
 export function groupAlbums(tracks: AppleTrack[]): AppleAlbum[] {
   const groups = new Map<string, AppleTrack[]>()
   for (const t of tracks) {

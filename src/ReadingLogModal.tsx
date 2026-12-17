@@ -1,7 +1,3 @@
-// Reading log across every book: time read each day of the last month,
-// totals by month, and each book's time and pace. A record of what you
-// read, never a target: no goals, streaks or comparisons.
-
 import { useMemo } from 'react'
 import type { AnyItem, ReadingSession } from './types'
 import { t } from './i18n'

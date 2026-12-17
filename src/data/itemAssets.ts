@@ -1,22 +1,12 @@
-// Image files that belong to an item: saving uploaded images as asset
-// files when the item is saved, and finding the files an edit left
-// unused so they can be deleted.
-
 import type { AnyItem } from '../types'
 import { assetBasename } from '../utils/files'
 import type { SaveImage } from './loadLibrary'
 
-/** A relative path under assets/ — not a data URL, remote URL, or blob:/file: link. */
 export function isLocalAssetPath(val: string | undefined | null): val is string {
   if (!val) return false
   return !/^(data:|https?:|file:|blob:|omnio-asset:)/i.test(val)
 }
 
-/**
- * Saves every image the item holds as a `data:` URL (fresh uploads) to an
- * asset file named after the item; paths that are already files stay as
- * they are. If a save fails the data URL is kept so nothing is lost.
- */
 export async function persistItemImages(item: AnyItem, saveImage: SaveImage): Promise<AnyItem> {
   const t = item.title
   const cat = item.categoryId
@@ -43,7 +33,6 @@ export async function persistItemImages(item: AnyItem, saveImage: SaveImage): Pr
   }
 }
 
-/** Asset files the old version of an item used that the new version no longer does. */
 export function findOrphanedItemAssets(oldItem: AnyItem | undefined, newItem: AnyItem): string[] {
   if (!oldItem) return []
   const orphans: string[] = []
@@ -54,7 +43,6 @@ export function findOrphanedItemAssets(oldItem: AnyItem | undefined, newItem: An
   check(oldItem.bannerImage, newItem.bannerImage)
   check(oldItem.bannerImage2, newItem.bannerImage2)
   check(oldItem.logoImage, newItem.logoImage)
-  // Covers inside lists: removed entries, or entries whose cover changed.
   const listCovers = <E extends { id: string; cover?: string }>(oldList: E[] | undefined, newList: E[] | undefined) => {
     for (const oldE of oldList ?? []) {
       const newE = newList?.find((e) => e.id === oldE.id)

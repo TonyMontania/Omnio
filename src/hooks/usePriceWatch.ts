@@ -12,11 +12,6 @@ interface Options {
   skipHistoryRef: MutableRefObject<boolean>
 }
 
-/**
- * Desktop only: once a day per game, looks up the best current price of
- * the games on the wishlist and notifies the ones that got cheaper (unless
- * turned off in Settings → Behavior). The updates don't become undo steps.
- */
 export function usePriceWatch({ loaded, items, settings, setItems, skipHistoryRef }: Options) {
   const itemsRef = useRef(items)
   itemsRef.current = items
@@ -48,11 +43,9 @@ export function usePriceWatch({ loaded, items, settings, setItems, skipHistoryRe
         running = false
       }
     }
-    // A minute after opening, so startup stays quiet; then every hour picks up what's due.
     const first = window.setTimeout(() => void run(), 60_000)
     const timer = window.setInterval(() => void run(), 3600_000)
     return () => { cancelled = true; window.clearTimeout(first); window.clearInterval(timer) }
-    // setItems / skipHistoryRef are stable; the refs carry the latest values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded])
 }

@@ -1,5 +1,3 @@
-// Plays of a board game: the day, who played, who won and how long.
-
 import { useState } from 'react'
 import type { BoardGamePlay } from '../types/collectibles'
 import { t } from '../i18n'

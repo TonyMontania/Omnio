@@ -1,11 +1,3 @@
-// Discord Rich Presence over Discord's local IPC: a named pipe on Windows
-// (\\.\pipe\discord-ipc-N), a Unix socket elsewhere. Nothing goes over
-// the network; the Discord app on this computer shows the activity.
-//
-// Each message is a frame: opcode (u32 LE), length (u32 LE), JSON. The
-// first one is the handshake with the application id; after that,
-// SET_ACTIVITY sets or clears what the profile shows.
-
 use serde_json::{json, Value};
 use std::io::{Read, Write};
 use std::sync::Mutex;
@@ -56,7 +48,6 @@ fn open_pipe(i: u8) -> std::io::Result<Conn> {
     let mut last = std::io::Error::new(std::io::ErrorKind::NotFound, "Discord isn't running");
     let dirs = ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"].iter().filter_map(|k| std::env::var(k).ok()).chain(std::iter::once("/tmp".to_string()));
     for dir in dirs {
-        // Flatpak and Snap builds of Discord put the socket in a subfolder.
         for sub in ["", "app/com.discordapp.Discord/", "snap.discord/"] {
             match std::os::unix::net::UnixStream::connect(format!("{dir}/{sub}discord-ipc-{i}")) {
                 Ok(s) => {
@@ -79,7 +70,6 @@ fn connect(client_id: &str) -> Result<Session, String> {
             continue;
         }
         match read_frame(&mut conn) {
-            // READY arrives as a frame with op 1 and evt "READY"; a bad id closes with op 2.
             Ok((1, v)) if v.get("evt").and_then(|e| e.as_str()) == Some("READY") => {
                 return Ok(Session { client_id: client_id.to_string(), conn });
             }
@@ -101,7 +91,6 @@ fn send_activity(session: &mut Session, activity: &Value) -> Result<(), String> 
     };
     write_frame(&mut session.conn, 1, &json!({ "cmd": "SET_ACTIVITY", "args": args, "nonce": nonce }))
         .map_err(|e| e.to_string())?;
-    // Read the answer so the pipe never fills up; an error answer is reported.
     let (_, answer) = read_frame(&mut session.conn).map_err(|e| e.to_string())?;
     if answer.get("evt").and_then(|e| e.as_str()) == Some("ERROR") {
         let msg = answer.pointer("/data/message").and_then(|m| m.as_str()).unwrap_or("Discord rejected the activity");
@@ -112,7 +101,6 @@ fn send_activity(session: &mut Session, activity: &Value) -> Result<(), String> 
 
 fn set_blocking(client_id: String, activity: Value) -> Result<(), String> {
     let mut guard = SESSION.lock().map_err(|_| "busy".to_string())?;
-    // A different application id needs a new connection.
     if guard.as_ref().is_some_and(|s| s.client_id != client_id) {
         *guard = None;
     }
@@ -120,7 +108,6 @@ fn set_blocking(client_id: String, activity: Value) -> Result<(), String> {
         if send_activity(session, &activity).is_ok() {
             return Ok(());
         }
-        // Discord was restarted or closed: connect again once.
         *guard = None;
     }
     let mut session = connect(&client_id)?;
@@ -129,7 +116,6 @@ fn set_blocking(client_id: String, activity: Value) -> Result<(), String> {
     Ok(())
 }
 
-/// Sets what Discord shows (null clears it). Connects on first use.
 #[command]
 pub async fn discord_set_activity(client_id: String, activity: Value) -> Result<(), String> {
     let id = client_id.trim().to_string();
@@ -139,7 +125,6 @@ pub async fn discord_set_activity(client_id: String, activity: Value) -> Result<
     tokio::task::spawn_blocking(move || set_blocking(id, activity)).await.map_err(|e| e.to_string())?
 }
 
-/// Clears the activity and closes the connection.
 #[command]
 pub async fn discord_disconnect() -> Result<(), String> {
     tokio::task::spawn_blocking(|| {

@@ -1,10 +1,3 @@
-// Adds an account to a game, or edits the current one: its server, its
-// id (each game names and writes it its own way; where its first digits
-// say the server, it's picked from there), the friend code in games that
-// have one apart from the id, the player level (up to the game's cap,
-// if it has one), and an optional name. Each account keeps
-// its own pulls, roster and plan.
-
 import { useState } from 'react'
 import type { GachaGame } from '../types/gacha'
 import { t } from '../i18n'
@@ -15,7 +8,6 @@ import { clampPlayerLevel, playerLevelLabel } from './levels'
 export interface AccountFields { server?: string; uid?: string; friendCode?: string; account?: string; playerLevel?: number }
 
 interface Props {
-  /** The account being edited, or any account of the game when adding. */
   game: GachaGame
   adding: boolean
   accounts: GachaGame[]
@@ -32,7 +24,6 @@ export default function GachaAccountModal({ game, adding, accounts, onSave, onCl
   const [level, setLevel] = useState(adding || !game.playerLevel ? '' : String(game.playerLevel))
   const problem = uidProblem(game, uid)
   const friendIssue = friendProblem(game, friendCode)
-  // Games of one's own: there's no telling, so both fields stay open.
   const friend = preset ? preset.friend : { label: 'Friend code', hint: '' }
   const clash = clashes(accounts, adding ? undefined : game.id, server, uid)
   const typeUid = (v: string) => {

@@ -1,7 +1,3 @@
-// Metron (metron.cloud): the free comic database, read with the user's
-// own account. Series details for the metadata search, issues by store
-// date for the weekly releases, and story arcs in reading order.
-
 import type { Item } from '../types'
 import type { PublicationStatus } from '../types/entities'
 
@@ -9,7 +5,6 @@ export interface MetronAuth { metronUser?: string; metronPassword?: string }
 
 export const metronReady = (s: MetronAuth) => !!(s.metronUser?.trim() && s.metronPassword)
 
-/** One read from Metron's API; `pages` follows the list's next pages. */
 export function metronGet<T>(auth: MetronAuth, path: string, pages = 1): Promise<T> {
   return window.ipcRenderer.invoke('metron:get', auth.metronUser ?? '', auth.metronPassword ?? '', path, pages) as Promise<T>
 }
@@ -43,7 +38,6 @@ export const getIssue = (auth: MetronAuth, id: number) => metronGet<MetronIssue>
 
 const STATUS: Record<string, PublicationStatus> = { ongoing: 'publishing', completed: 'finished', cancelled: 'cancelled', hiatus: 'hiatus' }
 
-/** Writers and artists from an issue's credits. */
 export function creators(issue?: MetronIssue): { writers: string[]; artists: string[] } {
   const writers = new Set<string>()
   const artists = new Set<string>()
@@ -56,7 +50,6 @@ export function creators(issue?: MetronIssue): { writers: string[]; artists: str
   return { writers: [...writers], artists: [...artists] }
 }
 
-/** What a series (and its first issue, for creators) fills in. */
 export function seriesPatch(s: MetronSeries, first?: MetronIssue): Partial<Item> {
   const { writers, artists } = creators(first)
   const patch: Partial<Item> = {
@@ -74,29 +67,21 @@ export function seriesPatch(s: MetronSeries, first?: MetronIssue): Partial<Item>
   return Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined && !(Array.isArray(v) && !v.length))) as Partial<Item>
 }
 
-// -- Weekly releases ---------------------------------------------------------
-
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-/** Sunday to Saturday around a day, as dates: comics come out on Wednesdays. */
 export function weekOf(day: Date): { from: string; to: string; wednesday: string } {
   const start = new Date(day.getFullYear(), day.getMonth(), day.getDate() - day.getDay())
   const at = (n: number) => iso(new Date(start.getFullYear(), start.getMonth(), start.getDate() + n))
   return { from: at(0), to: at(6), wednesday: at(3) }
 }
 
-/** Series the pull list follows: Western Comics linked to Metron that aren't finished or dropped. */
 export function followedSeries<T extends { categoryId: string; metronId?: number; mangaStatus?: string }>(items: T[]): T[] {
   return items.filter((i) => i.categoryId === 'comics_west' && i.metronId && i.mangaStatus !== 'completed' && i.mangaStatus !== 'dropped')
 }
 
-/** Issues of one series out in a week. */
 export const weekIssues = (auth: MetronAuth, seriesId: number, week: { from: string; to: string }) =>
   metronGet<MetronList<MetronIssueHit>>(auth, `issue/?${q({ series_id: seriesId, store_date_range_after: week.from, store_date_range_before: week.to })}`)
 
-// -- Story arcs ----------------------------------------------------------------
-
 export interface MetronArcHit { id: number; name?: string }
 export const searchArcs = (auth: MetronAuth, name: string) => metronGet<MetronList<MetronArcHit>>(auth, `arc/?${q({ name })}`)
-/** Every issue of an arc (up to 20 pages), in Metron's reading order. */
 export const arcIssues = (auth: MetronAuth, id: number) => metronGet<MetronList<MetronIssueHit>>(auth, `arc/${id}/issue_list/`, 20)

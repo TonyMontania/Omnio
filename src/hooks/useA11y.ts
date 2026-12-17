@@ -1,10 +1,3 @@
-// App-wide accessibility upkeep that would otherwise have to be repeated
-// in hundreds of places:
-//   - a form label sitting next to its control gets linked to it, so
-//     screen readers read the label and clicking it focuses the field;
-//   - pop-up windows are announced as dialogs, take the focus when they
-//     open, keep Tab inside while open and give the focus back on close.
-
 import { useEffect } from 'react'
 
 export const OVERLAYS = '.modal-overlay, .modal-backdrop, .panel-backdrop, .es-backdrop, .cmdk-backdrop, .lightbox-overlay, .folder-backdrop'
@@ -17,10 +10,9 @@ const ensureId = (el: Element, prefix: string) => {
   return el.id
 }
 
-/** Links `<label>` elements that sit beside their one control. */
 export function linkLabels(root: ParentNode): void {
   for (const label of Array.from(root.querySelectorAll('label:not([for])'))) {
-    if (label.querySelector(CONTROLS)) continue // already wraps its control
+    if (label.querySelector(CONTROLS)) continue
     let control: Element | null = null
     const next = label.nextElementSibling
     if (next?.matches(CONTROLS)) control = next
@@ -33,7 +25,6 @@ export function linkLabels(root: ParentNode): void {
   }
 }
 
-/** The dialog panel inside an overlay: the overlay itself if it has no single panel child. */
 const panelOf = (overlay: Element): HTMLElement =>
   ((overlay.matches('[role=dialog]') ? overlay : overlay.querySelector(':scope > [role=dialog], :scope > *')) ?? overlay) as HTMLElement
 
@@ -51,10 +42,8 @@ export const visible = (el: HTMLElement) => el.offsetParent !== null || el.getCl
 
 export function useA11y(): void {
   useEffect(() => {
-    const open = new Map<Element, Element | null>() // overlay → where the focus was before
+    const open = new Map<Element, Element | null>()
     let frame = 0
-    // The last thing focused outside any dialog. A dialog may grab the focus
-    // (autofocus) before it is noticed here, so this is where to go back to.
     let lastOutside: Element | null = document.activeElement
     const onFocusIn = (e: FocusEvent) => {
       const el = e.target as Element
@@ -79,7 +68,6 @@ export function useA11y(): void {
       for (const [overlay, before] of open) {
         if (now.has(overlay)) continue
         open.delete(overlay)
-        // Back to where the user was, unless something else took the focus meanwhile.
         const lost = !document.activeElement || document.activeElement === document.body
         if (lost && before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true })
       }
@@ -90,7 +78,6 @@ export function useA11y(): void {
     observer.observe(document.body, { childList: true, subtree: true })
     schedule()
 
-    // Tab stays inside the topmost dialog.
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || open.size === 0) return
       const top = Array.from(open.keys()).filter((o) => o.isConnected).pop()

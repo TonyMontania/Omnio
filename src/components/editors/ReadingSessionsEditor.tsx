@@ -1,7 +1,3 @@
-// Reading sessions of a book: the day, how long and, if you like, how
-// many pages. Only a log: totals and pace, never goals or streaks.
-// Sessions from Kobo and KOReader show where they came from.
-
 import { useState } from 'react'
 import type { ReadingSession } from '../../types'
 import { t } from '../../i18n'

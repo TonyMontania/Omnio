@@ -1,8 +1,3 @@
-// Screenshots gallery for a Game. Same on-disk pattern as save files —
-// files land in the game's own screenshots folder (asset_layout.rs). Editor
-// shows thumbnails with per-image caption + delete; detail modal renders
-// them read-only as a grid.
-
 import { useRef, useState } from 'react'
 import type { Screenshot } from '../../types'
 import { assetSrc } from '../../types'
@@ -17,7 +12,6 @@ type Props = {
   categoryId: string
   screenshots: Screenshot[]
   onChange: (next: Screenshot[]) => void
-  /** Offers to bring in the screenshots Steam took of this game. */
   steamAppId?: string | null
 }
 
@@ -28,7 +22,6 @@ export default function ScreenshotsGallery({ gameTitle, categoryId, screenshots,
   const [dragOver, setDragOver] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
 
-  // Desktop: dropped or natively picked images are copied from their path.
   const uploadPaths = async (paths: string[]) => {
     if (!gameTitle.trim()) { setError(t('Give the game a title before adding screenshots.')); return }
     const images = paths.filter((p) => /\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(p))

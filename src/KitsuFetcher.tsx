@@ -1,8 +1,3 @@
-// Kitsu metadata fetcher — free, no-key anime + manga backup source for
-// when AniList / MAL / MangaDex miss a title. JSON:API shape, so the
-// data lives under `attributes` and everything is flat strings we can
-// map straight into Omnio fields.
-
 import type { Item, AnimeFormat, AnimeSeason, AiringStatus, AgeRating, PublicationStatus } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'
@@ -35,18 +30,16 @@ interface KitsuAttrs {
   startDate?: string | null
   endDate?: string | null
   posterImage?: KitsuImage | null
-  coverImage?: KitsuImage | null           // banner-shaped
-  ageRating?: string | null                // 'G' | 'PG' | 'R' | 'R18'
+  coverImage?: KitsuImage | null
+  ageRating?: string | null
   averageRating?: string | null
-  status?: string                          // 'finished' | 'current' | 'tba' | ...
-  // anime-only
+  status?: string
   episodeCount?: number | null
   episodeLength?: number | null
-  showType?: string                        // 'TV' | 'movie' | 'OVA' | ...
-  // manga-only
+  showType?: string
   chapterCount?: number | null
   volumeCount?: number | null
-  mangaType?: string                       // 'manga' | 'novel' | 'manhwa' | 'manhua' | ...
+  mangaType?: string
 }
 
 interface KitsuHit {
@@ -62,7 +55,6 @@ const AIRING_STATUS_MAP: Record<string, AiringStatus> = {
   current: 'airing', finished: 'finished', tba: 'not_yet_aired',
   unreleased: 'not_yet_aired', upcoming: 'not_yet_aired',
 }
-// Kitsu ageRating uses G/PG/R/R18 — ESRB-ish.
 const KITSU_AGE_MAP: Record<string, AgeRating> = {
   G: 'e', PG: 'e10', R: 't', R18: 'm',
 }

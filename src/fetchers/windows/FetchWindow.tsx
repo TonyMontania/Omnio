@@ -1,18 +1,11 @@
-// Shared frame for the Fetch metadata windows that fill one part of the
-// editor (publishers, lyrics, covers from the browser) instead of
-// applying a whole patch: title, body, Escape to close and a Done button.
-
 import { useEffect, type ReactNode } from 'react'
 import { t } from '../../i18n'
 
 interface Props {
   title: string
   onClose: () => void
-  /** What Done does; closing without it (✕, Escape) leaves things as they were. */
   onDone?: () => void
-  /** While Done's work runs: the button waits and says so. */
   saving?: boolean
-  /** Wider frame, for grids of pictures. */
   wide?: boolean
   footer?: ReactNode
   children: ReactNode

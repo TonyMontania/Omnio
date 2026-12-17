@@ -1,15 +1,3 @@
-// Renderless-ish host that exposes an imperative `pickFolder(title)`
-// API through a React context, backed by the in-app FilePicker in
-// folder mode. Lets any component fire off `await pickFolder(...)`
-// and receive a folder path (or null on cancel) without threading
-// modal state through every editor / settings pane.
-//
-// The pattern replaces the old
-//     const dir = await window.ipcRenderer.invoke('dialog:pick-directory', 'Choose…')
-// calls that used to open the OS folder picker. Callers migrate to
-//     const dir = await pickFolder('Choose…')
-// and instantly get the app-styled picker instead of Windows Explorer.
-
 import { createContext, useCallback, useContext, useRef, useState } from 'react'
 import FilePicker from './FilePicker'
 

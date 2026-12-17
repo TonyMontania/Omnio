@@ -1,7 +1,3 @@
-// Fetch metadata → PCGamingWiki for games: the same save locations panel
-// as the Play & achievements tab, in a window that searches as soon as
-// it opens.
-
 import { t } from '../../i18n'
 import PcgwSavePaths from '../../components/editors/PcgwSavePaths'
 import FetchWindow from './FetchWindow'

@@ -1,10 +1,3 @@
-// Two-step picker for SteamGridDB artwork. Step 1 picks the game
-// (autocomplete), step 2 shows the grid of assets (covers / banners /
-// logos) for that game and lets the user pick one — we then download
-// it to assets/videojuegos/{kind}/ and hand back the relative path.
-// Given several kinds, it shows one tab per kind and stays open, so the
-// cover, banner and logo can all be picked after a single game search.
-
 import { useEffect, useMemo, useState } from 'react'
 import { assetBasename, downloadImageAsset } from './utils/files'
 import { t, tk } from './i18n'
@@ -18,12 +11,9 @@ type Kind = SgdbKind
 interface Props {
   apiKey?: string
   initialQuery?: string
-  /** One kind: pick once and close. Several: a tab each, and the window stays open. */
   kinds: Kind[]
   onPick: (relativePath: string, kind: Kind) => void
   onClose: () => void
-  // Override the on-disk asset folder (defaults to KIND_TO_LOCAL[kind]).
-  // Used for bundle sub-covers which live under assets/videojuegos/bundle/.
   saveAsKind?: string
 }
 
@@ -63,7 +53,6 @@ const KIND_TO_LOCAL: Record<Kind, string> = {
 export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick, onClose, saveAsKind }: Props) {
   const multi = kinds.length > 1
   const [kind, setKind] = useState<Kind>(kinds[0])
-  // Thumbnail picked for each kind, so its tab and image show as chosen.
   const [picked, setPicked] = useState<Partial<Record<Kind, number>>>({})
   const [query, setQuery] = useState(initialQuery ?? '')
   const [games, setGames] = useState<Game[]>([])
@@ -100,13 +89,10 @@ export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick,
       year: g.release_date ? new Date(g.release_date * 1000).getFullYear() : undefined,
     }))
     setGames(ranked)
-    // One game named exactly as typed: open its artwork straight away.
-    // "← different game" goes back to the list.
     const exact = ranked.filter((g) => isExactMatch(q, [g.name]))
     if (exact.length === 1) pickGame(exact[0])
   }
 
-  // Auto-run first search if we have both key and query on mount.
   useEffect(() => {
     if (keyLooksSet && (initialQuery ?? '').trim()) searchGame()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,14 +122,8 @@ export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick,
 
   const pickAsset = async (a: Asset) => {
     setDownloading(a.id)
-    // Prefer the picked-game name (SGDB match), fall back to the query the
-    // user typed. Bundle sub-covers pass their sub-game name as initialQuery
-    // so this still ends up with the right on-disk name.
     const hint = game?.name || query.trim() || initialQuery || ''
     const folderKind = saveAsKind ?? KIND_TO_LOCAL[kind]
-    // Filename always uses the semantic kind ('cover' / 'banner' / 'logo'),
-    // even when folderKind='bundle' — matches the on-disk convention where
-    // bundle sub-covers are named "{sub-game} cover.ext".
     const filenameKind = KIND_TO_LOCAL[kind]
     const rel = await downloadImageAsset( a.url, 'videojuegos', folderKind, assetBasename(hint, filenameKind))
     setDownloading(null)

@@ -1,19 +1,3 @@
-// Split-file storage.
-//
-// Owns:
-//   - read_split_data / migrate_legacy_if_needed (load path)
-//   - rename_all_assets + write_split_data (save path with title-based
-//     asset renames + snapshot rotation)
-//   - the one-shot 0.1.7 → 0.1.7.1 filename migrator and 0.2.0 → 0.2.1
-//     asset-folder migrator (both idempotent)
-//   - data:save / data:load / data:list-backups / data:restore-backup
-//
-// `read_split_data` and `rename_all_assets` are exposed for
-// `storage::storage_rename_all_assets` to reuse.
-//
-// JSON round-trips go through `serde_json::Value`; the renderer owns
-// the item shape.
-
 use crate::asset_layout::{self, Lang};
 use crate::paths;
 use crate::schemas::{
@@ -34,11 +18,6 @@ use std::sync::LazyLock as Lazy;
 use tauri::{command, State};
 use tokio::fs;
 
-// -- Public types ----------------------------------------------------
-
-/// One rewrite the renderer needs to apply after save: old relative
-/// path → new relative path. Handed back so the in-memory state can be
-/// patched without a full reload.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Rewrite {
     pub from: String,
@@ -54,30 +33,18 @@ pub struct SaveResult {
 #[derive(Serialize)]
 pub struct BackupEntry {
     pub file: String,
-    pub mtime: f64,  // ms since epoch
+    pub mtime: f64,
     pub size: u64,
 }
 
-// -- Static regexes / prefix sets -----------------------------------
-
-// Same "external URL scheme" set the TS side excludes — anything
-// matching skips the asset-rename pass.
 static EXTERNAL_URL_PREFIXES: [&str; 6] = [
     "data:", "http://", "https:", "file:", "blob:", "omnio-asset:",
 ];
 
-// Strips filesystem-reserved chars + trailing dots/spaces for the
-// clean_base used in the rename short-circuit. Matches the ad-hoc
-// version inside renameRelIfNeeded on the TS side.
 static BAD_CHARS: Lazy<Regex> =
     Lazy::new(|| Regex::new(r#"[<>:"/\\|?*\x00-\x1f]"#).expect("BAD_CHARS regex"));
 static TRAILING: Lazy<Regex> = Lazy::new(|| Regex::new(r"[. ]+$").expect("TRAILING regex"));
 
-// -- Legacy migrators (0.1.7 → 0.1.7.1) -----------------------------
-//
-// Renames per-category shards from Spanish (videojuegos.json) to
-// English (games.json) both in `data/` and in every snapshot slot.
-// Idempotent — runs on every boot, no-op after the first success.
 async fn rename_legacy_category_files() -> std::io::Result<()> {
     let renames: [(&str, &str); 3] = [
         ("videojuegos.json", "games.json"),
@@ -85,7 +52,6 @@ async fn rename_legacy_category_files() -> std::io::Result<()> {
         ("peliculas.json", "movies.json"),
     ];
     rename_in_dir(&paths::get().data_dir, &renames).await;
-    // Snapshot dirs too so restores keep working after the migration.
     for i in 1..=paths::BACKUP_COUNT {
         let slot = paths::get().backups_dir.join(i.to_string());
         if file_exists(&slot).await {
@@ -105,12 +71,6 @@ async fn rename_in_dir(dir: &Path, renames: &[(&str, &str)]) {
     }
 }
 
-// -- Legacy migrator (0.2.0 → 0.2.1) --------------------------------
-//
-// Renames assets/{videojuegos,musica,peliculas} → English AND
-// rewrites the "cat/kind/…" prefix inside every category JSON so
-// existing covers still resolve. Marker file skips the entire scan
-// on subsequent boots.
 const ASSET_FOLDER_MIGRATION_MARKER: &str = ".asset-folders-english-v1";
 
 async fn rename_legacy_asset_folders(state: &State<'_, AppState>) -> std::io::Result<()> {
@@ -131,9 +91,6 @@ async fn rename_legacy_asset_folders(state: &State<'_, AppState>) -> std::io::Re
             let _ = fs::rename(&old_p, &new_p).await;
         }
     }
-    // Rewrite paths inside every category JSON. Match at the start of
-    // any string field (`"videojuegos/`) to avoid mangling arbitrary
-    // text — item titles that happen to contain the word are untouched.
     for cat in paths::CATEGORY_IDS {
         let p = paths::get().data_dir.join(paths::file_for_category(cat));
         let raw = match fs::read_to_string(&p).await {
@@ -151,16 +108,11 @@ async fn rename_legacy_asset_folders(state: &State<'_, AppState>) -> std::io::Re
             }
         }
     }
-    // Drop the marker last — a crash mid-migration leaves it absent
-    // and the migration retries on next boot.
     let now = chrono_ish_now();
     let _ = fs::write(&marker, now).await;
     Ok(())
 }
 
-// Tiny replacement for a chrono dep — we just want *any* ISO-ish
-// stamp inside the marker file. Not consumed by anything but a human
-// reading `.asset-folders-english-v1`.
 fn chrono_ish_now() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
     let secs = SystemTime::now()
@@ -170,11 +122,6 @@ fn chrono_ish_now() -> String {
     format!("migrated at unix seconds {secs}")
 }
 
-// -- Load path ------------------------------------------------------
-//
-// Walk every per-category shard + top-level slice, parse them, filter
-// via the schema validators, hash the raw string into `last_hashes` so
-// the next writeIfChanged can short-circuit.
 pub async fn read_split_data(
     state: &State<'_, AppState>,
 ) -> std::io::Result<Option<Map<String, Value>>> {
@@ -238,12 +185,6 @@ pub async fn read_split_data(
     Ok(Some(out))
 }
 
-// -- Legacy monolithic-file migrator --------------------------------
-//
-// Pre-0.1.7 stored everything in one `data.json`. On first boot with a
-// split-aware version, read it, write it out through writeSplitData
-// (which produces the per-category shards + snapshots), and rename the
-// original to `data.pre-split.json` as a safety net.
 async fn migrate_legacy_if_needed(
     state: &State<'_, AppState>,
 ) -> Option<Map<String, Value>> {
@@ -260,22 +201,14 @@ async fn migrate_legacy_if_needed(
     Some(obj)
 }
 
-// -- Save path ------------------------------------------------------
-//
-// Split payload into per-category shards + top-level slices, rotate
-// snapshots if any file will change, write only the shards whose
-// content differs from the last write.
 pub async fn write_split_data(
     state: &State<'_, AppState>,
     payload: &Map<String, Value>,
 ) -> std::io::Result<Vec<Rewrite>> {
-    // One save at a time: overlapping saves (a language change moves every
-    // file) would move the same files in opposite directions.
     let _guard = SAVE_LOCK.lock().await;
     let data_dir = &paths::get().data_dir;
     fs::create_dir_all(data_dir).await?;
 
-    // Pre-write validation pass. Logs only — never drops.
     if let Some(v) = payload.get("items") {
         warn_invalid(v, validate_item, "items");
     }
@@ -289,15 +222,9 @@ pub async fn write_split_data(
         warn_invalid(v, validate_arcade_game, "arcadeGames");
     }
 
-    // The rename pass mutates items in-place (updates cover/photo/etc
-    // to their new relative paths). Clone into a working copy so the
-    // caller's payload isn't touched — matches the TS which mutates
-    // through the same references but takes an already-cloned object
-    // through the JSON serialize round-trip.
     let mut working = payload.clone();
     let rewrites = rename_all_assets(&mut working).await;
 
-    // Build the write plan: per-category shards + top-level slices.
     let mut plans: Vec<(PathBuf, String)> = Vec::new();
 
     if let Some(items) = working.get("items").and_then(|v| v.as_array()).cloned() {
@@ -322,15 +249,13 @@ pub async fn write_split_data(
 
     for key in paths::TOP_SLICES {
         let Some(value) = working.get(*key) else {
-            continue;  // undefined key → don't wipe on-disk file
+            continue;
         };
         let path = data_dir.join(format!("{key}.json"));
         let content = serde_json::to_string_pretty(value).expect("serialize slice");
         plans.push((path, content));
     }
 
-    // If any file will actually change, rotate snapshots first so the
-    // pre-write state gets captured in slot 1.
     let will_change = {
         let cache = state.last_hashes.lock().expect("last_hashes poisoned");
         plans
@@ -348,16 +273,9 @@ pub async fn write_split_data(
     Ok(rewrites)
 }
 
-// -- Snapshot rotation ---------------------------------------------
-//
-// Slot N-1 → N (dropping the oldest), then copy current data files
-// into a fresh slot 1. Snapshots are directories so restore is one
-// atomic operation from the user's point of view.
 async fn rotate_snapshots() {
     let backups_dir = &paths::get().backups_dir;
     let _ = fs::create_dir_all(backups_dir).await;
-    // Walk from highest to lowest so we don't clobber slot N with slot
-    // N-1 before slot N has been aged out.
     let n = paths::BACKUP_COUNT;
     for i in (2..=n).rev() {
         let src = backups_dir.join((i - 1).to_string());
@@ -367,7 +285,6 @@ async fn rotate_snapshots() {
             let _ = fs::rename(&src, &dst).await;
         }
     }
-    // Take a fresh snapshot of the current on-disk state into slot 1.
     let slot1 = backups_dir.join("1");
     let data_dir = &paths::get().data_dir;
     let mut entries = match fs::read_dir(data_dir).await {
@@ -382,7 +299,7 @@ async fn rotate_snapshots() {
         }
     }
     if json_files.is_empty() {
-        return;  // first save ever — nothing to snapshot
+        return;
     }
     let _ = fs::create_dir_all(&slot1).await;
     for src in json_files {
@@ -392,13 +309,6 @@ async fn rotate_snapshots() {
     }
 }
 
-// -- Title-based asset names, one folder per owner ------------------
-//
-// Runs before every write: moves every stored image and file to
-// assets/<Library>/<Owner>/<Kind>/ (asset_layout.rs, named in the
-// interface language) and renames images to match the current item /
-// artist / group title. Returns the moves so the renderer can update its
-// in-memory state without a reload.
 pub async fn rename_all_assets(payload: &mut Map<String, Value>) -> Vec<Rewrite> {
     let mut rewrites: Vec<Rewrite> = Vec::new();
     let lang = Lang::from_code(
@@ -445,9 +355,6 @@ pub async fn rename_all_assets(payload: &mut Map<String, Value>) -> Vec<Rewrite>
     rewrites
 }
 
-// -- Per-entity asset walkers ---------------------------------------
-
-/// Where one owner's files of one kind go.
 struct Owner<'a> {
     cat: &'a str,
     name: &'a str,
@@ -469,14 +376,11 @@ async fn rename_item_assets(it: &mut Map<String, Value>, lang: Lang, rewrites: &
     let cat = it.get("categoryId").and_then(|v| v.as_str()).unwrap_or("").to_string();
     let owner = Owner { cat: &cat, name: &title, lang };
 
-    // Scalar asset fields — one path per Item field.
     place_scalar(it, "cover", owner.dir("cover"), &format!("{title} cover"), rewrites).await;
     place_scalar(it, "bannerImage", owner.dir("banner"), &format!("{title} banner"), rewrites).await;
     place_scalar(it, "bannerImage2", owner.dir("banner"), &format!("{title} banner 2"), rewrites).await;
     place_scalar(it, "logoImage", owner.dir("logo"), &format!("{title} logo"), rewrites).await;
 
-    // Array asset fields — each element carries one path under a sub-key
-    // and (usually) a label field that shapes the file name.
     place_array(it, "volumeCovers", "cover", owner.dir("volumes"), |entry| {
         let num = entry.get("number").and_then(stringify_scalar);
         num.filter(|n| !n.is_empty())
@@ -485,13 +389,9 @@ async fn rename_item_assets(it: &mut Map<String, Value>, lang: Lang, rewrites: &
     .await;
     place_array(it, "singleCovers", "cover", owner.dir("singles"), |entry| labelled(entry, |l| format!("{title} single {l}")), rewrites).await;
     place_array(it, "editions", "cover", owner.dir("editions"), |entry| labelled(entry, |l| format!("{title} edition {l}")), rewrites).await;
-    // Bundle and DLC covers are named after the entry itself, inside the
-    // parent game's folder.
     place_array(it, "bundleContents", "cover", owner.dir("bundle"), |entry| labelled(entry, |l| format!("{l} cover")), rewrites).await;
     place_array(it, "dlcList", "cover", owner.dir("dlc"), |entry| labelled(entry, |l| format!("{l} cover")), rewrites).await;
-    // Extra covers share the covers folder: "Title cover 2", "Title cover 3"…
     place_array(it, "altCovers", "path", owner.dir("cover"), |_| Some(format!("{title} cover")), rewrites).await;
-    // Uploaded files keep the name they came with.
     place_array(it, "screenshots", "path", owner.dir("screenshots"), |_| None, rewrites).await;
     place_array(it, "saveFiles", "path", owner.dir("saves"), |_| None, rewrites).await;
     place_array(it, "achievements", "icon", owner.dir("achievements"), |_| None, rewrites).await;
@@ -515,8 +415,6 @@ async fn rename_artist_assets(a: &mut Map<String, Value>, lang: Lang, rewrites: 
 }
 
 async fn rename_group_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
-    // Groups store their label under `name`; historical data may use
-    // `title` — try both to match the TS.
     let raw = g
         .get("name")
         .and_then(|v| v.as_str())
@@ -540,15 +438,9 @@ async fn rename_arcade_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: 
     place_scalar(g, "cover", owner.dir("cover"), &format!("{title} cover"), rewrites).await;
     place_scalar(g, "poster", owner.dir("cover"), &format!("{title} poster"), rewrites).await;
     place_scalar(g, "bannerImage", owner.dir("banner"), &format!("{title} banner"), rewrites).await;
-    // Older logos are inline data URLs and stay that way; saved files move.
     place_scalar(g, "logo", owner.dir("logo"), &format!("{title} logo"), rewrites).await;
 }
 
-// Gacha/<game>/Portadas for the game's image, Gacha/<game>/Retratos for
-// each character or weapon's portrait, named after it,
-// Gacha/<game>/Habilidades for the skill, duplicate and material icons of
-// its page, Gacha/<game>/Tiradas for screenshots kept with pulls, and
-// Gacha/<game>/Eventos for the art of calendar entries added by hand.
 async fn rename_gacha_assets(g: &mut Map<String, Value>, lang: Lang, rewrites: &mut Vec<Rewrite>) {
     let title = sanitize_asset_name(g.get("title").and_then(|v| v.as_str()).unwrap_or(""));
     if title.is_empty() {
@@ -616,8 +508,6 @@ async fn place_scalar(
     }
 }
 
-// Each element's `sub` path; `basename_fn` names it, or None to keep the
-// name it has.
 async fn place_array<F>(
     obj: &mut Map<String, Value>,
     key: &str,
@@ -645,8 +535,6 @@ async fn place_array<F>(
     }
 }
 
-// Numbers-or-strings; some legacy items store `volumeCovers[].number`
-// as JSON numbers and newer ones store strings.
 fn stringify_scalar(v: &Value) -> Option<String> {
     match v {
         Value::String(s) => Some(s.clone()),
@@ -655,9 +543,6 @@ fn stringify_scalar(v: &Value) -> Option<String> {
     }
 }
 
-/// Moves one stored path to `dir` (its own folder when None) under a
-/// clean `desired_base` name. External URLs and missing files are left
-/// alone. Records the move and returns the new path.
 async fn relocate(
     rel: &str,
     dir: Option<&str>,
@@ -672,8 +557,6 @@ async fn relocate(
         let step1 = BAD_CHARS.replace_all(b, " ");
         TRAILING.replace_all(&step1, "").trim().to_string()
     }).filter(|s| !s.is_empty());
-    // A path from before an earlier move (restored backup, synced copy)
-    // follows the file to where it went.
     let present = match safe_relative(rel) {
         Some(abs) => file_exists(&abs).await,
         None => return None,
@@ -689,12 +572,9 @@ async fn relocate(
     Some(new_rel)
 }
 
-/// Held while the library is written or read, so a load never sees a save half done.
 pub static SAVE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 static STRAYS_CHECKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-// -- Commands -------------------------------------------------------
 
 #[command]
 pub async fn data_save(
@@ -705,7 +585,6 @@ pub async fn data_save(
     let rewrites = write_split_data(&state, &payload)
         .await
         .map_err(|e| e.to_string())?;
-    // Once per run, clear stray copies of used files (see asset_layout.rs).
     if !STRAYS_CHECKED.swap(true, std::sync::atomic::Ordering::Relaxed) {
         if let Ok(refs) = crate::handlers::storage::collect_referenced_assets().await {
             asset_layout::remove_stray_copies(&refs).await;
@@ -728,8 +607,6 @@ pub async fn data_load(state: State<'_, AppState>) -> Result<Option<Map<String, 
     if let Some(migrated) = migrate_legacy_if_needed(&state).await {
         return Ok(Some(migrated));
     }
-    // Nothing on disk (fresh install) — return whatever readSplitData
-    // gave us so the renderer sees a consistent (possibly empty) shape.
     Ok(split)
 }
 
@@ -770,8 +647,6 @@ pub async fn data_list_backups() -> Result<Vec<BackupEntry>, String> {
 
 #[command]
 pub async fn data_restore_backup(name: String, state: State<'_, AppState>) -> Result<bool, String> {
-    // Extract snapshot slot number from the "snapshot-N" name — same
-    // format the list command emits.
     static NAME_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"^snapshot-([1-5])$").expect("snapshot re"));
     let Some(caps) = NAME_RE.captures(&name) else {
         return Ok(false);
@@ -781,13 +656,10 @@ pub async fn data_restore_backup(name: String, state: State<'_, AppState>) -> Re
         return Ok(false);
     }
 
-    // Preserve current state before overwriting.
     let pre_restore = paths::get().storage_root.join("data.pre-restore");
     let _ = fs::remove_dir_all(&pre_restore).await;
     let _ = crate::util::copy_dir_recursive(&paths::get().data_dir, &pre_restore).await;
 
-    // Wipe current data JSONs (keep backups/ dir untouched), then
-    // copy snapshot in.
     if let Ok(mut current) = fs::read_dir(&paths::get().data_dir).await {
         while let Ok(Some(e)) = current.next_entry().await {
             if e.file_name().to_string_lossy().ends_with(".json") {
@@ -804,7 +676,6 @@ pub async fn data_restore_backup(name: String, state: State<'_, AppState>) -> Re
         }
     }
 
-    // Invalidate hash cache so the next save can't skip a rewrite.
     state
         .last_hashes
         .lock()

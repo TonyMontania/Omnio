@@ -1,8 +1,3 @@
-// Import the library of another tracker app from its file: Yamtrack's CSV,
-// a Tonkatsu Box collection (.xcollx / .xcoll) or a Mihon / Tachiyomi
-// backup (.tachibk). The file's kind is told by its name and content; the
-// reading lives in utils/appImports and utils/tachibkImport.
-
 import { useMemo, useState } from 'react'
 import type { AnyItem } from './types'
 import { CATEGORIES } from './categories'

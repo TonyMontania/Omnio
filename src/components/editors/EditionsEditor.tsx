@@ -1,7 +1,3 @@
-// Editor for alternate album editions (Deluxe, Japan, 10th Anniversary…).
-// Each edition can carry its own cover and its own set of extra/alternate
-// tracks, reusing the same TrackListEditor as the main tracklist.
-
 import { withMainArtist } from '../../utils/trackArtist'
 import { useState, useRef } from 'react'
 import type { AlbumEdition, Track } from '../../types'

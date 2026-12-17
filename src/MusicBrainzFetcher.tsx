@@ -1,8 +1,3 @@
-// MusicBrainz + Cover Art Archive fetcher. Three steps: search
-// release-groups, pick one; list every release under it so the user
-// can choose the actual edition (Deluxe, Reissue, 20th Anniversary
-// each have their own tracklist and cover); apply the picked release.
-
 import { useState } from 'react'
 import type { Item, MusicType, MusicSource, Track } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
@@ -77,8 +72,6 @@ const PRIMARY_TO_TYPE: Record<string, MusicType> = {
   Broadcast: 'live',
   Other: 'album',
 }
-// A soundtrack-tagged Album maps to Omnio's distinct OST type. Live
-// covers Live-tagged. Compilation/Remaster flow into musicSource instead.
 function mbToOmnioType(primary?: string, secondary?: string[]): MusicType | undefined {
   const sec = new Set((secondary ?? []).map((s) => s.toLowerCase()))
   if (sec.has('soundtrack')) return 'ost'
@@ -106,9 +99,6 @@ function producerNames(relations: MbRelation[] | undefined): string[] {
     .filter((n): n is string => !!n)
 }
 
-// MusicBrainz credits producers on the release, the release group or each
-// recording. Album-wide credits come first; per-track producers follow,
-// ordered by how many tracks they produced.
 function extractProducers(rel: Release): string[] {
   const albumWide = [...producerNames(rel.relations), ...producerNames(rel['release-group']?.relations)]
   const perTrack = new Map<string, number>()
@@ -123,8 +113,6 @@ function extractProducers(rel: Release): string[] {
   return Array.from(new Set([...albumWide, ...byTracks]))
 }
 
-// Prefer curated `genres` over user-submitted `tags`; prefer the
-// release-group's lists over the release's when both exist.
 function extractGenres(rel: Release): string[] {
   const sources: MbTagLike[][] = [
     rel._releaseGroup?.genres ?? [],
@@ -146,7 +134,6 @@ function extractGenres(rel: Release): string[] {
       out.push(name)
       if (out.length >= 8) return out
     }
-    // Never dilute a curated genre list with looser tags below it.
     if (out.length > 0) return out
   }
   return out
@@ -186,8 +173,6 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
   const search = async (q: string): Promise<FetcherResult<ReleaseGroupHit>> => {
     const r = await window.ipcRenderer.invoke('mb:search', q)
     if (!r?.ok) return { ok: false, error: r?.error ?? t('Search failed') }
-    // MB doesn't always return hits pre-sorted by score, and low-score
-    // matches often surface accidental keyword overlaps.
     const hits = (r.data as ReleaseGroupHit[])
       .filter((h) => (h.score ?? 0) >= 50)
       .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
@@ -197,7 +182,6 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
   const chooseReleaseGroup = async (rg: ReleaseGroupHit) => {
     const r = await window.ipcRenderer.invoke('mb:release-group-releases', rg.id)
     if (!r?.ok) {
-      // Fall back to auto-pick rather than dead-ending the flow.
       await applyRelease(rg, undefined)
       return
     }
@@ -221,8 +205,6 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
 
     const tracks: Track[] = []
     let running = 0
-    // Only carry a track-level artist when it actually differs from the
-    // release artist — otherwise the tracklist reads as noise.
     const releaseArtist = joinArtists(rel['artist-credit'] ?? rg['artist-credit'])
     for (const media of rel.media ?? []) {
       for (const t of media.tracks ?? []) {

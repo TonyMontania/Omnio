@@ -1,8 +1,3 @@
-// Filling in a title added with just its name (Quick add): Omnio looks it
-// up on the library's usual source and, only when a result's title
-// matches exactly, fills the fields that are still empty. Nothing you
-// typed is replaced, and no match means nothing changes.
-
 import type { AnyItem } from '../types'
 import { aniListAnimePatch, aniListCover, aniListMangaPatch, matchAniListMedia, type AniListMedia } from './anilist'
 import { gameToPatch, IMG, type Game } from './igdb'
@@ -24,7 +19,6 @@ export interface AutoFillFound {
   bannerUrl?: string
 }
 
-/** found: a match; none: searched, nothing matched exactly; failed: the source didn't answer. */
 export type AutoFillResult = { kind: 'found'; found: AutoFillFound } | { kind: 'none' } | { kind: 'failed' }
 
 type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>
@@ -32,7 +26,6 @@ type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>
 const ANIME = new Set(['anime', 'donghua'])
 const MANGA = new Set(['manga', 'manhwa', 'manhua', 'light_novels'])
 
-/** The source a library is filled from, or null when there's none (or its key isn't set). */
 export function autoFillSource(categoryId: string, keys: AutoFillKeys): string | null {
   if (ANIME.has(categoryId) || MANGA.has(categoryId)) return 'AniList'
   if (categoryId === 'libros') return 'Open Library'
@@ -43,7 +36,6 @@ export function autoFillSource(categoryId: string, keys: AutoFillKeys): string |
 
 const norm = (s?: string | null) => (s ?? '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '')
 
-/** True when one of the candidate titles is the item's title, ignoring case, accents and punctuation. */
 export function titleMatches(title: string, candidates: (string | null | undefined)[]): boolean {
   const want = norm(title)
   return !!want && candidates.some((c) => norm(c) === want)
@@ -52,13 +44,8 @@ export function titleMatches(title: string, candidates: (string | null | undefin
 const isEmpty = (v: unknown) =>
   v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)
 
-// The title stays as you typed it, and tags are yours.
 const NEVER = new Set(['id', 'categoryId', 'title', 'tags', 'cover', 'bannerImage', 'createdAt', 'rating'])
 
-/**
- * The part of a fetched patch that only lands on fields the item leaves
- * empty. The source's own title joins the alternative titles instead.
- */
 export function fillEmpty(item: AnyItem, patch: Partial<AnyItem>): Partial<AnyItem> {
   const out: Record<string, unknown> = {}
   const cur = item as unknown as Record<string, unknown>
@@ -72,7 +59,6 @@ export function fillEmpty(item: AnyItem, patch: Partial<AnyItem>): Partial<AnyIt
   return out as Partial<AnyItem>
 }
 
-/** Looks the item up on its library's source. */
 export async function lookUp(item: AnyItem, keys: AutoFillKeys, invoke: Invoke): Promise<AutoFillResult> {
   const source = autoFillSource(item.categoryId, keys)
   if (!source) return { kind: 'none' }

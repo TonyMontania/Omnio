@@ -1,9 +1,3 @@
-// Production-only lockdown for the renderer window: blocks the shortcut
-// paths that let a curious user open a devtools panel, print the DOM, or
-// dump the page source. Dev builds skip this entirely so the developer
-// keeps full access. Text inputs still get the native right-click menu
-// (copy/paste) so this doesn't hurt everyday form usage.
-
 export function installClientHardening() {
   if (!import.meta.env.PROD) return
 
@@ -30,7 +24,5 @@ export function installClientHardening() {
     if (ctrl && shift && (upper === 'I' || upper === 'J' || upper === 'C' || upper === 'K')) { e.preventDefault(); return }
     if (ctrl && !shift && upper === 'U') { e.preventDefault(); return }
     if (ctrl && !shift && upper === 'P') { e.preventDefault(); return }
-    // F5 / Ctrl+R are intentionally NOT blocked here — App owns them as
-    // "refresh library from disk" and handles preventDefault itself.
   }, { capture: true })
 }

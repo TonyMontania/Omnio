@@ -3,19 +3,11 @@ import type { MuHit, MuSeries } from '../utils/chapterSync'
 import type { OmdbAnswer } from '../utils/ratingsSync'
 import type { TmdbCollection } from '../utils/tmdbCollection'
 import type { SetlistFmShow } from '../utils/setlistfm'
-// Single source of truth for every IPC channel's args and return shape.
-// Adding a channel needs an entry here plus a row in ipc-tauri-map.ts,
-// a #[tauri::command] under src-tauri/src/handlers/, and a line in
-// main.rs's `.invoke_handler(...)` list. Renderer uses `ns:kebab-case`;
-// the shim translates to `snake_case` for the Rust side.
 
-// Standard fetcher / write handler envelope.
 export type Envelope<T> = { ok: true; data: T } | { ok: false; error: string }
 
-// Success without a payload (delete / apply / clear).
 export type SimpleResult = { ok: true } | { ok: false; error: string }
 
-// Legacy handlers that return a bare boolean rather than the envelope.
 export type BoolResult = boolean
 
 export interface UpdateAssetRow { name: string; url: string; size: number; sha256?: string }
@@ -64,7 +56,6 @@ export interface DataSaveResult {
   rewrites: { from: string; to: string }[]
 }
 
-// The renderer narrows to AppData at the call site.
 export type DataLoadResult = Record<string, unknown> | null
 
 export interface BackupRow { file: string; mtime: number; size: number }
@@ -100,8 +91,6 @@ export interface StorageCleanupArtifactsResult { removed: number; bytes: number 
 
 export type SteamLibraryResult = { ok: true; xml: string } | { ok: false; error: string }
 
-// Fetcher payloads stay loose (`unknown[]`) so per-source hit shapes
-// live in the fetcher components rather than being duplicated here.
 export type FetcherHitsEnvelope = Envelope<unknown[]>
 export type FetcherObjectEnvelope = Envelope<Record<string, unknown>>
 
@@ -130,11 +119,7 @@ export type DiscogsCollectionResult = Envelope<{
   totalPages: number
 }>
 
-// Contract table. Grouped by handler module. Each entry:
-// `channel: { args: [...tuple], result: T }`.
-
 export type IpcContract = {
-  // -- handlers/system.ts --
   'proxy:apply':
     { args: [url: string | undefined | null]; result: SimpleResult }
   'cache:clear-searches':
@@ -162,7 +147,6 @@ export type IpcContract = {
   'fs:read-text-file':
     { args: [path: string]; result: { ok: true; text: string } | { ok: false; error: string } }
 
-  // -- handlers/updates.ts --
   'updates:check':
     { args: [currentVersion: string]; result: UpdatesCheckResult }
   'updates:open-url':
@@ -176,7 +160,6 @@ export type IpcContract = {
   'updates:apply':
     { args: [filePath: string, kind: string]; result: SimpleResult }
 
-  // -- handlers/images.ts --
   'image:save':
     { args: [categoryId: string, kind: string, dataUrl: string, basename?: string]; result: string | null }
   'image:delete':
@@ -192,7 +175,6 @@ export type IpcContract = {
   'storage:audit-broken-assets':
     { args: []; result: AuditBrokenAssetsResult }
 
-  // -- handlers/data.ts --
   'data:save':
     { args: [data: Record<string, unknown>]; result: DataSaveResult }
   'data:load':
@@ -202,7 +184,6 @@ export type IpcContract = {
   'data:restore-backup':
     { args: [name: string]; result: BoolResult }
 
-  // -- handlers/storage.ts --
   'storage:root':
     { args: []; result: string }
   'storage:copy-data-to':
@@ -216,7 +197,6 @@ export type IpcContract = {
   'storage:cleanup-migration-artifacts':
     { args: []; result: StorageCleanupArtifactsResult }
 
-  // -- handlers/fetchers.ts --
   'sgdb:search':
     { args: [apiKey: string, term: string]; result: FetcherHitsEnvelope }
   'sgdb:assets':
@@ -329,7 +309,6 @@ export type IpcContract = {
     { args: [name: string]; result: Envelope<ArtistImageHit[]> }
 }
 
-// Helpers for narrowing to a single channel's arg / result types.
 export type IpcChannel = keyof IpcContract
 export type IpcArgs<K extends IpcChannel> = IpcContract[K]['args']
 export type IpcResult<K extends IpcChannel> = IpcContract[K]['result']

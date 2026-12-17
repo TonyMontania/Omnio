@@ -1,19 +1,9 @@
-// Mihon and Tachiyomi backups (.tachibk, older .proto.gz): the library as
-// a gzipped protobuf. Each series in the library comes over with its
-// categories (as tags, and to pick Manhwa or Manhua when a category says
-// so), its authors, genres, cover and synopsis, how far you've read, and
-// the score and dates a linked tracker kept. Only what's in the library
-// (marked favourite) is brought; browsed-only series are left out.
-
 import type { AnyItem, CategoryId } from '../types'
 import type { PublicationStatus } from '../types/entities'
 import { statusFields, type AppImport } from './appImports'
 
-// -- Protobuf ----------------------------------------------------------------
-
 type Field = { n: number; wire: number; int?: number; bytes?: Uint8Array; f32?: number }
 
-/** The fields of one message, in order (repeated ones appear once each). */
 export function protoFields(buf: Uint8Array): Field[] {
   const out: Field[] = []
   let i = 0
@@ -55,7 +45,6 @@ class Msg {
   str(n: number) { const f = this.all(n).pop(); return f?.bytes ? text(f.bytes).trim() : '' }
   strs(n: number) { return this.all(n).map((f) => (f.bytes ? text(f.bytes).trim() : '')).filter(Boolean) }
   int(n: number) { return this.all(n).pop()?.int }
-  /** Repeated integers, plain or packed. */
   ints(n: number) {
     return this.all(n).flatMap((f) => (f.wire === 0 ? [f.int!] : f.bytes ? protoFields(prefixPacked(f.bytes)).map((x) => x.int!) : []))
   }
@@ -63,7 +52,6 @@ class Msg {
   msgs(n: number) { return this.all(n).map((f) => Msg.of(f.bytes)) }
 }
 
-/** Packed varints read as a run of field-1 values. */
 function prefixPacked(b: Uint8Array): Uint8Array {
   const out: number[] = []
   let start = 0
@@ -73,12 +61,8 @@ function prefixPacked(b: Uint8Array): Uint8Array {
   return new Uint8Array(out)
 }
 
-// -- Mihon's backup ------------------------------------------------------------
-
-/** Mihon's publication statuses. */
 const PUB: Record<number, PublicationStatus> = { 1: 'publishing', 2: 'finished', 4: 'finished', 5: 'cancelled', 6: 'hiatus' }
 
-/** Library a series goes to, by the names of its categories. */
 export function libraryOf(categories: string[]): CategoryId {
   const all = categories.join(' ').toLowerCase()
   if (/manhwa|webtoon/.test(all)) return 'manhwa'
@@ -96,7 +80,6 @@ export function readTachibk(bytes: Uint8Array): AppImport {
   const categoryByOrder = new Map(backup.msgs(2).map((c) => [c.int(2) ?? 0, c.str(1)]))
   const items: AnyItem[] = []
   for (const m of backup.msgs(1)) {
-    // Absent means true: only series browsed but not added say false.
     if (m.int(100) === 0) continue
     const title = m.str(3)
     if (!title) continue
@@ -124,7 +107,6 @@ export function readTachibk(bytes: Uint8Array): AppImport {
       pubStatus: pub,
       chaptersRead: progress > 0 ? String(progress) : undefined,
       totalChapters: pub === 'finished' && last > 0 ? String(Math.floor(last)) : undefined,
-      // Trackers keep 10 or 100 points: Omnio's 5 stars, in halves.
       rating: score > 0 ? Math.max(0.5, Math.min(5, Math.round(score > 10 ? score / 10 : score) / 2)) : undefined,
       startDate: Number.isFinite(started) ? day(started) : undefined,
       finishedAt: tone === 'done' ? day(finished) : undefined,
@@ -136,11 +118,9 @@ export function readTachibk(bytes: Uint8Array): AppImport {
   return { items, unnamed: 0, skipped: 0 }
 }
 
-/** Whether these bytes look like a backup: gzip, or a bare protobuf starting with a series. */
 export const isTachibk = (name: string, bytes: Uint8Array) =>
   /\.(tachibk|proto\.gz)$/i.test(name) || (bytes[0] === 0x1f && bytes[1] === 0x8b && /backup/i.test(name))
 
-/** The backup's protobuf, unzipped when it's gzipped. */
 export async function unzipBackup(bytes: Uint8Array): Promise<Uint8Array> {
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes
   const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip'))

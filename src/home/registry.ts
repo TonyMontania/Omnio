@@ -1,11 +1,3 @@
-// Home widget registry. Each widget declares its id, display name,
-// available sizes, default size, and a `render(ctx)` that returns the
-// JSX. The board reads the user's saved layout (or the default one) and
-// renders whichever widgets are enabled.
-//
-// The context carries every callback and slice a widget might need — so
-// widgets themselves stay pure functions of props, easy to unit-test.
-
 import type { ReactElement } from 'react'
 import type { Item } from '../types'
 import type { ArcadeGame } from '../types/arcade'
@@ -25,12 +17,8 @@ export interface HomeContext {
   onOpenStats: () => void
   onOpenArcade: () => void
   onOpenGacha?: () => void
-  // Quick-add creates a minimal stub item (title + category) — the
-  // widget uses it to skip the full Add panel for fast entry. App.tsx
-  // wires this to a lightweight `setItems` push.
   onQuickAdd?: (categoryId: CategoryId, title: string) => void
   priceSettings?: { itadApiKey?: string; priceCountry?: string }
-  /** Saves a change to an item from a widget (marking the next episode watched). */
   onPatchItem?: (item: Item, patch: Partial<Item>, message: string) => void
 }
 
@@ -40,19 +28,13 @@ export interface HomeWidget {
   description: string
   defaultSize: WidgetSize
   sizesSupported: readonly WidgetSize[]
-  // Widgets built from library items can be narrowed to some libraries
-  // from the board's edit mode. Off for widgets fed by other data.
   libraryFilter?: boolean
   render: (ctx: HomeContext, size: WidgetSize) => ReactElement | null
 }
 
-// The saved layout entry. Users edit these via the board's "Edit
-// layout" mode; App.tsx persists the resulting array on
-// Settings.homeWidgets.
 export interface HomeWidgetSlot {
   id: string
   size: WidgetSize
-  // Library ids this widget is limited to. Missing or empty = all.
   categories?: string[]
 }
 
@@ -70,12 +52,6 @@ export function listHomeWidgets(): HomeWidget[] {
   return Array.from(registry.values())
 }
 
-// Default layout for users who never touched Edit mode. Mirrors what
-// the old Home dashboard showed, in the same order: library portals
-// first, then Currently, then Upcoming.
-// Libraries no longer show up here — the persistent sidebar lists them.
-// Home is now pure content: what you're doing, what's coming, what you
-// loved recently.
 export const DEFAULT_HOME_LAYOUT: readonly HomeWidgetSlot[] = [
   { id: 'big-numbers',        size: 'large' },
   { id: 'currently',          size: 'large' },

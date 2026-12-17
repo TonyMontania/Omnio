@@ -1,12 +1,3 @@
-// Timeline view — horizontal scroll of items by release / start year.
-//
-// Items are grouped into year buckets and rendered as covers pinned
-// under the year label. Fast visual for "when did this stuff come
-// out". Categories without a release-date field (or items missing it)
-// aren't included — they'd distort the timeline. A hint at the bottom
-// counts how many were skipped so users can go find + fill their
-// missing year field.
-
 import type { AnyItem } from '../types/entities'
 import { thumbSrc } from '../types'
 import { plural, t } from '../i18n'
@@ -17,11 +8,6 @@ interface Props {
 }
 
 function pickYear(it: AnyItem): number | null {
-  // NOTE: use `||`, not `??`. An unset year field on a game/book is
-  // typically the empty string `''`, which is not nullish — `??` would
-  // stop there instead of falling through to the next candidate. The
-  // truthy-fallback chain skips empty strings and picks the first
-  // populated value.
   const raw = it.releaseYear
     || it.seasonYear
     || it.startYear

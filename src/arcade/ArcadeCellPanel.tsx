@@ -1,9 +1,3 @@
-// Panel for one grid cell, with the same controls as the 1cc chart
-// sheets: cleared, no vertical, no focus, pacifist, game-specific limit,
-// starting lives, misses, bombs, and the cell's own colours. Changes go
-// to the cell's best run (one is created when the cell has none). Also
-// lets the cell be marked as not in the game.
-
 import RunVideo from './RunVideo'
 import type { ArcadeGame, CellStyle, Run, RunFlag } from '../types/arcade'
 import { cellKey, RUN_FLAG_OPTIONS } from '../types/arcade'
@@ -18,9 +12,7 @@ interface Props {
   onAddRun: (run: Omit<Run, 'id'>) => void
   onUpdateRun: (runId: string, patch: Partial<Run>) => void
   onRemoveRun: (runId: string) => void
-  /** Game page: open the full run form for this cell. */
   onLogRun?: () => void
-  /** Chart page: go to the game. */
   onOpenGame?: () => void
   onClose: () => void
 }
@@ -57,7 +49,6 @@ export default function ArcadeCellPanel(props: Props) {
     else all[key] = next
     onUpdate({ grid: { ...grid, cellStyles: all } })
   }
-  // Writes to the cell's best run, or starts a 1cc run for it.
   const write = (patch: Partial<Run>) => {
     if (run) onUpdateRun(run.id, patch)
     else onAddRun({ date: new Date().toISOString().slice(0, 10), character, difficulty, ...patch, flags: patch.flags ?? ['1cc'] })

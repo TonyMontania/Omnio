@@ -1,8 +1,3 @@
-// What one grid cell shows, shared by the on-screen grids and the image
-// export: the run that represents it, its colours, and the small marks
-// (misses, bombs and starting lives on top; F, P and U below; a line
-// through the middle for no vertical movement).
-
 import type { ArcadeGame, Run, RunFlag } from '../types/arcade'
 import { cellKey } from '../types/arcade'
 import { touhouRelease } from './touhouTemplates'
@@ -13,16 +8,13 @@ export interface CellView {
   flags: Set<RunFlag>
   run?: Run
   runs: Run[]
-  /** Custom fill, or the game colour when cleared. Undefined uses the theme. */
   fill?: string
-  /** Custom text colour, or a readable one against `fill`. */
   text?: string
   top: string[]
   bottom: string[]
   noVertical: boolean
 }
 
-/** Best attempt in a cell: a 1cc first, then the fewest misses and bombs. */
 function pickRun(runs: Run[]): Run | undefined {
   return [...runs].sort((a, b) =>
     Number(b.flags.includes('1cc')) - Number(a.flags.includes('1cc')) ||
@@ -31,7 +23,6 @@ function pickRun(runs: Run[]): Run | undefined {
     (b.score ?? 0) - (a.score ?? 0))[0]
 }
 
-/** Black or white, whichever reads better on a hex colour. */
 export function readableOn(hex: string): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
   if (!m) return '#000000'
@@ -69,7 +60,6 @@ export function cellView(game: ArcadeGame, character: string, difficulty: string
   }
 }
 
-/** Cleared cells of a grid game's board, and how many it has. */
 export function boardProgress(game: ArcadeGame): { cleared: number; total: number } {
   const g = game.grid
   if (!g) return { cleared: 0, total: 0 }
@@ -88,7 +78,6 @@ export function boardProgress(game: ArcadeGame): { cleared: number; total: numbe
 
 const DIFF_LETTER: Record<string, string> = { extra: 'X', lunatic: 'L', hard: 'H', normal: 'N', easy: 'E', phantasm: 'P' }
 
-/** Row label the way the 1cc charts write it: X, L, H, N, E, P; "Lunatic B" becomes B-L. */
 export function shortDifficulty(d: string): string {
   const words = d.trim().split(/\s+/)
   const letter = DIFF_LETTER[words[0].toLowerCase()]
@@ -97,7 +86,6 @@ export function shortDifficulty(d: string): string {
   return d.length <= 3 ? d : d.slice(0, 3)
 }
 
-// Code from a character name when the game has no codes of its own.
 function fallbackCode(name: string): string {
   const parts = name.trim().split(/\s+/)
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
@@ -105,17 +93,10 @@ function fallbackCode(name: string): string {
 }
 
 export interface ColumnLabels {
-  /** Line right under the cells: the shot type (A, B, SP…), or the whole code. */
   top: string[]
-  /** Second line: the character, once per run of their shot types. */
   groups: { label: string; span: number }[]
 }
 
-/**
- * Column labels in two lines, like the 1cc charts: "Reimu A", "Reimu B"
- * show A and B with one R under both. Columns without siblings show
- * their code on the first line.
- */
 export function columnLabels(game: ArcadeGame): ColumnLabels {
   const chars = game.grid?.characters ?? []
   const codes = game.characterCodes && game.characterCodes.length === chars.length ? game.characterCodes : chars.map(fallbackCode)
@@ -146,7 +127,6 @@ export function columnLabels(game: ArcadeGame): ColumnLabels {
 
 export const isEasyRow = (row: string) => row.trim().toLowerCase().split(' ')[0] === 'easy'
 
-/** Number in the series as a sortable value ("12.5" → 12.5). */
 function numberOf(g: ArcadeGame): number | undefined {
   const n = parseFloat((g.number ?? touhouRelease(g).number ?? '').replace(',', '.'))
   return Number.isFinite(n) ? n : undefined
@@ -154,7 +134,6 @@ function numberOf(g: ArcadeGame): number | undefined {
 
 export type ArcadeSort = 'number' | 'release' | 'title' | 'added'
 
-/** Games in the chosen order; games missing the value go last, by when they were added. */
 export function sortGames(games: ArcadeGame[], sort: ArcadeSort): ArcadeGame[] {
   const added = (a: ArcadeGame, b: ArcadeGame) => a.createdAt - b.createdAt
   const date = (g: ArcadeGame) => g.releaseDate || touhouRelease(g).releaseDate || undefined

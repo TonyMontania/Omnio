@@ -1,8 +1,3 @@
-// End-of-year retrospective — a Spotify-Wrapped-style summary computed
-// live from what you finished this year. Nothing extra to fill in; it
-// leans on finishedAt, rewatches, ratings, playTime, episodesWatched
-// and chaptersRead that the existing editors already write.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { assetSrc } from './types'
@@ -14,9 +9,6 @@ interface Props {
   onClose: () => void
 }
 
-// Shape passed to the canvas exporter — a snapshot of everything the DOM
-// version renders, without the DOM. Keeps the export function pure so we
-// can reason about it (and unit-test it later) without React around.
 interface WrappedSnapshot {
   year: string
   totalFinished: number
@@ -28,8 +20,6 @@ interface WrappedSnapshot {
   highlights: { label: string; entries: [string, number][] }[]
 }
 
-// Loads a URL into an Image element and resolves once decoded. Rejects
-// on error so drawWrapped can skip a missing cover instead of hanging.
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
@@ -40,9 +30,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 
-// Wraps `text` to `maxWidth` in pixels for the current canvas context,
-// returning the lines. Split on spaces only — no hyphenation. Caller
-// decides how many lines to actually paint.
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/)
   const lines: string[] = []
@@ -59,17 +46,12 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   return lines
 }
 
-// Paints a Wrapped snapshot onto a canvas and returns a PNG data URL.
-// 1080×1920 (portrait, shareable-story dimensions). Amber-on-near-black
-// matches Omnio's default theme. Cover images are optional per row —
-// missing ones fall back to a placeholder tile with the first letter.
 async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
   const W = 1080, H = 1920
   const canvas = document.createElement('canvas')
   canvas.width = W; canvas.height = H
   const ctx = canvas.getContext('2d')!
 
-  // Background — vertical gradient near-black to charcoal.
   const bg = ctx.createLinearGradient(0, 0, 0, H)
   bg.addColorStop(0, '#0f0e0c')
   bg.addColorStop(1, '#1a1815')
@@ -83,7 +65,6 @@ async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
   const BODY = '"Inter", "Segoe UI", sans-serif'
   const MONO = '"IBM Plex Mono", "Courier New", monospace'
 
-  // Header
   ctx.fillStyle = ACCENT
   ctx.font = `500 42px ${MONO}`
   ctx.textBaseline = 'top'
@@ -93,7 +74,6 @@ async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
   ctx.font = `600 140px ${DISPLAY}`
   ctx.fillText(t('Wrapped {year}', { year: snap.year }), 60, 130)
 
-  // Hero row — up to 3 tiles.
   let y = 340
   const heroBoxes: { top: string; bottom: string }[] = []
   heroBoxes.push({ top: String(snap.totalFinished), bottom: 'items finished' })
@@ -120,7 +100,6 @@ async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
   })
   y += boxH + 60
 
-  // Category counts row.
   if (snap.categoryLines.length > 0) {
     ctx.fillStyle = TEXT
     ctx.font = `600 42px ${DISPLAY}`
@@ -147,7 +126,6 @@ async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
     y += 30
   }
 
-  // Top rated with cover thumbnails.
   if (snap.topRated.length > 0) {
     ctx.fillStyle = TEXT
     ctx.font = `600 42px ${DISPLAY}`
@@ -167,7 +145,6 @@ async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
         ctx.save()
         roundRect(ctx, 60, y, thumbW, thumbH, 6)
         ctx.clip()
-        // Cover fitted to thumb rect, preserving aspect ratio via object-fit: cover.
         const scale = Math.max(thumbW / cov.width, thumbH / cov.height)
         const dw = cov.width * scale, dh = cov.height * scale
         ctx.drawImage(cov, 60 + (thumbW - dw) / 2, y + (thumbH - dh) / 2, dw, dh)
@@ -191,7 +168,6 @@ async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
     y += 30
   }
 
-  // Highlights (top devs / studios / genres) — 3-column row.
   if (snap.highlights.length > 0) {
     ctx.fillStyle = TEXT
     ctx.font = `600 42px ${DISPLAY}`
@@ -221,7 +197,6 @@ async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
     }
   }
 
-  // Footer.
   ctx.fillStyle = DIM
   ctx.font = `500 20px ${MONO}`
   ctx.textAlign = 'center'
@@ -231,8 +206,6 @@ async function drawWrapped(snap: WrappedSnapshot): Promise<string> {
   return canvas.toDataURL('image/png')
 }
 
-// Rounded-rect path (Canvas 2D still doesn't have this natively across
-// every WebView2 / WebKitGTK version Tauri ships with).
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
   ctx.moveTo(x + r, y)
@@ -317,7 +290,6 @@ export default function YearlyWrapped({ items, onClose }: Props) {
 
   const topRated = [...ratedInYear].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 5)
 
-  // Bucket by ISO month to find your busiest.
   const monthCounts: Record<string, number> = {}
   for (const it of finishedInYear) {
     const m = /^\d{4}-(\d{2})/.exec(it.finishedAt ?? '')
@@ -326,7 +298,6 @@ export default function YearlyWrapped({ items, onClose }: Props) {
   const bestMonth = Object.entries(monthCounts).sort((a, b) => b[1] - a[1])[0]
   const monthName = (mm: string) => new Date(Date.UTC(2000, parseInt(mm, 10) - 1, 1)).toLocaleString('en', { month: 'long' })
 
-  // Top talent — mix categories that have the field.
   const tally = (getter: (i: Item) => string[] | undefined) => {
     const m: Record<string, number> = {}
     for (const it of finishedInYear) for (const v of getter(it) ?? []) m[v] = (m[v] ?? 0) + 1

@@ -1,11 +1,3 @@
-// Per-category CSV export. Called from Settings → Data → Export → CSV.
-// Emits one file per category so column sets stay category-shaped
-// (Games get playTime + platforms; Books get pages + ISBN; etc), which
-// is what users actually want to open in Excel or LibreOffice Calc.
-//
-// The renderer builds { filename → csv } and the main process (via a
-// dedicated IPC handler) writes them into the folder the user chose.
-
 import { buildCsv } from './utils/csv'
 import type { Item, MusicArtist } from './types'
 import { CATEGORIES } from './categories'
@@ -14,10 +6,6 @@ const COMMON_FIELDS: (keyof Item)[] = [
   'id', 'title', 'rating', 'tags', 'genres', 'createdAt', 'finishedAt', 'notes',
 ]
 
-// Per-category extra fields we surface in the CSV. Anything not listed
-// here (deep arrays like `tracks`, `episodes`, `saveFiles`) is intentionally
-// dropped — CSV isn't the right shape for nested data. Users who need
-// the full structure should use per-item JSON export or the HTML site.
 const EXTRAS: Record<string, (keyof Item)[]> = {
   videojuegos: ['gameStatus', 'playTime', 'platforms', 'devs', 'publishers', 'releaseDate', 'releaseYear', 'franchise', 'ownership', 'gameSource', 'ageRating', 'achievementsUnlocked', 'achievementsTotal', 'deckCompat', 'protonRating'],
   musica:      ['musicType', 'musicSource', 'artist', 'releaseDate', 'releaseYear', 'label', 'producers', 'consumed', 'vinylCondition', 'partOfAlbum', 'listeningNote'],
@@ -43,7 +31,6 @@ function itemToRow(it: Item): Record<string, unknown> {
   for (const k of cols) {
     const v = (it as unknown as Record<string, unknown>)[k]
     if (v === undefined) continue
-    // ISO the createdAt so spreadsheets recognise it as a date.
     if (k === 'createdAt' && typeof v === 'number') row[k] = new Date(v).toISOString()
     else row[k] = v
   }
@@ -66,17 +53,6 @@ function artistToRow(a: MusicArtist): Record<string, unknown> {
   }
 }
 
-// Build { filename → csv text } for the given scope. Scope is either
-// 'all' (one file per category) or a specific category id (one file).
-// Music always ships an extra artists.csv when in scope, because
-// artists are first-class alongside items.
-// One CSV, all rows. Used by the "Export shown" toolbar
-// button so a filtered / smart-listed view can round-trip through
-// a spreadsheet without picking a folder and pulling one file per
-// category. When every row shares a category, the per-category
-// extras kick in; a mixed list (a smart list scoped to "all") only
-// gets the common columns because a spreadsheet with jagged columns
-// per row is nobody's idea of a useful export.
 export function buildSingleCsv(items: Item[]): string {
   if (items.length === 0) return buildCsv([])
   const firstCat = items[0].categoryId

@@ -1,13 +1,8 @@
-// Other anime in the library by the same studio, and how the studios
-// rate on average. Ratings are the stored 0–5 values.
-
 import type { Item } from '../types'
 
 export interface StudioWorks {
   studio: string
-  /** The other library entries by this studio, newest first. */
   others: Item[]
-  /** Average rating across every rated entry by the studio, this one included. */
   average: number | null
   rated: number
 }
@@ -39,7 +34,6 @@ export function studioWorks(item: Item, items: Item[]): StudioWorks[] {
 
 export interface StudioStat { name: string; count: number; average: number | null }
 
-/** Studios by how many entries they have, each with its average rating. */
 export function studioStats(list: Item[], limit = 5): StudioStat[] {
   const groups = new Map<string, { name: string; items: Item[] }>()
   for (const i of list) {
@@ -56,7 +50,6 @@ export function studioStats(list: Item[], limit = 5): StudioStat[] {
     .slice(0, limit)
 }
 
-/** Best-rated studios, only counting those with at least `minRated` rated entries. */
 export function bestRatedStudios(list: Item[], minRated = 2, limit = 5): StudioStat[] {
   return studioStats(list, Infinity)
     .map((s) => ({ ...s, rated: averageOf(list.filter((i) => (i.studios ?? []).some((x) => key(x) === key(s.name)))).rated }))

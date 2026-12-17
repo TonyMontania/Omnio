@@ -1,7 +1,3 @@
-// Bangumi (bgm.tv) metadata fetcher — free, no key. The best source for
-// donghua and Chinese animation, manhua and novels. Search by the
-// Chinese or Japanese name: romanised names rarely match.
-
 import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'

@@ -1,7 +1,3 @@
-// BoardGameGeek metadata for Board Games: search a game, then bring its
-// players, length, weight, designers, publishers, categories, mechanics
-// and box art. Uses the user's own token from Settings → Integrations.
-
 import type { Item } from '../types'
 import { FetcherModal, type FetcherResult } from '../components/FetcherModal'
 import { assetBasename, downloadImageAsset } from '../utils/files'

@@ -1,9 +1,3 @@
-// Turns the pull history a game hands out (handlers/gacha.rs) into log
-// entries: each banner type goes to its banner, 4★ and 5★ pulls are kept
-// one by one with their name, and the 3★ pulls between them become plain
-// pull counts. A top pull from the standard pool on a limited banner is a
-// lost 50/50. Later imports only add what came after the last one.
-
 import type { GachaBanner, GachaGame, GachaPull, GachaUnitKind } from '../types/gacha'
 import { GACHA_PRESETS } from './presets'
 
@@ -13,20 +7,12 @@ export interface HistoryRecord {
   name: string
   item: string
   rank: number
-  /** "YYYY-MM-DD HH:MM:SS", the server's local time. */
   time: string
 }
 
 interface Source {
-  /**
-   * Banner types to read, and the preset banner each one goes to. `also`:
-   * more of the game's types that share that banner's pity (reruns).
-   * `spec`: the rules of a banner the preset doesn't have.
-   */
   types: { type: string; banner: string; also?: string[]; spec?: Omit<GachaBanner, 'id' | 'name'> }[]
-  /** Top-rarity names of the standard pool: getting one on a limited banner loses the 50/50. */
   standard: string[]
-  /** Added to the game's rank numbers so its top rarity reads as 5 (Zenless Zone Zero ranks S as 4). */
   rankOffset?: number
 }
 
@@ -60,7 +46,6 @@ export const HISTORY_SOURCES: Record<string, Source> = {
     ],
   },
   zzz: {
-    // Rescreenings share the pity of the channel they rerun.
     types: [
       { type: '2', banner: 'Exclusive channel', also: ['102'] },
       { type: '3', banner: 'W-Engine channel', also: ['103'] },
@@ -89,17 +74,10 @@ export const HISTORY_SOURCES: Record<string, Source> = {
   },
 }
 
-/** Every type of the game's to ask for, reruns included. */
 export const sourceTypes = (source: Source): string[] => source.types.flatMap((x) => [x.type, ...(x.also ?? [])])
 
-/** Numeric ids as strings, compared without losing precision. */
 export const idGreater = (a: string, b: string) => a.length > b.length || (a.length === b.length && a > b)
 
-/**
- * The banner each history type goes to: one already linked, one with the
- * preset's name, or a new one, made only for types in `withRecords` when
- * given, so banners the player never pulled on don't appear.
- */
 export function bannersFor(game: GachaGame, source: Source, withRecords?: Set<string>): { banners: GachaBanner[]; byType: Map<string, GachaBanner> } {
   const banners = [...game.banners]
   const byType = new Map<string, GachaBanner>()
@@ -119,7 +97,6 @@ export function bannersFor(game: GachaGame, source: Source, withRecords?: Set<st
   return { banners, byType }
 }
 
-/** The last imported id per history type (reruns share their banner's), to fetch only what's new. */
 export function importedSince(game: GachaGame, source?: Source): Record<string, string> {
   const out: Record<string, string> = {}
   for (const b of game.banners) {
@@ -130,11 +107,9 @@ export function importedSince(game: GachaGame, source?: Source): Record<string, 
   return out
 }
 
-/** The main types the records belong to, reruns folded into the banner they share. */
 const mainTypes = (source: Source, records: HistoryRecord[]) =>
   new Set(source.types.filter((x) => records.some((r) => r.type === x.type || x.also?.includes(r.type))).map((x) => x.type))
 
-/** Banners that get history for the first time while holding entries logged by hand. */
 export function manualOnFirstImport(game: GachaGame, source: Source, records?: HistoryRecord[]): number {
   const { byType } = bannersFor(game, source, records && mainTypes(source, records))
   let n = 0
@@ -152,10 +127,6 @@ const timeOf = (t: string) => {
   return Number.isFinite(ms) ? ms : Date.now()
 }
 
-/**
- * The game with the records added. `replaceManual` drops what was logged
- * by hand on banners importing for the first time, so nothing counts twice.
- */
 export function applyHistory(game: GachaGame, records: HistoryRecord[], replaceManual: boolean): { patch: Partial<GachaGame>; summary: ImportSummary } {
   const source = HISTORY_SOURCES[game.preset ?? '']
   const summary: ImportSummary = { pulls: 0, tops: 0, minors: 0 }

@@ -1,8 +1,3 @@
-// Commands the Ctrl+K palette can run by name: go to a view or library,
-// open an importer or a tool, add an item, flip a setting. Matched by
-// their words in the interface language and in English, so "steam",
-// "importar goodreads" or "spoilers" all find theirs.
-
 import type { ToolId } from '../app/tools'
 import { CATEGORIES } from '../categories'
 import { t } from '../i18n'
@@ -54,7 +49,6 @@ interface Command { action: CmdKAction; words: string }
 
 const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
 
-/** Every command, with the words it answers to. */
 export function allCommands(state: PaletteState = {}): Command[] {
   const out: Command[] = []
   const add = (action: CmdKAction, ...english: string[]) => out.push({ action, words: fold([action.label, ...english].join(' ')) })
@@ -74,7 +68,6 @@ export function allCommands(state: PaletteState = {}): Command[] {
   return out
 }
 
-/** Commands whose words contain every word of the query. */
 export function matchCommands(query: string, state?: PaletteState): CmdKAction[] {
   const terms = fold(query).split(/\s+/).filter(Boolean)
   const commands = allCommands(state)

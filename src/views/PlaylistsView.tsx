@@ -1,12 +1,3 @@
-// Cross-library playlists — hub view.
-//
-// Two nested screens driven by local state:
-//   - list mode: every playlist as a cover-collage card; search, sort
-//     and "+ New playlist" live in the app's top bar
-//   - detail mode: hero header (collage, editable name and description,
-//     actions) and the ordered entries, reordered with up/down buttons;
-//     more items come from a modal picker.
-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GripIcon, MusicNoteIcon } from '../icons'
 import { useSortable } from '../hooks/useSortable'
@@ -243,13 +234,6 @@ export default function PlaylistsView({ playlists, items, onChange, onOpenItem, 
     </div>
   )
 }
-
-// -- Item picker ----------------------------------------------------
-//
-// Modal shown from a playlist detail's "Add items" button. Lists every
-// item across every library with a search box + a category filter,
-// and greys out anything already in the playlist so the user sees
-// what they've already picked without needing to remember.
 
 interface PickerProps {
   items: AnyItem[]

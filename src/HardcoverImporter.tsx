@@ -1,6 +1,3 @@
-// Your Hardcover library → Books library: reading status, rating, dates,
-// review and private notes, with each book's details, series and cover.
-
 import { useMemo, useState } from 'react'
 import type { BookStatus, Item } from './types'
 import { plural, t } from './i18n'

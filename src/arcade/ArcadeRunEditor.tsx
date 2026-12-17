@@ -1,7 +1,3 @@
-// Add-a-run form + list of existing runs for a single arcade game.
-// Fields adapt to what the game tracks — a game without a grid still
-// shows character/difficulty inputs so score-only entries work.
-
 import { useState } from 'react'
 import type { ArcadeGame, Run, RunFlag } from '../types/arcade'
 import { RUN_FLAG_OPTIONS } from '../types/arcade'
@@ -15,7 +11,6 @@ interface Props {
   onAdd: (run: Omit<Run, 'id'>) => void
   onRemove: (runId: string) => void
   onUpdate: (runId: string, patch: Partial<Run>) => void
-  /** Character and difficulty to start the form with (a clicked cell). */
   preset?: { character: string; difficulty: string }
 }
 
@@ -46,7 +41,6 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, onUpdate, prese
   const difficulties = game.grid?.difficulties ?? []
   const flagOptions = game.grid?.trackedFlags ?? RUN_FLAG_OPTIONS.map((o) => o.value)
 
-  // Fills the form from a Touhou replay; anything it can't place is left for you to pick.
   const loadReplay = async (file: File) => {
     setReplayError(null); setReplayNotes([])
     try {
@@ -95,7 +89,6 @@ export default function ArcadeRunEditor({ game, onAdd, onRemove, onUpdate, prese
       videoUrl: cleanVideoUrl(video),
       replayFile,
     })
-    // Reset all but date so quick successive runs stay ergonomic.
     setCharacter(''); setDifficulty(''); setScore('')
     setCredits(''); setMisses(''); setBombs(''); setLives('')
     setFlags([]); setNotes(''); setVideo('')

@@ -1,13 +1,9 @@
-// Dragging a title card: onto another card to reorder (when the list is
-// in custom order) or onto a library in the sidebar to move it there.
-
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { startPointerDrag } from './pointerDrag'
 
 type LibraryDrop = (itemId: string, categoryId: string) => void
 let libraryDrop: LibraryDrop | null = null
 
-/** The sidebar registers what a drop on one of its libraries does. */
 export function setLibraryDropHandler(fn: LibraryDrop | null): void {
   libraryDrop = fn
 }
@@ -39,13 +35,11 @@ function ghostFor(card: HTMLElement): HTMLElement {
 
 export type ItemDragOptions = {
   id: string
-  /** Whether dropping on another card reorders. */
   reorder: boolean
   onStart?: (id: string) => void
   onDropOnItem?: (targetId: string) => void
 }
 
-/** onPointerDown for a title card. Touch is left to scrolling and the long press. */
 export function itemPointerDown(e: ReactPointerEvent<HTMLElement>, opts: ItemDragOptions): void {
   if (e.pointerType === 'touch') return
   if ((e.target as Element).closest('button, a, input, select, textarea')) return

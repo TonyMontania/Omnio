@@ -40,7 +40,6 @@ describe('accounts', () => {
     expect(idIsNumber({ preset: 'makedrama' })).toBe(false)
     expect(uidProblem({ preset: 'makedrama' }, 'AB12CD34')).toBeNull()
     expect(uidProblem({ preset: 'makedrama' }, 'a b')).toMatch(/look like/)
-    // Make Drama has a friend code besides the ID.
     expect(friendProblem({ preset: 'makedrama' }, 'XY12AB')).toBeNull()
     expect(accountIds(newGachaGame('makedrama', '', { uid: 'AB12', friendCode: 'XY12AB' }))).toBe('ID AB12 · Friend code XY12AB')
   })
@@ -103,7 +102,6 @@ describe('preset updates', () => {
     expect(patch.presetRev).toBe(PRESET_REV)
     expect(patch.banners?.some((b) => b.name === 'Kernel headhunting')).toBe(true)
     expect(patch.banners?.find((b) => b.name === 'Standard headhunting')?.focus).toBe(150)
-    // Up to date: a banner removed afterwards isn't added back.
     const now = { ...old, ...patch, banners: patch.banners!.filter((b) => b.name !== 'Special headhunting') }
     expect(presetUpdate(now)).toBeNull()
   })
@@ -113,7 +111,6 @@ describe('preset updates', () => {
     const std = game.banners.find((b) => b.name === 'Standard headhunting')!
     game.pulls.push({ id: 'a', bannerId: std.id, date: '2026-12-01', count: 140, rarity: 0, createdAt: 1 })
     const need = bannerNeed(std, pityOf(game, std))
-    // 140 pulls without a 6★: pity is past soft pity; Focused Selection is 10 pulls away, then the next 6★.
     expect(need.toFeatured).toBeLessThanOrEqual(10 + 99)
     expect(need.toFeatured).toBeGreaterThan(0)
   })

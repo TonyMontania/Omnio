@@ -33,7 +33,6 @@ describe('wiki galleries', () => {
       <h2><span class="mw-headline">Navigation</span></h2>
       <img src="${FANDOM}/Nav.png/revision/latest/scale-to-width-down/185" width="185" height="185">`
     const sections = readWikiGallery(html, 'x.fandom.com')
-    // Battle animations, cutscenes and a clip among the art are left out.
     expect(sections.map((s) => [s.title, s.items.length])).toEqual([
       ['Animations · Character Screen Animations', 1], ['Artwork · Outfits', 1], ['Wallpapers', 1],
     ])
@@ -120,7 +119,6 @@ describe('Make Drama gallery', () => {
   it('lists one character\'s skins by kind, then portrait, cut-in and items', () => {
     const sections = readMadGallery(groups, 'CH0003', skins, cdn)
     expect(sections.map((s) => [s.title, s.items.length])).toEqual([['Standing', 1], ['Affection', 1], ['Portrait', 1], ['Cut-in', 1], ['Items', 1]])
-    // Without its own thumbnail, a skin shows the portrait.
     expect(sections[0].items[0].url).toBe('https://mad.altterisk.cc/icons/char/Icon_CH0003.webp')
     expect(sections[1].items[0]).toMatchObject({
       url: 'https://mad.altterisk.cc/icons/skin/Thumbnail_AF_CH0003.webp',
@@ -137,7 +135,6 @@ describe('Make Drama gallery', () => {
       animations: ['basic/enter', 'basic/idle', 'basic/touch', 'asmr/loop_01'],
       background: `${base}/AF_CH0003_bg.png`,
     })
-    // The scene names its background (its case too), where it goes, and the idle the game plays.
     const scene = readSpineInfo({
       skel: 'DS_CH0071.skel', atlas: 'DS_CH0071.atlas', animations: ['10_basic/10_idle', 'lobby/10_idle', 'lobby/10_touch'],
       actor: { idle: 'lobby/10_idle', active: 'lobby/10_touch' },
@@ -150,7 +147,6 @@ describe('Make Drama gallery', () => {
     expect(restingAnimation(info.animations)).toBe('basic/idle')
     expect(touchAnimation(info.animations)).toBe('basic/touch')
     expect(restingAnimation(['00_idle', '00_run'])).toBe('00_idle')
-    // Standing skins: the normal idle, not the bored one; "active" is the touch.
     const standing = ['00_active', '00_idle_boring', '00_idle_normal', '01_happy']
     expect(restingAnimation(standing)).toBe('00_idle_normal')
     expect(touchAnimation(standing)).toBe('00_active')

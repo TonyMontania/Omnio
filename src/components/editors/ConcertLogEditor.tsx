@@ -1,9 +1,3 @@
-// Log of concerts the user has attended for an album / artist entry.
-// Shape mirrors RewatchListEditor: a small add-row on top, then a list of
-// existing entries with per-row delete. Sorted newest-first for display.
-// With a setlist.fm key, a show can be found by its date and brings its
-// venue, city and the songs played.
-
 import { useState } from 'react'
 import type { ConcertEntry } from '../../types'
 import { t } from '../../i18n'
@@ -12,7 +6,6 @@ import { foundShows, type FoundShow } from '../../utils/setlistfm'
 type Props = {
   entries: ConcertEntry[]
   onChange: (next: ConcertEntry[]) => void
-  /** Both needed to look shows up on setlist.fm. */
   artistName?: string
   setlistFmKey?: string
 }

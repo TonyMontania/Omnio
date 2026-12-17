@@ -1,8 +1,3 @@
-// Universal kanban board. Columns = status enum for the current
-// category (see utils/statusUniversal.ts). Drag is driven by pointer
-// events + elementFromPoint because HTML5 drag-and-drop doesn't fire
-// reliably from these cards under WebView2 on Windows.
-
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import RatingText from '../components/RatingText'
 import { adultCover } from '../utils/adultContent'
@@ -21,14 +16,11 @@ interface Props {
   onSetStatus: (id: string, status: string) => void
 }
 
-// Below this pixel distance the gesture is treated as a click.
 const DRAG_THRESHOLD = 5
 
 export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: Props) {
   const columns = getUniversalStatusOptions(categoryId)
 
-  // Refs for the mid-flight drag so pointermove doesn't re-render every
-  // mouse pixel; state is set only at gesture boundaries.
   const draggingIdRef = useRef<string | null>(null)
   const pointerStart = useRef<{ x: number; y: number } | null>(null)
   const startedDrag = useRef(false)
@@ -46,7 +38,6 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
   }
 
   const colUnderPoint = useCallback((x: number, y: number): string | null => {
-    // Hide the ghost during the hit-test so it doesn't return itself.
     const g = ghostRef.current
     const prev = g?.style.display
     if (g) g.style.display = 'none'
@@ -71,18 +62,6 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
     setGhost(null)
   }, [colUnderPoint, onSetStatus])
 
-  // Global pointermove / pointerup listeners while a drag is live.
-  // Attached on window so a fast drag that leaves the card element
-  // doesn't drop the gesture. We only add them when a drag has
-  // actually started (past the threshold) so idle boards don't pay
-  // for a global listener.
-  //
-  // The effect depends ONLY on `draggingId`. Reading fresh callbacks
-  // from refs inside the handlers keeps the effect from tearing down
-  // and reinstalling on every re-render (setGhost fires on every
-  // pointermove — the churn used to swallow the first Esc press
-  // because the keydown listener was momentarily absent between the
-  // cleanup and the reinstall).
   const colUnderPointRef = useRef(colUnderPoint)
   const endDragRef = useRef(endDrag)
   colUnderPointRef.current = colUnderPoint
@@ -104,8 +83,6 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onCancel)
-    // Capture phase so we run before App.tsx's own Escape handler
-    // (which might close a panel behind the drag if it went first).
     window.addEventListener('keydown', onEsc, true)
     return () => {
       window.removeEventListener('pointermove', onMove)
@@ -119,9 +96,6 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
     return <p className="hint">{t('This library doesn\'t have a status enum, so a Kanban view can\'t be built.')}</p>
   }
 
-  // Card pointerdown: record the anchor point but don't commit to a
-  // drag yet — pointermove past the threshold is what promotes the
-  // gesture to a drag. That way a plain tap still opens the item.
   const onCardPointerDown = (e: ReactPointerEvent, it: AnyItem) => {
     if (e.button !== 0) return
     pointerStart.current = { x: e.clientX, y: e.clientY }
@@ -134,15 +108,11 @@ export default function KanbanView({ items, categoryId, onOpen, onSetStatus }: P
     const dx = Math.abs(e.clientX - start.x)
     const dy = Math.abs(e.clientY - start.y)
     if (dx < DRAG_THRESHOLD && dy < DRAG_THRESHOLD) return
-    // Promote to a real drag: paint the ghost + dim the source card,
-    // and the global pointermove listener installed by the effect
-    // takes over from here.
     startedDrag.current = true
     setDraggingId(it.id)
     setGhost({ x: e.clientX, y: e.clientY, label: it.title, cover: it.cover })
   }
   const onCardClick = (it: AnyItem) => {
-    // A gesture that never crossed the drag threshold is a click.
     if (startedDrag.current) return
     onOpen(it)
   }

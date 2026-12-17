@@ -19,7 +19,6 @@ describe('stars with shards', () => {
     const e = buildRoster(g)[0]
     expect(starState(g, e)).toMatchObject({ stars: 2, from: 2, need: 80, shards: 50, maxed: false })
     expect(dupeLevel(g, e).label).toBe('★2')
-    // 80 + 120 + 140 to reach 5★, less the 50 on hand.
     expect(shardsToTop(g, starState(g, e)!)).toBe(290)
   })
 

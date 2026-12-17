@@ -1,10 +1,3 @@
-// Import a MyAnimeList / AniList list into the anime and comics libraries:
-// from a user's public list by username (Shikimori and Kitsu too), or from
-// an XML export. MAL uses
-// `<myanimelist>` as the root; each entry lives under either `<anime>` or
-// `<manga>`. AniList's export uses the same shape so the same parser covers
-// both. Turning entries into items lives in utils/listImport.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { t } from './i18n'
@@ -32,10 +25,6 @@ function text(node: Element | null, selector: string): string | undefined {
   return t ? t : undefined
 }
 
-// Accepts either the field name MyAnimeList itself exports (series_title,
-// series_animedb_id, series_chapters…) OR the field name the AniList
-// scraper uses (manga_title, manga_mangadb_id, manga_chapters…). Try each
-// in order and return the first hit.
 function textAny(node: Element | null, selectors: string[]): string | undefined {
   for (const s of selectors) {
     const v = text(node, s)
@@ -117,7 +106,6 @@ export default function MalImporter({ existingItems, onImport, onClose }: Props)
   const [user, setUser] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Both lists of a user, anime and manga.
   const loadUser = async () => {
     const name = user.trim()
     if (!name) return

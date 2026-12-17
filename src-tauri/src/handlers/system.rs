@@ -1,7 +1,3 @@
-// Misc host-integration commands: dialogs, exports, proxy, caches.
-//
-// Return shapes match `IpcContract` in src/types/ipc-contract.ts.
-
 use crate::net;
 use crate::paths;
 use crate::state::AppState;
@@ -12,13 +8,6 @@ use std::path::{Path, PathBuf};
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tokio::sync::oneshot;
-
-// -- Shared result shapes --------------------------------------------
-//
-// Shared envelope: { ok } + payload or
-// { ok: false, error/canceled }. Kept per-handler because each
-// carries slightly different data on success and inventing one
-// generic Envelope<T> only hides that.
 
 #[derive(Serialize)]
 #[serde(untagged)]
@@ -54,14 +43,6 @@ pub enum CsvResult {
     Err { ok: bool, error: String },
 }
 
-// -- proxy:apply -----------------------------------------------------
-//
-// Stashes the proxy URL in AppState; the shared reqwest client in
-// net.rs is rebuilt with it.
-// Sync (not `async fn`) because rebuilding the reqwest Client is a
-// synchronous config operation and Tauri requires async commands with
-// reference args to return Result. Delegates the actual work to net.rs
-// so the proxy state (http_client) stays owned by one module.
 #[tauri::command]
 pub fn proxy_apply(url: Option<String>, state: State<'_, AppState>) -> SimpleResult {
     match net::apply_proxy_setting(&state, url.as_deref()) {
@@ -70,28 +51,12 @@ pub fn proxy_apply(url: Option<String>, state: State<'_, AppState>) -> SimpleRes
     }
 }
 
-// -- cache:clear-searches --------------------------------------------
-//
-// Drops every entry
-// from the (source, query) → hits map fetchers share. Fires from
-// Settings → Maintenance → Clear cached searches.
-// Async because net::clear_search_cache also unlinks the on-disk
-// snapshot — the in-memory clear alone would leak stale entries on
-// next boot. Result<_, ()> is a Tauri-shape requirement for async
-// commands with reference args; the outer error variant never fires.
 #[tauri::command]
 pub async fn cache_clear_searches(state: State<'_, AppState>) -> Result<SimpleResult, ()> {
     net::clear_search_cache(&state).await;
     Ok(SimpleResult::ok())
 }
 
-// -- item:export-json ------------------------------------------------
-//
-// Opens a Save
-// dialog with `<safeName>.json` pre-filled, writes the caller-supplied
-// object as pretty-printed JSON. `item` arrives as
-// `serde_json::Value` so we don't need a schema — the renderer
-// controls exactly what lands on disk.
 #[tauri::command]
 pub async fn item_export_json(
     app: AppHandle,
@@ -108,9 +73,6 @@ pub async fn item_export_json(
     };
     let default_name = format!("{safe}.json");
 
-    // Tauri's file dialog resolves via callback; bridge it into async
-    // land with a oneshot channel so the command can `.await` the
-    // user's pick.
     let (tx, rx) = oneshot::channel::<Option<FilePath>>();
     app.dialog()
         .file()
@@ -142,17 +104,6 @@ pub async fn item_export_json(
     PathResult::Ok { ok: true, path: target.display().to_string() }
 }
 
-// -- library:save-text-to --------------------------------------------
-//
-// Write a UTF-8 blob to a specific path the
-// renderer already knows (no OS save dialog). Powers the in-app
-// export modal: the modal builds `<exportFolder>/<filename>.<ext>`
-// itself, then hands us the finished path so the write feels like
-// a native app action instead of a Windows Save-As window.
-//
-// Safety: the write refuses to overwrite an existing file unless
-// the caller sets `overwrite: true`. Callers ask the user first
-// through the in-app confirm dialog.
 #[tauri::command]
 pub async fn library_save_text_to(
     target_path: String,
@@ -160,9 +111,6 @@ pub async fn library_save_text_to(
     overwrite: bool,
 ) -> PathResult {
     let target = std::path::PathBuf::from(&target_path);
-    // Parent must exist. We create the parent chain here (mkdir -p)
-    // so a user's chosen "Omnio Exports" folder can grow subfolders
-    // ("games/", "movies/") without an explicit provisioning step.
     if let Some(parent) = target.parent() {
         if !parent.as_os_str().is_empty() {
             if let Err(e) = tokio::fs::create_dir_all(parent).await {
@@ -181,19 +129,6 @@ pub async fn library_save_text_to(
     PathResult::Ok { ok: true, path: target.display().to_string() }
 }
 
-// -- fs:list-dir -----------------------------------------------------
-//
-// In-app file browser plumbing. Reads a directory and returns a
-// name-sorted list of entries — folders first, then files, both
-// case-insensitive alphabetical. Every entry carries whether it's
-// a directory and its size in bytes (0 for directories). Hidden
-// items (starting with a dot on Unix or with the Windows hidden
-// attribute) are elided unless `include_hidden` is true.
-//
-// Errors bubble up as { ok: false, error } instead of panicking so
-// the renderer can render an inline "cannot read this folder" state
-// (permission denied on a system directory, missing removable drive)
-// without needing a global error boundary.
 #[derive(serde::Serialize)]
 pub struct DirEntryOut {
     pub name: String,
@@ -223,8 +158,6 @@ pub async fn fs_list_dir(path: String, include_hidden: bool) -> ListDirResult {
         };
         let Some(entry) = next else { break; };
         let name = entry.file_name().to_string_lossy().to_string();
-        // Skip Unix dotfiles unless explicitly asked. Windows-side we
-        // rely on the hidden attribute check below.
         if !include_hidden && name.starts_with('.') {
             continue;
         }
@@ -257,16 +190,6 @@ pub async fn fs_list_dir(path: String, include_hidden: bool) -> ListDirResult {
     ListDirResult::Ok { ok: true, entries }
 }
 
-// -- fs:read-text-file -----------------------------------------------
-//
-// Read a text file from disk and return its UTF-8 contents. Used by
-// the in-app file picker's "open" mode when the caller wants the
-// text of the picked file (import a CSV, an XML, a JSON dump) —
-// same round-trip as the OS <input type="file">' FileReader read
-// but through the app-styled picker instead of the OS dialog.
-//
-// Errors bubble as { ok: false, error } so the caller can inline a
-// friendly "could not read this file" message.
 #[derive(serde::Serialize)]
 #[serde(untagged)]
 pub enum ReadTextResult {
@@ -282,11 +205,6 @@ pub async fn fs_read_text_file(path: String) -> ReadTextResult {
     }
 }
 
-// -- fs:mkdir --------------------------------------------------------
-//
-// Create a directory (and any missing parents) at the given path.
-// Used by the in-app file picker's "New folder" affordance so the
-// user can spin off a fresh subdirectory without leaving the picker.
 #[tauri::command]
 pub async fn fs_mkdir(path: String) -> SimpleResult {
     let target = std::path::PathBuf::from(&path);
@@ -296,12 +214,6 @@ pub async fn fs_mkdir(path: String) -> SimpleResult {
     }
 }
 
-// -- fs:common-locations ---------------------------------------------
-//
-// Bundle of well-known folders the in-app picker's sidebar highlights
-// so the user doesn't have to type a full path to reach their Home /
-// Desktop / Downloads. Missing folders are omitted (a fresh Linux
-// container without a Desktop still gets a working sidebar).
 #[derive(serde::Serialize)]
 pub struct CommonLocation {
     pub name: String,
@@ -330,8 +242,6 @@ pub async fn fs_common_locations() -> Vec<CommonLocation> {
     push(&mut out, "Videos", dirs::video_dir());
     #[cfg(target_os = "windows")]
     {
-        // Enumerate top-level drive roots so the user can hop between
-        // C:\ and D:\ without typing.
         for letter in b'A'..=b'Z' {
             let root = format!("{}:\\", letter as char);
             let path = std::path::PathBuf::from(&root);
@@ -343,13 +253,6 @@ pub async fn fs_common_locations() -> Vec<CommonLocation> {
     out
 }
 
-// -- fs:path-info ----------------------------------------------------
-//
-// Renderer helper — resolve a raw string into a canonical absolute
-// path (walking .., ~ and env vars where possible), report whether
-// it exists, and report whether it's a directory or a file. Used by
-// the picker's breadcrumb input so typing a partial path gives
-// live feedback.
 #[derive(serde::Serialize)]
 pub struct PathInfoOut {
     pub exists: bool,
@@ -383,13 +286,8 @@ pub async fn fs_path_info(path: String) -> PathInfoOut {
     }
 }
 
-// -- dialog:pick-directory -------------------------------------------
-//
-// Returns the picked folder path as a string, or null when the user
-// cancels.
 #[tauri::command]
 pub async fn dialog_pick_directory(app: AppHandle, title: Option<String>) -> Option<String> {
-    // Phones have no folder picker; the renderer treats None as a cancel.
     #[cfg(mobile)]
     {
         let _ = (app, title);
@@ -410,11 +308,6 @@ pub async fn dialog_pick_directory(app: AppHandle, title: Option<String>) -> Opt
     }
 }
 
-// -- dialog:pick-files ------------------------------------------------
-//
-// Native file picker (several at once). Returns paths, so the files can
-// be copied from disk instead of being read into the renderer first.
-// Phones have no native picker here; they keep using the web input.
 #[tauri::command]
 pub async fn dialog_pick_files(app: AppHandle, title: Option<String>) -> Vec<String> {
     #[cfg(mobile)]
@@ -436,15 +329,6 @@ pub async fn dialog_pick_files(app: AppHandle, title: Option<String>) -> Vec<Str
     }
 }
 
-// -- export:site -----------------------------------------------------
-//
-// Writes
-// `index.html` into `target_dir` and mirrors the assets folder
-// alongside so the exported page keeps its covers when zipped and
-// handed off.
-//
-// The assets source lives at the app data root
-// (`app_data_dir()/assets`).
 #[tauri::command]
 pub async fn export_site(target_dir: String, html_content: String, feed: Option<String>) -> PathResult {
     let target = PathBuf::from(&target_dir);
@@ -456,17 +340,12 @@ pub async fn export_site(target_dir: String, html_content: String, feed: Option<
     {
         return PathResult::Err { ok: false, error: e.to_string() };
     }
-    // RSS feed of what was finished, linked from index.html.
     if let Some(feed) = feed {
         if let Err(e) = tokio::fs::write(target.join("feed.xml"), feed).await {
             return PathResult::Err { ok: false, error: e.to_string() };
         }
     }
 
-    // Best-effort copy of the assets/ tree. Failures are swallowed
-    // ("nothing to copy is fine") — a fresh install has no assets yet and that's not an
-    // export error. Source path comes from the paths singleton so
-    // portable / packaged / dev all resolve identically.
     let src_assets = &paths::get().assets_root;
     if src_assets.is_dir() {
         let dst_assets = target.join("assets");
@@ -476,12 +355,6 @@ pub async fn export_site(target_dir: String, html_content: String, feed: Option<
     PathResult::Ok { ok: true, path: target.display().to_string() }
 }
 
-// -- export:csv ------------------------------------------------------
-//
-// Writes every
-// entry of the (filename → contents) map into `target_dir`, skipping
-// names that don't end in `.csv` and stripping any path components
-// (renderer-supplied names are not trusted).
 #[tauri::command]
 pub async fn export_csv(
     target_dir: String,
@@ -496,9 +369,6 @@ pub async fn export_csv(
     }
     let mut written = 0usize;
     for (name, content) in files.into_iter() {
-        // Strip any directory components — the renderer's name is
-        // untrusted user data. `Path::file_name` returns None for
-        // names like `..` or `.`, which is exactly what we want.
         let Some(basename) = Path::new(&name).file_name().and_then(|s| s.to_str()) else {
             continue;
         };
@@ -513,12 +383,6 @@ pub async fn export_csv(
     CsvResult::Ok { ok: true, path: target.display().to_string(), count: written }
 }
 
-// -- export:vault ----------------------------------------------------
-//
-// Writes a Markdown vault: (relative path -> note) where a path is at
-// most `Folder/Note.md`. Paths come from the renderer, so anything with
-// `..`, a root or more than one folder is skipped. Covers are copied
-// to assets/ so the notes' `../assets/...` images resolve.
 #[tauri::command]
 pub async fn export_vault(
     target_dir: String,
@@ -554,23 +418,6 @@ pub async fn export_vault(
     CsvResult::Ok { ok: true, path: target.display().to_string(), count: written }
 }
 
-// -- music:scan_folder ------------------------------------------------
-//
-// Walks a local music root and returns one entry per album folder it
-// finds. Two layouts are supported side-by-side — plenty of libraries
-// mix them:
-//
-//   Root/Artist Name/Album Name/track.mp3     (nested)
-//   Root/Artist - Album Name/track.mp3        (flat)
-//
-// Recognized audio extensions: mp3, flac, m4a, mp4, aac, ogg, opus,
-// wav, wma. Cover art detection is a name check for
-// cover|folder|front|album|artwork in jpg/png/webp.
-//
-// Depth is capped so a very deep tree (someone pointing at a whole
-// disk) doesn't spin. Directories that look like non-music junk
-// (`.git`, `Recycle Bin`, `System Volume Information`) are skipped.
-
 const MAX_SCAN_DEPTH: usize = 5;
 const AUDIO_EXTS: &[&str] = &[
     "mp3", "flac", "m4a", "m4b", "mp4", "aac", "alac",
@@ -582,17 +429,11 @@ const COVER_STEMS: &[&str] = &[
     "cd", "case", "insert", "booklet",
 ];
 const COVER_EXTS: &[&str] = &["jpg", "jpeg", "png", "webp", "gif", "bmp"];
-// Non-music side folders inside an album directory. When only
-// these + audio files are present, treat the whole thing as one album
-// instead of descending into `Artwork` etc. as if they were sub-albums.
 const NON_AUDIO_SIDE_FOLDERS: &[&str] = &[
     "artwork", "scans", "covers", "art", "booklet", "log", "logs",
     "cue", "cuesheets", "info", "images", "extras", "bonus",
     ".unwanted",
 ];
-// Every "disc-2" / "cd2" / "vol.3" pattern I've seen across real
-// libraries. `is_disc_folder` matches these case-insensitively so a
-// CD1 / CD2 layout gets rolled up into one album.
 const DISC_PREFIXES: &[&str] = &[
     "cd", "disc", "disk", "disco", "volume", "vol", "vol.", "part",
 ];
@@ -623,7 +464,6 @@ fn is_audio_file(name: &str) -> bool {
 }
 
 fn detect_cover(entries: &[(String, bool)]) -> Option<String> {
-    // Prefer files whose stem matches one of our cover-name hints.
     for (name, is_dir) in entries {
         if *is_dir { continue; }
         let lower = name.to_ascii_lowercase();
@@ -635,7 +475,6 @@ fn detect_cover(entries: &[(String, bool)]) -> Option<String> {
             return Some(name.clone());
         }
     }
-    // Fall back to any image in the folder.
     for (name, is_dir) in entries {
         if *is_dir { continue; }
         let lower = name.to_ascii_lowercase();
@@ -646,11 +485,6 @@ fn detect_cover(entries: &[(String, bool)]) -> Option<String> {
     None
 }
 
-// Normalize a folder-name segment before parsing: turn underscores
-// into spaces (common in ripped libraries), collapse repeated
-// whitespace, trim, and lowercase separators. Non-destructive to the
-// artist/album text itself — a title with an underscore in the tag
-// would already have been kept as-is on disk usually.
 fn normalize_folder_name(name: &str) -> String {
     let s = name.replace('_', " ");
     let mut out = String::with_capacity(s.len());
@@ -666,36 +500,22 @@ fn normalize_folder_name(name: &str) -> String {
     out.trim().to_string()
 }
 
-// Look for a 4-digit year in a plausible range (1900–2099) anywhere
-// inside the string. Returns the year and the (start, end) byte range
-// inside the ORIGINAL string so the caller can excise it. Accepts:
-//   "Album (2015)"      "Album [2015]"    "Album {2015}"
-//   "Album - 2015"      "2015 - Album"    "Album 2015"
-//   "[2015] Album"      "(2015) Album"    "1999. Album"
 fn find_year_range(s: &str) -> Option<(String, usize, usize)> {
     let bytes = s.as_bytes();
     let n = bytes.len();
     let mut i = 0;
     while i + 4 <= n {
-        // Fast scan: require 4 consecutive ASCII digits.
         if bytes[i..i + 4].iter().all(|b| b.is_ascii_digit()) {
             let year: u32 = std::str::from_utf8(&bytes[i..i + 4]).ok()?.parse().ok()?;
-            // Not part of a longer digit run (would be a track number
-            // or serial), and not preceded/followed by more digits.
             let prev_ok = i == 0 || !bytes[i - 1].is_ascii_digit();
             let next_ok = i + 4 == n || !bytes[i + 4].is_ascii_digit();
             if prev_ok && next_ok && (1900..=2099).contains(&year) {
                 let start = i;
                 let mut end = i + 4;
-                // Extend the excision range to include surrounding
-                // brackets / parens / spaces / separators so the album
-                // name reads cleanly after removal.
                 let mut s2 = start;
                 while s2 > 0 && matches!(bytes[s2 - 1], b'(' | b'[' | b'{' | b' ') { s2 -= 1; }
                 while end < n && matches!(bytes[end], b')' | b']' | b'}' | b' ' | b'-' | b'.' | b',') { end += 1; }
-                if s2 > 0 && bytes[s2 - 1] == b' ' { /* already covered */ }
-                // Extend one more space when both sides are spaces so
-                // "Album 2015 Extra" collapses to "Album Extra".
+                if s2 > 0 && bytes[s2 - 1] == b' ' { }
                 return Some((year.to_string(), s2, end));
             }
             i += 4;
@@ -706,11 +526,9 @@ fn find_year_range(s: &str) -> Option<(String, usize, usize)> {
     None
 }
 
-// Excise the year range and clean up leftover whitespace / punctuation.
 fn strip_year(s: &str, start: usize, end: usize) -> String {
     let mut left = s[..start].trim_end().to_string();
     let right = s[end..].trim_start().to_string();
-    // Drop lingering separators between the two halves.
     while left.ends_with(|c: char| c == '-' || c == '.' || c == ',' || c == '·') {
         left.pop();
         left = left.trim_end().to_string();
@@ -725,9 +543,6 @@ fn strip_year(s: &str, start: usize, end: usize) -> String {
     combined.trim().to_string()
 }
 
-// Split "Artist - Album", "Artist – Album", "Artist — Album" or the
-// occasional "Artist -- Album" / "Artist :: Album". Returns the FIRST
-// hit so an album title with a hyphen doesn't get chopped.
 fn split_artist_album(name: &str) -> Option<(String, String)> {
     for sep in &[" - ", " – ", " — ", " -- ", " · ", " :: ", " | "] {
         if let Some(idx) = name.find(*sep) {
@@ -741,16 +556,9 @@ fn split_artist_album(name: &str) -> Option<(String, String)> {
     None
 }
 
-// Parse a folder that MIGHT be "Artist - Album (...)". Returns None
-// when the first segment is a year (that's a year-prefix layout, not
-// artist-album). Year detection inside the tail is delegated to
-// `find_year_range` so `Artist - Album [2015]` and every other variant
-// works.
 fn parse_flat_folder(name: &str) -> Option<(String, String, Option<String>)> {
     let normalized = normalize_folder_name(name);
     let (artist, rest) = split_artist_album(&normalized)?;
-    // Year-prefix layout ("2015 - Album") — bail out so the caller can
-    // pick up the real artist from the parent folder.
     if artist.len() == 4 && artist.chars().all(|c| c.is_ascii_digit()) {
         return None;
     }
@@ -758,14 +566,10 @@ fn parse_flat_folder(name: &str) -> Option<(String, String, Option<String>)> {
     Some((artist, album, year))
 }
 
-// "YYYY - Album" / "YYYY. Album" / "YYYY_Album" style folder shape.
-// Used when we're nested under an artist folder and the child name
-// starts with a year. Also accepts "[YYYY] Album" / "(YYYY) Album".
 fn split_year_prefix(name: &str) -> Option<(String, String)> {
     let normalized = normalize_folder_name(name);
     let bytes = normalized.as_bytes();
     if bytes.len() < 5 { return None; }
-    // Plain "YYYY - Album" / "YYYY. Album" / "YYYY Album".
     if bytes[..4].iter().all(|b| b.is_ascii_digit()) {
         let tail = &normalized[4..];
         for sep in &[" - ", " – ", " — ", " -- ", ". ", " · ", " ", "_", "-"] {
@@ -777,7 +581,6 @@ fn split_year_prefix(name: &str) -> Option<(String, String)> {
             }
         }
     }
-    // Bracketed / parenthesized year up front.
     for (open, close) in &[('[', ']'), ('(', ')'), ('{', '}')] {
         if bytes[0] as char == *open && bytes.len() >= 6 {
             let close_idx = normalized.find(*close)?;
@@ -793,9 +596,6 @@ fn split_year_prefix(name: &str) -> Option<(String, String)> {
     None
 }
 
-// Extract the year from a folder-name segment (any position, any
-// enclosure). Returns (album_without_year, Option<year>). No-op when
-// no plausible year is present.
 fn extract_year(s: &str) -> (String, Option<String>) {
     match find_year_range(s) {
         Some((y, start, end)) => (strip_year(s, start, end), Some(y)),
@@ -803,8 +603,6 @@ fn extract_year(s: &str) -> (String, Option<String>) {
     }
 }
 
-// True when a folder name looks like a disc/CD subfolder — `CD1`,
-// `CD 2`, `Disc-3`, `Vol. 4`, etc.
 fn is_disc_folder(name: &str) -> bool {
     let lower = name.trim().to_ascii_lowercase();
     for prefix in DISC_PREFIXES {
@@ -838,9 +636,6 @@ async fn read_dir_entries(path: &std::path::Path) -> Option<Vec<(String, bool)>>
     Some(out)
 }
 
-// Recursive walk. `depth` tracks how far we've descended; `artist_hint`
-// is the parent folder name when the caller thinks it might be an
-// artist (for the nested layout).
 async fn scan_directory(
     path: &std::path::Path,
     depth: usize,
@@ -850,14 +645,9 @@ async fn scan_directory(
     if depth > MAX_SCAN_DEPTH { return; }
     let entries = match read_dir_entries(path).await { Some(v) => v, None => return };
 
-    // Aggregate audio in this folder + any disc subfolders (CD1/CD2/…).
-    // Also collect entries used for cover detection at the top level.
     let mut track_count = entries.iter().filter(|(n, is_dir)| !is_dir && is_audio_file(n)).count();
     let mut cover_entries: Vec<(String, bool)> = entries.iter().cloned().collect();
 
-    // Roll up disc subfolders. Their tracks belong to THIS album and
-    // shouldn't produce a separate row per disc. Also count them so
-    // the summary shows the true track total.
     let disc_children: Vec<String> = entries.iter()
         .filter(|(n, is_dir)| *is_dir && is_disc_folder(n))
         .map(|(n, _)| n.clone())
@@ -866,8 +656,6 @@ async fn scan_directory(
         let sub = path.join(disc);
         if let Some(disc_entries) = read_dir_entries(&sub).await {
             track_count += disc_entries.iter().filter(|(n, is_dir)| !is_dir && is_audio_file(n)).count();
-            // Include disc-folder covers too, so `Album/CD1/cover.jpg`
-            // still lands on the parent album.
             for e in &disc_entries {
                 cover_entries.push((format!("{}/{}", disc, e.0), e.1));
             }
@@ -877,9 +665,6 @@ async fn scan_directory(
     if track_count > 0 {
         let folder_name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         let (artist, album, year) = derive_artist_album(&folder_name, artist_hint);
-        // Cover detection walks the top-level entries first, then any
-        // disc subfolder image. Prefer the parent-level cover when
-        // both exist.
         let top_cover = detect_cover(&entries);
         let disc_cover = if top_cover.is_none() {
             cover_entries.iter()
@@ -900,25 +685,16 @@ async fn scan_directory(
             folder_path: path.to_string_lossy().to_string(),
             cover_path,
         });
-        return; // don't descend below an album folder
+        return;
     }
 
-    // No audio yet — descend. Current folder becomes the artist_hint
-    // for its children (nested layout). Skip obvious non-music side
-    // folders inside an artist directory so `Artist/Discography/`
-    // grouping folders don't turn into a bogus artist hint.
     let self_name = path.file_name().map(|n| n.to_string_lossy().to_string());
     let self_lower = self_name.as_deref().map(|s| s.to_ascii_lowercase());
     for (name, is_dir) in entries {
         if !is_dir { continue; }
         let child = path.join(&name);
         let child_lower = name.to_ascii_lowercase();
-        // Skip artwork / scans / etc. side folders — they're not albums.
         if NON_AUDIO_SIDE_FOLDERS.iter().any(|s| *s == child_lower) { continue; }
-        // "Discography" / "Studio Albums" / "Live Albums" sitting under
-        // an artist folder are grouping folders — descend but preserve
-        // the artist hint from the grandparent rather than adopting
-        // "Discography" as the artist.
         let hint_for_child = if is_grouping_folder(&child_lower) {
             artist_hint.or(self_name.as_deref())
         } else {
@@ -934,8 +710,6 @@ async fn scan_directory(
     }
 }
 
-// True when a folder name looks like a grouping directory an artist
-// uses to organize their releases, rather than an actual album.
 fn is_grouping_folder(lower: &str) -> bool {
     matches!(lower,
         "discography" | "albums" | "studio albums" | "studio" | "live albums" | "live"
@@ -944,18 +718,9 @@ fn is_grouping_folder(lower: &str) -> bool {
     )
 }
 
-// Central place to figure out artist/album/year from a folder name +
-// optional parent-folder hint. Priority order:
-//   1. Year-prefix ("2015 - Album" / "[2015] Album") when we have an
-//      artist hint from the parent folder.
-//   2. Artist - Album (flat layout, with any year enclosure).
-//   3. Just Album (any year enclosure), artist taken from the parent
-//      folder when available.
 fn derive_artist_album(folder_name: &str, artist_hint: Option<&str>) -> (String, String, Option<String>) {
     if let (Some((y, a)), Some(hint)) = (split_year_prefix(folder_name), artist_hint) {
         let (album, extra) = extract_year(&a);
-        // A year-prefix folder shouldn't also carry a suffix year, but
-        // if it does (very rare), keep whichever we found first.
         return (hint.to_string(), album, Some(extra.unwrap_or(y)));
     }
     if let Some((a, b, y)) = parse_flat_folder(folder_name) {
@@ -969,9 +734,6 @@ fn derive_artist_album(folder_name: &str, artist_hint: Option<&str>) -> (String,
     (String::new(), album, year)
 }
 
-// Recursion in async fns needs boxing — provide a thin wrapper that
-// tokio::spawn's the initial walk so we return through the IPC boundary
-// cleanly.
 #[tauri::command]
 pub async fn music_scan_folder(root_path: String) -> MusicScanResult {
     let root = std::path::PathBuf::from(&root_path);
@@ -994,12 +756,6 @@ fn scan_directory_boxed<'a>(
     Box::pin(scan_directory(path, depth, artist_hint, albums))
 }
 
-// -- helpers ---------------------------------------------------------
-
-// Tauri's `FilePath` can be either an OS path or an Android/iOS
-// content URI. The desktop POC only cares about OS paths — return
-// None for anything else so callers can surface a clear error rather
-// than silently writing to /dev/null.
 fn file_path_to_pathbuf(fp: &FilePath) -> Option<PathBuf> {
     match fp {
         FilePath::Path(p) => Some(p.clone()),

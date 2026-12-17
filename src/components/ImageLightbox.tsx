@@ -1,10 +1,3 @@
-// Full-screen image viewer. Click any image thumbnail to open — screenshots
-// gallery (Games) and volume-covers gallery (Manga family) both use it so
-// the small thumb view isn't the only way to see them, and the Gacha
-// character gallery, whose clips play here. Esc / click-outside / ← →
-// arrows to navigate when passed a list. Pictures zoom with the wheel, a
-// double click or the buttons, and drag around once zoomed.
-
 import { useEffect, useCallback } from 'react'
 import { assetSrc } from '../types'
 import { useZoomPan } from './useZoomPan'
@@ -24,7 +17,6 @@ export default function ImageLightbox({ images, index, onIndex, onClose }: Props
   const z = useZoomPan()
   const { reset } = z
 
-  // Each picture opens fitted.
   useEffect(() => { reset() }, [index, reset])
 
   useEffect(() => {

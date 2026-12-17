@@ -29,10 +29,6 @@
 }
 
 .app[data-theme="light"] {
-  /* Warm-paper light theme, tuned to sit next to amber without feeling
-     like a "photonegative" of the dark theme. Backgrounds bias slightly
-     yellow; text is a dark warm brown rather than pure black so it
-     doesn't fight the accent. */
   --bg: #faf6ec;
   --surface: #ffffff;
   --surface-2: #f2ecd9;
@@ -238,9 +234,6 @@
 .app[data-accent="teal"] { --accent: #4fb4a5; --accent-hover: #6dc7ba; --accent-soft: rgba(79, 180, 165, 0.14); }
 .app[data-accent="pink"] { --accent: #d97ea0; --accent-hover: #e397b3; --accent-soft: rgba(217, 126, 160, 0.14); }
 
-/* More contrast (Appearance → Contrast, or the system's "more contrast"):
-   faint text gets the dim colour, soft borders the regular one. The
-   doubled class outranks the theme blocks above. */
 .app.app[data-contrast="more"] {
   --text-faint: var(--text-dim);
   --border-soft: var(--border);

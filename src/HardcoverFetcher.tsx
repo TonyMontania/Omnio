@@ -1,7 +1,3 @@
-// Hardcover metadata for Books: search a book, then bring its details,
-// cover, authors, translator, series and genres. Uses the user's
-// personal read-only token from Settings → Integrations.
-
 import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'

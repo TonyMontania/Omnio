@@ -1,7 +1,3 @@
-// World records next to your best, cell by cell, for Touhou games. The
-// list comes from maribelhearn.com, loaded when the tab opens and kept
-// for the session.
-
 import { useEffect, useState } from 'react'
 import type { ArcadeGame } from '../types/arcade'
 import { cellKey } from '../types/arcade'

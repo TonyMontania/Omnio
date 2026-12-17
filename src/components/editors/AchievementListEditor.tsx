@@ -1,14 +1,3 @@
-// Detailed achievements editor for a Game. Coexists with the flat
-// achievementsUnlocked / achievementsTotal string counters — those stay
-// as the fast summary; this array is the deep list, typed in by hand or
-// imported from Steam (names, descriptions and icons in the app's
-// language, English where the game has no translation).
-//
-// Rows are split into the base game and sections (DLC), which Steam
-// fills in when the developer grouped them and the user can set per row.
-// Each row: icon, name, optional description, section, unlock date,
-// Steam's unlock rate and an Unlocked toggle.
-
 import { useState } from 'react'
 import type { Achievement, StoreLink } from '../../types'
 import { getLanguage, plural, t } from '../../i18n'
@@ -21,14 +10,10 @@ import { hasRaAccount, hasSteamAccount, importFromRetroAchievements, parseRaGame
 type Props = {
   entries: Achievement[]
   onChange: (next: Achievement[]) => void
-  /** App id from the game's Steam store link, when it has one. */
   steamAppId?: string | null
-  /** Called with Steam's achievement count after an import. */
   onTotalChange?: (total: number) => void
-  /** The player's Steam / RetroAchievements accounts, for their unlocks. */
   accounts?: AchievementAccounts
   storeLinks?: StoreLink[]
-  /** The game's title, to put the matching console game first. */
   gameTitle?: string
 }
 
@@ -38,8 +23,6 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
   const [manualAppId, setManualAppId] = useState('')
   const [importing, setImporting] = useState(false)
   const [status, setStatus] = useState<{ error: boolean; text: string } | null>(null)
-  // Bulk editing: pick achievements, then move them to the base game or a
-  // named section (a DLC), or mark them all unlocked / locked at once.
   const [selecting, setSelecting] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [bulkSection, setBulkSection] = useState('')
@@ -90,7 +73,6 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
     }
   }
 
-  // The player's own unlocks, with exact times, from Steam or RetroAchievements.
   const raGame = raGameIdFrom(entries)
   const [raInput, setRaInput] = useState('')
   const syncUnlocks = async () => {
@@ -125,7 +107,6 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
     }
   }
 
-  // Trophies / achievements from the player's PlayStation or Xbox account.
   const psnGame = psnGameFrom(entries)
   const xboxGame = xboxGameFrom(entries)
   const [pick, setPick] = useState<{ kind: ConsoleKind; games: ConsoleGame[]; chosen: string } | null>(null)
@@ -274,7 +255,6 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
                 <div className="achievement-body">
                   <input className="achievement-name" value={a.name} onChange={(e) => updateField(a.id, 'name', e.target.value)} />
                   {a.description !== undefined && (
-                    // Hidden, still-locked achievements stay blurred until the field is focused.
                     <input className={isSpoiler(a) ? 'achievement-desc spoiler' : 'achievement-desc'} placeholder={t('Description')} value={a.description ?? ''} onChange={(e) => updateField(a.id, 'description', e.target.value || undefined)} />
                   )}
                   <div className="achievement-meta">

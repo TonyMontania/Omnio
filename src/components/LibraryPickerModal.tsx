@@ -1,10 +1,3 @@
-// Small picker modal for "Move item to another library". Lists every
-// category as a click target (minus the item's current library and
-// any category the user has disabled in Settings → Libraries). Kept
-// deliberately simple — no confirm step, no field-mapping wizard;
-// the item's non-applicable fields stay on the record and quietly
-// come back if the user moves it back.
-
 import { CATEGORIES } from '../categories'
 import { t } from '../i18n'
 

@@ -1,9 +1,3 @@
-// Metron (metron.cloud), the free comic database: series, issues with
-// their store dates, and story arcs in reading order. It asks for the
-// user's own account (HTTP Basic). Every read goes through one command
-// that only reaches Metron's API; the app shapes the answers
-// (src/utils/metron.ts).
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use base64::Engine;
@@ -14,8 +8,6 @@ use tauri::{command, State};
 const API: &str = "https://metron.cloud/api/";
 const UA: &str = "Omnio/0.5.0 ( https://github.com/TonyMontania/Omnio )";
 
-/// A path under the API the app may ask for: series, issues, arcs and
-/// publishers, with a plain query string.
 fn allowed(path: &str) -> bool {
     let kinds = ["series/", "issue/", "arc/", "publisher/"];
     kinds.iter().any(|k| path.starts_with(k))
@@ -23,7 +15,6 @@ fn allowed(path: &str) -> bool {
         && !path.contains("..")
 }
 
-/// One page, or every page of a list (up to `pages`) when it has `next`.
 #[command]
 pub async fn metron_get(
     user: String,

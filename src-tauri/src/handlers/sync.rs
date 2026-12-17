@@ -1,14 +1,3 @@
-// PC ↔ phone sync over the local network.
-//
-// While "Sync with your phone" is on, the desktop app runs a small HTTP
-// server and answers a UDP broadcast so the phone can find it. The phone
-// reads the PC's library through it, merges it with its own
-// (src/sync/mergeLibrary.ts), writes the result back, and swaps the image
-// files either side lacks. This side only moves data; it never merges.
-//
-// Every request carries the 6-digit code the PC shows. A wrong code costs
-// a one-second wait, which keeps guessing it out of reach on a home network.
-
 use crate::handlers::data::{read_split_data, write_split_data};
 use crate::paths;
 use crate::state::AppState;
@@ -21,7 +10,6 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 
-/// The port the PC listens on (TCP for requests, UDP for discovery).
 pub const SYNC_PORT: u16 = 47823;
 const DISCOVER_MSG: &[u8] = b"OMNIO_DISCOVER";
 const CODE_HEADER: &str = "x-omnio-code";
@@ -51,8 +39,6 @@ fn device_name() -> String {
         .unwrap_or_else(|_| "Omnio".into())
 }
 
-/// This machine's address on the local network. Connecting a UDP socket
-/// sends nothing; it only makes the OS pick the outgoing interface.
 fn lan_address() -> Option<String> {
     let s = UdpSocket::bind("0.0.0.0:0").ok()?;
     s.connect("192.0.2.1:9").ok()?;
@@ -70,8 +56,6 @@ fn info(port: u16, error: Option<String>) -> ServerInfo {
     }
 }
 
-/// Starts or stops the PC side. Calling it again while running only
-/// updates the code.
 #[tauri::command]
 pub fn sync_server_set(app: AppHandle, enabled: bool, code: String) -> ServerInfo {
     let mut slot = SERVER.lock().expect("sync server lock");
@@ -105,8 +89,6 @@ pub fn sync_server_set(app: AppHandle, enabled: bool, code: String) -> ServerInf
             }
         });
     }
-    // Discovery is a convenience: if the UDP port is taken, the phone can
-    // still connect by typing the address.
     if let Ok(udp) = UdpSocket::bind(("0.0.0.0", SYNC_PORT)) {
         let stop = stop.clone();
         std::thread::spawn(move || answer_discovery(udp, port, &stop));
@@ -133,8 +115,6 @@ fn respond_json(req: tiny_http::Request, status: u16, body: &Value) {
     let _ = req.respond(tiny_http::Response::from_string(body.to_string()).with_status_code(status).with_header(header));
 }
 
-/// `games/cover/x.jpg` → a path inside the assets folder, or None when it
-/// would step outside it.
 fn asset_path(rel: &str) -> Option<PathBuf> {
     let rel = Path::new(rel);
     if rel.as_os_str().is_empty() || !rel.components().all(|c| matches!(c, Component::Normal(_))) {
@@ -181,7 +161,6 @@ fn handle(app: &AppHandle, code: &str, mut req: tiny_http::Request) {
             };
             match tauri::async_runtime::block_on(write_split_data(&state, &payload)) {
                 Ok(_) => {
-                    // The open window reloads so it shows the merged library.
                     let _ = app.emit("sync:applied", ());
                     respond_json(req, 200, &json!({ "ok": true }))
                 }
@@ -195,7 +174,6 @@ fn handle(app: &AppHandle, code: &str, mut req: tiny_http::Request) {
             let Some(rel) = query_param(&url, "path") else {
                 return respond_json(req, 400, &json!({ "error": "bad path" }));
             };
-            // A file moved since the other side listed it is served from where it went.
             let moved = tauri::async_runtime::block_on(crate::asset_layout::moved_to(&rel));
             let Some(file) = asset_path(moved.as_deref().unwrap_or(&rel)) else {
                 return respond_json(req, 400, &json!({ "error": "bad path" }));
@@ -233,17 +211,12 @@ struct AssetEntry {
     size: u64,
 }
 
-/// Whether `list` already holds this file under another path: same name
-/// (ignoring case) and same size. Each device files images in folders
-/// named in its own language and layout, so the same cover can sit at two
-/// paths; copying it across would leave a stray duplicate behind.
 fn has_copy(list: &[AssetEntry], path: &str, size: u64) -> bool {
     let name = |p: &str| p.rsplit('/').next().unwrap_or(p).to_lowercase();
     let wanted = name(path);
     list.iter().any(|e| e.size == size && name(&e.path) == wanted)
 }
 
-/// Every image file in the assets folder, as `/`-separated relative paths.
 fn list_assets() -> Vec<AssetEntry> {
     fn walk(root: &Path, dir: &Path, out: &mut Vec<AssetEntry>) {
         let Ok(entries) = std::fs::read_dir(dir) else { return };
@@ -267,15 +240,12 @@ fn list_assets() -> Vec<AssetEntry> {
     out
 }
 
-// -- Phone side ----------------------------------------------------------
-
 #[derive(Serialize)]
 pub struct FoundPc {
     address: String,
     name: String,
 }
 
-/// Looks for PCs with sync on, by broadcasting on the local network.
 #[tauri::command]
 pub async fn sync_discover() -> Vec<FoundPc> {
     tauri::async_runtime::spawn_blocking(|| {
@@ -306,7 +276,6 @@ pub async fn sync_discover() -> Vec<FoundPc> {
     .unwrap_or_default()
 }
 
-/// `192.168.1.5` → `http://192.168.1.5:47823`.
 fn base_url(address: &str) -> String {
     let host = address.trim().trim_start_matches("http://").trim_end_matches('/');
     if host.contains(':') { format!("http://{host}") } else { format!("http://{host}:{SYNC_PORT}") }
@@ -321,8 +290,6 @@ fn lan_client() -> Result<reqwest::Client, String> {
         .map_err(|e| e.to_string())
 }
 
-/// Errors the renderer turns into messages: `wrong-code`, `unreachable`,
-/// or the server's own text.
 async fn check(res: Result<reqwest::Response, reqwest::Error>) -> Result<reqwest::Response, String> {
     let res = res.map_err(|_| "unreachable".to_string())?;
     if res.status() == reqwest::StatusCode::UNAUTHORIZED {
@@ -335,7 +302,6 @@ async fn check(res: Result<reqwest::Response, reqwest::Error>) -> Result<reqwest
     Ok(res)
 }
 
-/// One JSON request to the PC: `GET /hello`, `GET /library`, `PUT /library`.
 #[tauri::command]
 pub async fn sync_remote(address: String, code: String, method: String, path: String, body: Option<Value>) -> Result<Value, String> {
     let client = lan_client()?;
@@ -361,8 +327,6 @@ pub struct AssetsResult {
     failed: usize,
 }
 
-/// Copies the image files the PC has and the phone doesn't, and the other
-/// way round. Reports progress through `sync:progress`.
 #[tauri::command]
 pub async fn sync_assets(app: AppHandle, address: String, code: String) -> Result<AssetsResult, String> {
     let client = lan_client()?;

@@ -98,10 +98,6 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
                   [t('Genres'), albumLike ? item.genres?.join(', ') : null],
                   [t('Vinyl condition'), item.vinylCondition ? getVinylConditionLabel(item.vinylCondition) : null],
                   [t('Part of'), !albumLike && (() => {
-                // Prefer the live reference over the free-text label — when
-                // both are set, the ID always wins. Clicking navigates to
-                // the target album's detail view via the same handler that
-                // the "Related" strip uses.
                 const linkedAlbum = item.partOfAlbumId ? allMusic.find((a) => a.id === item.partOfAlbumId) : null
                 if (linkedAlbum) {
                   return (
@@ -132,8 +128,6 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
             hidden: !albumLike || !item.tracks || item.tracks.length === 0,
             content: <>
       {albumLike && item.tracks && item.tracks.length > 0 && (() => {
-        // Group tracks by disc when the album is multi-disc. Parse
-        // discCount the same way the editor does — first digit wins.
         const parsedDiscs = (() => {
           const raw = (item.discCount ?? '').trim()
           if (!raw) return 1
@@ -152,8 +146,6 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
           return Array.from(map.entries()).map(([disc, list]) => ({ disc, list: list! }))
         })()
 
-        // The Artist column only earns its width when some song credits
-        // someone other than the album artist.
         const albumArtist = (item.artist ?? '').trim()
         const showArtist = item.tracks!.some((tr) => !!tr.artist?.trim() && tr.artist.trim() !== albumArtist)
         const renderRow = (tr: typeof item.tracks[0]) => (
@@ -165,11 +157,6 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
               {(() => {
                 const parts = splitArtists(tr.artist)
                 if (parts.length === 0) return null
-                // Always render as pills — same visual weight whether
-                // there's one artist or many, so a track with a lone
-                // "Architects" doesn'tr sit next to another track with
-                // "Architects · Jon Green" in a different style. Before,
-                // the single-artist branch fell back to plain text.
                 return (
                   <span className="track-artist-pills">
                     {parts.map((p, i) => <span key={i} className="track-artist-pill">{p}</span>)}
@@ -244,10 +231,6 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
         <div className="field-group music-editions">
           <label>{t('Editions')}</label>
           {item.editions.map((ed) => {
-            // Editions without their own cover fall back to the album's main
-            // cover — Deluxe / Anniversary re-issues almost always share
-            // the base artwork, and forcing the user to re-upload it was
-            // creating a "No cover" placeholder on nearly every entry.
             const displayCover = ed.cover ?? item.cover
             return (
               <div key={ed.id} className="music-edition">

@@ -1,24 +1,17 @@
-// Games read from a PC launcher's local library (GOG Galaxy 2, Playnite),
-// turned into Games items. Shared by the launcher importers.
-
 import type { AnyItem, Item } from '../types'
 import type { GameStatus, StoreLink, StoreSlug } from '../types/entities'
 
 export interface LauncherGame {
   key: string
   title: string
-  /** Store release ids, as "store_id" (GOG Galaxy's release keys). */
   releaseKeys?: string[]
-  /** Unix seconds or an ISO date. */
   releaseDate?: number | string | null
   genres?: string[]
   developers?: string[]
   publishers?: string[]
-  /** 0–5. */
   rating?: number | null
   minutes?: number
   tags?: string[]
-  /** Store names, when there are no release keys (Playnite's sources). */
   stores?: string[]
   platforms?: string[]
   status?: GameStatus
@@ -42,7 +35,6 @@ const STORES: Record<string, { slug: StoreSlug; label: string }> = {
   amazon: { slug: 'other', label: 'Amazon' },
 }
 
-/** "steam_620" → Steam. */
 export function storeOf(releaseKey: string): { slug: StoreSlug; label: string; id: string } {
   const i = releaseKey.indexOf('_')
   const prefix = i > 0 ? releaseKey.slice(0, i) : releaseKey
@@ -73,7 +65,6 @@ function yearOf(d: LauncherGame['releaseDate']): string | undefined {
 
 const simplify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
-/** The Games item already in the library with this title, if any. */
 export function findExistingGame(items: AnyItem[], title: string): AnyItem | undefined {
   const want = simplify(title)
   return items.find((it) => it.categoryId === 'videojuegos' && simplify(it.title) === want)

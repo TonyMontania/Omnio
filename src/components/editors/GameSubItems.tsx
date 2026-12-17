@@ -1,6 +1,3 @@
-// Yes/no toggle plus editable list of sub-entries (DLC or Addons for a game).
-// Each entry can have its own status. Used twice inside a Game detail form.
-
 import { useState } from 'react'
 import type { DlcEntry, GameStatus } from '../../types'
 import { GAME_STATUS_OPTIONS } from '../../types'

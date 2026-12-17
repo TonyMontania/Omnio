@@ -1,9 +1,3 @@
-// Free-canvas franchise diagram editor + read-only viewer built on
-// @xyflow/react. Data persists in settings.franchiseGraphs (see
-// types/entities.ts). Edge handles (top/bottom/left/right) are
-// persisted alongside source/target so RF re-routes each bezier from
-// the same anchors on reload — without them the arrows jump around.
-
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { adultCover } from '../utils/adultContent'
 import {
@@ -73,8 +67,6 @@ type LabelNodeData = {
 function LabelNode({ data, selected }: NodeProps<Node<LabelNodeData>>) {
   const { text, shape, editing, onChange } = data
   const [draft, setDraft] = useState(text)
-  // Input only mounts while typing — otherwise a live <input> would swallow
-  // pointer events and break React Flow's drag/selection on the node.
   const [renaming, setRenaming] = useState(!text && editing)
   useEffect(() => setDraft(text), [text])
   useEffect(() => { if (!editing) setRenaming(false) }, [editing])
@@ -262,8 +254,6 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [franchise])
 
-  // Patches .data.editing in place instead of rebuilding nodes so the
-  // current selection survives an edit-mode toggle.
   useEffect(() => {
     setRfNodes((ns) => ns.map((n) => ({ ...n, data: { ...n.data, editing } })))
     setRfEdges((es) => es.map((e) => ({ ...e, data: { ...(e.data as object), editing } })))
@@ -273,7 +263,6 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
   const nodeTypes = useMemo(() => ({ item: ItemNode, label: LabelNode }), [])
   const edgeTypes = useMemo(() => ({ labeled: LabeledEdge }), [])
 
-  // In-memory undo stack, capped so a long session can't balloon.
   const historyPast = useRef<FranchiseGraph[]>([])
   const historyFuture = useRef<FranchiseGraph[]>([])
   const [historyTick, setHistoryTick] = useState(0)
@@ -284,8 +273,6 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
       nodes: nextNodes.map((n) => rfNodeToGraph(n)),
       edges: nextEdges.map((e) => rfEdgeToGraph(e)),
     }
-    // JSON-compare so no-op saves (re-render without real changes) don't
-    // pollute the undo stack.
     const prev = { nodes: graph.nodes, edges: graph.edges }
     const prevJson = JSON.stringify(prev)
     const nextJson = JSON.stringify(g)
@@ -298,17 +285,12 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
     onSaveGraph(g)
   }, [onSaveGraph, graph.nodes, graph.edges])
 
-  // Edge and text-label callbacks are baked into the nodes and edges when
-  // they're built, so they read the current graph from here instead of
-  // whatever it was back then.
   const latest = useRef({ nodes: rfNodes, edges: rfEdges, persist })
   useEffect(() => { latest.current = { nodes: rfNodes, edges: rfEdges, persist } })
 
   const onNodesChange = useCallback((changes: NodeChange[]) => {
     setRfNodes((ns) => {
       const next = applyNodeChanges(changes, ns)
-      // Only persist on the terminal frame of a drag/resize so we don't
-      // hammer disk on every intermediate mouse-move.
       const shouldPersist = changes.some((c) =>
         (c.type === 'position' && c.dragging === false) ||
         (c.type === 'dimensions' && (c as { resizing?: boolean }).resizing === false) ||
@@ -373,9 +355,6 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
   ), [rfNodes])
   const available = items.filter((it) => !placedItemIds.has(it.id))
 
-  // z-index defaults: item cards at 1, background shapes (rect/rounded/
-  // circle/diamond) at 0, annotations (text/pill) at 2. A fresh rectangle
-  // drops behind the covers without the user hitting "Send to back".
   const addItemNode = (item: Item) => {
     const id = crypto.randomUUID()
     const last = rfNodes[rfNodes.length - 1]
@@ -401,8 +380,6 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
     const y = (last?.position.y ?? 0) - 80
     const isAnnotation = shape === 'text' || shape === 'pill'
     const zIndex = isAnnotation ? 2 : 0
-    // Background shapes start large enough to drop items onto without
-    // resizing first.
     const style = (shape === 'rect' || shape === 'rounded')
       ? { width: 320, height: 220 }
       : undefined
@@ -515,7 +492,6 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
     }
   }
 
-  // Read historyTick each render so the button `disabled` reflects it.
   void historyTick
   const canUndo = historyPast.current.length > 0
   const canRedo = historyFuture.current.length > 0
@@ -552,7 +528,6 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
     if (!editing) return
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
-      // Never steal Ctrl+Z from an input the user is typing into.
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
         e.preventDefault(); undo()
@@ -733,7 +708,6 @@ function InnerGraphView({ franchise, items, graph, onSaveGraph, onNavigate, full
             nodesConnectable={editing}
             elementsSelectable={editing}
             deleteKeyCode={editing ? ['Backspace', 'Delete'] : null}
-            // Double-click edits labels and opens cards, so it never zooms.
             zoomOnDoubleClick={false}
             fitView
             fitViewOptions={{ padding: 0.3, maxZoom: 1.2 }}
@@ -907,9 +881,6 @@ function graphNodeToRf(
 }
 
 function graphEdgeToRf(e: FranchiseGraphEdge, editing: boolean, onSetLabel: (id: string, label: string) => void, defaultColor: string): Edge {
-  // Older saves stored the raw `var(--accent)` string; SVG attributes
-  // don't resolve CSS variables, so those look invisible on reload.
-  // Skip them and fall back to the resolved default.
   const savedColor = e.color?.startsWith('var(') ? undefined : e.color
   const stroke = savedColor || defaultColor
   const marker: FranchiseGraphEdgeMarker = e.marker ?? 'arrow-closed'
@@ -933,8 +904,6 @@ function graphEdgeToRf(e: FranchiseGraphEdge, editing: boolean, onSetLabel: (id:
 }
 
 function rfNodeToGraph(n: Node): FranchiseGraphNode {
-  // Prefer style width/height (set by NodeResizer) over `measured` so
-  // an intrinsic-sized node still round-trips its natural dimensions.
   const styleW = numFromStyle(n.style?.width)
   const styleH = numFromStyle(n.style?.height)
   const width  = styleW ?? n.measured?.width
@@ -985,9 +954,6 @@ function placeholderItem(id: string): Item {
   return { id, categoryId: 'videojuegos', title: t('(missing item)') } as unknown as Item
 }
 
-// Small icon button used across the toolbar. Same visual weight for
-// each so the toolbar reads as one strip of controls; disabled state
-// is a lower opacity + no hover accent.
 function IconBtn({ onClick, title, disabled, danger, label, children }: {
   onClick: () => void
   title: string

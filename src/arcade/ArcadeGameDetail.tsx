@@ -1,8 +1,3 @@
-// Detail view for one arcade game, laid out like the Games pages: banner
-// with the logo over it, cover, chips, editable title, actions, quick
-// stats and tabs. Grid games get Grid / Runs / Progression; score logs skip
-// the grid.
-
 import { useMemo, useState } from 'react'
 import { usePopover } from '../hooks/usePopover'
 import type { ArcadeGame, Run } from '../types/arcade'
@@ -22,7 +17,6 @@ import { TOUHOU_TEMPLATES } from './touhouTemplates'
 
 type Tab = 'grid' | 'runs' | 'progression' | 'records'
 
-/** Touhou main games, the ones with a world record list. */
 const RECORD_GAMES = new Set(TOUHOU_TEMPLATES.filter((g) => g.section === '1cc').map((g) => g.abbr.toLowerCase()))
 
 interface Props {
@@ -33,7 +27,6 @@ interface Props {
   onUpdateRun: (runId: string, patch: Partial<Run>) => void
   onDelete: () => void
   sgdbApiKey?: string
-  /** Franchises used in Arcade, suggested in the Details dialog. */
   franchises: string[]
 }
 
@@ -51,7 +44,6 @@ export default function ArcadeGameDetail(props: Props) {
   const { game, onUpdate, onAddRun, onRemoveRun, onUpdateRun, onDelete, sgdbApiKey, franchises } = props
   const [imagesOpen, setImagesOpen] = useState(false)
   const [infoOpen, setInfoOpen] = useState(false)
-  // The title wraps onto more lines instead of being cut off.
   const fitTitle = (el: HTMLTextAreaElement | null) => {
     if (!el) return
     el.style.height = 'auto'
@@ -65,7 +57,6 @@ export default function ArcadeGameDetail(props: Props) {
   const [tab, setTab] = useState<Tab>(isGrid ? 'grid' : 'runs')
   const [editingAxes, setEditingAxes] = useState(false)
   const [cell, setCell] = useState<{ character: string; difficulty: string } | null>(null)
-  // Bumped to restart the run form with a clicked cell filled in.
   const [preset, setPreset] = useState<{ character: string; difficulty: string; n: number } | null>(null)
   const { open: menuOpen, setOpen: setMenuOpen, ref: menuRef } = usePopover()
 
@@ -158,7 +149,7 @@ export default function ArcadeGameDetail(props: Props) {
               : (
                 <div className="arcade-detail-grid-row">
                   <div className="arcade-detail-grid-wrap">
-                    <ArcadeMiniGrid game={game} showOff selected={cell ? cellKey(cell.character, cell.difficulty) : undefined} onOpen={() => { /* already in detail */ }} onCellClick={(character, difficulty) => setCell({ character, difficulty })} />
+                    <ArcadeMiniGrid game={game} showOff selected={cell ? cellKey(cell.character, cell.difficulty) : undefined} onOpen={() => {}} onCellClick={(character, difficulty) => setCell({ character, difficulty })} />
                   </div>
                   {cell && (
                     <ArcadeCellPanel

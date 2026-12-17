@@ -1,7 +1,3 @@
-// Editor slice of the collection libraries (board games, figures, cards).
-// What you own and what you paid is shared; each library adds its own
-// block. The collection fields live in one `collectible` object.
-
 import type { Item, RelatedItem } from '../types'
 import { OWN_STATUS_OPTIONS, CARD_GAME_OPTIONS, CARD_CONDITION_OPTIONS } from '../types'
 import type { CollectibleCategoryId } from '../types/items'
@@ -37,7 +33,6 @@ export interface CollectibleEditorSectionProps {
 const digits = (v: string) => v.replace(/[^\d]/g, '')
 const decimal = (v: string) => v.replace(/[^\d.,]/g, '').replace(',', '.')
 
-/** A list field of `collectible` edited with a TagEditor. */
 function ListField({ label, placeholder, values, onChange }: { label: string; placeholder: string; values: string[] | undefined; onChange: (next: string[]) => void }) {
   const list = values ?? []
   return (

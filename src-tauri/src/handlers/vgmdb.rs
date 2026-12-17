@@ -1,13 +1,3 @@
-// VGMdb in a window of its own. vgmdb.net sits behind a check that only
-// lets real browsers in, and it has no working API, so Omnio opens the
-// site in a webview the user browses like any browser. On album pages
-// `vgmdb_picker.js` adds a "Use this album in Omnio" button; pressing it
-// sends the page's data to an address this window intercepts, and the
-// album reaches the app as the `vgmdb:picked` event.
-//
-// The window is not in any capability, so the site has no access to
-// Omnio's commands. Links that leave VGMdb open in the default browser.
-
 use serde_json::{json, Value};
 use tauri::{command, AppHandle, Emitter, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_shell::ShellExt;
@@ -16,7 +6,6 @@ const LABEL: &str = "vgmdb";
 const PICK_HOST: &str = "omnio-pick.invalid";
 const PICKER_JS: &str = include_str!("vgmdb_picker.js");
 
-/// Hosts the window may show: VGMdb, its image server and the browser check.
 fn allowed(url: &Url) -> bool {
     match url.scheme() {
         "about" | "data" | "blob" => return true,
@@ -30,7 +19,6 @@ fn allowed(url: &Url) -> bool {
         || host == "challenges.cloudflare.com"
 }
 
-/// The album the picker sent, from `https://omnio-pick.invalid/vgmdb?d=<json>`.
 fn picked_album(url: &Url) -> Option<Value> {
     if url.host_str() != Some(PICK_HOST) {
         return None;
@@ -49,8 +37,6 @@ fn search_url(query: &str) -> Result<Url, String> {
     Url::parse(&raw).map_err(|e| e.to_string())
 }
 
-/// Opens (or brings back) the VGMdb window, searching for `query`.
-/// `button` is the picker button's text in the app's language.
 #[command]
 pub async fn vgmdb_open(app: AppHandle, query: String, button: String) -> Result<Value, ()> {
     let url = match search_url(&query) {
@@ -63,7 +49,6 @@ pub async fn vgmdb_open(app: AppHandle, query: String, button: String) -> Result
         let _ = window.set_focus();
         return Ok(json!({ "ok": true, "data": null }));
     }
-    // The label goes in as a JSON string literal, so any quote is escaped.
     let label = serde_json::to_string(&button).unwrap_or_else(|_| "\"Use this album in Omnio\"".into());
     let script = PICKER_JS.replace("'__OMNIO_LABEL__'", &label);
     let handle = app.clone();
@@ -76,7 +61,6 @@ pub async fn vgmdb_open(app: AppHandle, query: String, button: String) -> Result
             if let Some(album) = picked_album(target) {
                 let _ = handle.emit("vgmdb:picked", album);
                 let h = handle.clone();
-                // Closing from inside the navigation callback can stall the webview.
                 tauri::async_runtime::spawn(async move {
                     if let Some(w) = h.get_webview_window(LABEL) {
                         let _ = w.close();
@@ -87,7 +71,6 @@ pub async fn vgmdb_open(app: AppHandle, query: String, button: String) -> Result
             if allowed(target) {
                 return true;
             }
-            // Same opener updates.rs uses for links to the browser.
             #[allow(deprecated)]
             let _ = handle.shell().open(target.to_string(), None);
             false

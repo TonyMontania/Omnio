@@ -1,7 +1,3 @@
-// Command-palette-style global search. Ctrl+K anywhere in the app.
-// Searches every item by title, artist, alternative titles, tags — grouped
-// by category. Enter opens the highlighted result; arrows navigate.
-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { adultCover } from './utils/adultContent'
 import type { Item, MusicArtist } from './types'
@@ -12,9 +8,6 @@ import { t } from './i18n'
 import { ArrowLeftIcon, SearchIcon } from './icons'
 import { matchCommands, type CmdKAction, type PaletteState, type PaletteView } from './utils/commands'
 
-// Actions the palette can run on Enter (utils/commands). Each maps to a
-// callback wired at the App level so we don't reach into router
-// or setter internals from here.
 export type { CmdKAction }
 
 interface Props {
@@ -25,12 +18,9 @@ interface Props {
   onOpenItem: (item: Item) => void
   onOpenArtist: (artist: MusicArtist) => void
   onRunAction?: (action: CmdKAction) => void
-  /** Settings the palette's commands depend on (toggles, enabled views). */
   paletteState?: PaletteState
 }
 
-// Every distinct non-empty `franchise` value across the library, used
-// by the command palette's `franchise <name>` verb.
 function collectFranchises(items: Item[]): string[] {
   const set = new Set<string>()
   for (const it of items) if (it.franchise) set.add(it.franchise)
@@ -46,10 +36,6 @@ interface Hit {
   matched: string
 }
 
-// Parse operator tokens ("status:completed", "year:2024", "rating:>4",
-// "tag:jrpg", "category:games", "favorite:true") out of the raw query
-// and return the remaining free text separately. Order-independent;
-// unknown operators are treated as free text.
 interface ParsedQuery {
   text: string
   status?: string
@@ -86,9 +72,6 @@ function parseQuery(raw: string): ParsedQuery {
   return parsed
 }
 
-// Test a numeric field against a query operator. Missing values fail
-// any numeric constraint by default (a rating filter never matches
-// unrated items).
 function numOk(v: number | undefined, op: '=' | '>' | '<' | '>=' | '<=' | undefined, target: number | undefined): boolean {
   if (target === undefined || op === undefined) return true
   if (v === undefined) return false
@@ -101,7 +84,6 @@ function numOk(v: number | undefined, op: '=' | '>' | '<' | '>=' | '<=' | undefi
   }
 }
 
-// Best-effort status string across category-specific fields.
 function itemStatus(item: Item): string | undefined {
   return (item.gameStatus || item.mangaStatus || item.watchStatus || item.seriesStatus || item.bookStatus || undefined)?.toLowerCase()
 }
@@ -118,9 +100,6 @@ function itemYear(item: Item): number | undefined {
   return undefined
 }
 
-// Return null when any operator filter excludes this item; otherwise
-// return the free-text score (with fallback score = 60 when there's
-// no free text but every operator matched).
 function scoreItem(item: Item, parsed: ParsedQuery): { score: number; matched: string } | null {
   if (parsed.status && itemStatus(item) !== parsed.status) return null
   if (parsed.tag && !(item.tags?.some((t) => t.toLowerCase() === parsed.tag))) return null
@@ -130,7 +109,7 @@ function scoreItem(item: Item, parsed: ParsedQuery): { score: number; matched: s
   if (!numOk(item.rating, parsed.ratingOp, parsed.rating)) return null
 
   const q = parsed.text.trim()
-  if (!q) return { score: 60, matched: 'filter' }   // pure-operator query
+  if (!q) return { score: 60, matched: 'filter' }
   const nq = q.toLowerCase()
   const t = item.title.toLowerCase()
   if (t === nq) return { score: 100, matched: 'title' }
@@ -155,9 +134,6 @@ function scoreArtist(a: MusicArtist, q: string): { score: number; matched: strin
   return null
 }
 
-// Action-verb parser. Runs BEFORE the operator/free-text parser and
-// short-circuits it when the query is clearly an action, so the
-// action UI takes over the palette instead of listing search hits.
 function parseAction(raw: string, items: Item[] = []): CmdKAction[] {
   const q = raw.trim()
   if (!q) return []
@@ -166,7 +142,6 @@ function parseAction(raw: string, items: Item[] = []): CmdKAction[] {
   const arg = rest.join(' ').trim()
   const argLower = arg.toLowerCase()
   const out: CmdKAction[] = []
-  // > open <view>
   if (verb === 'open' || verb === 'go' || verb === 'goto') {
     type ViewKey = PaletteView
     const views: { key: string; view: ViewKey; label: string }[] = [
@@ -181,7 +156,6 @@ function parseAction(raw: string, items: Item[] = []): CmdKAction[] {
     for (const v of views) {
       if (!arg || v.key.startsWith(argLower)) out.push({ kind: 'open-view', view: v.view, label: v.label })
     }
-    // > open <library>
     for (const cat of CATEGORIES) {
       const label = cat.label.toLowerCase()
       const id = cat.id.toLowerCase()
@@ -190,7 +164,6 @@ function parseAction(raw: string, items: Item[] = []): CmdKAction[] {
       }
     }
   }
-  // > library <name>  (alias for `open <library>`)
   if (verb === 'library' || verb === 'lib') {
     for (const cat of CATEGORIES) {
       if (!arg || cat.label.toLowerCase().includes(argLower) || cat.id.toLowerCase().includes(argLower)) {
@@ -198,7 +171,6 @@ function parseAction(raw: string, items: Item[] = []): CmdKAction[] {
       }
     }
   }
-  // > franchise <name>
   if (verb === 'franchise' || verb === 'saga' || verb === 'series') {
     const franchises = collectFranchises(items)
     for (const f of franchises) {
@@ -207,7 +179,6 @@ function parseAction(raw: string, items: Item[] = []): CmdKAction[] {
       }
     }
   }
-  // > add [category] <title>
   if (verb === 'add' || verb === 'new' || verb === '+') {
     const first = rest[0]?.toLowerCase()
     const catByToken = first && CATEGORIES.find((c) => c.id.toLowerCase() === first || c.label.toLowerCase() === first)
@@ -237,12 +208,7 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
   const hits: Hit[] = useMemo(() => {
     if (!q.trim()) return []
     const asAction = (a: CmdKAction): Hit => ({ kind: 'action', action: a, score: 100, matched: 'action' })
-    // ">" lists commands only.
     if (q.trimStart().startsWith('>')) return matchCommands(q.trimStart().slice(1), paletteState).slice(0, 60).map(asAction)
-    // Action verbs win over free-text search — if the palette
-    // recognises them, we take over the result list entirely so the
-    // user doesn't confuse "open games" (verb) with a search hit
-    // titled "Open Games".
     const actions = parseAction(q, items)
     if (actions.length > 0) {
       return actions.slice(0, 40).map((a) => ({ kind: 'action' as const, action: a, score: 100, matched: 'action' }))
@@ -263,7 +229,6 @@ export default function GlobalSearch({ open, items, artists, onClose, onOpenItem
       }
     }
     results.sort((a, b) => b.score - a.score || (a.item?.title || a.artist?.name || '').localeCompare(b.item?.title || b.artist?.name || ''))
-    // Commands named like the query come after what's in the library.
     const commands = parsed.text.trim().length >= 3 ? matchCommands(parsed.text, paletteState).slice(0, 5).map(asAction) : []
     return [...results.slice(0, 40), ...commands]
   }, [q, items, artists, paletteState])

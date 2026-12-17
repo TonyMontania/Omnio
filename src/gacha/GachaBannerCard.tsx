@@ -1,10 +1,3 @@
-// One banner of a gacha game: the pity as a ring filling toward hard
-// pity, with the soft pity mark, the 50/50 state, the pity for the rarity below,
-// and the ways to log pulls: plain pulls (1, 10 or any number), a top
-// or second-tier pull, or a starting point for pulls made before. Names
-// come from the game's own list, with its versions to pick from, and
-// rarities read the game's way (S and A in Zenless Zone Zero).
-
 import { useState } from 'react'
 import type { GachaBanner, GachaGame, GachaPull } from '../types/gacha'
 import type { PityState } from './pity'
@@ -17,17 +10,12 @@ interface Props {
   game: GachaGame
   banner: GachaBanner
   state: PityState
-  /** Names logged before on this game, offered as suggestions. */
   names: string[]
   onLog: (pull: Omit<GachaPull, 'id' | 'bannerId' | 'createdAt'>) => void
 }
 
 const today = () => new Date().toISOString().slice(0, 10)
 
-/**
- * The pity as a ring filling toward hard pity, with a tick where soft
- * pity starts. Without a hard pity (hard 0) it only shows the count.
- */
 function PityRing({ pity, hard, soft }: { pity: number; hard: number; soft?: number }) {
   const r = 44
   const c = 2 * Math.PI * r
@@ -86,14 +74,12 @@ export default function GachaBannerCard({ game, banner, state, names, onLog }: P
   const spark = sparkLeft(banner, state)
   const left = pullsLeft(banner, state)
   const mileage = !!banner.mileage
-  // Banners that restart per run (a spark, or pity that doesn't carry) get a button for it.
   const runs = banner.spark != null || banner.pityCarries === false
   const minorLeft = banner.minorPity ? Math.max(0, banner.minorPity - state.minorPity) : undefined
   const top = rarityLabel(game, banner.topRarity)
   const minor = rarityLabel(game, banner.topRarity - 1)
   const gives = bannerGives(banner)
   const kinds = [gives, ...kindsOf(game).filter((k) => k !== gives)]
-  // Focused Selection (Arknights): after this many pulls on one run, the next top pull is the featured one.
   const focusLeft = banner.focus != null ? Math.max(0, banner.focus - state.sinceStart) : undefined
 
   return (

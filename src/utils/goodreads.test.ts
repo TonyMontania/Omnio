@@ -23,7 +23,6 @@ describe('Goodreads library export', () => {
       review: 'Loved it.\nLong though.', notes: 'Reread soon', readCount: 2,
     })
     expect(dune).toMatchObject({ title: 'Dune', status: 'reading', rating: undefined, format: 'ebook', pages: undefined, year: '1965', isbn: undefined })
-    // A shelf of your own named like a status sets it.
     expect(dnf).toMatchObject({ status: 'dropped', shelves: ['dnf'] })
   })
 

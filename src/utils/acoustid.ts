@@ -1,7 +1,3 @@
-// Picks the album a folder holds from AcoustID's answers for a few of
-// its songs: the MusicBrainz album most of them belong to. Studio albums
-// win over compilations and live releases that share the same songs.
-
 type Json = Record<string, unknown>
 const obj = (v: unknown): Json => (v && typeof v === 'object' ? (v as Json) : {})
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
@@ -11,11 +7,9 @@ export interface RecognizedAlbum {
   title: string
   artist: string
   year?: string
-  /** Share of the sampled songs that belong to it, 0 to 1. */
   agreement: number
 }
 
-/** Songs that also appear on a compilation or a live album count for less there. */
 function weightOf(group: Json): number {
   const secondary = list(group.secondarytypes).map(String)
   if (secondary.length) return 0.4

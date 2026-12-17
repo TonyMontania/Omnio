@@ -1,8 +1,3 @@
-// Images to share, drawn on a 1080×1350 canvas (the portrait size most
-// social apps show uncropped): a card for one title, a collage of what
-// you finished in a month, and your top 10. Picking the items and the
-// layout math are plain functions; drawing needs a canvas.
-
 import type { Item } from '../types'
 import { CATEGORIES } from '../categories'
 import { isAdultItem } from './adultContent'
@@ -17,24 +12,20 @@ const MAX_COLLAGE = 30
 const dayOf = (it: Item) => (/^\d{4}-\d{2}-\d{2}/.test(it.finishedAt ?? '') ? it.finishedAt!.slice(0, 10) : '')
 const inLibrary = (library: string) => (it: Item) => library === 'all' || it.categoryId === library
 
-/** Months ("YYYY-MM") in which something was finished, newest first. */
 export function monthsWithFinishes(items: Item[]): string[] {
   return [...new Set(items.map((i) => dayOf(i).slice(0, 7)).filter(Boolean))].sort().reverse()
 }
 
-/** What was finished in a month, in the order it was finished. */
 export function finishedInMonth(items: Item[], month: string, library = 'all'): Item[] {
   return items
     .filter((i) => dayOf(i).startsWith(`${month}-`) && inLibrary(library)(i))
     .sort((a, b) => dayOf(a).localeCompare(dayOf(b)) || a.title.localeCompare(b.title))
 }
 
-/** Years in which something rated was finished, newest first. */
 export function yearsWithRatings(items: Item[]): string[] {
   return [...new Set(items.filter((i) => (i.rating ?? 0) > 0).map((i) => dayOf(i).slice(0, 4)).filter(Boolean))].sort().reverse()
 }
 
-/** Highest rated first; ties go to the one finished most recently. */
 export function topRated(items: Item[], library = 'all', year = 'all', n = 10): Item[] {
   return items
     .filter((i) => (i.rating ?? 0) > 0 && inLibrary(library)(i) && (year === 'all' || dayOf(i).startsWith(year)))
@@ -42,7 +33,6 @@ export function topRated(items: Item[], library = 'all', year = 'all', n = 10): 
     .slice(0, n)
 }
 
-/** The column count that gives the biggest 3:4 covers for n items in a w×h box. */
 export function gridFor(n: number, w: number, h: number, gap: number): { cols: number; rows: number; cellW: number; cellH: number } {
   let best = { cols: 1, rows: Math.max(1, n), cellW: 0, cellH: 0 }
   for (let cols = 1; cols <= Math.max(1, n); cols++) {
@@ -58,7 +48,6 @@ export function gridFor(n: number, w: number, h: number, gap: number): { cols: n
   return best
 }
 
-/** Splits text into at most maxLines lines no wider than maxW, ending in … when cut. */
 export function wrapLines(measure: (s: string) => number, text: string, maxW: number, maxLines: number): string[] {
   const lines: string[] = []
   let line = ''
@@ -276,7 +265,6 @@ function drawTop(ctx: CanvasRenderingContext2D, items: Item[], images: Images, t
   })
 }
 
-/** Draws the image for spec onto canvas, with covers already loaded by item id. */
 export function drawShareImage(canvas: HTMLCanvasElement, spec: ShareSpec, images: Images, theme: ShareTheme) {
   canvas.width = SHARE_W
   canvas.height = SHARE_H
@@ -299,5 +287,4 @@ export function drawShareImage(canvas: HTMLCanvasElement, spec: ShareSpec, image
   ctx.fillText('Omnio', SHARE_W - PAD, SHARE_H - 34)
 }
 
-/** The items whose covers spec draws. */
 export const itemsOf = (spec: ShareSpec): Item[] => (spec.kind === 'card' ? [spec.item] : spec.items.slice(0, spec.kind === 'top' ? 10 : MAX_COLLAGE))

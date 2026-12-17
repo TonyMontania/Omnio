@@ -1,23 +1,13 @@
-// Runs inside Omnio's VGMdb window, on every page of vgmdb.net. On an
-// album page it adds a "Use this album in Omnio" button; pressing it
-// reads the page (title, release info, credits, tracklist, cover) and
-// hands it to Omnio by navigating to a special address the window
-// intercepts. The page itself gets no access to Omnio.
-//
-// `__OMNIO_LABEL__` is replaced by the button text in the app's language.
 (function () {
   'use strict'
 
   var clean = function (s) { return (s || '').replace(/\s+/g, ' ').trim() }
 
-  // Titles come in up to three languages; the hidden ones start with " / ".
   var titleIn = function (root, lang) {
     var el = root && root.querySelector('span.albumtitle[lang="' + lang + '"]')
     return el ? clean(el.textContent).replace(/^\/\s*/, '') : ''
   }
 
-  // Names come in several languages with all but one hidden ("Keiichi
-  // Okabe" shown, "岡部啓一" hidden); keep only what the page shows.
   var shownText = function (el) {
     if (!el) return ''
     var copy = el.cloneNode(true)
@@ -52,8 +42,6 @@
       }
     }
 
-    // Tracklists can come in several languages, one tab each: English
-    // first, then romaji, then whichever tab comes first.
     var discs = []
     var list = null
     var tabs = doc.querySelectorAll('#tlnav a[rel]')
@@ -92,11 +80,9 @@
     var art = doc.getElementById('coverart')
     if (art) {
       var m = (art.getAttribute('style') || '').match(/url\(['"]?([^'")]+)['"]?\)/)
-      // The page shows a medium copy; the full one lives on media.vgm.io.
       if (m) cover = m[1].replace('//medium-media.vgm.io/', '//media.vgm.io/')
     }
 
-    // Notes keep their line breaks: per-track credits live there.
     var notes = ''
     var notesEl = doc.getElementById('notes')
     if (notesEl) {
@@ -119,7 +105,6 @@
     }
   }
 
-  // For the tests, which load this file into a page of their own.
   if (typeof window !== 'undefined') window.__omnioReadVgmdbAlbum = readAlbum
 
   function addButton() {

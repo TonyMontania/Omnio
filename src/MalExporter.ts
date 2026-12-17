@@ -1,13 +1,6 @@
-// Emit MyAnimeList-compatible XML for anime or manga entries. MAL's
-// import format is picky but well-documented: the outer element is
-// <myanimelist>, each entry is <anime> or <manga> with a fixed set of
-// child tags. Fields Omnio doesn't carry (like series_animedb_id) are
-// left blank — MAL matches by title + type when the id is 0.
-
 import type { Item } from './types'
 import { getMangaStatus, getAnimeStatus } from './types'
 
-// MAL status vocabulary. Omnio's plan_to_watch → "Plan to Watch", etc.
 const ANIME_STATUS_MAL: Record<string, string> = {
   watching: 'Watching', completed: 'Completed', paused: 'On-Hold',
   dropped: 'Dropped', plan_to_watch: 'Plan to Watch',
@@ -55,7 +48,6 @@ export function buildAnimeMalXml(items: Item[]): string {
 }
 
 export function buildMangaMalXml(items: Item[]): string {
-  // MAL keeps light novels on the manga list too.
   const manga = items.filter((i) => i.categoryId === 'manga' || i.categoryId === 'manhwa' || i.categoryId === 'manhua' || i.categoryId === 'light_novels')
   const lines = [
     '<?xml version="1.0" encoding="UTF-8" ?>',

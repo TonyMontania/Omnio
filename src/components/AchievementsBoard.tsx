@@ -1,7 +1,3 @@
-// A game's achievements on its page: sections (base game, then each DLC)
-// shown as a list, a grid of icons or one compact line each. The chosen
-// view is remembered on this device.
-
 import { useState } from 'react'
 import { locale, t } from '../i18n'
 import { CheckIcon, CompactIcon, GridIcon, ListIcon, SyncIcon } from '../icons'
@@ -11,7 +7,6 @@ import { AchievementDescription, AchievementIcon, AchievementRarity } from './Ac
 
 type View = 'list' | 'grid' | 'compact'
 
-/** "20 Oct 2026, 14:32" when the time is known (synced), else just the date. */
 function formatUnlock(at: string): string {
   if (at.length <= 10) return at
   const d = new Date(at)
@@ -38,7 +33,7 @@ export default function AchievementsBoard({ achievements, onSync }: { achievemen
   }
   const choose = (v: View) => {
     setView(v)
-    try { localStorage.setItem(VIEW_KEY, v) } catch { /* the choice just isn't remembered */ }
+    try { localStorage.setItem(VIEW_KEY, v) } catch {}
   }
   const unlocked = achievements.filter((a) => a.unlockedAt).length
   const sections = groupAchievements(achievements)

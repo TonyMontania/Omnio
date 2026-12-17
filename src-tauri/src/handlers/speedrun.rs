@@ -1,6 +1,3 @@
-// The player's personal bests on speedrun.com (public API, no key): every
-// game, category and level they hold a time in. Only the username is sent.
-
 use crate::net::get_http_client;
 use crate::state::AppState;
 use serde_json::{json, Value};
@@ -22,7 +19,6 @@ async fn get(client: &reqwest::Client, url: &str) -> Result<Value, String> {
     resp.json().await.map_err(|e| e.to_string())
 }
 
-/// `{ ok, data: { runs: [...] } }`, or `{ ok: false, error: "no-user" }`.
 #[command]
 pub async fn speedrun_pbs(user: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let user = user.trim();

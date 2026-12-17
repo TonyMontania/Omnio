@@ -1,6 +1,3 @@
-// Plain notes block rendered with the mini-markdown pipeline. Same
-// 5-line component in every detail modal — extracted so tweaks land once.
-
 import { renderMiniMarkdown } from '../../types'
 import { t } from '../../i18n'
 

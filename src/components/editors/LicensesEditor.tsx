@@ -1,6 +1,3 @@
-// Who publishes the series in English and in Spanish: looked up from
-// MangaUpdates and the Spanish Wikipedia, or written by hand.
-
 import { useState } from 'react'
 import type { AnyItem } from '../../types'
 import type { License } from '../../types/entities'
@@ -14,7 +11,6 @@ interface Props {
   item: Pick<AnyItem, 'title' | 'categoryId' | 'alternativeTitles' | 'mangaupdatesId' | 'releaseYear'>
 }
 
-/** Countries as typed, applied when leaving the field so commas can be written. */
 function CountriesInput({ countries, onChange }: { countries?: string[]; onChange: (next: string[] | undefined) => void }) {
   const joined = countries?.join(', ') ?? ''
   const [text, setText] = useState<string | null>(null)

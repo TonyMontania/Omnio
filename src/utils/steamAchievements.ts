@@ -1,7 +1,3 @@
-// Achievement lists imported from Steam (handlers/fetchers.rs →
-// steam_achievements): names, descriptions and icons in the app's
-// language, or English where the game has no translation.
-
 import type { Achievement, StoreLink } from '../types'
 import type { TrophyGrade } from '../types/entities'
 import type { Language } from '../i18n'
@@ -14,18 +10,14 @@ export interface SteamAchievement {
   icon: string | null
   iconLocked: string | null
   percent?: number
-  /** DLC the achievement belongs to, when the developer grouped them on Steam. */
   group?: string | null
-  /** PlayStation trophy grade. */
   grade?: TrophyGrade | null
 }
 
-/** True when the description would give away a hidden, still-locked achievement. */
 export function isSpoiler(achievement: Achievement): boolean {
   return !!achievement.hidden && !achievement.unlockedAt && !!achievement.description
 }
 
-/** Steam's language name for the app's language. */
 export function steamLanguage(language: Language): string {
   return STEAM_LANGUAGES[language]
 }
@@ -37,14 +29,12 @@ const STEAM_LANGUAGES: Record<Language, string> = {
   fr: 'french',
 }
 
-/** The Steam app id in a store URL or a bare number, or null. */
 export function parseSteamAppId(input: string): string | null {
   const text = input.trim()
   if (/^\d+$/.test(text)) return text
   return text.match(/(?:store\.steampowered\.com|steamcommunity\.com)\/(?:app|stats|achievements)\/(\d+)/i)?.[1] ?? null
 }
 
-/** The app id from the game's Steam store link, if it has one. */
 export function steamAppIdFromLinks(links: StoreLink[] | undefined): string | null {
   for (const link of links ?? []) {
     const id = parseSteamAppId(link.url)
@@ -53,12 +43,6 @@ export function steamAppIdFromLinks(links: StoreLink[] | undefined): string | nu
   return null
 }
 
-/**
- * Updates `existing` with a fresh Steam list. Achievements already in the
- * list (matched by Steam's internal name, else by name) keep their id and
- * unlock date; new ones are added in Steam's order; ones typed in by hand
- * that Steam doesn't have stay at the end.
- */
 export function mergeSteamAchievements(existing: Achievement[], fetched: SteamAchievement[], newId: () => string): Achievement[] {
   const byApi = new Map(existing.filter((a) => a.apiName).map((a) => [a.apiName!, a]))
   const byName = new Map(existing.map((a) => [a.name.trim().toLowerCase(), a]))
@@ -76,8 +60,6 @@ export function mergeSteamAchievements(existing: Achievement[], fetched: SteamAc
       apiName: s.apiName,
       hidden: s.hidden || undefined,
       percent: s.percent,
-      // Steam rarely says which DLC an achievement comes from; when it
-      // doesn't, a section set by hand is kept.
       group: s.group ?? prev?.group,
       grade: s.grade ?? prev?.grade,
     }
@@ -86,17 +68,11 @@ export function mergeSteamAchievements(existing: Achievement[], fetched: SteamAc
 }
 
 export interface AchievementSection {
-  /** The section's name, or null for the base game. */
   group: string | null
   items: Achievement[]
   unlocked: number
 }
 
-/**
- * Splits achievements into the base game, then each section in the order
- * it first appears. Within a section: unlocked first (most recent first),
- * then locked by name.
- */
 export function groupAchievements(list: Achievement[]): AchievementSection[] {
   const order: (string | null)[] = [null]
   for (const a of list) {

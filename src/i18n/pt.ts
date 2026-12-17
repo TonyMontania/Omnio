@@ -1,7 +1,3 @@
-// Brazilian Portuguese interface strings, keyed by the English text used in the
-// code. Missing entries fall back to English. `{name}` placeholders must be
-// kept as they are.
-
 const pt: Record<string, string> = {
   'Books': 'Livros',
   'Games': 'Jogos',

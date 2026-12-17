@@ -5,7 +5,6 @@ import { AIRING_STATUS_MAP, formatFuzzyDate, matchAniListMedia, weekdayOfTimesta
 const HOUR = 60 * 60 * 1000
 export const AIRING_REFRESH_MS = 6 * HOUR
 export const LOOKUP_RETRY_MS = 7 * 24 * HOUR
-// AniList allows ~30 requests a minute right now; title lookups stay well under.
 const LOOKUP_GAP_MS = 2500
 
 type Envelope<T> = { ok: true; data: T } | { ok: false; error: string }
@@ -42,16 +41,12 @@ export function airingPatchFor(item: AnyItem, media: AniListMedia, now: number):
   } else if (item.nextAiring) {
     patch.nextAiring = undefined
   }
-  // A season that grows (a second cour, a late episode count) updates the
-  // total; a total you set higher stays.
   if (media.episodes && !(Number(item.totalEpisodes) >= media.episodes)) patch.totalEpisodes = String(media.episodes)
   const ended = media.status === 'FINISHED' ? formatFuzzyDate(media.endDate) : undefined
   if (ended && !item.airedTo) patch.airedTo = ended
   return patch
 }
 
-// Links unresolved shows to AniList by title (a few per run), then
-// refreshes the next episode of every linked show that is out of date.
 export async function syncAiring(items: AnyItem[], api: AiringApi, opts: { now?: number; maxLookups?: number } = {}): Promise<ItemPatch[]> {
   const now = opts.now ?? Date.now()
   const maxLookups = opts.maxLookups ?? 8
@@ -88,8 +83,6 @@ export async function syncAiring(items: AnyItem[], api: AiringApi, opts: { now?:
 
   return Array.from(patches, ([id, patch]) => ({ id, patch }))
 }
-
-// ---- Series via TMDb (or TVmaze, shaped like TMDb) ----
 
 export interface TmdbShow {
   id: number
@@ -148,7 +141,6 @@ function pickShow(results: TmdbShow[], item: AnyItem): TmdbShow | undefined {
   return matches.find((r) => year && r.first_air_date?.startsWith(year)) ?? (matches.length === 1 ? matches[0] : undefined)
 }
 
-/** Which service the series are linked to: TMDb with a key, TVmaze without one. */
 export type SeriesSource = 'tmdb' | 'tvmaze'
 const LINK = {
   tmdb: { id: 'tmdbId', checked: 'tmdbCheckedAt' },
@@ -188,7 +180,6 @@ export async function syncSeriesAiring(items: AnyItem[], api: SeriesApi, opts: {
   return patches
 }
 
-// TVmaze's shows, in the shape TMDb's take above.
 export interface TvmazeShow {
   id: number
   name?: string

@@ -1,10 +1,6 @@
-// Printed volumes of a manga or comic: which you own, which you're
-// missing up to the last one out, and what the shelf cost.
-
 import type { AnyItem } from '../types'
 import type { PhysicalVolumes } from '../types/entities'
 
-/** "1-3, 5" → [1, 2, 3, 5]. Ranges are capped so a typo can't make thousands. */
 export function parseVolumes(text: string): number[] {
   const out = new Set<number>()
   for (const part of text.split(/[,;\s]+/)) {
@@ -17,7 +13,6 @@ export function parseVolumes(text: string): number[] {
   return [...out].sort((x, y) => x - y)
 }
 
-/** [1, 2, 3, 5] → "1–3, 5". */
 export function formatVolumes(list: number[]): string {
   const sorted = [...new Set(list)].sort((a, b) => a - b)
   const parts: string[] = []
@@ -30,13 +25,11 @@ export function formatVolumes(list: number[]): string {
   return parts.join(', ')
 }
 
-/** How many volumes the series has out: the total when known, or the highest owned if past it. */
 export function lastVolume(item: Pick<AnyItem, 'totalVolumes'>, owned: number[]): number {
   const total = Number(item.totalVolumes)
   return Math.max(Number.isFinite(total) && total > 0 ? total : 0, ...owned)
 }
 
-/** Volumes out but not on the shelf. */
 export function missingVolumes(item: Pick<AnyItem, 'totalVolumes'>, owned: number[]): number[] {
   const have = new Set(owned)
   const out: number[] = []
@@ -44,7 +37,6 @@ export function missingVolumes(item: Pick<AnyItem, 'totalVolumes'>, owned: numbe
   return out
 }
 
-/** The number in a price as written ("$9.99", "8.500", "12,50 €"). */
 export function priceNumber(price?: string): number | undefined {
   if (!price) return undefined
   let s = price.replace(/[^\d.,]/g, '')
@@ -57,7 +49,6 @@ export function priceNumber(price?: string): number | undefined {
 
 export interface VolumeShelf { item: AnyItem; owned: number[]; missing: number[]; volumes: PhysicalVolumes }
 
-/** Series with printed volumes, those missing some first. */
 export function volumeShelves(items: AnyItem[]): VolumeShelf[] {
   return items
     .filter((i) => i.physicalVolumes?.owned.length)
@@ -65,7 +56,6 @@ export function volumeShelves(items: AnyItem[]): VolumeShelf[] {
     .sort((a, b) => (b.missing.length > 0 ? 1 : 0) - (a.missing.length > 0 ? 1 : 0) || a.item.title.localeCompare(b.item.title))
 }
 
-/** A total written like the price it comes from: "$12" × 4 → "$48". */
 export function shelfCost(price: string | undefined, total: number): string {
   const amount = String(+total.toFixed(2))
   return price && /\d/.test(price) ? price.replace(/\d[\d.,]*/, amount) : amount

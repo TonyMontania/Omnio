@@ -2,7 +2,6 @@ import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateA
 import type { AnyItem, Collection, MusicArtist } from '../types'
 import { t } from '../i18n'
 
-// Undo / redo covers library data only — settings and panel state are not undoable.
 interface HistorySnap { items: AnyItem[]; collections: Collection[]; artists: MusicArtist[] }
 
 interface Options {
@@ -14,15 +13,9 @@ interface Options {
   setCollections: Dispatch<SetStateAction<Collection[]>>
   setMusicArtists: Dispatch<SetStateAction<MusicArtist[]>>
   setToast: (message: string) => void
-  /** Set to true before a change that shouldn't become an undo step. */
   skipHistoryRef: MutableRefObject<boolean>
 }
 
-/**
- * Keeps up to 40 snapshots of the library for Ctrl+Z / Ctrl+Y. Changes that
- * aren't user edits (loading, sync, asset renames) set `skipHistoryRef.current`
- * first so they don't become an undo step.
- */
 export function useHistory({ loaded, items, collections, musicArtists, setItems, setCollections, setMusicArtists, setToast, skipHistoryRef }: Options) {
   const historyRef = useRef<HistorySnap[]>([])
   const redoRef = useRef<HistorySnap[]>([])

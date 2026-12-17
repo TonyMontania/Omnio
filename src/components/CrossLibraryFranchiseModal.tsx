@@ -1,9 +1,3 @@
-// Cross-library franchise view — every item sharing a franchise string,
-// across every category, rendered as a flat by-year timeline, grouped
-// sections, or a free canvas. Sections and graph state live under
-// settings.franchiseSections / .franchiseGraphs and the view mode is
-// controlled from outside so the detail strip stays in sync.
-
 import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
 import { adultCover } from '../utils/adultContent'
 import type { Item, FranchiseSection, FranchiseGraph } from '../types'
@@ -12,7 +6,6 @@ import { CATEGORIES } from '../categories'
 import { plural, t } from '../i18n'
 import { PencilIcon } from '../icons'
 
-// Code-split so users who never open graph mode don't pay for xyflow.
 const FranchiseGraphView = lazy(() => import('./FranchiseGraphView'))
 
 interface Props {
@@ -168,8 +161,6 @@ export default function CrossLibraryFranchiseModal({ franchise, allItems, sectio
               {mode === 'sections' && (
                 <div className="franchise-sections">
                   {sections.map((sec) => {
-                    // Skip ids the franchise no longer contains (deleted item
-                    // or renamed franchise field).
                     const secItems = sec.itemIds
                       .map((id) => itemById.get(id))
                       .filter((x): x is Item => !!x)
@@ -236,7 +227,6 @@ function OrganizeSectionsModal({ franchise, items, sections, onSave, onClose }: 
   onSave: (next: FranchiseSection[]) => void
   onClose: () => void
 }) {
-  // Working copy, committed only when the user hits Save.
   const [draft, setDraft] = useState<FranchiseSection[]>(() => sections.map((s) => ({
     ...s,
     itemIds: [...s.itemIds],
@@ -279,8 +269,6 @@ function OrganizeSectionsModal({ franchise, items, sections, onSave, onClose }: 
     })
   }
 
-  // An item lives in at most one section — moving it into a new one
-  // implicitly removes it from wherever it was.
   const toggleItem = (itemId: string) => {
     if (!activeSection) return
     setDraft((d) => d.map((s) => {
@@ -339,7 +327,6 @@ function OrganizeSectionsModal({ franchise, items, sections, onSave, onClose }: 
           <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
         </div>
         <div className="modal-body organize-sections-body">
-          {/* Left column — the section list. */}
           <div className="organize-sections-list">
             <div className="organize-add-row">
               <input
@@ -369,7 +356,6 @@ function OrganizeSectionsModal({ franchise, items, sections, onSave, onClose }: 
             </ul>
           </div>
 
-          {/* Right column — items in the active section + items to add. */}
           <div className="organize-items-panel">
             {activeSection ? (
               <>

@@ -15,7 +15,6 @@ interface Props {
   setActiveCategory: (id: CategoryId) => void
 }
 
-// First-launch welcome: pick libraries, add API keys, a few tips.
 export default function WelcomeModal({ settings, setSettings, welcomeStep, setWelcomeStep, welcomePicks, setWelcomePicks, setActiveCategory }: Props) {
   return (
     <div className="modal-overlay">

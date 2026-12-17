@@ -1,7 +1,3 @@
-// Fetch metadata → Steam for games: the Steam Deck and ProtonDB ratings,
-// and the screenshots Steam took of the game, in one window. Nothing is
-// saved until Done; the ✕ leaves the game as it was.
-
 import { useEffect, useState } from 'react'
 import type { DeckCompat, ProtonRating, Screenshot, StoreLink } from '../../types/entities'
 import { plural, t } from '../../i18n'
@@ -48,16 +44,13 @@ export default function SteamFetcher(props: Props) {
   const { gameTitle, categoryId, storeLinks, deckCompat, protonRating, screenshots, onClose } = props
   const desktop = isTauriHost()
   const linked = steamAppIdFromLinks(storeLinks)
-  // The id typed here, when the game has no Steam link or it's being changed.
   const [typed, setTyped] = useState('')
   const [editing, setEditing] = useState(!linked)
   const appId = editing ? parseSteamAppId(typed) : linked
   const [tab, setTab] = useState<Tab>('compat')
 
-  // Ratings found on Steam and ProtonDB; null while looking.
   const [compat, setCompat] = useState<{ deck: DeckCompat | null; proton: ProtonRating | null } | null>(null)
   const [compatError, setCompatError] = useState('')
-  // Screenshots on Steam not yet in the gallery, and the ones ticked.
   const [shots, setShots] = useState<SteamShot[] | null>(null)
   const [shotsError, setShotsError] = useState('')
   const [ticked, setTicked] = useState<Set<string>>(new Set())
@@ -73,7 +66,6 @@ export default function SteamFetcher(props: Props) {
     listSteamShots(appId)
       .then((files) => {
         if (!alive) return
-        // Newest first, like the gallery; all ticked to start with.
         const fresh = newShots(files, screenshots).reverse()
         setShots(fresh)
         setTicked(new Set(fresh.map((f) => f.path)))
@@ -84,7 +76,6 @@ export default function SteamFetcher(props: Props) {
         setShotsError(msg)
       })
     return () => { alive = false }
-    // Screenshots only matter for the first look; Done re-reads nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktop, appId])
 
@@ -94,7 +85,6 @@ export default function SteamFetcher(props: Props) {
     return next
   })
 
-  // Files outside the library load through Tauri's asset protocol, as assetSrc does.
   const thumbOf = (f: SteamShot) => convertFileSrc(f.thumb || f.path) ?? undefined
 
   const done = async () => {
@@ -111,7 +101,6 @@ export default function SteamFetcher(props: Props) {
       if (compat?.proton) props.onProtonRating(compat.proton)
       const chosen = (shots ?? []).filter((f) => ticked.has(f.path))
       if (chosen.length > 0 && gameTitle.trim()) {
-        // importSteamShots takes them oldest first and hands back newest first.
         const { added } = await importSteamShots([...chosen].reverse(), categoryId, gameTitle.trim())
         if (added.length > 0) props.onScreenshots([...added, ...screenshots])
       }

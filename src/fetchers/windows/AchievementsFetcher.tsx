@@ -1,8 +1,3 @@
-// Fetch metadata → Achievements for games: one tab per platform (Steam,
-// Xbox, PlayStation, RetroAchievements) that imports or updates the
-// game's achievement list, as the Play & achievements tab does. The list
-// changes here first; Done saves it, the ✕ leaves the game as it was.
-
 import { useState } from 'react'
 import type { Achievement, StoreLink } from '../../types/entities'
 import { getLanguage, plural, t } from '../../i18n'
@@ -29,7 +24,6 @@ type Tab = 'steam' | ConsoleKind | 'ra'
 
 const TAB_LABEL: Record<Tab, string> = { steam: 'Steam', xbox: 'Xbox', psn: 'PlayStation', ra: 'RetroAchievements' }
 
-/** Errors the achievement sync names get its own words; the rest are explained. */
 function errorStatus(e: unknown): { error: true; text: string; raw?: unknown } {
   return e instanceof AchievementSyncError ? { error: true, text: syncErrorText(e, t) } : { error: true, text: '', raw: e }
 }
@@ -37,9 +31,7 @@ function errorStatus(e: unknown): { error: true; text: string; raw?: unknown } {
 export default function AchievementsFetcher({ gameTitle, storeLinks, achievements, onAchievements, accounts, onClose }: Props) {
   const [list, setList] = useState<Achievement[]>(achievements)
   const [busy, setBusy] = useState(false)
-  // `raw` is set for errors Omnio has no own words for; they get explained.
   const [status, setStatus] = useState<{ error: boolean; text: string; raw?: unknown } | null>(null)
-  // Which platforms changed the list in this window, for the tab ticks.
   const [touched, setTouched] = useState<Set<Tab>>(new Set())
 
   const psnGame = psnGameFrom(list)
@@ -68,7 +60,6 @@ export default function AchievementsFetcher({ gameTitle, storeLinks, achievement
     }
   }
 
-  // -- Steam -------------------------------------------------------
   const steamAppId = linkedAppId ?? parseSteamAppId(appInput)
   const fromSteam = () => {
     if (!steamAppId) {
@@ -85,7 +76,6 @@ export default function AchievementsFetcher({ gameTitle, storeLinks, achievement
   }
   const steamImported = list.some((e) => e.apiName && !/^(ra|psn|xbox):/.test(e.apiName))
 
-  // -- Xbox / PlayStation -----------------------------------------
   const importConsole = (kind: ConsoleKind, game: { id: string; service?: string }) => {
     void run(kind, async () => {
       const next = await importFromConsole(list, kind, game, accounts, getLanguage())
@@ -107,7 +97,6 @@ export default function AchievementsFetcher({ gameTitle, storeLinks, achievement
     }
   }
 
-  // -- RetroAchievements ------------------------------------------
   const fromRa = () => {
     const game = raGame ?? parseRaGameId(raInput)
     if (!game) { setStatus({ error: true, text: t('Paste the game\'s RetroAchievements ID or URL.') }); return }
@@ -131,7 +120,6 @@ export default function AchievementsFetcher({ gameTitle, storeLinks, achievement
       </li>
     </ul>
   )
-  // A list that came from one console stays with it, as in the editor.
   const otherConsole = linkedTo && linkedTo !== tab && tab !== 'steam'
     ? <p className="hint">{t('This game\'s achievements come from {source}.', { source: TAB_LABEL[linkedTo] })}</p>
     : null

@@ -50,7 +50,6 @@ export const ANIME_SOURCE_MAP: Record<string, AnimeSource> = {
   VISUAL_NOVEL: 'visual_novel', OTHER: 'other',
 }
 
-// HIATUS has no bucket of its own; it still counts as airing.
 export const AIRING_STATUS_MAP: Record<string, AiringStatus> = {
   RELEASING: 'airing',
   FINISHED: 'finished',
@@ -94,8 +93,6 @@ export function aniListCover(m: AniListMedia): string | undefined {
   return m.coverImage?.extraLarge || m.coverImage?.large
 }
 
-// Fields shared by anime and manga imports. Category-specific fields are
-// added by the caller.
 export function aniListCommonPatch(m: AniListMedia, kind: 'ANIME' | 'MANGA'): Partial<Item> {
   const title = aniListTitle(m)
   const desc = stripAniListHtml(m.description)
@@ -126,9 +123,6 @@ export function aniListAnimePatch(m: AniListMedia): Partial<Item> {
   }
 }
 
-// AniList staff roles are free-text — "Story", "Art", "Story & Art", "Original
-// Creator", etc. Split them into authors (writing) vs mangaArtists (drawing)
-// so both fields fill correctly for manga imports.
 function splitMangaStaff(staff?: { edges?: StaffEdge[] }): { authors: string[]; artists: string[] } {
   const authors: string[] = []
   const artists: string[] = []
@@ -171,9 +165,6 @@ export function aniListThemeTags(m: AniListMedia, limit = 12): string[] {
 
 const normalizeTitle = (s: string): string => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '')
 
-// The search result whose titles match one of the item's titles exactly
-// (ignoring case, accents and punctuation). Returns undefined rather
-// than guessing when nothing matches.
 export function matchAniListMedia(results: AniListMedia[], titles: string[]): AniListMedia | undefined {
   const wanted = new Set(titles.map(normalizeTitle).filter(Boolean))
   return results.find((m) =>
@@ -187,7 +178,6 @@ export function weekdayOfTimestamp(unixSeconds: number): Weekday {
   return WEEKDAYS[new Date(unixSeconds * 1000).getDay()]
 }
 
-// "3d 4h", "5h 12m", "18m" — time left until a unix timestamp.
 export function formatCountdown(unixSeconds: number, now = Date.now()): string {
   const mins = Math.max(0, Math.round((unixSeconds * 1000 - now) / 60000))
   const d = Math.floor(mins / 1440)

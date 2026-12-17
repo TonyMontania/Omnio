@@ -1,14 +1,3 @@
-// Gacha history import. HoYoverse games (Genshin Impact, Honkai: Star
-// Rail, Zenless Zone Zero): opening the pull history in the game leaves a
-// link with a temporary key (authkey, valid about a day) in the game's web
-// cache; the same link reads the player's history from the game's record
-// API, which keeps about six months. Wuthering Waves writes its link to the
-// game's own log instead (see the section below). `gacha_find_history_url`
-// digs the newest link out; `gacha_fetch_history` reads every banner.
-//
-// The link gives access to the player's history, so it is never stored or
-// written to logs, and errors never repeat it.
-
 use crate::net::get_http_client;
 use crate::state::AppState;
 use serde::Serialize;
@@ -19,7 +8,6 @@ use tauri::{command, State};
 #[derive(Serialize)]
 #[serde(untagged)]
 pub enum FindResult {
-    /// `dir`: the game folder the link came from, when the game was searched for.
     Ok { ok: bool, url: String, found: String, dir: String },
     Err { ok: bool, error: String },
 }
@@ -29,9 +17,7 @@ fn fail(msg: impl Into<String>) -> FindResult {
 }
 
 struct GameSpec {
-    /// Player.log / output_log.txt under %USERPROFILE%\AppData\LocalLow.
     logs: &'static [&'static str],
-    /// Name of the game's data folder, as it shows in the log.
     data_dirs: &'static [&'static str],
 }
 
@@ -53,12 +39,10 @@ fn spec(game: &str) -> Option<GameSpec> {
     }
 }
 
-/// The game's data folder, from the path its log prints at start-up.
 fn data_dir_from_log(log: &str, names: &[&str]) -> Option<PathBuf> {
     for line in log.lines() {
         for name in names {
             if let Some(end) = line.find(name) {
-                // The path starts at a drive letter ("D:/Games/...").
                 let head = &line[..end + name.len()];
                 if let Some(start) = head.char_indices().find(|(i, c)| c.is_ascii_alphabetic() && head[i + 1..].starts_with(":/")).map(|(i, _)| i) {
                     let p = PathBuf::from(&head[start..]);
@@ -72,7 +56,6 @@ fn data_dir_from_log(log: &str, names: &[&str]) -> Option<PathBuf> {
     None
 }
 
-/// The newest webCaches/<version>/Cache/Cache_Data/data_2 under the data folder.
 fn newest_cache(data_dir: &Path) -> Option<PathBuf> {
     let caches = data_dir.join("webCaches");
     let mut best: Option<(std::time::SystemTime, PathBuf)> = None;
@@ -92,7 +75,6 @@ fn newest_cache(data_dir: &Path) -> Option<PathBuf> {
     best.map(|(_, p)| p)
 }
 
-/// The last pull-history link in a cache file.
 fn last_history_link(bytes: &[u8]) -> Option<String> {
     let text = String::from_utf8_lossy(bytes);
     let mut found = None;
@@ -150,16 +132,12 @@ pub async fn gacha_find_history_url(game: String, dir: Option<String>) -> FindRe
     }
 }
 
-// -- Fetching ----------------------------------------------------------
-
 #[derive(Serialize)]
 pub struct HistoryRecord {
     id: String,
-    /// Banner type as the game numbers it (301, 302, 11, 12…).
     #[serde(rename = "type")]
     kind: String,
     name: String,
-    /// "Character", "Weapon", "Light Cone".
     item: String,
     rank: u32,
     time: String,
@@ -181,7 +159,6 @@ fn query_of(url: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// Record API for the game and server the link belongs to.
 fn api_for(game: &str, url: &str) -> Option<&'static str> {
     let china = url.contains("mihoyo.com");
     match (game, china) {
@@ -195,13 +172,10 @@ fn api_for(game: &str, url: &str) -> Option<&'static str> {
     }
 }
 
-/// Larger numeric id first compares by length, then digits.
 fn id_gt(a: &str, b: &str) -> bool {
     a.len() > b.len() || (a.len() == b.len() && a > b)
 }
 
-/// Every record of the given banner types, newest first, stopping at ids
-/// already imported (`since`: type → last id).
 #[command]
 pub async fn gacha_fetch_history(
     game: String,
@@ -220,14 +194,11 @@ pub async fn gacha_fetch_history(
     if !params.iter().any(|(k, _)| k == "authkey") {
         return Ok(FetchResult::Err { ok: false, error: "That isn't a pull history link (it has no authkey)".into() });
     }
-    // Keep the link's own parameters except the ones paging sets. Names
-    // come in English, as the wikis and the standard-pool lists use them.
     let keep: Vec<(String, String)> = params
         .into_iter()
         .filter(|(k, _)| !matches!(k.as_str(), "gacha_type" | "real_gacha_type" | "page" | "size" | "end_id" | "begin_id" | "lang"))
         .chain(std::iter::once(("lang".to_string(), "en-us".to_string())))
         .collect();
-    // Zenless Zone Zero names the banner type differently.
     let type_param = if game == "zzz" { "real_gacha_type" } else { "gacha_type" };
     let mut records = Vec::new();
     let mut uid = String::new();
@@ -284,21 +255,11 @@ pub async fn gacha_fetch_history(
             if list.len() < 20 {
                 break;
             }
-            // The record API answers "visit too frequently" to quick paging.
             tokio::time::sleep(std::time::Duration::from_millis(350)).await;
         }
     }
     Ok(FetchResult::Ok { ok: true, records, uid })
 }
-
-// -- Wuthering Waves ---------------------------------------------------
-//
-// Opening Convene History in the game writes a link to Client.log in the
-// game folder. Since 3.4 the log is obfuscated byte by byte (even bytes
-// XOR 0xEF, odd ones XOR 0xA5). The link carries the player, server and
-// record ids the record API takes; each banner type is one request that
-// returns the whole list, newest first, with no ids of its own: records get
-// one from their time and order, so later imports know where they stopped.
 
 mod wuwa {
     use super::{fail, id_gt, query_of, FetchResult, FindResult, HistoryRecord};
@@ -311,7 +272,6 @@ mod wuwa {
     const API_GLOBAL: &str = "https://gmserver-api.aki-game2.net/gacha/record/query";
     const API_CN: &str = "https://gmserver-api.aki-game2.com/gacha/record/query";
 
-    /// Where the launchers put the game, under each drive.
     const INSTALLS: &[&str] = &[
         "Wuthering Waves/Wuthering Waves Game",
         "Wuthering Waves Game",
@@ -328,15 +288,12 @@ mod wuwa {
         bytes.iter().map(|&c| c ^ if c & 1 == 0 { 0xEF } else { 0xA5 }).collect()
     }
 
-    /// The newest history link in a log, plain or obfuscated.
     pub fn last_link(bytes: &[u8]) -> Option<String> {
         let re = regex::bytes::Regex::new(LINK).ok()?;
         let last = |b: &[u8]| re.find_iter(b).last().map(|m| String::from_utf8_lossy(m.as_bytes()).into_owned());
         last(bytes).or_else(|| last(&deobfuscate(bytes)))
     }
 
-    /// Folders that may hold the game: the one picked, the running game's,
-    /// and the usual install places.
     fn roots(dir: Option<&str>) -> Vec<PathBuf> {
         let mut roots = Vec::new();
         if let Some(d) = dir.map(str::trim).filter(|d| !d.is_empty()) {
@@ -371,7 +328,6 @@ mod wuwa {
         roots
     }
 
-    /// Log folders under a root; a picked Logs folder counts as one.
     fn log_dirs(root: &Path) -> Vec<PathBuf> {
         let mut out: Vec<PathBuf> = ["Client/Saved/Logs", "Wuthering Waves Game/Client/Saved/Logs", "Saved/Logs"]
             .iter()
@@ -384,7 +340,6 @@ mod wuwa {
         out
     }
 
-    /// The game folder a log sits in (<game>/Client/Saved/Logs/Client.log).
     fn game_dir(log: &Path) -> PathBuf {
         let logs = log.parent().unwrap_or(log);
         logs.ancestors().nth(3).filter(|_| logs.ends_with("Client/Saved/Logs")).unwrap_or(logs).to_path_buf()
@@ -422,13 +377,11 @@ mod wuwa {
         fail("Open Convene History inside the game, then try again.")
     }
 
-    /// "2025-01-02 03:04:05" and its place within that second → a sortable id.
     pub fn record_id(time: &str, seq: usize) -> String {
         let digits: String = time.chars().filter(char::is_ascii_digit).collect();
         format!("{digits:0<14}{seq:03}")
     }
 
-    /// The API's list (newest first) as records, oldest first, each with its id.
     pub fn records_of(list: &[Value], kind: &str, stop: &str) -> Vec<HistoryRecord> {
         let mut out = Vec::new();
         let mut last_time = String::new();
@@ -510,8 +463,6 @@ mod tests {
         let link = "https://aki-gm-resources-oversea.aki-game.net/aki/gacha/index.html#/record?svr_id=abc&player_id=123&lang=en&gacha_id=4&gacha_type=1&svr_area=global&record_id=xyz&resources_id=917";
         let log = format!("[2025.01.01] LogTemp: old https://aki-gm-resources-oversea.aki-game.net/aki/gacha/index.html#/record?player_id=1\n[2025.01.02] LogTemp: {link}\n");
         assert_eq!(wuwa::last_link(log.as_bytes()).as_deref(), Some(link));
-        // How the game hides it: each mask flips the byte's parity, so odd
-        // bytes take 0xEF (landing even) and even ones 0xA5 (landing odd).
         let hidden: Vec<u8> = log.bytes().map(|c| c ^ if c & 1 == 1 { 0xEF } else { 0xA5 }).collect();
         assert_eq!(wuwa::deobfuscate(&hidden), log.as_bytes());
         assert_eq!(wuwa::last_link(&hidden).as_deref(), Some(link));
@@ -560,22 +511,10 @@ mod tests {
     }
 }
 
-// -- Character data for roster pages ---------------------------------
-//
-// Elements, classes, skills, duplicate unlocks and lore come from
-// community databases built from each game's files. `gacha_fetch_json`
-// reads them, limited to those hosts; Arknights' tables are large, so
-// `arknights_operator` downloads them once a week and answers one
-// operator at a time.
-
-// api.ennead.cc: the current banners and events of the HoYoverse games.
-// mad.altterisk.cc: Make Drama's characters and events.
 const INFO_HOSTS: &[&str] = &["gi.yatta.moe", "sr.yatta.moe", "api.encore.moe", "api-v2.encore.moe", "api.ennead.cc", "enka.network", "mad.altterisk.cc"];
-/// Enka.Network's name tables for Zenless Zone Zero profiles, and nothing else on that host.
 const INFO_PREFIXES: &[&str] = &["https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/"];
 const INFO_UA: &str = concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)");
 
-/// "host/api.php?…" or "host/w/api.php?…" on a plain host name.
 fn is_wiki_api(rest: &str) -> bool {
     let path = rest.split(['?', '#']).next().unwrap_or("");
     let Some((host, tail)) = path.split_once('/') else { return false };
@@ -589,7 +528,6 @@ fn host_allowed(url: &str) -> bool {
     INFO_HOSTS.contains(&host)
         || host.ends_with(".fandom.com")
         || host.ends_with(".wiki.gg")
-        // Any MediaWiki's API, for wikis the player adds themselves.
         || is_wiki_api(rest)
         || (INFO_PREFIXES.iter().any(|p| url.starts_with(p)) && !url.contains(".."))
 }
@@ -606,7 +544,6 @@ pub async fn gacha_fetch_json(url: String, state: State<'_, AppState>) -> Result
     })
 }
 
-// The YoStar mirror stopped in late 2025; this one follows each update.
 const AK_BASE: &str = "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/en/gamedata/excel/";
 const AK_TABLES: &[&str] = &["character_table", "skill_table", "handbook_info_table", "uniequip_table", "handbook_team_table", "battle_equip_table"];
 const AK_MAX_AGE: std::time::Duration = std::time::Duration::from_secs(7 * 24 * 3600);
@@ -615,16 +552,13 @@ struct AkTables {
     chars: Value,
     skills: Value,
     handbook: Value,
-    /// Branch names (subProfDict) and faction names, by id.
     equip: Value,
     teams: Value,
-    /// Each module's levels: stats and the trait or talent it changes.
     battle_equip: Value,
 }
 
 static AK: tokio::sync::Mutex<Option<std::sync::Arc<AkTables>>> = tokio::sync::Mutex::const_new(None);
 
-/// A table from the cache, downloading it when missing or older than a week.
 async fn ak_table(client: &reqwest::Client, name: &str) -> Result<Value, String> {
     let dir = crate::paths::get().cache_dir.join("arknights-en");
     let file = dir.join(format!("{name}.json"));
@@ -642,7 +576,6 @@ async fn ak_table(client: &reqwest::Client, name: &str) -> Result<Value, String>
             }
             Ok(r) if !file.exists() => return Err(crate::net::describe_http_failure("HTTP", r).await),
             Err(e) if !file.exists() => return Err(crate::net::describe_send_error(&url, &e)),
-            // An old copy beats none when the download fails.
             _ => {}
         }
     }
@@ -650,7 +583,6 @@ async fn ak_table(client: &reqwest::Client, name: &str) -> Result<Value, String>
     serde_json::from_slice(&bytes).map_err(|e| e.to_string())
 }
 
-/// The game tables, loaded once per session.
 async fn ak_tables(state: &State<'_, AppState>) -> Result<std::sync::Arc<AkTables>, String> {
     let mut guard = AK.lock().await;
     if guard.is_none() {
@@ -667,14 +599,10 @@ async fn ak_tables(state: &State<'_, AppState>) -> Result<std::sync::Arc<AkTable
     Ok(guard.clone().expect("loaded above"))
 }
 
-/// Whether a character table entry is an operator you can have (not a
-/// token, trap or story-only unit).
 fn ak_is_operator(id: &str, c: &Value) -> bool {
     id.starts_with("char_") && !c.get("isNotObtainable").and_then(|v| v.as_bool()).unwrap_or(false)
 }
 
-/// Every operator: id, name, rarity (1–6) and class, for picking one by
-/// name when several share it (the three Amiyas).
 #[command]
 pub async fn arknights_operators(state: State<'_, AppState>) -> Result<Value, ()> {
     let tables = match ak_tables(&state).await {
@@ -692,7 +620,6 @@ pub async fn arknights_operators(state: State<'_, AppState>) -> Result<Value, ()
     Ok(serde_json::json!({ "ok": true, "data": list }))
 }
 
-/// One operator by id or by name: its character entry, its skills and its archive.
 #[command]
 pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let tables = match ak_tables(&state).await {
@@ -717,7 +644,6 @@ pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Res
     let branch = ch.get("subProfessionId").and_then(|v| v.as_str())
         .and_then(|sub| tables.equip.pointer(&format!("/subProfDict/{sub}/subProfessionName")))
         .cloned().unwrap_or(Value::Null);
-    // Faction: the most specific of team, group and nation.
     let faction = ["teamId", "groupId", "nationId"].iter()
         .filter_map(|k| ch.get(*k).and_then(|v| v.as_str()))
         .find_map(|tid| tables.teams.pointer(&format!("/{tid}/powerName")).cloned())
@@ -726,8 +652,6 @@ pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Res
     Ok(serde_json::json!({ "ok": true, "data": { "id": id, "char": ch, "skills": skills, "handbook": handbook, "branch": branch, "faction": faction, "modules": modules } }))
 }
 
-/// The operator's modules, past the original badge every operator has:
-/// each one's entry with its levels (stats and changes) alongside.
 fn ak_modules(tables: &AkTables, id: &str) -> Vec<Value> {
     let ids = tables.equip.pointer(&format!("/charEquip/{id}")).and_then(|v| v.as_array()).cloned().unwrap_or_default();
     ids.iter()

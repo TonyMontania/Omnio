@@ -1,16 +1,4 @@
-
-import { t } from '../i18n'// Step-by-step guide for the API-keyed integrations.
-//
-// Each guide walks the user through the registration form of the
-// third-party service (AniDB, IGDB, TMDb, SteamGridDB, ComicVine)
-// with the exact values Omnio needs. Rendered as a modal from a
-// small "?" button beside every API-key field in Settings so the
-// user never has to guess which dropdown to pick or which redirect
-// URL to type.
-//
-// Guides are static data — pure content, no fetches. When a service
-// changes its registration flow, update the entry here and no other
-// code needs to move.
+import { t } from '../i18n'
 
 interface Step {
   label: string

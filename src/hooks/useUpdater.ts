@@ -3,9 +3,6 @@ import { APP_VERSION, AUTO_UPDATE_KINDS, type DownloadState, type UpdateInfo } f
 import { t } from '../i18n'
 import { invoke } from '../utils/ipc'
 
-// In-app updates: checks GitHub Releases shortly after start, finds the
-// asset that matches how this copy was installed, downloads it with
-// progress and hands it to `updates:apply`.
 export function useUpdater() {
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null)
   const [updateCheckState, setUpdateCheckState] = useState<'idle' | 'checking' | 'up-to-date' | 'error'>('idle')
@@ -67,8 +64,6 @@ export function useUpdater() {
     setDownloadState({ phase: 'done', path: r.path, size: r.size, verified: r.verified })
   }
 
-  // Installs the verified download the way this build was installed;
-  // Omnio closes and the new version opens on its own.
   const finalizeUpdate = async () => {
     if (downloadState.phase !== 'done') return
     const { path } = downloadState
@@ -77,8 +72,6 @@ export function useUpdater() {
       setUpdateModalOpen(false)
       return
     }
-    // Android installs through the system installer, which the app reaches
-    // through the bridge MainActivity adds (ApkInstaller.kt).
     if (updateInstallKind === 'android-apk') {
       const status = (window as Window & { OmnioAndroid?: { installApk(path: string): string } }).OmnioAndroid?.installApk(path)
       if (status === 'started') setDownloadState({ phase: 'installing', path })

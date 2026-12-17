@@ -17,7 +17,7 @@ describe('date preferences', () => {
   })
 
   it('counts the blank cells before the 1st', () => {
-    const jan2026 = new Date(2026, 0, 1) // a Thursday
+    const jan2026 = new Date(2026, 0, 1)
     setDatePrefs('monday', undefined)
     expect(firstWeekday()).toBe(1)
     expect(leadingBlanks(jan2026)).toBe(3)

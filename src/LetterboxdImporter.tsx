@@ -1,20 +1,3 @@
-// Letterboxd CSV importer → Movies library.
-//
-// Letterboxd's account export is a ZIP containing several CSVs; we accept
-// individual CSVs directly (drop the ZIP into any archiver first). Any
-// combination of these three files works, uploaded together:
-//
-//   watched.csv   — Date, Name, Year, Letterboxd URI
-//   ratings.csv   — Date, Name, Year, Letterboxd URI, Rating (0.5–5.0 half stars)
-//   diary.csv     — Date, Name, Year, Letterboxd URI, Rating, Rewatch, Tags, Watched Date
-//
-// Rows are unioned by (name, year). Ratings.csv contributes .rating.
-// Diary.csv adds the Watched Date as .finishedAt when present. Anything
-// that appears in any file is treated as consumed=true.
-//
-// Dedupe against the existing library: title + year fuzzy match. The
-// preview lets the user uncheck rows they don't want to import.
-
 import { useMemo, useState } from 'react'
 import type { Item, MovieSource } from './types'
 import { parseCsv, colIndex } from './utils/csv'
@@ -27,17 +10,15 @@ interface Props {
 }
 
 type Row = {
-  key: string          // `${name}::${year}`
+  key: string
   name: string
   year?: string
-  rating?: number      // 0-5, half-star precision
-  finishedAt?: string  // ISO date (YYYY-MM-DD)
+  rating?: number
+  finishedAt?: string
   letterboxdUri?: string
   fromFiles: Set<string>
 }
 
-// Half-star ratings on Letterboxd's 0.5–5 scale map directly onto Omnio's
-// 0-5 rating (RatingPicker supports 0.5 increments).
 function parseRating(raw: string): number | undefined {
   if (!raw) return undefined
   const n = parseFloat(raw)
@@ -48,9 +29,6 @@ function keyOf(name: string, year?: string): string {
   return `${name.trim().toLowerCase()}::${(year ?? '').trim()}`
 }
 
-// Fuzzy dedupe against the library — Letterboxd year is release year, Omnio's
-// releaseYear too. If year matches exactly and title casefolds equal → same
-// movie. If year is missing on either side, fall back to title-only match.
 function findExisting(existing: Item[], name: string, year?: string): Item | undefined {
   const nLc = name.trim().toLowerCase()
   const yr = (year ?? '').trim()
@@ -85,9 +63,6 @@ async function parseLetterboxdFile(file: File): Promise<{ rows: Row[]; kind: 'wa
     if (!name) continue
     const year = iYear >= 0 ? raw[iYear]?.trim() || undefined : undefined
     const rating = iRating >= 0 ? parseRating(raw[iRating]) : undefined
-    // Diary has "Watched Date" separate from the row's Date (the row Date
-    // is when the diary entry was made, Watched Date is when the movie
-    // was actually seen). Prefer Watched Date, fall back to Date.
     const finishedAt = iWatched >= 0 ? raw[iWatched]?.trim() : (iDate >= 0 ? raw[iDate]?.trim() : undefined)
     rows.push({
       key: keyOf(name, year),
@@ -102,7 +77,6 @@ async function parseLetterboxdFile(file: File): Promise<{ rows: Row[]; kind: 'wa
   return { rows, kind: kind as 'watched' | 'ratings' | 'diary' }
 }
 
-// Merge two rows for the same movie (same key) picking best-of each field.
 function mergeRows(a: Row, b: Row): Row {
   const merged: Row = {
     key: a.key,
@@ -140,7 +114,6 @@ export default function LetterboxdImporter({ existingItems, onImport, onClose }:
         setBusy(false)
         return
       }
-      // Merge rows sharing the same key so ratings.csv can enrich watched.csv, etc.
       const map = new Map<string, Row>()
       for (const r of parsed) {
         const prev = map.get(r.key)
@@ -149,7 +122,6 @@ export default function LetterboxdImporter({ existingItems, onImport, onClose }:
       const merged = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name))
       setRows(merged)
       setFileNames(names)
-      // Default: select rows that are NEW to the library (skip dupes).
       const preselected = new Set<string>()
       for (const r of merged) if (!findExisting(existingItems, r.name, r.year)) preselected.add(r.key)
       setSelected(preselected)
@@ -175,9 +147,6 @@ export default function LetterboxdImporter({ existingItems, onImport, onClose }:
     setSelected(next)
   }
 
-  // Precompute matches once so per-row lookup + dupe count don't rescan
-  // existingItems on every render. Matches the pattern used by the other
-  // importers (Discogs / Lastfm / Highlights / Trakt).
   const matches = useMemo(() => {
     const map = new Map<string, Item | undefined>()
     for (const r of rows) map.set(r.key, findExisting(existingItems, r.name, r.year))

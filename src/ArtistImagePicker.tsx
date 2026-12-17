@@ -31,7 +31,6 @@ export default function ArtistImagePicker({ artistName, target, onPick, onClose 
     if (!term.trim()) return
     setHits(null); setError('')
     const r = await window.ipcRenderer.invoke('artist:images-search', term.trim())
-    // Artists named as typed first; similar names stay further down.
     if (r?.ok) setHits(rankHits(r.data as ArtistImageHit[], term.trim(), (h) => ({ titles: [h.artist] })))
     else { setHits([]); setError(r?.error ?? t('Search failed')) }
   }

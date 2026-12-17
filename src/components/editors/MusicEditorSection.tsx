@@ -1,16 +1,3 @@
-// Music-specific slice of the item editor form.
-//
-// Extracted from App.tsx to keep that file below the 7k-line mark. All
-// state still lives on App — this component is presentational: it takes
-// every value + setter it needs as props and mutates via callbacks. That
-// means the state ordering, save flow, undo history, tab-visibility
-// observer and preview sync all stay identical to pre-refactor. The
-// diff on App.tsx is exactly "one big JSX block → one <MusicEditorSection />".
-//
-// If a future refactor moves the item form into a useReducer, this
-// component becomes trivial to migrate: swap the prop bag for
-// `state.music` + `dispatch` and drop the individual setters.
-
 import { withMainArtist } from '../../utils/trackArtist'
 import type { AlbumEdition, Item, RelatedItem, MediaOwnership, MusicSource, MusicType, RewatchEntry, SingleCover, Track, VinylCondition } from '../../types'
 import { isAlbumLikeMusic, MUSIC_TYPE_OPTIONS, MUSIC_SOURCE_OPTIONS, VINYL_CONDITION_OPTIONS, MEDIA_OWNERSHIP_OPTIONS } from '../../types'
@@ -28,12 +15,10 @@ import { t } from '../../i18n'
 type Setter<T> = (updater: T | ((prev: T) => T)) => void
 
 export interface MusicEditorSectionProps {
-  // Item context (readonly — set elsewhere in the form)
   title: string
   editingId: string | null
   items: Item[]
   relatedCrossLibraryOptions: Item[]
-  // Basic music fields
   artist: string;                       setArtist: (v: string) => void
   alternativeTitles: string[];          setAlternativeTitles: Setter<string[]>
   musicType: MusicType | '';            setMusicType: (v: MusicType | '') => void
@@ -60,7 +45,6 @@ export interface MusicEditorSectionProps {
   rewatches: RewatchEntry[];            setRewatches: Setter<RewatchEntry[]>
   relatedItems: RelatedItem[];          setRelatedItems: Setter<RelatedItem[]>
   recommendedItems: string[];           setRecommendedItems: Setter<string[]>
-  // Shared helper reused across category forms — kept in App for consistency.
   yearHandler: (setter: (v: string) => void) => (v: string) => void
 }
 
@@ -102,8 +86,6 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
         <span className="form-section-title">{t('Music details')}</span>
         <span className="form-section-hint">{t('Artist, tracklist, editions, singles')}</span>
       </div>
-      {/* One chip per artist, saved as "A, B, C" like before. Only commas
-          separate, so "Simon & Garfunkel" stays one artist. */}
       <TagEditor
         label={t('Artist')}
         placeholder={t('Add artist (several with commas)')}
@@ -184,10 +166,6 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
             <div className="yesno">
               <button type="button" className={consumed ? 'pill active' : 'pill'} onClick={() => {
                 setConsumed(true)
-                // Album flipped to Listened → cascade the flag onto every
-                // track so the tracklist reflects the same state without
-                // per-row clicks. Flipping back to "No" leaves the tracks
-                // alone (user might want to log individual listens later).
                 setTracks((prev) => prev.map((t) => (t.listened ? t : { ...t, listened: true })))
               }}>{t('Listened')}</button>
               <button type="button" className={!consumed ? 'pill active' : 'pill'} onClick={() => setConsumed(false)}>{t('No')}</button>
@@ -200,8 +178,6 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
               <button type="button" className={!hasTracks ? 'pill active' : 'pill'} onClick={() => { setHasTracks(false); setTracks([]) }}>{t('No')}</button>
             </div>
             {hasTracks && (
-              // Digital releases can be multi-disc too; 2 or more splits the
-              // song list into one section per disc.
               <div className="field-group compact">
                 <label>{t('Discs')}</label>
                 <input
@@ -280,9 +256,6 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
                 onChange={(e) => {
                   const id = e.target.value
                   setPartOfAlbumId(id)
-                  // Copy the picked album's title into the free-text
-                  // fallback so exports / imports / detail cards
-                  // without live resolution still show a label.
                   if (id) {
                     const picked = items.find((i) => i.id === id)
                     if (picked) setPartOfAlbum(picked.title)
@@ -315,10 +288,6 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
             <div className="yesno">
               <button type="button" className={consumed ? 'pill active' : 'pill'} onClick={() => {
                 setConsumed(true)
-                // Album flipped to Listened → cascade the flag onto every
-                // track so the tracklist reflects the same state without
-                // per-row clicks. Flipping back to "No" leaves the tracks
-                // alone (user might want to log individual listens later).
                 setTracks((prev) => prev.map((t) => (t.listened ? t : { ...t, listened: true })))
               }}>{t('Listened')}</button>
               <button type="button" className={!consumed ? 'pill active' : 'pill'} onClick={() => setConsumed(false)}>{t('No')}</button>

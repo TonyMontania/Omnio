@@ -1,12 +1,3 @@
-// VN polish: routes / endings tracker.
-//
-// A vertical list of endings the user can tick off as they see them.
-// Renders inside the VN item editor. Endings are grouped by their
-// optional `route` field so a VN with per-heroine routes reads like
-// a nested checklist; endings with no route sit under a "Common /
-// standalone" heading. Each row has a checkbox, a name input, a
-// small kind tag (good / bad / true / etc), and a note textarea.
-
 import { useMemo } from 'react'
 import type { VnEnding } from '../../types/entities'
 import { t } from '../../i18n'
@@ -18,8 +9,6 @@ interface Props {
 
 export default function VnEndingsEditor({ endings, onChange }: Props) {
   const grouped = useMemo(() => {
-    // Group by `route`, preserving insertion order of routes as they
-    // first appear so the user's arrangement stays intact.
     const map = new Map<string, VnEnding[]>()
     for (const e of endings) {
       const key = (e.route ?? '').trim()

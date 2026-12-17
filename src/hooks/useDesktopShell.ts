@@ -3,11 +3,6 @@ import type { Settings } from '../app/settings'
 import { hasDesktopShell, QUICK_ADD_EVENT } from '../app/desktop'
 import { t } from '../i18n'
 
-/**
- * Keeps the tray icon, the system-wide Quick add shortcut and the interface
- * size in step with Settings (handlers/desktop.rs), and opens Quick add when
- * either one asks for it.
- */
 export function useDesktopShell(loaded: boolean, settings: Settings, openQuickAdd: () => void, setToast: (msg: string) => void) {
   const available = hasDesktopShell()
   const openRef = useRef(openQuickAdd)

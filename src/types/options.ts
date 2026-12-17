@@ -1,6 +1,3 @@
-// Runtime constants: option lists for dropdowns/pickers and default field visibility maps.
-// One block per domain (games, music, manga, anime, series, movies, shared).
-
 import type {
   Ownership, GameStatus, GameSource, GameField,
   MusicType, MusicSource, MusicField,
@@ -16,8 +13,6 @@ import type {
 import type { OwnStatus, CardGame, CardCondition } from './collectibles'
 import { t } from '../i18n'
 
-// Option labels (and short labels) are translated on read, so every
-// dropdown, chip and card follows the interface language.
 function translated<T extends { label: string; short?: string }>(list: T[]): T[] {
   return list.map((o) => {
     const out = { ...o }
@@ -26,8 +21,6 @@ function translated<T extends { label: string; short?: string }>(list: T[]): T[]
     return out
   })
 }
-
-// ---- Shared ----
 
 export const PLATFORM_SUGGESTIONS: Platform[] = ['PC', 'PlayStation 5', 'PlayStation 4', 'Xbox Series X/S', 'Xbox One', 'Nintendo Switch', 'Steam Deck', 'Mobile']
 
@@ -59,8 +52,6 @@ export const RELATION_OPTIONS: { value: RelationKind; label: string }[] = transl
   { value: 'adaptation', label: 'Adaptation' },
   { value: 'other', label: 'Other' },
 ])
-
-// ---- Games ----
 
 export const OWNERSHIP_OPTIONS: { value: Ownership; label: string }[] = translated([
   { value: 'owned', label: 'Owned' },
@@ -105,8 +96,6 @@ export const DEFAULT_GAME_FIELDS: Record<GameField, boolean> = {
   title: true, status: true, playTime: true, rating: true, tags: true, deckCompat: true,
 }
 
-// ---- Music ----
-
 export const MUSIC_TYPE_OPTIONS: { value: MusicType; label: string }[] = translated([
   { value: 'single', label: 'Single' },
   { value: 'ep', label: 'EP' },
@@ -130,9 +119,6 @@ export const MEMBER_STATUS_OPTIONS: { value: MemberStatus; label: string; short:
   { value: 'former-touring',  label: 'Former touring',  short: 'Ex-tour'  },
 ])
 
-// Free-form, but these seed the autocomplete for band member roles.
-// Every word initial upper-cased so the picker leads with consistent
-// Wikipedia-style capitalization ("Lead Vocals" not "Lead vocals").
 export const BAND_ROLE_SUGGESTIONS: string[] = [
   'Vocals', 'Lead Vocals', 'Backing Vocals', 'Clean Vocals', 'Unclean Vocals', 'Rap',
   'Guitar', 'Lead Guitar', 'Rhythm Guitar', 'Acoustic Guitar', 'Bass',
@@ -151,8 +137,6 @@ export const MUSIC_SOURCE_OPTIONS: { value: MusicSource; label: string }[] = tra
   { value: 'other', label: 'Other' },
 ])
 
-// Physical vs digital ownership (manga family). "Both" is common for
-// collectors who buy volumes but keep up chapter-by-chapter online.
 export const MEDIA_OWNERSHIP_OPTIONS: { value: MediaOwnership; label: string }[] = translated([
   { value: 'physical', label: 'Physical only' },
   { value: 'digital',  label: 'Digital only' },
@@ -160,9 +144,6 @@ export const MEDIA_OWNERSHIP_OPTIONS: { value: MediaOwnership; label: string }[]
   { value: 'neither',  label: 'Neither owned' },
 ])
 
-// Goldmine standard grading — the vinyl-collector convention that
-// Discogs, Popsike and virtually every marketplace use. Labels stay
-// human-readable; storage form uses snake_case for stable comparisons.
 export const VINYL_CONDITION_OPTIONS: { value: VinylCondition; label: string }[] = translated([
   { value: 'mint',            label: 'Mint (M)' },
   { value: 'near_mint',       label: 'Near Mint (NM)' },
@@ -186,8 +167,6 @@ export const MUSIC_FIELD_OPTIONS: { value: MusicField; label: string }[] = trans
 export const DEFAULT_MUSIC_FIELDS: Record<MusicField, boolean> = {
   title: true, artist: true, releaseYear: true, type: true, rating: true, tags: true,
 }
-
-// ---- Manga / Manhwa / Manhua / Western Comics ----
 
 export const MANGA_STATUS_OPTIONS: { value: MangaStatus; label: string }[] = translated([
   { value: 'plan_to_read', label: 'Plan to read' },
@@ -228,8 +207,6 @@ export const DEFAULT_MANGA_FIELDS: Record<MangaField, boolean> = {
   title: true, authors: true, status: true, chapters: true, rating: true, tags: true,
 }
 
-// ---- Anime / Donghua ----
-
 export const ANIME_STATUS_OPTIONS: { value: AnimeStatus; label: string }[] = translated([
   { value: 'plan_to_watch', label: 'Plan to watch' },
   { value: 'watching', label: 'Watching' },
@@ -245,10 +222,6 @@ export const AIRING_STATUS_OPTIONS: { value: AiringStatus; label: string }[] = t
   { value: 'cancelled', label: 'Cancelled' },
 ])
 
-// Ordered Monday-first — that's how simulcast schedules read on Anichart
-// / LiveChart / MAL's Seasonal boards, and it lets the Sunday column
-// stay as the "end of the week" visual anchor. `value` is what lands in
-// item.airingDay so the storage form is language-neutral.
 export const WEEKDAY_OPTIONS: { value: Weekday; label: string; short: string }[] = translated([
   { value: 'monday',    label: 'Monday',    short: 'Mon' },
   { value: 'tuesday',   label: 'Tuesday',   short: 'Tue' },
@@ -305,8 +278,6 @@ export const DEFAULT_ANIME_FIELDS: Record<AnimeField, boolean> = {
   title: true, status: true, episodes: true, rating: true, tags: true,
 }
 
-// ---- Series ----
-
 export const SERIES_STATUS_OPTIONS: { value: SeriesStatus; label: string }[] = translated([
   { value: 'plan_to_watch', label: 'Plan to watch' },
   { value: 'watching', label: 'Watching' },
@@ -335,8 +306,6 @@ export const SERIES_FIELD_OPTIONS: { value: SeriesField; label: string }[] = tra
 export const DEFAULT_SERIES_FIELDS: Record<SeriesField, boolean> = {
   title: true, status: true, episodes: true, rating: true, tags: true,
 }
-
-// ---- Movies ----
 
 export const MOVIE_SOURCE_OPTIONS: { value: MovieSource; label: string }[] = translated([
   { value: 'original', label: 'Original' },
@@ -368,8 +337,6 @@ export const WATCH_LOCATION_OPTIONS: { value: WatchLocation; label: string }[] =
   { value: 'tv', label: 'TV' },
   { value: 'other', label: 'Other' },
 ])
-
-// ---- Books ----
 
 export const BOOK_STATUS_OPTIONS: { value: BookStatus; label: string }[] = translated([
   { value: 'plan_to_read', label: 'Plan to read' },
@@ -407,8 +374,6 @@ export const DEFAULT_BOOK_FIELDS: Record<BookField, boolean> = {
   title: true, authors: true, status: true, pages: true, rating: true, tags: true,
 }
 
-// ---- Visual Novels ----
-
 export const VN_STATUS_OPTIONS: { value: VisualNovelStatus; label: string }[] = translated([
   { value: 'plan_to_play', label: 'Plan to play' },
   { value: 'playing',      label: 'Playing' },
@@ -417,8 +382,6 @@ export const VN_STATUS_OPTIONS: { value: VisualNovelStatus; label: string }[] = 
   { value: 'dropped',      label: 'Dropped' },
 ])
 
-// VNDB's own length buckets, with the hour ranges baked into the label so
-// users don't have to guess what "medium" means.
 export const VN_LENGTH_OPTIONS: { value: VnLength; label: string }[] = translated([
   { value: 'very_short', label: 'Very short (<2h)' },
   { value: 'short',      label: 'Short (2–10h)' },
@@ -443,8 +406,6 @@ export const VN_STAFF_ROLE_OPTIONS: { value: VnStaffRole; label: string }[] = tr
   { value: 'other',      label: 'Other' },
 ])
 
-// Common engines a Ren'Py-user might type. Free-form input; these seed the
-// datalist so muscle memory works.
 export const VN_ENGINE_SUGGESTIONS: string[] = [
   "Ren'Py", 'Kirikiri', 'TyranoBuilder', 'NScripter', 'ONScripter',
   'Unity', 'Unreal', 'Naninovel', 'BGI / Ethornell', 'Majiro',
@@ -482,9 +443,6 @@ export const VN_DEV_STATUS_OPTIONS: { value: VnDevStatus; label: string }[] = tr
   { value: 'cancelled',      label: 'Cancelled' },
 ])
 
-// Language code → country flag emoji + human label. Used to prefix every
-// VN publisher with a flag ("Frontwing 🇯🇵") and to render the languages
-// list on the detail view without leaking raw ISO codes.
 export const VN_LANGUAGE_FLAGS: Record<string, { flag: string; label: string }> = {
   'ja':      { flag: '🇯🇵', label: 'Japanese' },
   'en':      { flag: '🇺🇸', label: 'English' },
@@ -523,7 +481,6 @@ export const VN_LANGUAGE_FLAGS: Record<string, { flag: string; label: string }> 
   'el':      { flag: '🇬🇷', label: 'Greek' },
 }
 
-// Fallback for unknown codes — a neutral globe so nothing renders empty.
 export function vnLangFlag(code: string): string {
   return VN_LANGUAGE_FLAGS[code]?.flag ?? '🌐'
 }
@@ -531,7 +488,6 @@ export function vnLangLabel(code: string): string {
   return VN_LANGUAGE_FLAGS[code]?.label ?? code
 }
 
-// Collection libraries (board games, figures, cards).
 export const OWN_STATUS_OPTIONS: { value: OwnStatus; label: string }[] = translated([
   { value: 'wishlist',   label: 'Wishlist' },
   { value: 'preordered', label: 'Preordered' },

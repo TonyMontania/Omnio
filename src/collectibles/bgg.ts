@@ -1,7 +1,3 @@
-// BoardGameGeek: search, game details, and a user's collection and plays,
-// read from the XML API through the backend (`bgg:get`). The token is the
-// user's own, from Settings → Integrations.
-
 import type { AnyItem } from '../types'
 import type { BoardGamePlay, OwnStatus } from '../types/collectibles'
 import { t } from '../i18n'
@@ -37,14 +33,12 @@ export interface BggOwned {
   image?: string
   status: OwnStatus
   plays: number
-  /** Their own rating on BoardGameGeek, 1–10. */
   rating?: number
   comment?: string
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** One XML API call; retries while BoardGameGeek prepares a collection (202). */
 export async function bggXml(token: string, path: 'search' | 'thing' | 'collection' | 'plays', params: [string, string][]): Promise<Document> {
   for (let attempt = 0; attempt < 6; attempt++) {
     const res = await window.ipcRenderer.invoke('bgg:get', path, params, token) as { status: number; body: string }
@@ -68,7 +62,6 @@ const positive = (v: string | undefined) => (v && Number(v) > 0 ? String(Number(
 const links = (item: Element, type: string, limit = 12) =>
   Array.from(item.querySelectorAll(`link[type="${type}"]`)).map((l) => l.getAttribute('value') ?? '').filter((v) => v && v !== '(Uncredited)').slice(0, limit)
 
-/** BGG descriptions are HTML-escaped once more than needed; this undoes it. */
 export function cleanDescription(text: string | undefined): string | undefined {
   if (!text) return undefined
   const ta = typeof document !== 'undefined' ? document.createElement('textarea') : null
@@ -110,7 +103,6 @@ export function parseThings(doc: Document): BggThing[] {
   }).filter((x) => x.id && x.name)
 }
 
-/** What a BoardGameGeek game fills in the editor. */
 export function thingPatch(g: BggThing): Partial<AnyItem> {
   return {
     title: g.name,
@@ -135,7 +127,6 @@ export async function searchGames(token: string, query: string): Promise<BggHit[
   return parseSearch(doc).slice(0, 30)
 }
 
-/** Details of up to 20 games per call (the API's limit). */
 export async function getGames(token: string, ids: string[]): Promise<BggThing[]> {
   const out: BggThing[] = []
   for (let i = 0; i < ids.length; i += 20) {
@@ -154,7 +145,6 @@ function ownStatusOf(status: Element | null): OwnStatus | null {
   return null
 }
 
-/** Games in a collection: owned, preordered, previously owned or wished for. Played-only entries are left out. */
 export function parseCollection(doc: Document): BggOwned[] {
   const out: BggOwned[] = []
   for (const it of Array.from(doc.querySelectorAll('items > item'))) {
@@ -180,7 +170,6 @@ export async function getCollection(token: string, username: string): Promise<Bg
   return parseCollection(doc)
 }
 
-/** Logged plays, keyed by BoardGameGeek game id. */
 export function parsePlays(doc: Document): Map<string, BoardGamePlay[]> {
   const out = new Map<string, BoardGamePlay[]>()
   for (const p of Array.from(doc.querySelectorAll('plays > play'))) {
@@ -209,7 +198,6 @@ export function parsePlays(doc: Document): Map<string, BoardGamePlay[]> {
   return out
 }
 
-/** Every play a user logged (100 per page). */
 export async function getPlays(token: string, username: string): Promise<Map<string, BoardGamePlay[]>> {
   const all = new Map<string, BoardGamePlay[]>()
   for (let page = 1; page <= 50; page++) {

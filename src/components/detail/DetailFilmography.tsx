@@ -1,8 +1,3 @@
-// The rest of a director's or actor's movies, next to your library:
-// "7 of 12 watched". With a TMDb key it lists their whole filmography
-// and the missing ones can be added; without one, the movies in your
-// library that credit them.
-
 import { useEffect, useMemo, useState } from 'react'
 import { adultCover } from '../../utils/adultContent'
 import type { AnyItem } from '../../types'

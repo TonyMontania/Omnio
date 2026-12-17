@@ -1,9 +1,3 @@
-// Inline panel that fetches Save + Config paths from PCGamingWiki's Cargo
-// API and shows them right next to the Save files uploader. If the game
-// title matches a wiki page uniquely, resolves silently on mount. If
-// multiple candidates come back, shows a picker. Once a page is chosen
-// it's persisted on the item (pcgwPage) so we don't re-search.
-
 import { useEffect, useState, useCallback } from 'react'
 import { t } from '../../i18n'
 
@@ -15,7 +9,6 @@ type Props = {
   gameTitle: string
   pcgwPage?: string
   onPageMatched: (pageName: string | undefined) => void
-  /** Search right away when no page is matched yet (the Fetch metadata window). */
   autoSearch?: boolean
 }
 
@@ -30,9 +23,6 @@ export default function PcgwSavePaths({ gameTitle, pcgwPage, onPageMatched, auto
     | { kind: 'not-found' }
     | { kind: 'error'; error: string }
   >({ kind: 'idle' })
-  // Keyed by row index — not by location string, otherwise two rows that
-  // happen to share the same path (Save + Config often collide) both
-  // flash "Copied" when the user clicks one of them.
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null)
 
   const loadPaths = useCallback(async (pageName: string) => {
@@ -41,8 +31,6 @@ export default function PcgwSavePaths({ gameTitle, pcgwPage, onPageMatched, auto
       | { ok: true; data: PathsResp }
       | { ok: false; error: string }
     if (!res.ok) { setState({ kind: 'error', error: res.error }); return }
-    // Page exists on PCGW but its wikitext has no {{Game data/…}} templates
-    // yet — different signal from "the wiki has no page at all".
     if (res.data.rows.length === 0) { setState({ kind: 'no-paths', data: res.data }); return }
     setState({ kind: 'paths', data: res.data })
   }, [])
@@ -57,8 +45,6 @@ export default function PcgwSavePaths({ gameTitle, pcgwPage, onPageMatched, auto
     if (!res.ok) { setState({ kind: 'error', error: res.error }); return }
     const hits = res.data
     if (hits.length === 0) { setState({ kind: 'not-found' }); return }
-    // Auto-pick when there's exactly one hit or when the top hit is an
-    // exact title match (case-insensitive) — saves the user a click.
     const exact = hits.find((h) => h.title.toLowerCase() === t.toLowerCase())
     const pick = exact ?? (hits.length === 1 ? hits[0] : null)
     if (pick) {
@@ -69,15 +55,11 @@ export default function PcgwSavePaths({ gameTitle, pcgwPage, onPageMatched, auto
     }
   }, [gameTitle, onPageMatched, loadPaths])
 
-  // On mount / when the persisted page changes: if we have a page, fetch its
-  // paths straight away. Never auto-search — spare unnecessary Wiki hits for
-  // every game the user opens. The search runs only when the user clicks.
   useEffect(() => {
     if (pcgwPage) loadPaths(pcgwPage)
     else setState({ kind: 'idle' })
   }, [pcgwPage, loadPaths])
 
-  // Opened on purpose from Fetch metadata: search once, straight away.
   useEffect(() => {
     if (autoSearch && !pcgwPage && gameTitle.trim()) runSearch()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,7 +80,7 @@ export default function PcgwSavePaths({ gameTitle, pcgwPage, onPageMatched, auto
       await navigator.clipboard.writeText(loc)
       setCopiedIdx(idx)
       window.setTimeout(() => setCopiedIdx((c) => (c === idx ? null : c)), 1400)
-    } catch { /* clipboard blocked — no fallback needed */ }
+    } catch {}
   }
 
   return (

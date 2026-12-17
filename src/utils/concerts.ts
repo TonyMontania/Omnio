@@ -1,8 +1,3 @@
-// Upcoming concerts of the artists in your Music library, from
-// Ticketmaster's Discovery API. A search by name also finds tribute
-// bands and festivals that mention the artist, so only shows where the
-// artist is one of the acts are kept.
-
 import type { AnyItem, MusicArtist } from '../types'
 
 export interface Concert {
@@ -23,7 +18,6 @@ const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/^the\s+/, '').replace(/[^\p{L}\p{N}]+/gu, '')
 
-/** The shows in a Discovery answer where the artist is one of the acts. */
 export function readConcerts(raw: unknown, artist: string): Concert[] {
   const key = norm(artist)
   return list(obj(obj(raw)._embedded).events).flatMap((e): Concert[] => {
@@ -47,7 +41,6 @@ export function readConcerts(raw: unknown, artist: string): Concert[] {
   })
 }
 
-/** Artists to look up: saved profiles first, then album artists, once each. */
 export function libraryArtists(artists: MusicArtist[], items: AnyItem[]): string[] {
   const seen = new Set<string>()
   const out: string[] = []
@@ -62,7 +55,6 @@ export function libraryArtists(artists: MusicArtist[], items: AnyItem[]): string
   return out
 }
 
-/** All shows by date, the same show once. */
 export function byDate(all: Concert[]): Concert[] {
   const seen = new Set<string>()
   return all.filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true))).sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))

@@ -1,11 +1,3 @@
-// Cover wall exporter — renders every enabled category's covers into
-// a single high-res PNG image the user can share ("shelfie"-style).
-//
-// The image is composed in a hidden <canvas>, drawn tile by tile from
-// each item's stored cover, then handed to the user as a Blob URL
-// download. All resolution and layout math happens client-side; the
-// Rust backend isn't involved.
-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Item } from './types'
 import { assetSrc } from './types'
@@ -19,10 +11,6 @@ interface Props {
   onClose: () => void
 }
 
-// Layout presets — target roughly-4K exports for the "big" preset and
-// something screen-sized for previews. Cover cells are 3:4 to match
-// the game/book/anime portrait aspect ratio; music covers overflow
-// slightly but crop cleanly at that ratio too.
 const PRESETS = [
   { key: 'sm', label: t('Small (1080p)'), width: 1920, cols: 12 },
   { key: 'md', label: t('Medium (2K)'), width: 2560, cols: 14 },
@@ -40,8 +28,6 @@ export default function CoverWallExporter({ open, items, enabledCategories, onCl
   const [showTitle, setShowTitle] = useState(true)
   const [title, setTitle] = useState(t('My Omnio wall'))
 
-  // First render populates the category filter with everything the
-  // user has enabled. `open` reset keeps this fresh across sessions.
   useEffect(() => {
     if (!open) return
     const enabled = new Set(enabledCategories ?? CATEGORIES.map((c) => c.id))
@@ -73,8 +59,6 @@ export default function CoverWallExporter({ open, items, enabledCategories, onCl
     setPreviewUrl(null)
     const cols = activePreset.cols
     const targetWidth = activePreset.width
-    // Cell aspect 3:4. gutter ~0.6% of width. Title band on top
-    // reserves ~4% when enabled.
     const gutter = Math.round(targetWidth * 0.006)
     const cellW = Math.floor((targetWidth - gutter * (cols + 1)) / cols)
     const cellH = Math.round(cellW * (4 / 3))
@@ -102,9 +86,6 @@ export default function CoverWallExporter({ open, items, enabledCategories, onCl
       ctx.fillText(`${filteredItems.length} items`, targetWidth - gutter * 2, titleBand / 2)
     }
     setProgress({ done: 0, total: filteredItems.length })
-    // Draw tile-by-tile. Loading images in parallel would be faster
-    // but the memory footprint of 500+ HTMLImageElements at once is
-    // rough on 4K exports.
     for (let idx = 0; idx < filteredItems.length; idx++) {
       const it = filteredItems[idx]
       const col = idx % cols
@@ -114,7 +95,6 @@ export default function CoverWallExporter({ open, items, enabledCategories, onCl
       const src = assetSrc(it.cover)
       const img = src ? await loadImage(src) : null
       if (img) {
-        // object-fit: cover
         const ratio = Math.max(cellW / img.width, cellH / img.height)
         const w = img.width * ratio
         const h = img.height * ratio
@@ -127,8 +107,6 @@ export default function CoverWallExporter({ open, items, enabledCategories, onCl
         ctx.drawImage(img, dx, dy, w, h)
         ctx.restore()
       } else {
-        // Placeholder for missing / broken cover: dark tile with the
-        // first character of the title so the grid stays uniform.
         ctx.fillStyle = 'rgba(255,255,255,0.06)'
         ctx.fillRect(x, y, cellW, cellH)
         ctx.fillStyle = 'rgba(255,255,255,0.4)'
@@ -138,12 +116,8 @@ export default function CoverWallExporter({ open, items, enabledCategories, onCl
         ctx.fillText((it.title || '?').charAt(0).toUpperCase(), x + cellW / 2, y + cellH / 2)
       }
       setProgress({ done: idx + 1, total: filteredItems.length })
-      // Yield to the browser every 10 tiles so the UI stays
-      // responsive during large exports.
       if (idx % 10 === 0) await new Promise((r) => setTimeout(r, 0))
     }
-    // Compose the preview as a Blob URL — cheaper to render + download
-    // than a data URL on a 3-4K image.
     canvas.toBlob((blob) => {
       if (blob) setPreviewUrl(URL.createObjectURL(blob))
       setRendering(false)

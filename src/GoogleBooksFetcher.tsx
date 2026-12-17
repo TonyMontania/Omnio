@@ -1,7 +1,3 @@
-// Google Books metadata for Books, with more Spanish editions than other
-// sources. Searches in the app's language first; the free API key in
-// Settings → Integrations is optional but avoids Google's shared quota.
-
 import { useState } from 'react'
 import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'

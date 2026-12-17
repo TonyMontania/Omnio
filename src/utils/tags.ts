@@ -1,14 +1,5 @@
-// Helpers for the optional tag hierarchy. `tagTree` maps child → parent.
-// A tag with no entry in the map is top-level. Cycles are tolerated: the
-// walk uses a visited set so a bad map still terminates instead of
-// exploding the filter path.
-
 export type TagTree = Record<string, string>
 
-// Expand a set of selected tags to include every descendant. Selecting a
-// parent in the filter dropdown should match every item tagged with any
-// descendant, so we build the reverse map (parent → children) once and
-// walk it breadth-first.
 export function expandTagSelection(selected: string[], tree?: TagTree): string[] {
   if (!tree || Object.keys(tree).length === 0) return selected
   const children: Record<string, string[]> = {}
@@ -29,9 +20,6 @@ export function expandTagSelection(selected: string[], tree?: TagTree): string[]
   return Array.from(out)
 }
 
-// Build a nested display order: top-level tags first, each followed by
-// its subtree (depth-first). Used by the filter dropdown to render an
-// indented list without any recursive JSX. Returns { tag, depth } rows.
 export function flattenTagTree(allTags: string[], tree?: TagTree): { tag: string; depth: number }[] {
   const known = new Set(allTags)
   const parentOf = tree ?? {}
@@ -58,7 +46,6 @@ export function flattenTagTree(allTags: string[], tree?: TagTree): { tag: string
     if (kids) for (const k of kids) walk(k, depth + 1)
   }
   for (const r of roots) walk(r, 0)
-  // Anything the tree didn't reach (orphan cycles) still needs to show.
   for (const t of allTags) if (!visited.has(t)) rows.push({ tag: t, depth: 0 })
   return rows
 }

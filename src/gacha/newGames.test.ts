@@ -85,7 +85,6 @@ TBA
     expect(list.map((e) => [e.title, e.startAt, e.endAt, e.image])).toEqual([
       ['Sky on the Rock', kst(2026, 11, 19, 5), kst(2026, 12, 3, 4, 59, 59), 'sky.png'],
       ['Most Beautiful Maid', kst(2026, 10, 8, 5), kst(2026, 10, 28, 23, 59, 59), undefined],
-      // Shares the dates above; its own "archived" cell is not a start.
       ['Little Witch Trick', kst(2026, 10, 8, 5), kst(2026, 10, 28, 23, 59, 59), undefined],
     ])
     expect(nikkeTime('{{#dateformat:3 december 2026}}', 5)).toBe(kst(2026, 12, 3, 5))
@@ -110,10 +109,8 @@ TBA
     game.pulls.push({ id: 'b', bannerId: pick.id, date: '2026-12-01', count: 1, rarity: 3, name: 'Crown', createdAt: 2 })
     let state = pityOf(game, pick)
     expect(pullsLeft(pick, state)).toBeUndefined()
-    // A top pull doesn't touch the mileage.
     expect(sparkLeft(pick, state)).toBe(49)
     expect(bannerNeed(pick, state)).toEqual({ toTop: null, toFeatured: 49 })
-    // Spending it starts the count again.
     game.pulls.push({ id: 'c', bannerId: pick.id, date: '2026-12-02', count: 0, rarity: 0, bannerStart: true, createdAt: 3 })
     state = pityOf(game, pick)
     expect(sparkLeft(pick, state)).toBe(200)

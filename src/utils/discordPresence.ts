@@ -1,8 +1,3 @@
-// What Discord shows on the profile while Omnio is open. Two levels:
-// 'playing' only shows a game while its linked executable runs; 'all'
-// also shows the title open in Omnio, or the library being browsed.
-// Titles marked adult are never shown, only their library.
-
 import type { AnyItem } from '../types'
 import { CATEGORIES } from '../categories'
 import { isAdultItem } from './adultContent'
@@ -12,13 +7,9 @@ export type PresenceMode = 'off' | 'playing' | 'all'
 
 export interface PresenceInput {
   mode: PresenceMode
-  /** A linked game that is running, and since when (ms). */
   running?: { item: AnyItem; since: number } | null
-  /** The title open in Omnio. */
   viewing?: AnyItem | null
-  /** The library on screen, or null on Home and other views. */
   library?: string | null
-  /** When Omnio opened (ms). */
   openedAt: number
 }
 

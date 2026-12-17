@@ -1,11 +1,3 @@
-// MusicBrainz discography completion check.
-//
-// User types an artist name → we query MB for release-groups of type
-// Album (not compilations/live/soundtracks) → cross-reference against
-// the user's own library → show a checklist of studio albums the user
-// is missing. Clicking a missing album spawns a placeholder item
-// pre-filled with title + artist + year so they can fill it in later.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'
@@ -33,10 +25,6 @@ interface MbHit {
   'artist-credit'?: { name: string }[]
 }
 
-// A studio album is a Release Group whose primary type is "Album" and
-// whose secondary types don't include Compilation/Live/Soundtrack/
-// Remix/Interview/DJ-mix — MB's own definition of a "regular" studio
-// album. Everything else is filtered out.
 function isStudioAlbum(hit: MbHit): boolean {
   if (hit['primary-type']?.toLowerCase() !== 'album') return false
   const sec = (hit['secondary-types'] ?? []).map((s) => s.toLowerCase())
@@ -68,9 +56,6 @@ export default function DiscographyChecker({ items, onAddMissing, onClose }: Pro
     if (!artist.trim()) return
     setBusy(true); setError(null); setAlbums([])
     try {
-      // MB advanced-query grammar — targets studio albums for the exact
-      // artist name. `mb:search` runs the standard release-group
-      // search endpoint and returns whatever hits fit.
       const query = `artist:"${artist.trim().replace(/"/g, '')}" AND primarytype:album AND status:official`
       const res = await window.ipcRenderer.invoke('mb:search', query) as { ok: boolean; error?: string; result?: MbHit[] }
       if (!res?.ok) { setError(res?.error || t('MusicBrainz request failed')); setBusy(false); return }
@@ -78,7 +63,6 @@ export default function DiscographyChecker({ items, onAddMissing, onClose }: Pro
       const filtered = hits
         .filter(isStudioAlbum)
         .filter((h) => h['artist-credit']?.some((a) => a.name.toLowerCase() === artist.trim().toLowerCase()))
-      // Dedupe on release-group id in case MB returns variants
       const seen = new Set<string>()
       const unique: Album[] = []
       for (const h of filtered) {
@@ -94,7 +78,6 @@ export default function DiscographyChecker({ items, onAddMissing, onClose }: Pro
       }
       unique.sort((a, b) => (a.year ?? '').localeCompare(b.year ?? '') || a.title.localeCompare(b.title))
       setAlbums(unique)
-      // Pre-select every album the user doesn't have
       const pre = new Set<string>()
       for (const a of unique) if (!musicByKey.has(keyOf(a.title, artist))) pre.add(a.id)
       setSelected(pre)

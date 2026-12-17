@@ -1,7 +1,3 @@
-// Brings the series from the user's own Komga or Kavita server into the
-// manga and comics libraries. The server is only read; what was found is
-// shown before anything is added. The reading lives in utils/readingServer.
-
 import { useMemo, useState } from 'react'
 import type { AnyItem } from './types'
 import { CATEGORIES } from './categories'

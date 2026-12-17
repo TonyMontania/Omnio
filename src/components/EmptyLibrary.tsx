@@ -1,6 +1,3 @@
-// What an empty library shows: add the first item by hand, or bring a
-// list from the services that fit this library.
-
 import type { CategoryId } from '../types'
 import type { ToolId } from '../app/tools'
 import { t } from '../i18n'

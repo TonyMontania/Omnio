@@ -1,6 +1,3 @@
-// Every boxed game copy, shelf by shelf: one group per console, with
-// region, what's in the box and its condition.
-
 import { useMemo } from 'react'
 import type { AnyItem } from './types'
 import { plural, t } from './i18n'

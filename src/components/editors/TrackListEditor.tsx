@@ -1,7 +1,3 @@
-// Album tracklist editor: add tracks (number, title, artist, duration), toggle
-// favorite/listened, per-track rating, per-track lyrics fetcher (lrclib.net,
-// no key), and a "fill all with main artist" shortcut.
-
 import { useState } from 'react'
 import type { Track } from '../../types'
 import { StarRatingInput } from '../../StarRating'
@@ -10,9 +6,6 @@ import { plural, t } from '../../i18n'
 
 export default function TrackListEditor({ tracks, mainArtist, albumTitle, discCount, onAdd, onRemove, onToggleFavorite, onRatingChange, onArtistChange, onFillAllArtist, onToggleListened, onLyricsChange, onNumberChange, onNameChange, onDurationChange, onDiscChange }: {
   tracks: Track[]; mainArtist: string; albumTitle?: string
-  // Free-text number of discs from the parent editor. When it parses
-  // to > 1, the tracklist splits into "Disc 1", "Disc 2", … dividers
-  // and the add-track row exposes a disc picker.
   discCount?: string
   onAdd: (t: Omit<Track, 'id'>) => void; onRemove: (id: string) => void
   onToggleFavorite: (id: string) => void; onRatingChange: (id: string, rating: number) => void
@@ -24,8 +17,6 @@ export default function TrackListEditor({ tracks, mainArtist, albumTitle, discCo
   onDurationChange?: (id: string, duration: string) => void
   onDiscChange?: (id: string, disc: string) => void
 }) {
-  // "3 (2 CD + 1 DVD)" → 3, "2 CDs" → 2, "" → 1. Anything unparseable
-  // falls back to 1 so the multi-disc UI stays hidden.
   const parsedDiscs = (() => {
     const raw = (discCount ?? '').trim()
     if (!raw) return 1
@@ -74,8 +65,6 @@ export default function TrackListEditor({ tracks, mainArtist, albumTitle, discCo
     setDuration('')
   }
 
-  // Group tracks by disc for multi-disc rendering. Single-disc / undefined
-  // → one group keyed by empty string that renders without a divider.
   const groupedTracks: { disc: string; list: Track[] }[] = (() => {
     if (!isMultiDisc) return [{ disc: '', list: tracks }]
     const map = new Map<string, Track[]>()

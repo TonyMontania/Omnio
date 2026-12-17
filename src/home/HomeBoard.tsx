@@ -1,16 +1,10 @@
-// Widget-board home screen (prototype of DEFERRED style D). Renders the
-// user's saved widget layout — or the default one — in an editable
-// grid. Edit mode adds per-widget controls (move up/down, resize,
-// remove) and an "Add widget" picker; the parent persists the new
-// layout via `onSaveLayout`.
-
 import { useEffect, useMemo, useState } from 'react'
 import type { Item } from '../types'
 import type { ArcadeGame } from '../types/arcade'
 import type { GachaGame } from '../types/gacha'
 import type { CategoryId } from '../types/items'
 import { CATEGORIES } from '../categories'
-import './widgets'         // side-effect: registers built-in widgets
+import './widgets'
 import './listWidgets'
 import {
   getHomeWidget, listHomeWidgets, DEFAULT_HOME_LAYOUT,
@@ -30,7 +24,7 @@ interface Props {
   arcadeGames: ArcadeGame[]
   gachaGames?: GachaGame[]
   enabledCategories?: string[]
-  layout?: readonly HomeWidgetSlot[]      // undefined = fall back to default
+  layout?: readonly HomeWidgetSlot[]
   onSaveLayout: (next: HomeWidgetSlot[]) => void
   onOpenCategory: (id: CategoryId) => void
   onOpenItem: (item: Item) => void
@@ -42,18 +36,15 @@ interface Props {
   onOpenSearch: () => void
   onOpenRandomizer?: () => void
   onQuickAdd?: (categoryId: CategoryId, title: string) => void
-  /** IsThereAnyDeal key and country, for the deals widget. */
   priceSettings?: { itadApiKey?: string; priceCountry?: string }
   onPatchItem?: (item: Item, patch: Partial<Item>, message: string) => void
   setPageMeta: (meta: PageMeta | null) => void
-  /** The getting started card; null when it's hidden. */
   guide?: { steps: GuideStep[]; actions: Omit<GuideActions, 'editHome'>; onHide: () => void } | null
 }
 
 const SIZE_LABELS: Record<WidgetSize, string> = {
   small: t('Small'), medium: t('Medium'), large: t('Full width'),
 }
-// CSS grid column-span per size. The board itself is a 4-column grid.
 const SIZE_SPAN: Record<WidgetSize, number> = { small: 1, medium: 2, large: 4 }
 
 export default function HomeBoard(props: Props) {
@@ -65,8 +56,6 @@ export default function HomeBoard(props: Props) {
 
   const [editing, setEditing] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
-  // Drag to reorder in edit mode, on pointer events (see utils/pointerDrag).
-  // `dragIdx`/`dragOverIdx` are null when nothing is being dragged.
   const [dragIdx, setDragIdx] = useState<number | null>(null)
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
   const [filterIdx, setFilterIdx] = useState<number | null>(null)
@@ -76,7 +65,6 @@ export default function HomeBoard(props: Props) {
   const line = useMemo(() => welcomeLine(items, today), [items, today])
   const dateLabel = today.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' })
 
-  // Greeting, date and the layout buttons live in the app's top bar.
   useEffect(() => {
     setPageMeta({
       icon: <HomeIcon />,
@@ -93,10 +81,6 @@ export default function HomeBoard(props: Props) {
     })
   }, [dateLabel, editing, setPageMeta])
 
-  // The layout coming from settings might be empty (user cleared everything)
-  // or missing (never touched). Both fall back to the default so the board
-  // never renders as literally blank. `EmptyHint` handles the truly-blank
-  // case by being seeded by the user.
   const effectiveLayout: readonly HomeWidgetSlot[] = layout && layout.length > 0
     ? layout
     : (layout === undefined ? DEFAULT_HOME_LAYOUT : [{ id: 'empty-hint', size: 'large' as WidgetSize }])
@@ -148,9 +132,6 @@ export default function HomeBoard(props: Props) {
     })
     commit(next)
   }
-  // Move a slot from `from` to just before `to`. `to` is expressed in
-  // pre-move indices, so if it's greater than `from` we account for the
-  // gap left behind by the removal. Used by the drop handler.
   const reorder = (from: number, to: number) => {
     if (from === to) return
     const next = [...effectiveLayout]
@@ -166,8 +147,6 @@ export default function HomeBoard(props: Props) {
     setPickerOpen(false)
   }
 
-  // Hide widgets already on the board (each is a singleton for now) and
-  // the meta "empty hint" that only surfaces when the board is empty.
   const placed = new Set(effectiveLayout.map((s) => s.id))
   const availableToAdd = listHomeWidgets().filter((w) => w.id !== 'empty-hint' && !placed.has(w.id))
 
@@ -191,12 +170,6 @@ export default function HomeBoard(props: Props) {
             if (!w) return null
             const body = w.render(ctxFor(slot), slot.size)
             const filtered = filterLabel(slot)
-            // Widgets that opt into self-hiding (like "On this day")
-            // return null when they have nothing to show. Skip the
-            // whole card outside of edit mode so the board stays
-            // clean instead of surfacing an empty header. In edit
-            // mode we still render the frame so the user can move,
-            // resize or remove it.
             if (body === null && !editing) return null
             const isDragging = dragIdx === idx
             const isDropTarget = editing && dragIdx !== null && dragOverIdx === idx && dragIdx !== idx

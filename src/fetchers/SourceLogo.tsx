@@ -1,10 +1,6 @@
-// The small square logo on each Fetch metadata card: the source's mark,
-// or its initials, on its own colour.
-
 import { TrophyIcon } from '../icons'
 import { SOURCE_LOGOS } from './sourceLogos'
 
-/** Black marks on light colours, white on dark ones. */
 function inkFor(hex: string): string {
   const n = parseInt(hex.slice(1), 16)
   const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
@@ -12,7 +8,6 @@ function inkFor(hex: string): string {
 }
 
 export default function SourceLogo({ id }: { id: string }) {
-  // Achievements gathers several platforms, so it gets the app's own trophy.
   if (id === 'achievements') {
     return <span className="ms-logo ms-logo-app" aria-hidden="true"><TrophyIcon size={15} /></span>
   }

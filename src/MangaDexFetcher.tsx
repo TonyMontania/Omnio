@@ -1,8 +1,3 @@
-// MangaDex metadata fetcher. Covers manga, manhwa (Korean), manhua
-// (Chinese) — the user opens it from within the specific library, and we
-// show every match regardless of origin language, tagging each row with
-// its origin so it's obvious when a hit belongs elsewhere.
-
 import type { Item, MangaSource, PublicationStatus, MangaVolume, AgeRating, Demographic } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'
@@ -10,7 +5,7 @@ import { t } from './i18n'
 
 interface Props {
   initialQuery: string
-  categoryId: string       // used only for the cover download path
+  categoryId: string
   onApply: (patch: Partial<Item>, coverPath?: string, bannerPath?: string) => void
   onClose: () => void
 }
@@ -28,7 +23,7 @@ interface MdMangaAttrs {
   title?: MdLocalized
   altTitles?: MdLocalized[]
   description?: MdLocalized
-  originalLanguage?: string     // 'ja' | 'ko' | 'zh' | 'zh-hk' | 'en' | …
+  originalLanguage?: string
   status?: 'ongoing' | 'completed' | 'hiatus' | 'cancelled'
   year?: number | null
   contentRating?: string
@@ -49,7 +44,6 @@ interface MdCoverEntry {
   attributes?: { fileName?: string; volume?: string; locale?: string }
 }
 
-// Prefer English, then Japanese romaji, then Japanese, then anything.
 function pickLocalized(m?: MdLocalized): string | undefined {
   if (!m) return undefined
   return m.en || m['ja-ro'] || m.ja || m.ko || m.zh || m['zh-hk'] || Object.values(m).find(Boolean)
@@ -64,9 +58,7 @@ function collectAltTitles(a: MdMangaAttrs, primary?: string): string[] {
     if (seen.has(s)) return
     seen.add(s); out.push(s)
   }
-  // Every locale of the main title is an alt except the picked one.
   if (a.title) for (const v of Object.values(a.title)) push(v)
-  // Explicit alt titles — each is a locale object with one entry usually.
   for (const alt of a.altTitles ?? []) for (const v of Object.values(alt)) push(v)
   return out
 }
@@ -81,14 +73,12 @@ const STATUS_MAP: Record<NonNullable<MdMangaAttrs['status']>, PublicationStatus>
 const SOURCE_LABEL: Record<string, MangaSource> = {
   ja: 'original', ko: 'original', zh: 'original', 'zh-hk': 'original',
 }
-// MangaDex contentRating strings → our AgeRating union.
 const CONTENT_RATING_MAP: Record<string, AgeRating> = {
   safe: 'e',
   suggestive: 't',
   erotica: 'm',
   pornographic: 'ao',
 }
-// MangaDex publicationDemographic strings → our Demographic union.
 const DEMOGRAPHIC_MAP: Record<string, Demographic> = {
   shounen: 'shonen',
   shoujo:  'shojo',
@@ -128,7 +118,7 @@ function mangaToPatch(m: MdManga): Partial<Item> {
     authors: authors.length ? Array.from(new Set(authors)) : undefined,
     mangaArtists: artists.length ? Array.from(new Set(artists)) : undefined,
     genres: (genres && genres.length ? genres : themes) || undefined,
-    tags: themes.length && genres.length ? themes : undefined,   // themes as tags if genres already present
+    tags: themes.length && genres.length ? themes : undefined,
     totalChapters: a.lastChapter || undefined,
     totalVolumes: a.lastVolume || undefined,
     pubStatus: a.status ? STATUS_MAP[a.status] : undefined,
@@ -152,16 +142,10 @@ export default function MangaDexFetcher({ initialQuery, categoryId, onApply, onC
       ? await downloadImageAsset( url, categoryId, 'cover', assetBasename(title, 'cover')) as string | null
       : null
 
-    // List every cover MangaDex has, then download the ones tagged with a
-    // volume number in parallel so a manga with 30+ volumes takes seconds
-    // instead of a minute. Sequential was the previous slowness the user
-    // saw when the metadata took ages to appear.
     const covers = await window.ipcRenderer.invoke('mangadex:covers', m.id) as { ok: boolean; data?: MdCoverEntry[] }
     let volumeCovers: MangaVolume[] = []
     if (covers?.ok && Array.isArray(covers.data)) {
       const tagged = covers.data.filter((c) => c.attributes?.volume && c.attributes?.fileName)
-      // Dedup by volume number — MangaDex often has multiple regional covers
-      // per volume; the first one wins so the gallery reads chronologically.
       const seen = new Set<string>()
       const unique: MdCoverEntry[] = []
       for (const c of tagged) {

@@ -1,15 +1,9 @@
-// CSV files other trackers can import: Letterboxd (watched movies, with
-// rating, date, tags and review) and Goodreads (books, with shelf,
-// rating, dates and review). Columns and formats follow each site's
-// import page.
-
 import type { Item } from '../types'
 import { buildCsv } from './csv'
 
 const day = (iso?: string) => (/^\d{4}-\d{2}-\d{2}/.test(iso ?? '') ? iso!.slice(0, 10) : '')
 const half = (r?: number) => (r && r > 0 ? String(Math.min(5, Math.round(r * 2) / 2)) : '')
 
-/** Watched or rated movies; Letterboxd logs every row it imports as watched. */
 export function letterboxdCsv(items: Item[]): { csv: string; count: number } {
   const rows = items
     .filter((m) => m.categoryId === 'peliculas' && (m.consumed || m.finishedAt || (m.rating ?? 0) > 0))
@@ -30,7 +24,6 @@ const SHELF: Record<string, string> = { completed: 'read', reading: 'currently-r
 const BINDING: Record<string, string> = { hardcover: 'Hardcover', paperback: 'Paperback', ebook: 'Kindle Edition', audiobook: 'Audiobook' }
 const slash = (iso?: string) => day(iso).replace(/-/g, '/')
 
-/** Every book; the status becomes Goodreads' exclusive shelf, tags its other shelves. */
 export function goodreadsCsv(items: Item[]): { csv: string; count: number } {
   const rows = items
     .filter((b) => b.categoryId === 'libros')

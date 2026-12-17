@@ -1,15 +1,6 @@
-// Open a folder, or show a file inside its folder, in the OS file manager.
-//
-// Windows' explorer.exe falls back to Documents whenever it can't parse
-// its argument: forward slashes, a `\\?\` verbatim prefix, or the whole
-// `/select,<path>` wrapped in quotes (what std's argument quoting does
-// as soon as the path has a space). So the path is normalised first and
-// passed as a raw argument with only the path itself quoted.
-
 use std::path::Path;
 use std::process::Command;
 
-/// Windows-friendly form of `path`: backslashes, no verbatim prefix.
 #[cfg_attr(not(windows), allow(dead_code))]
 pub fn windows_path(path: &Path) -> String {
     let s = path.to_string_lossy().replace('/', "\\");
@@ -22,7 +13,6 @@ pub fn windows_path(path: &Path) -> String {
     }
 }
 
-/// Opens `dir` in the file manager.
 pub fn open_folder(dir: &Path) -> bool {
     #[cfg(target_os = "windows")]
     {
@@ -39,8 +29,6 @@ pub fn open_folder(dir: &Path) -> bool {
     }
 }
 
-/// Opens the folder holding `file` with the file selected. Falls back to
-/// opening the folder when the file is gone or the platform can't select.
 pub fn reveal_file(file: &Path) -> bool {
     if !file.exists() {
         return match file.parent() {

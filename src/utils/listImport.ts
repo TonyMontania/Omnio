@@ -1,9 +1,3 @@
-// Anime and manga lists brought over from MyAnimeList, AniList, Shikimori
-// and Kitsu: MAL and AniList's XML exports, and a user's public list read
-// by username. Every source is turned into the same entries, then into
-// library items. Manga from Korea or China go to Manhwa or Manhua, and
-// light novels to Light Novels.
-
 import type { AnimeStatus, Item, MangaStatus } from '../types'
 import { formatFuzzyDate, type FuzzyDate } from './anilist'
 
@@ -12,7 +6,6 @@ export type ListCategory = 'anime' | 'manga' | 'manhwa' | 'manhua' | 'light_nove
 
 export interface ListEntry {
   kind: ListKind
-  /** The library it goes to: manga by default for manga. */
   category?: ListCategory
   id?: number
   anilistId?: number
@@ -25,9 +18,7 @@ export interface ListEntry {
   totalVolumes?: string
   readChapters?: string
   readVolumes?: string
-  /** Out of 10. */
   score?: number
-  /** MAL's own words ("Watching", "Plan to Read"); see the maps below. */
   status?: string
   startDate?: string
   finishDate?: string
@@ -62,7 +53,6 @@ const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : unde
 type Json = Record<string, unknown>
 const obj = (v: unknown): Json => (v && typeof v === 'object' ? (v as Json) : {})
 
-/** In MAL's words, so every source shares the status maps. */
 function statusWords(kind: ListKind, s: 'current' | 'completed' | 'paused' | 'dropped' | 'planning'): string {
   const words = {
     current: kind === 'anime' ? 'Watching' : 'Reading',
@@ -74,7 +64,6 @@ function statusWords(kind: ListKind, s: 'current' | 'completed' | 'paused' | 'dr
   return words[s]
 }
 
-/** Where a comic goes by its country: Korea's to Manhwa, China's and Taiwan's to Manhua. */
 export function comicCategory(country?: string): ListCategory {
   return country === 'KR' ? 'manhwa' : country === 'CN' || country === 'TW' ? 'manhua' : 'manga'
 }
@@ -83,7 +72,6 @@ const ANILIST_STATUS: Record<string, Parameters<typeof statusWords>[1]> = {
   CURRENT: 'current', REPEATING: 'current', COMPLETED: 'completed', PAUSED: 'paused', DROPPED: 'dropped', PLANNING: 'planning',
 }
 
-/** An AniList list entry (MediaListCollection), or null when it has no title. */
 export function fromAniList(e: Json, kind: ListKind): ListEntry | null {
   const media = obj(e.media)
   const title = obj(media.title)
@@ -119,11 +107,6 @@ export function fromAniList(e: Json, kind: ListKind): ListEntry | null {
 
 const MAL_STATUS: Record<number, Parameters<typeof statusWords>[1]> = { 1: 'current', 2: 'completed', 3: 'paused', 4: 'dropped', 6: 'planning' }
 
-/**
- * A MyAnimeList list entry as its list page loads it, or null when it has no title.
- * Its dates are written the way the user set them up to show, so they're
- * left out rather than guessed.
- */
 export function fromMal(e: Json, kind: ListKind): ListEntry | null {
   const p = kind === 'anime' ? 'anime' : 'manga'
   const type = str(e[`${p}_media_type_string`]) ?? ''
@@ -138,7 +121,6 @@ export function fromMal(e: Json, kind: ListKind): ListEntry | null {
     id: typeof e[`${p}_id`] === 'number' ? (e[`${p}_id`] as number) : undefined,
     title: name,
     altTitles: english && english !== name ? [english] : [],
-    // The list shows a small copy ("/r/192x272/"): the full one is the same path without it.
     cover: image?.replace(/\/r\/\d+x\d+\//, '/').replace(/\?s=.*$/, ''),
     totalEpisodes: count(e.anime_num_episodes),
     watched: count(e.num_watched_episodes),
@@ -158,13 +140,11 @@ const SHIKIMORI_STATUS: Record<string, Parameters<typeof statusWords>[1]> = {
 }
 const SHIKIMORI_SITE = 'https://shikimori.io'
 
-/** Which comics library a Shikimori or Kitsu kind goes to. */
 function comicKind(kind?: string): ListCategory {
   const k = (kind ?? '').toLowerCase()
   return /novel/.test(k) ? 'light_novels' : k === 'manhwa' ? 'manhwa' : k === 'manhua' ? 'manhua' : 'manga'
 }
 
-/** A Shikimori user rate (anime_rates / manga_rates), or null when it has no title. */
 export function fromShikimori(e: Json, kind: ListKind): ListEntry | null {
   const media = obj(kind === 'anime' ? e.anime : e.manga)
   const name = str(media.name)
@@ -196,7 +176,6 @@ const KITSU_STATUS: Record<string, Parameters<typeof statusWords>[1]> = {
   current: 'current', completed: 'completed', on_hold: 'paused', dropped: 'dropped', planned: 'planning',
 }
 
-/** A Kitsu library entry with its anime or manga under `media`, or null when it has no title. */
 export function fromKitsu(e: Json, kind: ListKind): ListEntry | null {
   const media = obj(e.media)
   const titles = obj(media.titles)
@@ -218,7 +197,6 @@ export function fromKitsu(e: Json, kind: ListKind): ListEntry | null {
     totalChapters: count(media.chapterCount),
     totalVolumes: count(media.volumeCount),
     readChapters: kind === 'manga' ? count(e.progress) : undefined,
-    // Kitsu rates out of 20.
     score: twenty ? twenty / 2 : undefined,
     status: status ? statusWords(kind, status) : undefined,
     startDate: normalizeDate(str(e.startedAt)),

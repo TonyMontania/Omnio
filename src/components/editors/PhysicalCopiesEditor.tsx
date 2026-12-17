@@ -1,6 +1,3 @@
-// The boxed copies of a game on the player's shelf: console, region,
-// format, what's in the box and the box's condition.
-
 import type { PhysicalCopy } from '../../types/entities'
 import { t } from '../../i18n'
 import { COMPLETENESS, CONDITIONS, FORMATS, REGIONS } from '../../utils/physicalCopies'
@@ -8,7 +5,6 @@ import { COMPLETENESS, CONDITIONS, FORMATS, REGIONS } from '../../utils/physical
 interface Props {
   copies: PhysicalCopy[]
   onChange: (next: PhysicalCopy[]) => void
-  /** The game's platforms, offered first for each copy. */
   platforms: string[]
 }
 

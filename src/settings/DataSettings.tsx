@@ -40,7 +40,6 @@ interface Props {
 
 type Service = Parameters<typeof ServiceLogo>[0]['service']
 
-/** A button with a service's logo, laid out in a tidy grid. */
 function Tile({ service, label, onClick }: { service: Service; label: string; onClick: () => void }) {
   return <button type="button" className="secondary-btn importer-btn" onClick={onClick}><ServiceLogo service={service} /><span>{label}</span></button>
 }

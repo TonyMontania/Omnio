@@ -23,7 +23,6 @@ interface Props {
   chartMode: 'pie' | 'bar'
 }
 
-// Statistics page: time invested, the per-library charts and the top lists.
 export default function StatsView({ items, musicArtists, musicList, settings, statsCategory, setStatsCategory, chartMode }: Props) {
   const rt = useRatingText()
   const animeLike = items.filter((i) => isAnimeLikeCategory(i.categoryId))

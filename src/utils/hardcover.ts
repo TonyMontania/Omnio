@@ -1,7 +1,3 @@
-// Hardcover (hardcover.app), a modern Goodreads alternative: book
-// details for the Books library and your own library to import, through
-// its GraphQL API with a personal read-only token.
-
 import type { AnyItem, BookStatus } from '../types'
 import { bookFormatOf } from './goodreads'
 
@@ -25,7 +21,6 @@ export interface HcHit {
   series?: string
 }
 
-/** Search results (Typesense documents) in a light shape. */
 export function readHits(results: unknown): HcHit[] {
   return list(obj(results).hits).flatMap((h): HcHit[] => {
     const d = obj(obj(h).document)
@@ -58,7 +53,6 @@ export async function getBook(token: string, id: number): Promise<Json | undefin
   return list(data.books)[0] as Json | undefined
 }
 
-/** Authors and translators from the cached contributor list. */
 export function contributors(book: Json): { authors: string[]; translator?: string } {
   const authors: string[] = []
   const translators: string[] = []
@@ -76,7 +70,6 @@ export function coverOf(book: Json): string | undefined {
   return str(obj(book.cached_image).url)
 }
 
-/** Fields a book brings to the Books library. */
 export function bookPatch(book: Json, edition?: Json): Partial<AnyItem> {
   const { authors, translator } = contributors(book)
   const featured = obj(book.cached_featured_series)
@@ -116,7 +109,6 @@ export interface HcLibraryBook {
   notes?: string
 }
 
-/** One entry of your library; "Ignored" books are left out. */
 export function readUserBook(raw: unknown): HcLibraryBook | null {
   const ub = obj(raw)
   const status = STATUS[Number(ub.status_id)]
@@ -140,7 +132,6 @@ export function readUserBook(raw: unknown): HcLibraryBook | null {
 
 const PAGE = 200
 
-/** Every book in your library, a page at a time. */
 export async function myLibrary(token: string): Promise<HcLibraryBook[]> {
   const me = list((await hcQuery(token, 'query Me { me { id } }')).me)[0]
   const userId = num(obj(me).id)

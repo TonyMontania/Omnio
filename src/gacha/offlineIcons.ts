@@ -1,14 +1,9 @@
-// Game data arrives with its art and icons as web addresses. They're saved
-// with the library right after loading, so a page shows them offline; one
-// that couldn't be saved keeps its address and is tried again later.
-
 import type { GachaUnitInfo } from '../types/gacha'
 import { assetBasename } from '../utils/files'
 
 const isRemote = (v?: string) => !!v && /^https?:/i.test(v)
 const lists = (info: GachaUnitInfo) => [info.skills, info.dupes, info.materials ?? [], info.modules ?? []]
 
-/** True while any of the page's images is still only on the web. */
 export function hasRemoteImages(info?: GachaUnitInfo): boolean {
   if (!info) return false
   return isRemote(info.portrait) || lists(info).some((l) => l.some((e) => isRemote(e.icon))) || (info.modules ?? []).some((m) => isRemote(m.art))
@@ -19,7 +14,6 @@ async function save(url: string, kind: string, name: string): Promise<string> {
   return res?.ok && res.path ? res.path : url
 }
 
-/** The info with every web image saved locally, a few at a time. */
 export async function saveInfoImages(info: GachaUnitInfo, unitName: string): Promise<GachaUnitInfo> {
   const jobs: (() => Promise<void>)[] = []
   const out: GachaUnitInfo = {

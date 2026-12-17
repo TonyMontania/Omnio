@@ -1,10 +1,3 @@
-// The Gallery tab of a character's page: its art in the source's own
-// sections, each folding open, a grid of thumbnails that open full size
-// (animated ones play there; animated models play in their own viewer,
-// shown by the wiki's picture of that outfit where there's one), and a
-// link to the gallery's page. Galleries, their pictures and clips are kept
-// for offline as they load; animated models when opened, or all at once.
-
 import { useEffect, useState } from 'react'
 import type { GachaGame } from '../types/gacha'
 import { galleryKey, galleryUrls, loadGallery, loadSpineInfo, swapGallery, type Gallery, type GalleryItem } from './gallery'
@@ -21,7 +14,6 @@ interface Props {
   id?: string
 }
 
-/** Sections open from the start; the rest fold so long galleries stay short. */
 const OPEN_FIRST = 3
 
 export default function GachaGallery({ game, name, id }: Props) {
@@ -34,8 +26,6 @@ export default function GachaGallery({ game, name, id }: Props) {
 
   const [models, setModels] = useState<{ done: number; total: number; failed: number } | null>(null)
 
-  // The kept copy opens at once; with a connection the gallery is read
-  // again, kept, and every picture and clip saved for offline.
   useEffect(() => {
     let live = true
     setGallery(null)
@@ -75,7 +65,6 @@ export default function GachaGallery({ game, name, id }: Props) {
   const total = gallery.sections.reduce((n, s) => n + s.items.length, 0)
   const modelItems = gallery.sections.flatMap((s) => s.items).filter((i) => i.spine)
   const modelCount = modelItems.reduce((n, i) => n + (i.spine?.versions.length ?? 0), 0)
-  // Every animated model's files, kept so they play offline.
   const keepModels = async () => {
     let done = 0
     let failed = 0

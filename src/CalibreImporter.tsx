@@ -1,8 +1,3 @@
-// Calibre library → Books library. Reads the library folder's
-// metadata.db (read-only) with authors, series and number, tags, rating,
-// description, ISBN, formats and covers. Covers are copied into Omnio's
-// own folder so the library stays portable.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'

@@ -1,14 +1,8 @@
-// Zoom and pan for a viewer: the wheel zooms around the pointer, dragging
-// moves the zoomed picture, and the view never leaves the frame's edges.
-// The frame is the element given `frame` as its ref; what's inside it grows to
-// `scale` times its size and sits `x`, `y` from the frame's corner.
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 export interface Zoom { scale: number; x: number; y: number }
 
 const NONE: Zoom = { scale: 1, x: 0, y: 0 }
-/** How far the pointer moves before a press is a drag, not a click. */
 const DRAG = 4
 
 export function useZoomPan(max = 6) {
@@ -25,7 +19,6 @@ export function useZoomPan(max = 6) {
     return { scale, x: Math.min(0, Math.max(r.width - scale * r.width, x)), y: Math.min(0, Math.max(r.height - scale * r.height, y)) }
   }, [])
 
-  /** Zooms by `factor`, keeping the point at `cx`, `cy` (from the frame's corner) where it is. */
   const zoomAt = useCallback((factor: number, cx?: number, cy?: number) => {
     setZoom((z) => {
       const r = frame.current?.getBoundingClientRect()
@@ -40,7 +33,6 @@ export function useZoomPan(max = 6) {
 
   const reset = useCallback(() => setZoom(NONE), [])
 
-  // The wheel has to be caught before the page scrolls, so not through React.
   useEffect(() => {
     if (!el) return
     const onWheel = (e: WheelEvent) => {
@@ -79,7 +71,6 @@ export function useZoomPan(max = 6) {
     zoomAt,
     reset,
     handlers,
-    /** Whether the last press moved the picture: its click isn't one. */
     wasDrag: () => dragged.current,
     zoomed: zoom.scale > 1,
   }

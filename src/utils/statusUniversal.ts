@@ -1,15 +1,3 @@
-// Universal per-item status resolver.
-//
-// Every library has its own status field (`gameStatus`, `watchStatus`,
-// `mangaStatus`, `consumed`, …). The board views (Kanban, Diary,
-// Timeline) don't want to know that — they just want "what's this
-// item's status" and "what statuses can I move it to". This module
-// bridges the two.
-//
-// Movies + Music don't have a discrete enum — they use a `consumed`
-// boolean. We normalize both to a two-value pseudo-enum so they slot
-// into the same Kanban / Group-by machinery as the others.
-
 import type { AnyItem } from '../types/entities'
 import type { CategoryId } from '../types/items'
 import {
@@ -97,8 +85,6 @@ export function getUniversalStatusValue(item: AnyItem): string {
   }
 }
 
-/** Return a `Partial<AnyItem>` patch that sets the right field for the
- *  category. Callers merge this with `setItems((prev) => …)` in App.tsx. */
 export function patchItemStatus(categoryId: CategoryId, value: string): Partial<AnyItem> {
   if (isCollectibleCategory(categoryId)) return { ownStatus: value as AnyItem['ownStatus'] }
   switch (categoryId) {
@@ -130,8 +116,6 @@ export function patchItemStatus(categoryId: CategoryId, value: string): Partial<
 
 export type StatusTone = 'planned' | 'progress' | 'done' | 'paused' | 'dropped'
 
-// Colour family of a status value, shared by every library's cards so a
-// status dot means the same thing everywhere.
 export function statusTone(value: string): StatusTone {
   if (/^(playing|watching|reading|listening|preordered)$/.test(value)) return 'progress'
   if (/^(completed|finished|played|watched|listened|owned)$/.test(value)) return 'done'

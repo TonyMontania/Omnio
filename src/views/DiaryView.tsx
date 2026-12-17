@@ -1,10 +1,3 @@
-// Diary view — chronological log of the current library.
-//
-// Entries are keyed by whichever of `finishedAt` / `createdAt` exists,
-// grouped by month. Renders like a Letterboxd diary: each row is a
-// dated entry with cover + title + optional review snippet. Kept read-
-// only; edits still go through the regular editor.
-
 import type { AnyItem } from '../types/entities'
 import RatingText from '../components/RatingText'
 import { adultCover } from '../utils/adultContent'
@@ -54,7 +47,6 @@ export default function DiaryView({ items, onOpen }: Props) {
     return <p className="hint">{t('Nothing dated yet. Add items or set a "Finished on" date to see them here.')}</p>
   }
 
-  // Bucket by month for the sidebar labels.
   const groups = new Map<string, { label: string; entries: Entry[] }>()
   for (const e of entries) {
     const key = monthKey(e.date)

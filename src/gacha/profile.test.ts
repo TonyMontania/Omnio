@@ -15,7 +15,6 @@ describe('server times', () => {
     expect(onServer(reset, 'europe')).toBe(reset + 7 * 3_600_000)
     const end = asia(2026, 12, 15, 14, 59)
     expect(onServer(end, 'america')).toBe(end + 13 * 3_600_000)
-    // The version update (11:00 in Asia) is the same moment everywhere.
     const update = asia(2026, 11, 11, 11)
     expect(onServer(update, 'america')).toBe(update)
     expect(onServer(reset, undefined)).toBe(reset)
@@ -80,7 +79,6 @@ describe('profiles', () => {
   it('raises copies to the duplicate level shown, never lowers them, and keeps the level', () => {
     const game = newGachaGame('genshin', '')
     const banner = game.banners[0]
-    // Three Ambers in the log (C2); the profile shows C1 for her and C4 for Bennett.
     for (let i = 0; i < 3; i++) game.pulls.push({ id: `p${i}`, bannerId: banner.id, date: '2026-12-01', count: 1, rarity: 4, name: 'Amber', createdAt: i })
     const { units, changed } = applyProfile(game, [
       { name: 'Amber', kind: 'character', rarity: 4, level: 90, dupe: 1 },
@@ -94,7 +92,6 @@ describe('profiles', () => {
     expect(roster.get('Amber')?.unit?.level).toBe(90)
     expect(roster.get('Bennett')?.copies).toBe(5)
     expect(roster.get('Favonius Sword')?.copies).toBe(5)
-    // Read again: nothing changes.
     expect(applyProfile({ ...game, units }, [{ name: 'Bennett', kind: 'character', rarity: 4, level: 80, dupe: 4 }]).changed).toEqual([])
   })
 })

@@ -1,6 +1,3 @@
-// Persistent left sidebar. Brand + Home + every enabled library + a
-// utility footer (Search / Calendar / Random / Stats / Settings).
-
 import type { Item, Collection } from './types'
 import { CATEGORIES } from './categories'
 import type { CategoryId } from './types/items'
@@ -42,8 +39,6 @@ interface Props {
   onOpenArcade: () => void
   onOpenGacha: () => void
   onOpenPlaylists?: () => void
-  // A card was dropped onto a library entry. Consumer
-  // moves the item to that library (rewrites categoryId).
   onDropItemOnLibrary?: (itemId: string, categoryId: string) => void
 }
 
@@ -64,14 +59,11 @@ export default function Sidebar(props: Props) {
   const arcadeOn = arcadeEnabled !== false
   const gachaOn = gachaEnabled !== false
 
-  // Title cards dragged onto a library move there (see utils/itemDrag).
   useEffect(() => {
     setLibraryDropHandler(onDropItemOnLibrary ?? null)
     return () => setLibraryDropHandler(null)
   }, [onDropItemOnLibrary])
 
-  // Every library in one alphabetical list: the regular ones, Arcade,
-  // and Gacha.
   const entries: { key: string; label: string; title: string; icon: ReactNode; active: boolean; count: number | null; onClick: () => void; dropId?: string }[] = [
     ...CATEGORIES.filter((c) => !enabledCategories || enabledCategories.includes(c.id)).map((c) => {
       const n = items.filter((i) => i.categoryId === c.id).length

@@ -1,7 +1,3 @@
-// Slider for the grid card size, used in Appearance settings and in the
-// library's view options. Dragging previews the size; it's saved once on
-// release, since every settings change writes the library to disk.
-
 import type { CSSProperties } from 'react'
 import { CARD_SIZE_MAX, CARD_SIZE_MIN } from '../app/cardSize'
 import { t } from '../i18n'

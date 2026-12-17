@@ -1,12 +1,3 @@
-// A gacha game's roster: a card per character, weapon or Bangboo with
-// its portrait, duplicate level (C2, R1…) and copies. Copies from the pull log count
-// by themselves; − / + adjust the ones got another way, and units can be
-// added by hand (free characters, ones from before the log). A star marks
-// the ones you want; they can be on the roster with no copies yet. Games
-// with a public profile fill levels and duplicates from the account's
-// showcase (profile.ts). Games that raise characters with shards (Make
-// Drama) show and edit the star level and the shards on hand instead.
-
 import { useMemo, useState } from 'react'
 import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { PencilIcon, StarIcon, TrashIcon } from '../icons'
@@ -26,7 +17,6 @@ import { idLabel } from './accounts'
 import { SyncIcon } from '../icons'
 import { shortDate } from '../utils/datePrefs'
 
-// Pages whose web images were already sent to be saved this session.
 const savingImages = new Set<string>()
 
 interface Props {
@@ -50,14 +40,11 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const [filter, setFilter] = useState<Filter>('all')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
-  // New entries start at the game's top rarity (6★ in Arknights).
-  // The game's own top rarity (NIKKE's SSR is 3); 5 at least for games set up by hand.
   const topRarity = raritiesOf(game, 'character')[0] ?? Math.max(5, ...game.banners.map((b) => b.topRarity))
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(topRarity))
   const [sort, setSort] = useState<RosterSort>(() => { try { const v = localStorage.getItem(SORT_KEY) as RosterSort; return ROSTER_SORTS.includes(v) ? v : 'rarity' } catch { return 'rarity' } })
-  const chooseSort = (s: RosterSort) => { setSort(s); try { localStorage.setItem(SORT_KEY, s) } catch { /* not remembered */ } }
+  const chooseSort = (s: RosterSort) => { setSort(s); try { localStorage.setItem(SORT_KEY, s) } catch {} }
   const roster = useMemo(() => sortRoster(buildRoster(game), sort), [game, sort])
-  // Element and class filters, from the game data loaded on the entries.
   const [attrFilter, setAttrFilter] = useState<{ element?: string; class?: string }>({})
   const attrOf = (e: RosterEntry, kind: 'element' | 'class') => e.unit?.info?.attributes.find((a) => a.kind === kind)?.value
   const attrValues = (kind: 'element' | 'class') => Array.from(new Set(roster.map((e) => attrOf(e, kind)).filter((v): v is string => !!v))).sort()
@@ -68,13 +55,11 @@ export default function GachaRoster({ game, onUpdate }: Props) {
   const wantedCount = roster.filter((e) => e.unit?.wanted).length
   const names = dupeNamesOf(game)
   const kinds = kindsOf(game)
-  // The game's own fan database, then its wikis.
   const sources = portraitSourcesOf(game)
   const wiki = sources[0]
   const [lookup, setLookup] = useState<{ done: number; total: number } | null>(null)
   const [lookupNote, setLookupNote] = useState('')
   const missing = roster.filter((e) => !e.unit?.portrait)
-  // Portraits for every entry without one, from the game's wiki.
   const findAll = async () => {
     if (!wiki || missing.length === 0) return
     setLookupNote('')
@@ -86,7 +71,6 @@ export default function GachaRoster({ game, onUpdate }: Props) {
       ? t('Couldn\'t reach the wiki: {error}', { error: t(error) })
       : t('Found {found} of {total} on the wiki.', { found: found.length, total: missing.length }))
   }
-  // One entry, from its edit form.
   const findOne = async (name: string) => {
     if (!wiki || !name.trim()) return
     const key = unitKey(name)
@@ -95,7 +79,6 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     else setLookupNote(error ? t('Couldn\'t reach the wiki: {error}', { error: t(error) }) : t('No image for "{name}" on the wiki.', { name: name.trim() }))
   }
 
-  // Game data (element, class, skills, duplicate unlocks, story) per entry.
   const canLoad = (kind: GachaUnitKind) => hasUnitInfo(game.preset, kind)
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [loadingKeys, setLoadingKeys] = useState<Set<string>>(new Set())
@@ -112,8 +95,6 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     }
     return { units: list }
   })
-  // The page's art and icons are then saved with the library, so it
-  // shows offline.
   const saveImages = async (key: string, name: string, info: GachaUnitInfo) => {
     if (!hasRemoteImages(info)) return
     savingImages.add(key)
@@ -147,7 +128,6 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     setBulk(null)
     setLookupNote(t('Loaded game data for {ok} of {total}.', { ok, total: list.length }))
   }
-  // Levels and duplicates from the account's profile (its in-game showcase).
   const [profiling, setProfiling] = useState(false)
   const loadProfile = async () => {
     if (!game.uid) { setLookupNote(t('Add this account\'s {id} first, with the pencil next to the account.', { id: idLabel(game) })); return }
@@ -171,8 +151,6 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     }
   }
   const openEntry = roster.find((e) => e.key === openKey)
-  // A page loaded before images were saved gets them saved when opened;
-  // one saved before the game's data grew is loaded again.
   const open = (e: RosterEntry) => {
     setOpenKey(e.key)
     const info = e.unit?.info
@@ -202,7 +180,6 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     setEditing(e.key)
     setDraft({ name: e.name, kind: e.kind, rarity: e.rarity, copies: String(e.unit?.baseCopies ?? 0), notes: e.unit?.notes ?? '', portrait: e.unit?.portrait, wanted: e.unit?.wanted, sourceId: e.unit?.sourceId, stars: e.unit?.stars, shards: e.unit?.shards ? String(e.unit.shards) : '' })
   }
-  // Stars are kept only above the rarity they start at; no shards, none stored.
   const starFields = (d: Draft): Pick<GachaUnit, 'stars' | 'shards'> => {
     if (!game.starScale || d.kind !== 'character') return { stars: undefined, shards: undefined }
     const shards = Math.max(0, Math.floor(Number(d.shards)) || 0)
@@ -213,7 +190,6 @@ export default function GachaRoster({ game, onUpdate }: Props) {
     const name = draft.name.trim() || e.name
     const u = unitFor(e)
     const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined, portrait: draft.portrait, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft) }
-    // A new name is carried to the pulls logged under the old one.
     const renamed = unitKey(name) !== e.key
     const pulls = renamed ? game.pulls.map((p) => (p.name && unitKey(p.name) === e.key ? { ...p, name } : p)) : game.pulls
     const list = units.some((x) => x.id === next.id) ? units.map((x) => (x.id === next.id ? next : x)) : [...units, next]
@@ -246,7 +222,6 @@ export default function GachaRoster({ game, onUpdate }: Props) {
         kinds={kinds}
         known={roster.map((e) => e.name)}
         value={draft.name}
-        // A name changed by hand no longer points at the picked entry.
         onChange={(name) => setDraft((d) => ({ ...d, name, sourceId: undefined }))}
         onPick={(c) => setDraft((d) => ({ ...d, name: c.name, kind: c.kind, rarity: c.rarity, sourceId: c.id }))}
         placeholder={withName ? t('Name') : undefined}

@@ -1,9 +1,3 @@
-// Games polish. One editor section that owns three
-// game-specific slots: store links, purchase log, and platform
-// compatibility (Steam Deck + ProtonDB). Kept together because
-// they all describe "where does this game live and how well does it
-// run there" — one visual home makes it easier to skim.
-
 import { useState } from 'react'
 import type { StoreLink, StoreSlug, Purchase, DeckCompat, ProtonRating, PriceWatch } from '../../types/entities'
 import type { AnyItem } from '../../types'
@@ -69,7 +63,6 @@ export default function GameStoreEditor({
   protonRating, onProtonRatingChange,
   title, wishlist, onWishlistChange, priceWatch, onPriceWatchChange, priceSettings,
 }: Props) {
-  // -- Wishlist price ----------------------------------------------
   const [checking, setChecking] = useState(false)
   const [priceNote, setPriceNote] = useState('')
   const checkPrice = async () => {
@@ -88,7 +81,6 @@ export default function GameStoreEditor({
   }
   const openDeal = (url: string) => { void window.ipcRenderer.invoke('updates:open-url', url) }
 
-  // -- Deck / ProtonDB from the game's Steam app id ----------------
   const steamAppId = steamAppIdFromLinks(storeLinks)
   const [compatBusy, setCompatBusy] = useState(false)
   const [compatNote, setCompatNote] = useState('')
@@ -109,7 +101,6 @@ export default function GameStoreEditor({
   }
 
 
-  // -- Store links -----------------------------------------------
   const addStore = () => {
     onStoreLinksChange([...storeLinks, { id: crypto.randomUUID(), store: 'steam', url: '' }])
   }
@@ -118,7 +109,6 @@ export default function GameStoreEditor({
   }
   const removeStore = (id: string) => onStoreLinksChange(storeLinks.filter((s) => s.id !== id))
 
-  // -- Purchases -------------------------------------------------
   const addPurchase = () => {
     onPurchasesChange([...purchases, { id: crypto.randomUUID(), createdAt: Date.now() }])
   }

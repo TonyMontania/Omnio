@@ -1,10 +1,4 @@
-/* Persistent left sidebar. Brand + Home + one row per enabled library
-   + a utility footer. Collapses to an icon-only rail; the `data-sidebar`
-   attribute on `.app` is set from the persisted setting. */
-
 .sidebar {
-  /* Wide enough for the longest library names in every language
-     ("Cartas Coleccionables", "Cartes à collectionner"). */
   width: 244px;
   flex: 0 0 244px;
   display: flex;
@@ -57,8 +51,6 @@
   border-color: var(--border-soft);
   color: var(--text);
 }
-/* Collapsed: brand row stacks (toggle on top by itself, logo below
-   centered) so the two never overlap. */
 .sidebar.sidebar-icons .sidebar-brand {
   flex-direction: column;
   gap: 6px;
@@ -101,7 +93,6 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
-/* A title card is being dragged over this library: release to move it. */
 .sidebar-item[data-drop-over] {
   outline: 2px dashed var(--accent);
   outline-offset: -2px;
@@ -137,7 +128,6 @@
   gap: 2px;
 }
 
-/* Collapsed rail: hide labels + counts, center-align icons. */
 .sidebar.sidebar-icons .sidebar-label,
 .sidebar.sidebar-icons .sidebar-count,
 .sidebar.sidebar-icons .sidebar-brand-name,
@@ -147,8 +137,6 @@
   padding: 8px 0;
 }
 
-/* Right side of the shell: topbar (when present) stacked over main content.
-   Sidebar is a flex row sibling; this column takes the remaining width. */
 .main-column {
   flex: 1;
   min-width: 0;

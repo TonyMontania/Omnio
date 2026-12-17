@@ -110,10 +110,6 @@
 .library-toggle-row input { accent-color: var(--accent); margin: 0; }
 .library-toggle-icon { display: inline-flex; width: 18px; color: var(--text-dim); }
 .library-toggle-icon svg { width: 18px; height: 18px; }
-/* Welcome wizard + item-templates viewer keep the vertical stack —
-   those rows carry descriptions / actions and benefit from a
-   full-width layout. Signal with `.welcome-libs` (wizard) or
-   `.stacked` (settings-side list of saved templates). */
 .library-toggle-list.welcome-libs,
 .library-toggle-list.stacked {
   flex-direction: column;
@@ -124,12 +120,6 @@
   width: 100%;
 }
 
-/* -----------------------------------------------------------------
-   Settings shell — two-column layout with a floating navigation card
-   on the left and a spacious content area on the right. Both columns
-   have breathing room from the app chrome so nothing pegs against the
-   sidebar / topnav edges.
-   ----------------------------------------------------------------- */
 .settings-layout {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -137,9 +127,6 @@
   width: 100%;
   flex: 1;
   min-height: 0;
-  /* Cancels the .content top/bottom padding so the settings shell
-     runs edge-to-edge inside the topnav frame — no floating black
-     strips above the sidebar card or below the last field. */
   margin: -20px -32px 0;
   padding: 20px 32px 20px;
   align-items: start;
@@ -194,9 +181,6 @@
 }
 .settings-sidebar .settings-nav-btn.active .settings-nav-icon { opacity: 1; }
 
-/* Group labels ("LOOK & FEEL" / "LIBRARIES" / "DATA") that section
-   the sidebar rows. Kept small + mono so they read as taxonomy, not
-   as clickable entries. */
 .settings-sidebar .settings-nav-group-label {
   margin: 16px 12px 6px;
   font-family: var(--font-mono);
@@ -208,8 +192,6 @@
 }
 .settings-sidebar .settings-nav-group-label:first-child { margin-top: 4px; }
 
-/* Content column — no forced background. Each field-group becomes its
-   own card, so the outer surface stays as the app bg. */
 .settings-main {
   padding: 0 4px 32px 0;
   overflow: auto;
@@ -224,9 +206,6 @@
   max-width: 920px;
 }
 
-/* Every top-level field-group inside Settings becomes a card. The
-   label ("THEME", "ACCENT COLOR", …) is promoted to a header and the
-   hint sits inside the same card so nothing floats loose. */
 .settings-form > .field-group,
 .app[data-density="compact"] .settings-form > .field-group,
 .app[data-density="comfortable"] .settings-form > .field-group {
@@ -258,9 +237,6 @@
   line-height: 1.5;
 }
 
-/* Nested field-groups (like inside 'appearance' > theme families)
-   keep the compact mono label look — they're already visually contained
-   by their parent card. */
 .settings-form > .field-group .field-group > label {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -317,19 +293,9 @@
 }
 .spoiler-reveal-btn:hover { border-color: var(--accent); color: var(--text); }
 
-/* ---------------------------------------------------------------
-   Maintenance tab — grouped rows. Each row is a compact card:
-   title + one-line description on the left, action button on the
-   right. Groups get a small mono header to break up the density
-   without adding a second sidebar level.
-   --------------------------------------------------------------- */
-
 .settings-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-dim); cursor: pointer; margin-right: 6px; }
-/* A checkbox inside a field group reads as body text, not as the group's title. */
 .field-group .settings-check { font-family: inherit; font-size: 12.5px; letter-spacing: normal; text-transform: none; font-weight: 400; color: var(--text-dim); }
 
-/* Option pills in settings (Yes / No, Comfortable / Compact, …) read as
-   one segmented control, like the status filters on library pages. */
 .settings-form .field-group > :is(.pills, .yesno) {
   display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; width: fit-content;
   background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
@@ -340,7 +306,6 @@
 .settings-form .field-group > :is(.pills, .yesno) > .pill:hover { color: var(--text); background: none; }
 .settings-form .field-group > :is(.pills, .yesno) > .pill.active { background: var(--surface-hover); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--border); }
 
-/* Settings → Sync: the code and address the phone needs. */
 .sync-pair { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .sync-pair > div { display: flex; flex-direction: column; gap: 4px; }
 .sync-pair-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); }
@@ -348,13 +313,11 @@
 .sync-pair-value.small { font-size: 16px; letter-spacing: .02em; color: var(--text); padding-top: 8px; }
 .sync-error { color: var(--danger); }
 
-/* Settings → Library fields */
 .library-fields-gone {
   margin-left: 8px; font-size: 11px; font-weight: 500; text-transform: none; letter-spacing: 0;
   padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim);
 }
 
-/* Sort, view and rating scale per library: one table, a row per library. */
 .library-defaults {
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
@@ -379,7 +342,6 @@
   .library-defaults-head { display: none; }
 }
 
-/* Your own statuses */
 .custom-statuses { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
 .custom-statuses-head { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .custom-statuses-head select { flex: 0 1 220px; min-width: 0; }
@@ -392,10 +354,6 @@
 
 .desktop-shortcut-warn { color: var(--danger); }
 
-/* -----------------------------------------------------------------
-   Grouped settings (SettingsLayout.tsx): one card per topic, rows
-   with the explanation on the left and the control on the right.
-   ----------------------------------------------------------------- */
 .settings-group {
   background: var(--surface);
   border: 1px solid var(--border-soft);
@@ -455,7 +413,6 @@
 
 .settings-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* A grid of service buttons (importers, exporters) inside a settings row. */
 .tool-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .tool-tiles .importer-btn { justify-content: flex-start; text-align: left; min-height: 38px; min-width: 0; white-space: normal; }
 .tool-tiles .importer-btn span { min-width: 0; overflow-wrap: anywhere; }

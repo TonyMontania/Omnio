@@ -1,21 +1,11 @@
-// The system tray icon and the system-wide Quick add shortcut
-// (handlers/desktop.rs). Only the desktop app has them.
-
 import { isTauriHost } from '../utils/ipc-shim'
 
 export const hasDesktopShell = () => isTauriHost() && !/Android/i.test(navigator.userAgent)
 
-/** The event Rust sends when the tray menu or the shortcut asks for Quick add. */
 export const QUICK_ADD_EVENT = 'omnio-quick-add'
 
 type KeyPress = Pick<KeyboardEvent, 'code' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'>
 
-/**
- * A key press as a system-wide shortcut ("Ctrl+Alt+A"). Keys go by their
- * place on the keyboard, so the layout doesn't matter. Null while only
- * modifiers are down; 'needs-modifier' when it lacks Ctrl, Alt or Win,
- * which would take the key away from every other app.
- */
 export function acceleratorFromKey(e: KeyPress): string | null | 'needs-modifier' {
   const key = /^Key([A-Z])$/.exec(e.code)?.[1]
     ?? /^Digit(\d)$/.exec(e.code)?.[1]
@@ -27,5 +17,4 @@ export function acceleratorFromKey(e: KeyPress): string | null | 'needs-modifier
   return [...mods, key].join('+')
 }
 
-/** How a shortcut reads on screen: Windows calls Super "Win". */
 export const showAccelerator = (acc: string) => acc.replace(/\bSuper\b/, 'Win')

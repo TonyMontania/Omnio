@@ -1,7 +1,3 @@
-// Translation status of a VN per language, from its VNDB releases:
-// official release, fan patch or machine translation, and whether it is
-// complete, partial or still to come. One entry per language, the best.
-
 import type { VnTranslation } from '../types'
 
 export interface VndbRelease {
@@ -14,7 +10,6 @@ export interface VndbRelease {
   vns?: { id: string; rtype?: 'complete' | 'partial' | 'trial' }[]
 }
 
-/** Higher is better: out beats announced, complete beats partial, official beats fan beats machine. */
 function rank(t: VnTranslation): number {
   const kind = t.status === 'official' ? 3 : t.status === 'fan' ? 2 : 1
   return (t.upcoming ? 0 : 100) + (t.partial ? 0 : 10) + kind
@@ -39,14 +34,12 @@ export function translationsFrom(releases: VndbRelease[], vnId: string, original
         releaseId: r.id,
       }
       const have = best.get(l.lang)
-      // On a tie the earliest release wins (releases come sorted by date).
       if (!have || rank(entry) > rank(have)) best.set(l.lang, entry)
     }
   }
   return [...best.values()].sort((a, b) => rank(b) - rank(a) || a.lang.localeCompare(b.lang))
 }
 
-/** The VN's original language: the main language of its first official release. */
 export function originalLanguage(releases: VndbRelease[]): string | undefined {
   for (const r of releases) {
     if (!r.official || r.patch) continue

@@ -1,5 +1,3 @@
-/* Games polish: structured playthroughs editor. */
-
 .playthroughs-editor {
   display: flex;
   flex-direction: column;
@@ -131,7 +129,6 @@
   .playthrough-row { grid-template-columns: 1fr; }
 }
 
-/* Speedrun personal bests (editor and detail). */
 .speedrun-list {
   list-style: none;
   margin: 6px 0 8px;

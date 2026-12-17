@@ -1,6 +1,3 @@
-// "Trailer" on a movie's or show's page: opens it on YouTube in the
-// browser.
-
 import { useState } from 'react'
 import type { AnyItem } from '../../types'
 import { getLanguage, t } from '../../i18n'

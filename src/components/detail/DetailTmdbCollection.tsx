@@ -1,6 +1,3 @@
-// The whole TMDb collection a movie belongs to: the ones in your library
-// open their page, the rest can be added with one click.
-
 import { useEffect, useState } from 'react'
 import { adultCover } from '../../utils/adultContent'
 import type { AnyItem } from '../../types'

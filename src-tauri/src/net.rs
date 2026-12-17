@@ -1,17 +1,3 @@
-// Networking primitives.
-//
-//   apply_proxy_setting / get_http_client  — rebuild the shared reqwest
-//                                            Client when the user
-//                                            changes the proxy field
-//   proxy_json                              — JSON fetch skeleton every
-//                                            fetcher wraps
-//   cached_search / clear_search_cache      — 24h TTL cache backed by
-//                                            data/cache/searches.json
-//   mb_throttle / anidb_throttle            — hard rate-limit gates
-//
-// Nothing here talks to a specific API. One-way dependency:
-// net.rs → paths.rs. Nothing in this file imports from a handler.
-
 use crate::paths;
 use crate::state::{AppState, SearchCacheEntry};
 
@@ -25,19 +11,9 @@ use tauri::State;
 use tokio::fs;
 use tokio::sync::Mutex as AsyncMutex;
 
-// -- Proxy management ------------------------------------------------
-//
-// `applyProxySetting` in TS mutates a global undici dispatcher; every
-// subsequent `fetch(...)` call picks it up automatically. Rust needs an
-// explicit shared Client. `AppState.http_client` is an RwLock — writes
-// (proxy changes) are rare; reads (every fetch) are hot and cheap
-// (reqwest::Client is Arc<Inner> internally).
-
 pub fn apply_proxy_setting(state: &State<'_, AppState>, url: Option<&str>) -> Result<(), String> {
     let mut builder = Client::builder();
     if let Some(u) = url.map(str::trim).filter(|u| !u.is_empty()) {
-        // Same guard as the TS: require an http(s) scheme so a
-        // malformed setting doesn't blow up reqwest downstream.
         if !u.to_ascii_lowercase().starts_with("http://")
             && !u.to_ascii_lowercase().starts_with("https://")
         {
@@ -55,8 +31,6 @@ pub fn apply_proxy_setting(state: &State<'_, AppState>, url: Option<&str>) -> Re
     Ok(())
 }
 
-/// Cheap Arc clone of the shared client. Every fetcher grabs one per
-/// call — reqwest::Client is designed to be cloned freely.
 pub fn get_http_client(state: &State<'_, AppState>) -> Client {
     state
         .http_client
@@ -65,25 +39,10 @@ pub fn get_http_client(state: &State<'_, AppState>) -> Client {
         .clone()
 }
 
-// -- proxy_json ------------------------------------------------------
-//
-// JSON fetch skeleton — same envelope shape as the TS
-// `Promise<{ ok: true, data } | { ok: false, error }>` that every
-// fetcher matches on. The `pick` / `softError` closures from the TS
-// version don't cross the FFI boundary (fetchers.rs consumes this
-// directly, no IPC), so we return the raw `Value` and let each caller
-// walk the payload.
-
 pub struct ProxyJsonOptions<'a> {
     pub method: Method,
-    /// Header pairs applied in order. Kept as an owned Vec of borrowed
-    /// tuples so a caller can construct it inline without lifetime
-    /// gymnastics.
     pub headers: Vec<(&'a str, &'a str)>,
     pub body: Option<String>,
-    /// Custom prefix for HTTP-level errors — matches the TS
-    /// `httpErrorPrefix` option so the toast says "SGDB 429" instead
-    /// of "HTTP 429" when the caller wants attribution.
     pub http_error_prefix: &'a str,
 }
 
@@ -93,10 +52,6 @@ impl<'a> Default for ProxyJsonOptions<'a> {
     }
 }
 
-// Strip credential-carrying query params (api_key, client_secret, token,
-// authorization…) from a URL before it hits a log line. Anything the
-// user or a fetcher writes into a secret slot never appears verbatim in
-// stderr / a crash report / a support paste.
 fn redact_url_for_log(url: &str) -> String {
     const SECRET_KEYS: &[&str] = &[
         "api_key", "apikey", "key",
@@ -122,14 +77,6 @@ fn redact_url_for_log(url: &str) -> String {
     format!("{base}?{}", redacted.join("&"))
 }
 
-// -- Error text --------------------------------------------------------
-//
-// Metadata errors are shown to the user as they are: the status code with
-// its reason, which site answered and what the site said ("HTTP 503
-// Service Unavailable (musicbrainz.org): The server is overloaded"), or
-// why the request never got an answer (timeout, no connection, DNS).
-// URLs never appear in full: their query strings can hold API keys.
-
 fn host_of(url: &str) -> String {
     reqwest::Url::parse(url).ok().and_then(|u| u.host_str().map(str::to_string)).unwrap_or_default()
 }
@@ -139,8 +86,6 @@ fn collapse(s: &str, max: usize) -> String {
     if flat.chars().count() > max { format!("{}…", flat.chars().take(max).collect::<String>()) } else { flat }
 }
 
-/// What the server said about the error, from a JSON body, an HTML
-/// page's title or plain text.
 pub fn error_detail(body: &[u8]) -> String {
     let text = String::from_utf8_lossy(body);
     let text = text.trim();
@@ -174,8 +119,6 @@ pub fn error_detail(body: &[u8]) -> String {
     collapse(text, 300)
 }
 
-/// "HTTP 503 Service Unavailable (musicbrainz.org): what the site said".
-/// Starts with the prefix and the code so callers can still match on it.
 pub fn http_error_text(prefix: &str, url: &str, status: reqwest::StatusCode, body: &[u8]) -> String {
     let mut out = format!("{prefix} {}", status.as_u16());
     if let Some(reason) = status.canonical_reason() { out.push(' '); out.push_str(reason); }
@@ -193,7 +136,6 @@ pub async fn describe_http_failure(prefix: &str, resp: reqwest::Response) -> Str
     http_error_text(prefix, &url, status, &body)
 }
 
-/// Why a request got no answer at all, without the URL.
 pub fn describe_send_error(url: &str, e: &reqwest::Error) -> String {
     let host = host_of(url);
     let what = if e.is_timeout() {
@@ -220,9 +162,6 @@ pub async fn proxy_json(
 ) -> Result<Value, String> {
     let mut req = client.request(opts.method.clone(), url);
     for (k, v) in &opts.headers {
-        // Skip pairs that can't legally sit in an HTTP header rather
-        // than panic — a fetcher writing bogus header names is a bug,
-        // but this is the wrong place to crash the whole app.
         if let (Ok(name), Ok(value)) = (
             HeaderName::from_bytes(k.as_bytes()),
             HeaderValue::from_str(v),
@@ -247,15 +186,6 @@ pub async fn proxy_json(
     serde_json::from_slice::<Value>(&bytes).map_err(|e| format!("bad JSON: {e}"))
 }
 
-// -- Search cache ----------------------------------------------------
-//
-// Same (source, query) → result cache the TS side maintains. Loaded
-// lazily on first read. Persisted synchronously on every write — the
-// TS coalesces bursts via a 500ms setTimeout; for the POC we skip that
-// coalescing because the write is small (one JSON file) and rare
-// (once per successful fetch). If profiling shows disk thrash we'll
-// add a debounce timer here.
-
 const SEARCH_CACHE_TTL_MS: u64 = 24 * 60 * 60 * 1000;
 
 fn search_cache_file() -> PathBuf {
@@ -270,8 +200,6 @@ fn now_ms() -> u64 {
 }
 
 async fn load_search_cache_if_needed(state: &State<'_, AppState>) {
-    // Cheap fast path: the loaded flag is a plain bool inside the
-    // same mutex, so one lock decides load-or-not.
     {
         let cache = state.search_cache.lock().expect("search_cache poisoned");
         if state
@@ -312,8 +240,6 @@ async fn load_search_cache_if_needed(state: &State<'_, AppState>) {
     let now = now_ms();
     let mut cache = state.search_cache.lock().expect("search_cache poisoned");
     for (k, v) in obj {
-        // Same "drop already-expired at load" filter the TS applies —
-        // keeps the map small across restarts.
         let expires = v.get("expires").and_then(|x| x.as_u64()).unwrap_or(0);
         if expires <= now {
             continue;
@@ -348,10 +274,6 @@ async fn persist_search_cache(state: &State<'_, AppState>) {
     let _ = fs::write(&file, snapshot.to_string()).await;
 }
 
-/// Wraps `fetch_fn` with a (source, query) TTL cache. On miss, runs
-/// the fetch, caches only if the payload looks like `{ ok: true }`
-/// (persisting a network error would hide the retry that would have
-/// worked on the next attempt — same TS heuristic).
 pub async fn cached_search<F, Fut>(
     state: &State<'_, AppState>,
     source: &str,
@@ -363,12 +285,9 @@ where
     Fut: Future<Output = Value>,
 {
     load_search_cache_if_needed(state).await;
-    // The "v2" marks results fetched with the larger page sizes; older
-    // cached pages held fewer hits and are left to expire.
     let cache_key = format!("v2:{source}::{}", key.trim().to_ascii_lowercase());
     let now = now_ms();
 
-    // Fast path: locked read only.
     {
         let cache = state.search_cache.lock().expect("search_cache poisoned");
         if let Some(hit) = cache.get(&cache_key) {
@@ -405,15 +324,6 @@ pub async fn clear_search_cache(state: &State<'_, AppState>) {
     let _ = fs::remove_file(search_cache_file()).await;
 }
 
-// -- Rate-limit throttlers -------------------------------------------
-//
-// Serialize concurrent callers via `AsyncMutex` — sleeping WHILE the
-// lock is held guarantees the next caller sees the fresh last-call
-// timestamp instead of computing wait from the pre-sleep value. Using
-// `std::sync::Mutex` here would defeat the throttle: two racing
-// callers would both compute `wait = 0` off the same base and fire
-// simultaneously.
-
 static MB_LAST_CALL: Lazy<AsyncMutex<Option<Instant>>> = Lazy::new(|| AsyncMutex::new(None));
 static ANIDB_LAST_CALL: Lazy<AsyncMutex<Option<Instant>>> = Lazy::new(|| AsyncMutex::new(None));
 
@@ -428,13 +338,10 @@ async fn throttle(gate: &AsyncMutex<Option<Instant>>, min_gap: Duration) {
     *last = Some(Instant::now());
 }
 
-/// MusicBrainz: 1 req/s soft limit. Pace at 1.05s for clock skew.
 pub async fn mb_throttle() {
     throttle(&MB_LAST_CALL, Duration::from_millis(1050)).await;
 }
 
-/// AniDB: 2 req/s per client, and they take rate limiting personally
-/// (BANNED status persists). Pace at 2.1s to be a good citizen.
 pub async fn anidb_throttle() {
     throttle(&ANIDB_LAST_CALL, Duration::from_millis(2100)).await;
 }
@@ -454,18 +361,12 @@ mod tests {
 
     #[tokio::test(flavor = "current_thread")]
     async fn throttle_serializes_bursts() {
-        // Real time (no `start_paused` — needs tokio's test-util
-        // feature we don't want to pull in for one test). 20ms gap
-        // keeps the test fast (~40ms total for 3 calls) while still
-        // proving the gate holds.
         let gate: AsyncMutex<Option<Instant>> = AsyncMutex::new(None);
         let gap = Duration::from_millis(20);
         let start = Instant::now();
         throttle(&gate, gap).await;
         throttle(&gate, gap).await;
         throttle(&gate, gap).await;
-        // First call passes immediately; second and third each wait
-        // one gap. Allow slack for scheduler jitter.
         let elapsed = start.elapsed();
         assert!(elapsed >= 2 * gap, "elapsed={elapsed:?}");
     }

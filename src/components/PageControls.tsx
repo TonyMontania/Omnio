@@ -1,8 +1,3 @@
-// Top-bar controls for library sub-pages (artists, groups, one artist):
-// optional search, a ⚙ popover with sort and layout, an optional "+ New"
-// button that asks for a name, and any extra buttons. Same look as
-// LibraryControls (styles/controls.css).
-
 import { useState, type ReactNode } from 'react'
 import { usePopover } from '../hooks/usePopover'
 import { t } from '../i18n'

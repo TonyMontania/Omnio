@@ -1,16 +1,10 @@
-// Lists the rotated data snapshots the main process keeps under
-// data/backups/. Each snapshot is a full directory copy of the library
-// files at that save point; restoring one puts the whole set back in
-// place and shifts the current state to data.pre-restore/ first.
-// See src-tauri/src/handlers/data.rs: data:list-backups / data:restore-backup.
-
 import { useEffect, useState } from 'react'
 import { t } from './i18n'
 
 interface Snapshot {
-  file: string      // 'snapshot-1' … 'snapshot-5'
-  mtime: number     // ms epoch of the newest file inside the snapshot
-  size: number      // total bytes across every .json in the snapshot
+  file: string
+  mtime: number
+  size: number
 }
 
 function formatSize(bytes: number): string {
@@ -19,7 +13,6 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-// snapshot-1 → "Snapshot 1 (most recent)" · snapshot-5 → "Snapshot 5 (oldest kept)"
 function labelFor(file: string): string {
   const m = /snapshot-(\d)/.exec(file)
   if (!m) return file

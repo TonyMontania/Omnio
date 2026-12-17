@@ -1,9 +1,3 @@
-// Save file backup for a Game. Users upload arbitrary files (.sav, .dat,
-// .zip, whatever) that end up in the game's own saves folder
-// (asset_layout.rs: assets/<Library>/<title>/<Saves>/).
-// Uploads accumulate over time — the note per entry ("post-final boss",
-// "NG+") is what makes many saves for the same game readable.
-
 import { useRef, useState } from 'react'
 import type { SaveFile } from '../../types'
 import { formatBytes, formatDateTime } from '../../utils/format'
@@ -49,7 +43,6 @@ export default function SaveFilesEditor({ gameTitle, categoryId, saveFiles, onCh
         }
       }
       if (added.length > 0) {
-        // Newest first — matches the sort order used everywhere the list is shown.
         onChange([...added, ...saveFiles])
       }
     } finally {
@@ -57,8 +50,6 @@ export default function SaveFilesEditor({ gameTitle, categoryId, saveFiles, onCh
     }
   }
 
-  // Desktop: dropped or natively picked files are copied from their path,
-  // so archives (.zip, .7z, .rar) and large saves work too.
   const uploadPaths = async (paths: string[]) => {
     if (!gameTitle.trim()) {
       setError(t('Give the game a title before adding save files.'))

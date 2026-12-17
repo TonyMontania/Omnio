@@ -22,9 +22,6 @@ import DetailNotes from './components/detail/DetailNotes'
 import ServiceLogo, { type ServiceName } from './components/ServiceLogo'
 import { plural, t } from './i18n'
 
-// Store slug (as saved on the Item) → ServiceLogo service key. Both
-// enums overlap almost 1:1; only `official` and `other` map to null
-// so the link renders with a neutral chevron icon instead of a badge.
 const STORE_SLUG_TO_LOGO: Record<string, ServiceName | null> = {
   steam: 'steam', gog: 'gog', epic: 'epic', itch: 'itch',
   humble: 'humble', ubi: 'ubi', ea: 'ea', battlenet: 'battlenet',
@@ -100,7 +97,6 @@ export default function GameDetailModal({ item, groups, allGames, onEdit, onDupl
         [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} /> : null],
         [t('Time played'), item.playTime ? t('{playTime}h', { playTime: item.playTime }) : null],
         [t('Achievements'), item.achievementsUnlocked || item.achievementsTotal || item.achievements?.length ? t('{achievementsUnlocked} / {achievementsTotal}', {
-          // With a list, count from it; the typed counter is the fallback.
           achievementsUnlocked: item.achievements?.length ? String(item.achievements.filter((a) => a.unlockedAt).length) : item.achievementsUnlocked || '0',
           achievementsTotal: item.achievementsTotal || (item.achievements?.length ? String(item.achievements.length) : '?'),
         }) : null],

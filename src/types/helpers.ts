@@ -1,6 +1,3 @@
-// Runtime helpers: label lookups, derived counts, formatters.
-// Everything here is pure (input → output, no side effects, no state).
-
 import type {
   Ownership, GameStatus,
   MusicType,
@@ -29,17 +26,6 @@ import {
 import { getTauriAssetsRoot, convertFileSrc } from '../utils/ipc-shim'
 import { t } from '../i18n'
 
-// ---- Asset resolution ----
-
-// Turns a stored asset path into something the renderer can load.
-// Data URLs / absolute URLs pass through unchanged; relative paths
-// resolve through Tauri's built-in asset protocol (`convertFileSrc`)
-// against the absolute assets root cached by the IPC shim at boot.
-//
-// If the shim hasn't populated the assets root yet (very early paint,
-// or the renderer is being served standalone via `npm run renderer:dev`
-// for isolated UI work), we return the raw relative path — the img
-// will 404 but the render tree stays coherent.
 export function assetSrc(value?: string | null): string | undefined {
   if (!value) return undefined
   if (/^(data:|https?:|file:|blob:|omnio-asset:)/i.test(value)) return value
@@ -47,24 +33,14 @@ export function assetSrc(value?: string | null): string | undefined {
   const assetsRoot = getTauriAssetsRoot()
   const convert = convertFileSrc
   if (assetsRoot && convert) {
-    // Build the absolute filesystem path, hand to Tauri's asset-
-    // protocol converter. `convertFileSrc` percent-encodes so we send
-    // the raw string.
     const sep = assetsRoot.includes('\\') ? '\\' : '/'
     const abs = `${assetsRoot}${sep}${value.split('/').join(sep)}`
     const url = convert(abs)
     if (url) return url
   }
-  // No Tauri asset root available — return the raw path for debugging.
   return value
 }
 
-/**
- * A small copy of a stored picture, for grids and lists: about `width`
- * pixels wide, made once and kept in the cache (omnio-thumb, thumbs.rs).
- * Pictures from the web and anything outside the app's protocol come
- * back as `assetSrc` gives them.
- */
 export function thumbSrc(value?: string | null, width = 480): string | undefined {
   if (!value) return undefined
   if (/^(data:|https?:|file:|blob:|omnio-asset:)/i.test(value) || !getTauriAssetsRoot()) return assetSrc(value)
@@ -72,13 +48,9 @@ export function thumbSrc(value?: string | null, width = 480): string | undefined
   return url ? `${url}?w=${Math.round(width * (globalThis.devicePixelRatio || 1))}` : assetSrc(value)
 }
 
-// ---- Relation ----
-
 export function getRelationLabel(v: RelationKind): string {
   return RELATION_OPTIONS.find((r) => r.value === v)?.label ?? v
 }
-
-// ---- Seasons (Series) ----
 
 export function getSeasonWatchedCount(season: Season): number {
   if (season.episodes && season.episodes.length > 0) return season.episodes.filter((e) => e.watched).length
@@ -98,8 +70,6 @@ export function seasonsDerivedCounts(seasons: Season[]): { watched: number; tota
   }), { watched: 0, total: 0 })
 }
 
-// ---- Chapters (Manga family) ----
-
 export function getReadChaptersCount(chapters?: Chapter[]): number {
   return chapters ? chapters.filter((c) => c.read).length : 0
 }
@@ -108,8 +78,6 @@ export function getNextUnreadChapter(chapters?: Chapter[]): Chapter | null {
   return chapters?.find((c) => !c.read) ?? null
 }
 
-// ---- Episodes (Anime family) ----
-
 export function getWatchedEpisodesCount(episodes?: Episode[]): number {
   return episodes ? episodes.filter((e) => e.watched).length : 0
 }
@@ -117,8 +85,6 @@ export function getWatchedEpisodesCount(episodes?: Episode[]): number {
 export function getNextUnwatchedEpisode(episodes?: Episode[]): Episode | null {
   return episodes?.find((e) => !e.watched) ?? null
 }
-
-// ---- Tracks (Music) ----
 
 export function parseDurationToSeconds(d: string): number {
   const parts = d.split(':').map((p) => parseInt(p, 10) || 0)
@@ -136,12 +102,9 @@ export function getTotalDuration(tracks: Track[]): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
 }
 
-/** Releases with a tracklist, label and genres; only singles have none. */
 export function isAlbumLikeMusic(type?: MusicType): boolean {
   return type === 'album' || type === 'ep' || type === 'ost' || type === 'live' || type === 'recopilation'
 }
-
-// ---- Label lookups ----
 
 export function getWatchLocationLabel(v: WatchLocation): string {
   return WATCH_LOCATION_OPTIONS.find((o) => o.value === v)?.label ?? v
@@ -211,8 +174,6 @@ export function getMusicTypeLabel(type: MusicType): string {
   return MUSIC_TYPE_OPTIONS.find((t) => t.value === type)?.label ?? type
 }
 
-// ---- Status lookups (return whole option row, with fallback to first) ----
-
 export function getAnimeStatus(value?: AnimeStatus) {
   return ANIME_STATUS_OPTIONS.find((s) => s.value === (value || 'plan_to_watch')) ?? ANIME_STATUS_OPTIONS[0]
 }
@@ -245,16 +206,12 @@ export function getGameStatusRank(status?: GameStatus): number {
   return GAME_STATUS_OPTIONS.findIndex((s) => s.value === (status || 'backlog'))
 }
 
-// ---- Runtime ----
-
 export function getTotalRuntimeMinutes(episodeDuration?: string, totalEpisodes?: string, episodesWatched?: string): number | null {
   const dur = parseInt(episodeDuration || '', 10)
   const ep = parseInt(totalEpisodes || episodesWatched || '', 10)
   if (isNaN(dur) || isNaN(ep) || dur <= 0 || ep <= 0) return null
   return dur * ep
 }
-
-// ---- Category predicates & labels ----
 
 export function isMangaLike(categoryId: string): boolean {
   return categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'comics_west' || categoryId === 'light_novels'
@@ -264,8 +221,6 @@ export function unitsLabel(categoryId: string): string {
   return categoryId === 'manga' || categoryId === 'manhwa' || categoryId === 'manhua' || categoryId === 'light_novels' ? 'Volumes' : 'Seasons'
 }
 
-// One-line summary shown under an item's title in list views.
-// Which fields are picked depends on the category.
 export function getCategoryLine(item: Item): string | null {
   switch (item.categoryId) {
     case 'videojuegos':
@@ -323,13 +278,6 @@ export function getCategoryLine(item: Item): string | null {
       return parts.length ? parts.join(' · ') : null
     }
     case 'visual_novels': {
-      // Length-only line — anything about how long the VN takes to read.
-      // `releaseYear` used to sit at the front of this string, but the
-      // card's "Length" field toggle triggers both this line AND the
-      // vnLength label ("Short (2-10h)"). With releaseYear included,
-      // a VN with only its year set rendered as a phantom "2016"
-      // under the Length toggle — confusing the year with the length.
-      // Year is not length; keep it out of this line entirely.
       const parts = [item.playTime, item.vnLengthHours ? `~${item.vnLengthHours}h avg` : null].filter(Boolean)
       return parts.length ? parts.join(' · ') : null
     }
@@ -337,8 +285,6 @@ export function getCategoryLine(item: Item): string | null {
       return null
   }
 }
-
-// ---- Formatting ----
 
 export function formatDurationMinutes(mins?: string): string | null {
   if (!mins) return null
@@ -350,8 +296,6 @@ export function formatDurationMinutes(mins?: string): string | null {
   return `${m}min`
 }
 
-// Minimal markdown-ish renderer used in notes previews.
-// Supports **bold**, *italic*, and "- " bullet lists. HTML input is escaped first.
 export function renderMiniMarkdown(text: string): string {
   const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   let html = escape(text)

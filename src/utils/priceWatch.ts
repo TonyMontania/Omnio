@@ -1,14 +1,8 @@
-// Wishlist prices: which games get checked, what a fresh price changes on
-// the item, and when that is worth a notification. The lookups themselves
-// run in the desktop app (deals:prices), through IsThereAnyDeal when a key
-// is set, else CheapShark.
-
 import type { AnyItem } from '../types'
 import type { PriceWatch } from '../types/entities'
 import { locale, t } from '../i18n'
 import { steamAppIdFromLinks } from './steamAchievements'
 
-/** How often a wishlist game's price is looked up again. */
 export const PRICE_CHECK_MS = 20 * 3600_000
 
 export interface DealQuery { title: string; steamAppId?: string }
@@ -18,7 +12,6 @@ export interface PriceSettings { itadApiKey?: string; priceCountry?: string }
 
 export const isWishlisted = (it: AnyItem): boolean => it.categoryId === 'videojuegos' && !!it.wishlist
 
-/** Wishlist games whose price is missing or older than a day, oldest first. */
 export function dueForPriceCheck(items: AnyItem[], now = Date.now()): AnyItem[] {
   return items
     .filter((it) => isWishlisted(it) && (!it.priceWatch || now - it.priceWatch.checkedAt >= PRICE_CHECK_MS))
@@ -27,7 +20,6 @@ export function dueForPriceCheck(items: AnyItem[], now = Date.now()): AnyItem[] 
 
 export const dealQuery = (it: AnyItem): DealQuery => ({ title: it.title, steamAppId: steamAppIdFromLinks(it.storeLinks) ?? undefined })
 
-/** Asks the desktop app for prices; same order as `games`. */
 export async function lookupPrices(games: AnyItem[], settings: PriceSettings): Promise<DealResult[]> {
   const country = settings.priceCountry?.trim() || regionOfLocale()
   const list = await window.ipcRenderer.invoke('deals:prices', games.map(dealQuery), settings.itadApiKey?.trim() || null, country)
@@ -41,11 +33,6 @@ export function regionOfLocale(): string {
 
 export interface PriceDrop { id: string; title: string; before: PriceWatch; after: PriceWatch }
 
-/**
- * What a round of lookups changes: the new price on each item, and the
- * games that got cheaper than the last price seen (same currency only).
- * A game with no deal found keeps its old price but gets the new date.
- */
 export function applyPrices(games: AnyItem[], results: DealResult[], now = Date.now()): { patches: { id: string; patch: Partial<AnyItem> }[]; drops: PriceDrop[] } {
   const patches: { id: string; patch: Partial<AnyItem> }[] = []
   const drops: PriceDrop[] = []
@@ -74,7 +61,6 @@ export function formatPrice(amount: number | undefined, currency: string): strin
   }
 }
 
-/** "$9.99 at Steam (−60%)". */
 export function priceLine(p: PriceWatch): string {
   const price = formatPrice(p.price, p.currency)
   const where = p.shop ? t('{price} at {shop}', { price, shop: p.shop }) : price

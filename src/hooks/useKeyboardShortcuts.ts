@@ -1,18 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { matchAction } from '../utils/keyboardActions'
 
-/** Runs an action; returning false leaves the key press to the page. */
 type ShortcutHandler = () => boolean | void
 
-// Actions allowed while typing in a field; the rest would fight the
-// field's own keys (a rebound Ctrl+Z, for example).
 const OK_IN_FIELD = new Set(['focus-search', 'open-global-search', 'lock', 'custom-css'])
 
-/**
- * App-wide keyboard shortcuts, matched against the user's bindings
- * (Settings → Keyboard shortcuts). `handlers` maps action ids from
- * KEYBOARD_ACTIONS to what they do; the latest handlers are always used.
- */
 export function useKeyboardShortcuts(overrides: Record<string, string> | undefined, handlers: Record<string, ShortcutHandler>) {
   const handlersRef = useRef(handlers)
   handlersRef.current = handlers

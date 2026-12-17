@@ -1,38 +1,31 @@
-/*
- * Omnio — hoja de estilos raíz.
- * El contenido real vive en styles/ organizado por dominio.
- * El orden de import importa: los primeros definen tokens y base,
- * los siguientes son componentes que los consumen.
- */
-
-@import './styles/tokens.css';        /* reset, :root, 6 temas, 8 accents */
-@import './styles/base.css';          /* html/body, scrollbars, focus, motion, font-size, density, toast */
-@import './styles/layout.css';        /* content, header, toolbar, filters, sub-tabs, stats-bar, back-btn */
-@import './styles/forms.css';         /* form, inputs, pills, tags, dropdowns, rating, stars, notes */
-@import './styles/cards.css';         /* list, item-card, folder-card, empty-state, status-dots */
-@import './styles/panels.css';        /* detail-panel, modal-overlay, modal-box */
-@import './styles/detail.css';        /* game/music/artist detail views, tracks, seasons, episodes, volumes, lyrics */
-@import './styles/detail-polish.css';  /* Detail-view visual polish (cover glow, section rules, zebra table, chip contrast) */
-@import './styles/insights.css';      /* charts, badges, top-rated */
-@import './styles/settings.css';      /* theme/accent swatches, welcome, about, danger-btn, spoiler */
-@import './styles/views.css';         /* library view modes (kanban, diary, timeline) + group-by wrapper */
-@import './styles/smart-lists.css';   /* Smart lists modal + toolbar chip */
-@import './styles/playlists.css';     /* Cross-library playlists hub + item picker */
-@import './styles/shortcuts.css';     /* Keyboard shortcut editor inside Settings */
-@import './styles/playthroughs.css';  /* Games — structured playthroughs / runs editor */
-@import './styles/card-badges.css';   /* Per-library card-level polish (airing chip, etc) */
-@import './styles/vn-endings.css';    /* VN — routes / endings tracker */
-@import './styles/game-store.css';    /* Games — store links, purchases, compat flags */
-@import './styles/e-finish.css';      /* Movie viewings, book highlights, manga bookmark, music note */
-@import './styles/buttons.css';       /* Unified button language (primary / secondary / filters / pill / danger / icon) — MUST load AFTER the older per-domain button rules so the normalised values win */
-@import './styles/file-picker.css';   /* In-app file browser (sidebar + list + save bar) */
-@import './styles/api-guide.css';     /* API registration walkthrough modals (AniDB / IGDB / TMDb / SGDB / ComicVine) */
-@import './styles/utilities.css';     /* Ctrl+K search, backups, duplicates, bulk actions, selection state */
-@import './styles/topnav.css';        /* prototype: top-nav layout (Option A) */
-@import './styles/sidebar.css';       /* persistent left sidebar (restored) */
-@import './styles/arcade.css';        /* arcade score / 1cc tracker */
-@import './styles/gacha.css';         /* gacha pity tracker */
-@import './styles/home.css';          /* home dashboard landing view */
-@import './styles/controls.css';      /* shared library controls: status segments, search, popovers */
-@import './styles/hero.css';          /* detail-page hero header, tabs, facts */
-@import './styles/mobile.css';        /* phone layout: bottom bar, single column, full-screen editors */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/forms.css';
+@import './styles/cards.css';
+@import './styles/panels.css';
+@import './styles/detail.css';
+@import './styles/detail-polish.css';
+@import './styles/insights.css';
+@import './styles/settings.css';
+@import './styles/views.css';
+@import './styles/smart-lists.css';
+@import './styles/playlists.css';
+@import './styles/shortcuts.css';
+@import './styles/playthroughs.css';
+@import './styles/card-badges.css';
+@import './styles/vn-endings.css';
+@import './styles/game-store.css';
+@import './styles/e-finish.css';
+@import './styles/buttons.css';
+@import './styles/file-picker.css';
+@import './styles/api-guide.css';
+@import './styles/utilities.css';
+@import './styles/topnav.css';
+@import './styles/sidebar.css';
+@import './styles/arcade.css';
+@import './styles/gacha.css';
+@import './styles/home.css';
+@import './styles/controls.css';
+@import './styles/hero.css';
+@import './styles/mobile.css';

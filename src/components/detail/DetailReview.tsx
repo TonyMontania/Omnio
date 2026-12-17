@@ -1,7 +1,3 @@
-// Review field with a spoiler-reveal gate. Every detail modal used to
-// duplicate this ~15-line block, keeping the reveal state in a local
-// useState. Now it lives here.
-
 import { useState } from 'react'
 import { renderMiniMarkdown } from '../../types'
 import { t } from '../../i18n'

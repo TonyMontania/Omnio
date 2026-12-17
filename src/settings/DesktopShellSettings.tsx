@@ -1,6 +1,3 @@
-// Settings > Behavior, desktop app only: starting with Windows, the tray
-// icon and the system-wide shortcut that opens Quick add from any other app.
-
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { acceleratorFromKey, showAccelerator } from '../app/desktop'
 import type { Settings } from '../app/settings'
@@ -21,7 +18,6 @@ export default function DesktopShellSettings({ settings, setSettings }: Props) {
   useEffect(() => {
     if (!recording) return
     const capture = (e: KeyboardEvent) => {
-      // Ahead of the app's own shortcuts, so the keys only get recorded.
       e.preventDefault()
       e.stopPropagation()
       if (e.key === 'Escape') { setRecording(false); setNeedsModifier(false); return }

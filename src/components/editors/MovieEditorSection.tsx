@@ -1,7 +1,3 @@
-// Movies-specific slice of the item editor form. Same extraction
-// pattern as MusicEditorSection / GameEditorSection — all state stays
-// on App.tsx, this component takes value + setter for every field.
-
 import type { Item, MovieSource, RelatedItem, RewatchEntry, WatchLocation } from '../../types'
 import { MOVIE_SOURCE_OPTIONS, WATCH_LOCATION_OPTIONS } from '../../types'
 import TagEditor from './TagEditor'

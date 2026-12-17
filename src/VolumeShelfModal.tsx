@@ -1,7 +1,3 @@
-// Every series with printed volumes: which you have, which you're
-// missing up to the last one out, and the edition you collect. Series
-// with gaps come first, so it doubles as a shopping list.
-
 import { useMemo, useState } from 'react'
 import type { AnyItem } from './types'
 import { CATEGORIES } from './categories'

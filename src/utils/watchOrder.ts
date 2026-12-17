@@ -1,6 +1,3 @@
-// A franchise's watch order from AniList relations: every season, movie
-// and OVA in release order, matched against the library.
-
 import type { AnyItem } from '../types'
 import { ANIME_FORMAT_MAP, formatFuzzyDate, type FuzzyDate } from './anilist'
 
@@ -24,13 +21,11 @@ const norm = (s?: string) => (s ?? '').toLowerCase().normalize('NFKD').replace(/
 
 export const mediaTitle = (m: FranchiseMedia) => m.title.english || m.title.romaji || m.title.native || ''
 
-/** OVAs, specials and music videos: watchable, but off the main line. */
 export const isExtra = (format?: string) => format === 'OVA' || format === 'SPECIAL' || format === 'MUSIC'
 
 const dateKey = (d?: FuzzyDate) =>
   d?.year ? `${d.year}-${String(d.month ?? 12).padStart(2, '0')}-${String(d.day ?? 31).padStart(2, '0')}` : '9999'
 
-/** The library entry that is this media: by AniList id, then by any of its names. */
 export function matchMedia(m: FranchiseMedia, items: AnyItem[]): AnyItem | undefined {
   const byId = items.find((i) => i.anilistId === m.id)
   if (byId) return byId
@@ -49,7 +44,6 @@ export function watchOrder(media: FranchiseMedia[], items: AnyItem[]): WatchOrde
 
 const SEASONS: Record<string, 'winter' | 'spring' | 'summer' | 'fall'> = { WINTER: 'winter', SPRING: 'spring', SUMMER: 'summer', FALL: 'fall' }
 
-/** A new library entry for a media the user doesn't have yet. */
 export function mediaToItem(m: FranchiseMedia, categoryId: string, franchise?: string): AnyItem {
   const aired = formatFuzzyDate(m.startDate)
   const names = [m.title.romaji, m.title.native].filter((n): n is string => !!n && n !== mediaTitle(m))

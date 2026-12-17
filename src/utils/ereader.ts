@@ -1,7 +1,3 @@
-// Kobo and KOReader books (read in Rust from their databases) merged into
-// the Books library: status and progress move forward only, reading time
-// becomes reading sessions, highlights are added once.
-
 import type { AnyItem, Highlight, ReadingSession } from '../types'
 
 export type Ereader = 'kobo' | 'koreader'
@@ -10,7 +6,6 @@ export interface EreaderBook {
   key: string
   title: string
   authors: string[]
-  /** 0 to 1. */
   percent?: number
   finished: boolean
   started: boolean
@@ -54,7 +49,6 @@ export function fromKobo(raw: Json): EreaderBook | null {
   }
 }
 
-/** KOReader keeps the series and number together: "Dune #1". */
 function splitSeries(s?: string): { series?: string; seriesIndex?: string } {
   const m = /^(.*?)\s*#\s*([\d.]+)$/.exec(s ?? '')
   return m ? { series: m[1] || undefined, seriesIndex: m[2] } : { series: s }
@@ -87,7 +81,6 @@ export function fromKoreader(raw: Json): EreaderBook | null {
   }
 }
 
-/** KOReader's highlight export (Export highlights → JSON): one book or a list. */
 export function readKoreaderHighlights(text: string): { title: string; author?: string; highlights: EreaderBook['highlights'] }[] {
   const data = JSON.parse(text) as unknown
   const docs = Array.isArray(data) ? data : Array.isArray((data as Json)?.documents) ? (data as Json).documents as unknown[] : [data]
@@ -110,7 +103,6 @@ export function readKoreaderHighlights(text: string): { title: string; author?: 
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '')
 
-/** The library book with the same title, preferring one by the same author. */
 export function matchBook(items: AnyItem[], title: string, authors: string[]): AnyItem | undefined {
   const t = norm(title)
   const same = items.filter((i) => i.categoryId === 'libros' && norm(i.title) === t)
@@ -120,7 +112,6 @@ export function matchBook(items: AnyItem[], title: string, authors: string[]): A
 
 const RANK: Record<string, number> = { plan_to_read: 0, reading: 1, paused: 1, dropped: 1, completed: 2 }
 
-/** What an e-reader adds to a library book (or a new one when `item` is missing). */
 export function ereaderPatch(item: AnyItem | undefined, b: EreaderBook): Partial<AnyItem> {
   const patch: Partial<AnyItem> = {}
   const current = item?.bookStatus ?? 'plan_to_read'
@@ -162,7 +153,6 @@ export function ereaderPatch(item: AnyItem | undefined, b: EreaderBook): Partial
   return patch
 }
 
-/** Minutes as "12 h 30 min". */
 export function formatMinutes(m: number): string {
   const h = Math.floor(m / 60)
   const rest = Math.round(m % 60)
@@ -175,13 +165,11 @@ export function totalMinutes(sessions?: ReadingSession[]): number {
 
 export interface SessionStats {
   minutes: number
-  /** Days with a dated session (Kobo's running totals aren't days). */
   days: number
   pagesPerDay?: number
   pagesPerHour?: number
 }
 
-/** Totals and pace over a book's sessions, or over several books'. */
 export function sessionStats(sessions: ReadingSession[] = []): SessionStats {
   const daily = sessions.filter((s) => !s.total)
   const withPages = daily.filter((s) => s.pages && s.minutes)

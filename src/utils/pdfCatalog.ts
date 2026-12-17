@@ -1,8 +1,3 @@
-// Printable catalog of a collection, saved as PDF through the system's
-// print dialog. "Inventory" is a table with small covers, format,
-// condition and what each copy cost (handy for insurance); "gallery" is
-// a grid of covers. Both start with a cover page and end with totals.
-
 import type { Item } from '../types'
 import {
   getBookFormatLabel, getOwnershipLabel, getVinylConditionLabel, MEDIA_OWNERSHIP_OPTIONS,
@@ -17,13 +12,11 @@ export type CatalogLayout = 'inventory' | 'gallery'
 
 const PHYSICAL_BOOK = new Set(['paperback', 'hardcover'])
 
-/** A physical copy: on a shelf, not a file or a stream. */
 export function isPhysicalCopy(it: Item): boolean {
   return it.mediaOwnership === 'physical' || it.mediaOwnership === 'both'
     || PHYSICAL_BOOK.has(it.bookFormat ?? '') || it.watchedWhere === 'physical' || !!it.vinylCondition
 }
 
-/** Something you own, physical or digital, or have bought. */
 export function isOwned(it: Item): boolean {
   return isPhysicalCopy(it) || it.ownership === 'owned' || it.mediaOwnership === 'digital'
     || (it.purchases?.length ?? 0) > 0
@@ -36,7 +29,6 @@ export function catalogItems(items: Item[], filter: CatalogFilter): Item[] {
     || a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true }))
 }
 
-/** A typed price as a number: "1.299,99", "1,299.99", "12,5" and "$40" all work. */
 export function amount(price?: string): number {
   const s = (price ?? '').replace(/[^\d.,]/g, '')
   const sep = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','))
@@ -45,7 +37,6 @@ export function amount(price?: string): number {
   return Number.isFinite(n) && n > 0 ? n : 0
 }
 
-/** What was paid, added up per currency ("" when none was given). */
 export function totalsByCurrency(items: Item[]): Map<string, number> {
   const totals = new Map<string, number>()
   for (const it of items) for (const p of it.purchases ?? []) {
@@ -58,12 +49,11 @@ export function totalsByCurrency(items: Item[]): Map<string, number> {
 
 const money = (n: number, currency: string) => {
   if (/^[A-Z]{3}$/.test(currency)) {
-    try { return n.toLocaleString(locale(), { style: 'currency', currency }) } catch { /* unknown code */ }
+    try { return n.toLocaleString(locale(), { style: 'currency', currency }) } catch {}
   }
   return `${n.toLocaleString(locale(), { maximumFractionDigits: 2 })}${currency ? ` ${currency}` : ''}`
 }
 
-/** Platform, format and condition, in a few words. */
 export function formatOf(it: Item): string {
   return [
     (it.platforms ?? []).join(', '),
@@ -154,7 +144,6 @@ figcaption span { color: #6b6b76; }
 
 export interface CatalogOptions { title: string; layout: CatalogLayout; scopeLabel: string; now?: Date }
 
-/** The whole printable document. */
 export function buildCatalogHtml(items: Item[], opts: CatalogOptions): string {
   const now = opts.now ?? new Date()
   const groups = CATEGORIES.map((c) => [c.id, items.filter((i) => i.categoryId === c.id)] as const).filter(([, xs]) => xs.length)

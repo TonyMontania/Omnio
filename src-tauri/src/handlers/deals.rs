@@ -1,8 +1,3 @@
-// Game prices for the wishlist and the Home "Deals" widget. With an
-// IsThereAnyDeal key the prices come from there, in the currency of the
-// chosen country and across more stores; without one, from CheapShark (no
-// key, US dollars). Only titles and Steam app ids are sent.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::{Client, Method};
@@ -14,7 +9,6 @@ use tauri::{command, State};
 const CHEAPSHARK: &str = "https://www.cheapshark.com/api/1.0";
 const ITAD: &str = "https://api.isthereanydeal.com";
 const UA: &str = "Omnio ( https://github.com/TonyMontania/Omnio )";
-/// Kept small: both services ask for restraint.
 const MAX_GAMES: usize = 40;
 
 #[derive(Deserialize)]
@@ -38,7 +32,6 @@ fn num(v: &Value) -> Option<f64> {
 }
 
 async fn cheapshark(client: &Client, games: &[DealQuery]) -> Result<Vec<Value>, String> {
-    // 1. Each game's CheapShark id, by Steam app id when there is one.
     let mut ids: Vec<Option<String>> = Vec::new();
     for g in games {
         let url = match g.steam_app_id.as_deref().filter(|s| !s.is_empty()) {
@@ -48,13 +41,11 @@ async fn cheapshark(client: &Client, games: &[DealQuery]) -> Result<Vec<Value>, 
         let found = match proxy_json(client, &url, opts(Method::GET, None, "CheapShark")).await {
             Ok(Value::Array(list)) => list.first().and_then(|h| h["gameID"].as_str().map(String::from)),
             Ok(_) => None,
-            // A rate limit or an outage: stop asking.
             Err(e) if ids.is_empty() => return Err(e),
             Err(_) => break,
         };
         ids.push(found);
     }
-    // 2. Store names, for "at Steam".
     let stores: HashMap<String, String> = match proxy_json(client, &format!("{CHEAPSHARK}/stores"), opts(Method::GET, None, "CheapShark")).await {
         Ok(Value::Array(list)) => list
             .iter()
@@ -62,7 +53,6 @@ async fn cheapshark(client: &Client, games: &[DealQuery]) -> Result<Vec<Value>, 
             .collect(),
         _ => HashMap::new(),
     };
-    // 3. Prices, 25 games per request.
     let known: Vec<&String> = ids.iter().flatten().collect();
     let mut details: HashMap<String, Value> = HashMap::new();
     for chunk in known.chunks(25) {
@@ -153,7 +143,6 @@ async fn itad(client: &Client, games: &[DealQuery], key: &str, country: &str) ->
         .collect())
 }
 
-/// The best current price per game, or null where there is none. Same order as `games`.
 #[command]
 pub async fn deals_prices(
     games: Vec<DealQuery>,

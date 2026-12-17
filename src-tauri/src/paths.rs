@@ -1,22 +1,7 @@
-// Filesystem layout.
-//
-// Nothing about `AppHandle` is ready until Tauri's setup callback runs,
-// so the layout lives in a global `OnceLock<Paths>` set from
-// `.setup(|app| paths::init(app.handle()))`; every downstream call
-// reads `paths::get()`.
-//
-// The category-id table and per-category filename map are `const`
-// tuples of `&'static str`; anything that iterates categories reads
-// them from here.
-
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use tauri::{AppHandle, Manager};
 
-// -- The 16 category ids -------------------------------------------
-//
-// Kept in the same order as CATEGORY_IDS in src/categories.ts so per-slice save/load loops write files in a
-// consistent, diff-friendly sequence.
 pub const CATEGORY_IDS: &[&str] = &[
     "videojuegos", "musica", "peliculas", "series",
     "anime", "donghua",
@@ -28,9 +13,6 @@ pub const CATEGORY_IDS: &[&str] = &[
     "tcg_cards",
 ];
 
-// Category id → on-disk filename stem. Not every id has an English alias (donghua,
-// manga, manhua stay as-is); the fallback in `file_for_category`
-// returns the id verbatim for those.
 pub fn category_filename(cat: &str) -> &'static str {
     match cat {
         "videojuegos"   => "games",
@@ -49,11 +31,6 @@ pub fn category_filename(cat: &str) -> &'static str {
         "board_games"   => "board_games",
         "figures"       => "figures",
         "tcg_cards"     => "tcg_cards",
-        // Unknown category id — return an empty stem so the caller's
-        // `.json` suffix becomes an invalid filename it will refuse
-        // to write. Matches the "?? cat" fallback in the TS side in
-        // spirit: unknown categories don't crash, they just don't
-        // participate in the split-file layout.
         _ => "",
     }
 }
@@ -67,52 +44,28 @@ pub fn file_for_category(cat: &str) -> String {
     }
 }
 
-// assets/ folder names use the same alias map — legacy migrations
-// (`renameLegacyAssetFolders` on the TS side) rely on the two staying
-// identical so a folder rename doesn't strand JSON paths.
 pub fn asset_folder_for_category(cat: &str) -> &str {
     let folder = category_filename(cat);
-    // Artists and groups aren't libraries but keep their images in a
-    // folder named after them, like every library does.
     if folder.is_empty() { cat } else { folder }
 }
 
-// Top-level slices persisted at `data/<name>.json` alongside the
-// per-category shards.
 pub const TOP_SLICES: &[&str] = &[
     "collections", "artists", "settings", "customOrders", "arcadeGames", "gachaGames", "smartLists", "playlists", "tierLists",
-    // Tombstones of deleted records, used to merge two copies of a library.
     "deletions",
 ];
 
-// Kinds of asset blobs that live under
-// `assets/<category>/<kind>/<title>/<filename>`: opaque uploads, as
-// opposed to re-encoded covers.
 pub fn is_blob_kind(kind: &str) -> bool {
     matches!(kind, "saves" | "screenshots")
 }
 
 pub const BACKUP_COUNT: usize = 5;
 
-// -- Resolved paths ------------------------------------------------
-
 pub struct Paths {
-    /// Root the user's data lives under.
     pub storage_root: PathBuf,
-    /// Legacy pre-0.1.7 monolithic data file. Kept so the split-file
-    /// migrator in data.rs can spot and rename it once.
     pub legacy_data_file: PathBuf,
-    /// Where downloaded / uploaded assets live. Served to the renderer
-    /// via the `omnio-asset://` protocol (Tauri side will register the
-    /// same protocol during data.ts / images.ts port).
     pub assets_root: PathBuf,
-    /// Where per-category JSON shards live.
     pub data_dir: PathBuf,
-    /// Rotating snapshot slots (5) under `data_dir/backups/N/`.
     pub backups_dir: PathBuf,
-    /// Downloads kept to save a trip (AniDB's title list, searches,
-    /// game tables): not the library, so backups and restores skip it
-    /// and it can be deleted at any time.
     pub cache_dir: PathBuf,
 }
 
@@ -167,10 +120,6 @@ fn portable_dir() -> Option<PathBuf> {
     exe.parent().map(Path::to_path_buf)
 }
 
-// Only the Windows portable ZIP keeps its library next to the executable.
-// Installed builds live in folders that are read-only (Program Files,
-// /usr/bin, a mounted AppImage), replaced on update (Omnio.app) or wiped
-// on uninstall, so they use the OS app-data directory instead.
 fn compute_storage_root(app: &AppHandle) -> Result<PathBuf, String> {
     if let Some(dir) = portable_dir() {
         return Ok(dir);
@@ -180,11 +129,7 @@ fn compute_storage_root(app: &AppHandle) -> Result<PathBuf, String> {
         .map_err(|e| format!("app_data_dir: {e}"))
 }
 
-// Builds up to 0.5.6 stored the library next to the executable on every
-// platform. Move it into the app-data root the first time a newer build
-// starts, unless that root already holds a library.
 pub async fn migrate_from_install_dir(root: &Path) {
-    // Phone builds never kept a library next to the app.
     if cfg!(mobile) {
         return;
     }
@@ -221,10 +166,6 @@ pub async fn migrate_from_install_dir(root: &Path) {
     eprintln!("[paths] moved library from {} to {}", old_root.display(), root.display());
 }
 
-// Builds up to 0.6.0 kept downloads inside data/ ("anidb-titles.xml",
-// "cache/"), where every restore copied them along with the library.
-// They move to the cache folder once; what can't move is dropped, since
-// it's only downloaded again.
 pub async fn move_caches_out_of_data(p: &Paths) {
     let moves = [
         (p.data_dir.join("anidb-titles.xml"), p.cache_dir.join("anidb-titles.xml")),
@@ -249,28 +190,18 @@ pub async fn move_caches_out_of_data(p: &Paths) {
     }
 }
 
-// -- Init + accessor ----------------------------------------------
-
 static PATHS: OnceLock<Paths> = OnceLock::new();
 
-/// Called once from `main()`'s `.setup(...)` callback. Panics if
-/// invoked twice — the app has exactly one storage root for its
-/// lifetime and re-initializing would silently strand cached hashes
-/// and file handles.
 pub fn init(app: &AppHandle) -> Result<(), String> {
     let root = compute_storage_root(app)?;
     let paths = Paths::from_root(root);
     PATHS.set(paths).map_err(|_| "paths::init called twice".to_string())
 }
 
-/// Returns the singleton. Panics if called before `init()` — that's a
-/// programming error (a handler running before setup), not a runtime
-/// condition we want to defend against on every call.
 pub fn get() -> &'static Paths {
     PATHS.get().expect("paths::get called before paths::init")
 }
 
-/// Tests that touch the disk point the storage root at a temp folder.
 #[cfg(test)]
 pub fn init_for_tests(root: PathBuf) -> &'static Paths {
     PATHS.get_or_init(|| Paths::from_root(root))
@@ -305,7 +236,6 @@ mod tests {
         assert!(p.cache_dir.join("arknights/char.json").exists());
         assert!(!p.data_dir.join("anidb-titles.xml").exists());
         assert!(!p.data_dir.join("cache").exists());
-        // The library stays where it is.
         assert!(p.data_dir.join("games.json").exists());
         let _ = std::fs::remove_dir_all(&root);
     }

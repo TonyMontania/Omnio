@@ -1,7 +1,3 @@
-// A game's sub-entries on its page — DLC and expansions, addons, bundled
-// games — as a grid of cover cards or a compact list. The chosen view is
-// remembered on this device for every such section.
-
 import { useState } from 'react'
 import { t } from '../../i18n'
 import { GameStatusIcon, GridIcon, ListIcon } from '../../icons'
@@ -29,7 +25,7 @@ export default function SubItemsView({ title, entries, zoomGroup }: { title: str
   const [view, setView] = useState<View>(readView)
   const choose = (v: View) => {
     setView(v)
-    try { localStorage.setItem(VIEW_KEY, v) } catch { /* the choice just isn't remembered */ }
+    try { localStorage.setItem(VIEW_KEY, v) } catch {}
   }
   const status = (e: SubItem) => e.status && (
     <span className="pill static"><GameStatusIcon value={e.status} /> {getGameStatus(e.status).label}</span>

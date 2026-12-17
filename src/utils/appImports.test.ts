@@ -25,7 +25,6 @@ describe('Yamtrack CSV', () => {
     expect(r.items[0]).toMatchObject({ consumed: true, rating: 4.5, notes: 'Watched in cinema', startDate: '2023-01-16', finishedAt: '2023-01-16', cover: 'https://image.tmdb.org/t/p/w500/x.jpg' })
     expect(r.items[1]).toMatchObject({ seriesStatus: 'watching', rating: 5, episodesWatched: '2' })
     expect(r.items[2]).toMatchObject({ mangaStatus: 'paused', chaptersRead: '364' })
-    // A row with only an id can't be named; an unknown type has no library.
     expect(r.unnamed).toBe(1)
     expect(r.skipped).toBe(1)
   })
@@ -69,7 +68,6 @@ describe('Tonkatsu Box collections', () => {
     expect(r.items[1]).toMatchObject({ cover: 'https://image.tmdb.org/t/p/w500/poster.jpg', genres: ['Drama'], releaseYear: '1999', consumed: false })
     expect(r.items[2]).toMatchObject({ mangaStatus: 'reading', notes: 'Peak', totalChapters: '380' })
     expect(r.items[3]).toMatchObject({ watchStatus: 'watching', episodesWatched: '12', totalEpisodes: '37' })
-    // The TV show has no media to name it; the novel and the custom item have no library.
     expect(r.unnamed).toBe(1)
     expect(r.skipped).toBe(2)
   })

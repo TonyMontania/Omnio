@@ -62,7 +62,6 @@ describe('detectQuickAddUrl', () => {
   })
 
   it('respects availableFetcherIds', () => {
-    // igdb URL but igdb not in available (wrong category) → no match
     const m = detectQuickAddUrl('https://www.igdb.com/games/hollow-knight', ['tmdb', 'anilist'])
     expect(m).toBeNull()
   })

@@ -7,8 +7,6 @@
   width: 100%;
 }
 
-/* Rewatch/history editor kind-picker (started / finished / rewatched…).
-   Same visual weight as the other row inputs. */
 .rewatch-kind {
   padding: 6px 8px;
   background: var(--surface-2);
@@ -52,10 +50,6 @@
 
 .track-table { table-layout: fixed; width: 100%; }
 
-/* AniDB-style prefix legend for anime episode numbers. Only renders
-   when the list has any episode whose `number` starts with a letter
-   (S / C / T / P / O), because that's when the user gets a table
-   full of cryptic "T1", "C3" rows. */
 .episode-number-legend {
   display: flex;
   flex-wrap: wrap;
@@ -88,9 +82,6 @@
   color: var(--accent);
 }
 
-/* Section-header row rendered between episode groups (Specials,
-   Openings & Endings, Trailers, Parodies, Other). Kept subtle so a
-   long list still reads as one table, not five separate ones. */
 .track-table .track-group-row td {
   padding: 12px 8px 6px !important;
   background: transparent !important;
@@ -117,9 +108,6 @@
 .related-row.clickable:hover { border-color: var(--accent); }
 .related-row img { width: 32px; height: 48px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
 .related-title { flex: 1; font-size: 13px; }
-/* Cover-only grid used for Related and Recommendations sections.
-   Same footprint as franchise-timeline but no titles — hover shows the
-   full name via title=, and Related items get a small relation badge. */
 .cover-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
 .cover-strip-item {
   position: relative;
@@ -175,7 +163,6 @@
   white-space: nowrap;
 }
 
-/* TMDb collection: movies you don't have yet are dimmed with an add mark. */
 .collection-count { margin-left: 6px; color: var(--text-dim); font-weight: 400; text-transform: none; letter-spacing: 0; }
 .collection-missing img,
 .collection-missing .cover-strip-placeholder { opacity: 0.45; filter: grayscale(0.6); }
@@ -202,11 +189,6 @@
 .collection-missing:hover .collection-add { opacity: 1; }
 
 .franchise-timeline { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; }
-/* Header row above the scoped franchise strip. Holds the existing
-   "Franchise — Name" label plus a "See full franchise ↗" button that
-   opens the cross-library modal (all categories + user sections).
-   The label kept its own semantic tag so screen readers still see it
-   as the group label. */
 .franchise-strip-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .franchise-strip-open {
   background: transparent;
@@ -220,11 +202,6 @@
 }
 .franchise-strip-open:hover { color: var(--accent); border-color: var(--accent); }
 
-/* Sectioned view for the scoped strip — one horizontal row per section,
-   with its title above. Same look as the flat strip but stacked; keeps
-   the strip layout mostly identical when there's only one section, so
-   users who organized their franchise still see the familiar cover row
-   pattern rather than a wholly-different UI. */
 .franchise-sections-strip { display: flex; flex-direction: column; gap: 14px; }
 .franchise-section-strip { display: flex; flex-direction: column; gap: 4px; }
 .franchise-section-strip-title {
@@ -236,8 +213,6 @@
 }
 .franchise-section-strip-title-muted { color: var(--text-faint); font-weight: 500; }
 
-/* Per-item note surfaced inside the scoped strip. Tiny and italic so it
-   reads as a tag on the cover card rather than metadata. */
 .franchise-item .franchise-note {
   font-size: 10.5px;
   font-style: italic;
@@ -265,7 +240,6 @@
 .track-table th { text-align: left; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); padding: 5px 6px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
 .track-table td { padding: 5px 6px; font-size: 13px; color: var(--text-dim); border-bottom: 1px solid var(--border-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .track-table { min-width: 560px; }
-/* The editor adds inputs and a disc column, so its title needs more room. */
 .track-table.editable { min-width: 1040px; }
 .col-fav { width: 22px; text-align: center; }
 .col-num { width: 48px; }
@@ -277,10 +251,6 @@
 .col-airdate input[type="date"]:hover, .col-airdate input[type="date"]:focus { border-color: var(--border-soft); background: var(--surface-2); }
 .col-length input { text-align: right; }
 .col-rating { width: 100px; }
-/* col-title has no explicit width — with table-layout:fixed + width:100%
-   on the table, this column absorbs all the space the fixed-width
-   columns don't claim. Setting col-spacer to 0 keeps it from
-   stealing half of that leftover space (as an `auto` column would). */
 .col-spacer { width: 0; padding: 0; }
 
 .track-artist-input { min-width: 0; }
@@ -288,8 +258,6 @@
 .track-num-cell,
 .track-name-cell,
 .track-dur-cell { width: 100%; min-width: 0; padding: 4px 6px; background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--text); font-size: 12.5px; }
-/* Number and duration are narrow columns — tighter horizontal padding
-   so a 2-digit value doesn't clip against the border. */
 .track-num-cell,
 .track-dur-cell { padding-left: 2px; padding-right: 2px; }
 .track-artist-cell:focus,
@@ -304,9 +272,6 @@
 .track-dur-cell { text-align: center; font-variant-numeric: tabular-nums; }
 .track-name-cell { color: var(--text); font-weight: 500; }
 
-/* Per-track artist pills — rendered only when a track credits more
-   than one artist (feat / ft / & / , / /). Single-artist tracks fall
-   back to plain text so short strings don't grow visual chrome. */
 .track-artist-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .track-artist-pill {
   font-size: 11px;
@@ -343,7 +308,6 @@
 .tracklist-header-row { display: flex; align-items: baseline; justify-content: space-between; }
 .tracklist-total { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
 
-/* Bundle contents (read-only view in GameDetailModal) */
 .bundle-view-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -375,7 +339,6 @@
 .bundle-view-text { display: flex; flex-direction: column; gap: 4px; }
 .bundle-view-name { font-size: 13px; color: var(--text); line-height: 1.3; }
 .col-listened { width: 66px; text-align: center; }
-/* Wide enough for the longest label ("+ Agregar" in Spanish). */
 .col-lyrics { width: 104px; text-align: center; }
 .lyrics-btn { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 3px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; white-space: nowrap; }
 .lyrics-btn:hover { color: var(--text); border-color: var(--text-faint); background: var(--surface-hover); }
@@ -461,7 +424,6 @@
 }
 .volume-preview-card button:hover { color: var(--danger); }
 
-/* Editions editor (music form) + edition display (music detail). */
 .editions-editor { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .edition-card { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); overflow: hidden; }
 .edition-head { display: flex; align-items: center; gap: 8px; padding: 8px; }
@@ -475,7 +437,6 @@
   font-size: 11px; text-align: center;
 }
 
-/* Music detail — editions section (read-only). */
 .music-editions { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-soft); }
 .music-edition {
   display: flex;
@@ -496,11 +457,9 @@
 .music-edition-track .t-num { color: var(--text-faint); width: 24px; text-align: right; }
 .music-edition-track .t-name { color: var(--text); font-family: var(--font-body); }
 
-/* Single covers gallery (music detail, read-only). */
 .single-covers-gallery { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-soft); }
 .single-covers-grid {
   display: grid;
-  /* Album-sized tiles so single artwork reads at a glance. */
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 20px;
 }
@@ -520,10 +479,6 @@
 .volume-label { font-size: 13px; font-weight: 600; color: var(--text); }
 .volume-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: var(--radius-sm); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
 
-/* MusicBrainz "choose an edition" grid — a release-group can have a
-   dozen-plus releases (countries, formats, Deluxe/Reissue/Anniversary
-   editions), each with its own tracklist and cover. A grid keeps them
-   scannable without the long vertical scroll a plain list would need. */
 .mb-editions-modal { max-width: 1040px; }
 .mb-editions-grid {
   display: grid;
@@ -568,16 +523,7 @@
 }
 .mb-edition-label { font-size: 11px; color: var(--text-dim); }
 
-/* -------------------------------------------------------------------------
-   Wikipedia-style band timeline (see components/BandTimeline.tsx). SVG-only,
-   so the only styling here is around the SVG for the surrounding legend
-   + name labels. Colors on the SVG rects come from JS palette lookup.
-   ------------------------------------------------------------------------- */
 .band-timeline { width: 100%; }
-/* Cap the SVG's actual rendered width so it stays ~1 unit-per-pixel
-   against the internal viewBox (750 units wide, ~750px real). Any
-   wider and every dimension inside — bars, tick labels, member names
-   — scales up too because it's all inside the same viewBox. */
 .band-timeline svg { display: block; width: 100%; max-width: 950px; height: auto; }
 .band-timeline .band-timeline-name { fill: var(--text); font-family: var(--font-body); }
 .band-timeline .band-timeline-tick { fill: var(--text-dim); font-family: var(--font-mono); }
@@ -609,9 +555,6 @@
   margin: 0 8px 0 4px;
 }
 
-/* Per-item vertical timeline used by DetailHistoryTable. Rewatches /
-   rereads / replays / listens stack on a single guide line, one row
-   per entry, notes are click-to-expand so a long list stays scannable. */
 .detail-timeline {
   list-style: none;
   margin: 8px 0 0;
@@ -677,8 +620,6 @@
   line-height: 1.4;
 }
 
-/* Multi-disc tracklist — divider line above each disc's table, and
-   compact styles for the disc-picker inputs (add-row + per-track). */
 .track-disc-divider {
   margin: 14px 0 6px;
   padding: 4px 0;
@@ -691,10 +632,6 @@
 }
 .track-disc-count { color: var(--text-dim); }
 .track-disc-input { max-width: 92px; font-size: 12px; padding: 6px 8px; }
-/* Per-track disc column — <input type="number"> so the value renders
-   as plain text (native <select> was cropping to empty inside the
-   overflow: hidden td). Center-aligned, no spinner arrows to save
-   room. Cell has `overflow: visible` to override .track-table td. */
 .track-table td.col-disc { overflow: visible; padding: 4px 6px; }
 .track-disc-cell {
   width: 48px;
@@ -715,17 +652,9 @@
 }
 .col-disc { width: 60px; }
 
-/* Disc group wrapper — the flex parent (.music-tracklist) gave
-   children content-width by default, which collapsed the table.
-   width: 100% pulls the table (which already declares width: 100%)
-   back to the full available column. */
-/* The table keeps a minimum width; narrower windows scroll it sideways. */
 .track-disc-group { width: 100%; overflow-x: auto; }
-/* The other columns have fixed widths; in a narrow window the title would
-   shrink to nothing, so the table scrolls sideways instead. */
 .track-disc-group > .track-table:not(.editable) { min-width: 860px; }
 
-/* Based-on / adapted-as edges — cross-library adaptation links. */
 .based-on-display {
   display: flex; flex-direction: column; gap: 8px;
   margin: 12px 0;
@@ -758,7 +687,6 @@
 .based-on-chip-title { font-size: 13px; font-weight: 500; }
 .based-on-chip-sub { font-size: 11px; color: var(--text-dim); }
 
-/* Picker inside editor panels */
 .based-on-picker { display: flex; flex-direction: column; gap: 6px; }
 .based-on-linked {
   display: flex; align-items: center; gap: 10px;
@@ -790,7 +718,6 @@
 .based-on-hit-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .based-on-hit-sub { font-size: 11px; color: var(--text-dim); }
 
-/* Cross-library franchise timeline modal */
 .franchise-cross-timeline {
   display: grid; gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -812,9 +739,6 @@
 .franchise-cross-year { font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: .5px; }
 .franchise-cross-title { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .franchise-cross-cat { font-size: 11px; color: var(--text-dim); }
-/* Optional per-item note shown next to entries in the sections view
-   (e.g. "Kiryu dies", "Unreleased Kiwami 4 and 5"). Italic + dim so it
-   reads as a lore/context annotation rather than metadata. */
 .franchise-cross-note {
   margin-top: 4px;
   font-size: 11.5px;
@@ -823,7 +747,6 @@
   line-height: 1.35;
 }
 
-/* Franchise view mode toggle (By year / By sections) + Organize button. */
 .franchise-mode-row {
   display: flex;
   align-items: center;
@@ -853,7 +776,6 @@
 .franchise-mode-tabs button.active { background: var(--surface); color: var(--text); }
 .franchise-mode-tabs button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* Grouped view — one h3 per section with the timeline grid underneath. */
 .franchise-sections { display: flex; flex-direction: column; gap: 24px; }
 .franchise-section-title {
   margin: 0 0 10px;
@@ -867,8 +789,6 @@
 }
 .franchise-section-title-muted { color: var(--text-faint); font-weight: 500; }
 
-/* Organize sections modal — two-column layout: section list on the left,
-   item picker for the active section on the right. */
 .organize-sections-modal { max-width: 900px; width: 96vw; max-height: 92vh; display: flex; flex-direction: column; }
 .organize-sections-body { display: grid; grid-template-columns: 260px 1fr; gap: 16px; min-height: 400px; }
 .organize-sections-list { display: flex; flex-direction: column; gap: 8px; }
@@ -964,12 +884,6 @@
 .organize-available-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
 .organize-available-meta em { font-style: italic; color: var(--accent); }
 
-/* ---------------------------------------------------------------------
-   Franchise graph view. Free-canvas @xyflow/react editor
-   for user-drawn diagrams — Zelda-style branching timelines, Yakuza
-   parallel arcs with dropouts, MGS release-vs-lore orderings, etc.
-   The canvas itself is xyflow's default rendering; we only style the
-   custom node types and the outer toolbar / sidebar. */
 .franchise-graph-wrap {
   display: flex;
   flex-direction: column;
@@ -986,15 +900,10 @@
 }
 .franchise-graph-edit-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text); }
 .franchise-graph-hint { font-size: 11.5px; color: var(--text-faint); flex: 1; text-align: right; min-width: 240px; }
-/* Three-column layout while editing: shapes panel · canvas · sidebar.
-   View-only mode collapses to a single column so the canvas takes the
-   whole width for readability. */
 .franchise-graph-body { display: grid; grid-template-columns: 1fr; gap: 0; flex: 1; min-height: 0; border: 1px solid var(--border-soft); border-radius: var(--radius-md); overflow: hidden; }
 .franchise-graph-editing .franchise-graph-body { grid-template-columns: 160px 1fr 240px; }
 .franchise-graph-canvas { position: relative; min-height: 0; background: var(--bg); }
 .franchise-graph-canvas .react-flow__renderer { background: var(--bg); }
-/* Force xyflow's own tokens onto our palette so the canvas edges/attrib/
-   controls read against the dark background instead of white. */
 .franchise-graph-canvas .react-flow__attribution { background: transparent; color: var(--text-faint); font-size: 10px; }
 .franchise-graph-canvas .react-flow__attribution a { color: var(--text-dim); }
 .franchise-graph-canvas .react-flow__controls-button { background: var(--surface-2); border-color: var(--border-soft); color: var(--text); }
@@ -1003,18 +912,10 @@
 .franchise-graph-canvas .react-flow__background { background-color: var(--bg); }
 .franchise-graph-canvas .react-flow__edge-path { stroke-width: 2px; }
 .franchise-graph-canvas .react-flow__edge.selected .react-flow__edge-path { stroke: var(--accent) !important; }
-/* Handles: only relevant while editing. Hidden by default, tiny in edit
-   mode, prominent on node hover so the user knows where to drag from. */
 .franchise-graph-canvas .react-flow__handle { opacity: 0; width: 8px; height: 8px; background: var(--accent); border: 2px solid var(--surface); transition: opacity 0.15s; }
 .franchise-graph-editing .react-flow__handle { opacity: 0.35; }
 .franchise-graph-editing .react-flow__node:hover .react-flow__handle { opacity: 1; }
 
-/* Custom item node — cover on top, title/year/category strip below.
-   Same visual language as `franchise-cross-item` in the by-year grid
-   so switching modes doesn't feel like landing in a different app. */
-/* React Flow's node wrapper gets sized by NodeResizer; the inner div
-   fills its wrapper and scales with it. Default RF wrapper width is
-   ~140px which matches the intrinsic cover-card look. */
 .react-flow__node-item { width: 140px; }
 .franchise-graph-node {
   background: var(--surface);
@@ -1034,12 +935,6 @@
 .franchise-graph-node-title { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .franchise-graph-node-cat { font-size: 10px; color: var(--text-dim); }
 
-/* Text-only label node — shape controlled by the inspector panel.
-   `rect` is the flat rectangle default; the other four are variants
-   the user can pick from a Style dropdown (`rounded` for a soft rect,
-   `pill` for a rounded chip, `circle` for a round badge, `diamond` for
-   an angled marker). All variants share the same dashed border + text
-   handling so switching between them keeps the label readable. */
 .franchise-graph-label {
   background: var(--surface-2);
   border: 1px dashed var(--border);
@@ -1052,19 +947,12 @@
   justify-content: center;
   text-align: center;
 }
-/* The inner label div takes 100% of the RF node wrapper (set by
-   NodeResizer). These min sizes act as the pre-resize default so the
-   node renders sensibly the moment it's added — the resizer then
-   overrides them by writing width/height on the RF wrapper. */
 .react-flow__node-label { min-width: 60px; }
 .franchise-graph-label-rect     { border-radius: 2px; }
 .franchise-graph-label-rounded  { border-radius: var(--radius-sm); }
 .franchise-graph-label-pill     { border-radius: 999px; padding: 4px 14px; }
 .franchise-graph-label-circle   { border-radius: 50%; min-width: 80px; min-height: 80px; padding: 6px; }
 .franchise-graph-label-diamond  { transform: rotate(45deg); min-width: 80px; min-height: 80px; padding: 6px; }
-/* Plain text — no border, no background. Behaves like an annotation
-   floating over other shapes / items. Font is a hair larger so it
-   reads as content, not a chip. */
 .franchise-graph-label-text {
   background: transparent;
   border: none;
@@ -1087,7 +975,6 @@
   text-align: center;
 }
 
-/* Custom edge label — floats over the arrow at the bezier midpoint. */
 .franchise-graph-edge-label {
   position: absolute;
   background: var(--surface);
@@ -1108,8 +995,6 @@
   width: 120px;
 }
 
-/* Right sidebar — available items to drop onto the canvas. Only shown
-   while `editing` so the read-only view uses the full canvas width. */
 .franchise-graph-sidebar {
   background: var(--surface);
   border-left: 1px solid var(--border-soft);
@@ -1141,15 +1026,9 @@
 .franchise-graph-side-thumb.placeholder { width: 26px; aspect-ratio: 3/4; background: var(--surface-2); border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-dim); flex-shrink: 0; font-size: 12px; }
 .franchise-graph-sidebar button span:last-child { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Toolbar polish — groups of buttons separated by subtle dividers.
-   Each group is padded by 6px on both sides so the vertical rule
-   between groups reads as a divider, not a border. */
 .franchise-graph-toolbar-group { display: inline-flex; align-items: center; gap: 2px; padding: 0 6px; border-left: 1px solid var(--border-soft); }
 .franchise-graph-toolbar-group:last-of-type { border-right: 1px solid var(--border-soft); }
 
-/* Icon buttons in the toolbar — 26×26 square, transparent by default,
-   hover surfaces the app accent. Matches the visual weight of the
-   xyflow default Controls but uses our tokens for theming. */
 .franchise-graph-icon-btn {
   width: 26px;
   height: 26px;
@@ -1184,9 +1063,6 @@
 
 .franchise-graph-inline-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-dim); }
 
-/* Left shapes panel — draw.io-style palette. Buttons show a preview of
-   the shape above the label so the mental model matches what will
-   drop onto the canvas. */
 .franchise-graph-shapes-panel {
   background: var(--surface);
   border-right: 1px solid var(--border-soft);
@@ -1231,9 +1107,6 @@
   line-height: 1;
 }
 
-/* Right sidebar — two stacked panels (Properties + Items) with their
-   own headers. Panels scroll independently so a long items list
-   doesn't push the properties out of view. */
 .franchise-graph-panel {
   display: flex;
   flex-direction: column;
@@ -1255,10 +1128,6 @@
 }
 .franchise-graph-side-search:focus { border-color: var(--accent); outline: none; }
 
-/* Inspector panel — replaces the "Available items" list on the right
-   sidebar whenever the user selects an edge or a label node. Keeps
-   fields tightly stacked so short screens can still show all controls
-   without scrolling. */
 .franchise-graph-inspector { display: flex; flex-direction: column; gap: 12px; }
 .inspector-field { display: flex; flex-direction: column; gap: 4px; }
 .inspector-field > span { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -1284,27 +1153,12 @@
 .inspector-btn-row { display: flex; gap: 6px; }
 .inspector-btn-row button { flex: 1; font-size: 11.5px; padding: 4px 6px; }
 
-/* Fullscreen expansion of the whole cross-library modal when the graph
-   asks for it. Removes the outer padding/border-radius so the canvas
-   really fills the viewport. */
 .franchise-cross-panel-fullscreen { border-radius: 0 !important; }
 .franchise-cross-panel-fullscreen .franchise-graph-wrap { height: calc(100vh - 180px); }
 
-/* NodeResizer handles — the small squares at the 4 corners + 4 edges
-   that appear when a node is selected in edit mode. Keeps them tinted
-   with the app accent so they read as part of the app rather than
-   xyflow's default grey. */
 .franchise-graph-resize-line { border-color: var(--accent) !important; opacity: 0.6; }
-/* Category-scoped graph preview inline in the detail body. Fixed
-   height so it doesn't push the rest of the detail off-screen; the
-   internal ReactFlow handles fit-to-view. Read-only, so the handle
-   dots and RF attribution are hidden to keep the view clean. */
 .franchise-graph-preview { position: relative; width: 100%; height: 320px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); overflow: hidden; background: var(--bg); }
 .franchise-graph-preview .react-flow__attribution { display: none; }
-/* Read-only preview hides the handle dots but keeps them in layout —
-   React Flow reads their DOM position to compute where each edge
-   starts and ends, so `display: none` breaks the arrows entirely.
-   `visibility: hidden` keeps the geometry intact. */
 .franchise-graph-preview .react-flow__handle {
   visibility: hidden !important;
   pointer-events: none !important;
@@ -1394,9 +1248,6 @@
   color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--radius-sm);
 }
 
-/* Game sub-entries (DLC, addons, bundled games): header with the view
-   switch, and the list view — rows that sit side by side in columns
-   instead of stretching across the whole page. */
 .subitems-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .subitems-list {
   list-style: none; margin: 6px 0 0; padding: 0;
@@ -1415,13 +1266,10 @@
 .subitems-name { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .subitems-list .pill { flex: 0 0 auto; }
 
-/* DLC / addons / bundled games: a cover keeps its own shape (portrait
-   box art, wide store headers); only the letter placeholder is 3:4. */
 .subitems-grid { align-items: start; }
 .subitems-grid .bundle-view-cover:has(img) { aspect-ratio: auto; display: block; }
 .subitems-grid .bundle-view-cover img { height: auto; object-fit: contain; }
 
-/* Openings & endings (AnimeThemes) */
 .anime-themes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .anime-theme { border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
 .anime-theme.open { border-color: var(--accent); }
@@ -1436,7 +1284,6 @@
 .anime-themes-credit { margin-top: 10px; }
 .anime-themes-credit a { color: var(--accent); }
 
-/* Where to watch (TMDb / JustWatch) */
 .watch-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .watch-head label { margin: 0; }
 .watch-head select { width: auto; max-width: 200px; }
@@ -1448,7 +1295,6 @@
 .watch-logo:hover, .watch-logo:focus-visible { border-color: var(--accent); }
 .watch-credit { margin-top: 8px; }
 
-/* Ratings by season / episode */
 .rating-chart { display: flex; flex-direction: column; gap: 14px; }
 .rating-bars { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .rating-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 28px; flex: 0 0 auto; }
@@ -1474,7 +1320,6 @@
 .rating-cell.band-5 { background: color-mix(in srgb, var(--accent) 88%, var(--surface-2)); color: var(--bg, #fff); }
 .rating-chart-note { margin: 0; font-size: 11px; color: var(--text-dim); }
 
-/* Filmography of a director or actor */
 .filmography { display: flex; flex-direction: column; gap: 10px; }
 .filmography-people { display: flex; flex-wrap: wrap; gap: 6px; }
 .filmography-count { margin: 0; color: var(--text-dim); font-size: 13px; }
@@ -1486,7 +1331,6 @@
   box-shadow: 0 1px 4px rgba(0,0,0,0.4);
 }
 
-/* Franchise watch order (anime) */
 .watch-order { display: flex; flex-direction: column; gap: 10px; }
 .watch-order-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .watch-order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; counter-reset: wo; }
@@ -1512,7 +1356,6 @@ button.watch-order-main:hover .watch-order-title { color: var(--accent); }
 .watch-order-seen { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--bg); flex: 0 0 auto; }
 .watch-order-add { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 
-/* Per-track credits (composer, arranger, vocals…) under the track name. */
 .track-credits {
   display: block;
   margin-top: 2px;

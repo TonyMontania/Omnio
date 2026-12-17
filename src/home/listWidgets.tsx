@@ -1,6 +1,3 @@
-// Home widgets about titles still on the list: the ones waiting for
-// their release, and price drops on games not bought yet.
-
 import { useState } from 'react'
 import { adultCover } from '../utils/adultContent'
 import { thumbSrc } from '../types'
@@ -13,7 +10,6 @@ import { registerHomeWidget, type HomeContext, type WidgetSize } from './registr
 import { locale, plural, t } from '../i18n'
 
 const DAY = 86_400_000
-// External links open in the system browser, like the rest of the app.
 const openUrl = (url: string) => { void invoke('updates:open-url', url) }
 
 function whenLabel(at: Date, precision: 'day' | 'month' | 'year', now = new Date()): string {
@@ -60,8 +56,6 @@ registerHomeWidget({
   },
 })
 
-// ── Deals ────────────────────────────────────────────────────────────
-
 type DealCache = { at: number; ids: string[]; results: DealResult[] }
 
 const CACHE_KEY = 'omnio-deals-cache-v2'
@@ -85,7 +79,6 @@ export function DealsWidget({ ctx, size }: { ctx: HomeContext; size: WidgetSize 
   if (games.length === 0) return <p className="hint">{t('Games on your wishlist, or in your backlog without owning them, get their best current price here.')}</p>
   if (!isTauriHost()) return <p className="hint">{t('Prices can be checked from the desktop app.')}</p>
 
-  // Games without a fresh price of their own (wishlist games keep theirs).
   const toCheck = games.filter((g) => !g.wishlist || !g.priceWatch)
   const check = async () => {
     setBusy(true)

@@ -1,8 +1,3 @@
-// Stats tab: a few totals, where top pulls landed on the pity scale,
-// pulls per month, and the timeline of every top pull, where each one can
-// keep a note and a screenshot. The summary can be saved as an image.
-// Facts only: no comparisons with other players or with earlier months.
-
 import { useMemo, useState } from 'react'
 import type { GachaGame, GachaPull } from '../types/gacha'
 import { PencilIcon } from '../icons'
@@ -59,7 +54,6 @@ export default function GachaStats({ game, onUpdate }: Props) {
     setEditing(null)
   }
 
-  // The timeline, newest first, grouped by month.
   const byMonth = new Map<string, typeof tops>()
   for (const x of [...tops].reverse()) {
     const k = x.pull.date.slice(0, 7)

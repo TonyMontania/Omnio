@@ -75,7 +75,6 @@ function WesternComicIcon() {
   )
 }
 
-// A closed paperback with lines of text: light and web novels.
 function LightNovelIcon() {
   return (
     <Icon>
@@ -527,7 +526,6 @@ export function XIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-/** A figure: an animated model with no picture of its own. */
 export function FigureIcon({ size = 16 }: { size?: number }) {
   return (
     <Icon size={size}>

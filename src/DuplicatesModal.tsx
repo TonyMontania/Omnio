@@ -1,8 +1,3 @@
-// Scans the library for items whose titles are close enough to be plausible
-// duplicates. Cheap normalized Levenshtein distance — good enough for
-// catching typos, articles ("The X" vs "X"), and remaster/original pairs
-// that would otherwise stay hidden across a 500-item library.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { assetSrc } from './types'
@@ -15,8 +10,6 @@ interface Props {
   onClose: () => void
 }
 
-// Standard Levenshtein, iterative rows. Small O(n·m) is fine — we compare
-// pairs within a category only, and libraries top out in the low thousands.
 function levenshtein(a: string, b: string): number {
   if (a === b) return 0
   if (!a.length) return b.length
@@ -37,8 +30,8 @@ function levenshtein(a: string, b: string): number {
 function normalize(s: string): string {
   return s
     .toLowerCase()
-    .replace(/^(the|a|an|el|la|los|las)\s+/i, '') // strip leading articles
-    .replace(/[^\w\s]/g, '')                       // drop punctuation
+    .replace(/^(the|a|an|el|la|los|las)\s+/i, '')
+    .replace(/[^\w\s]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -51,8 +44,6 @@ interface Pair {
 }
 
 function findDuplicates(items: Item[]): Pair[] {
-  // Compare only within a category — Elden Ring the game and Elden Ring the
-  // OST are legitimately separate items and should not raise flags.
   const byCat: Record<string, Item[]> = {}
   for (const it of items) {
     if (!byCat[it.categoryId]) byCat[it.categoryId] = []

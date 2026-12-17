@@ -1,8 +1,3 @@
-// In-place editor for a game's grid axes. Users type characters +
-// difficulties + character codes; the mini-grid and detail grid update
-// live. Kept compact so it fits on the same detail page as the runs
-// list — no separate modal.
-
 import { useState } from 'react'
 import type { ArcadeGame, RunFlag } from '../types/arcade'
 import { RUN_FLAG_OPTIONS } from '../types/arcade'

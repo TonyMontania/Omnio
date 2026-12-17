@@ -1,7 +1,3 @@
-// Card search for the Trading Cards library: Scryfall for Magic, the
-// Pokémon TCG API and YGOPRODeck for Yu-Gi-Oh!. Each result is one
-// printing, so picking it brings that set, number, rarity and price.
-
 import type { Item } from '../types'
 import { FetcherModal, type FetcherResult } from '../components/FetcherModal'
 import { assetBasename, downloadImageAsset } from '../utils/files'

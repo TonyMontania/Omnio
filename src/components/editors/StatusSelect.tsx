@@ -1,7 +1,3 @@
-// A library's status picker with your own statuses added after the
-// built-in ones. Picking one of yours sets the status it counts as and
-// records your pick; picking a built-in one clears it.
-
 import { useContext } from 'react'
 import { EditorCustomStatusContext } from '../../app/customStatuses'
 import { t } from '../../i18n'

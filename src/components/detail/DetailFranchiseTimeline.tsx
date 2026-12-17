@@ -1,8 +1,3 @@
-// Category-scoped franchise strip shown inside a detail modal. Same
-// DOM for every category; the year formatter and item list vary per
-// caller. Section grouping and graph preview mirror what the full
-// cross-library modal renders so both stay in sync.
-
 import { lazy, Suspense } from 'react'
 import type { Item, FranchiseSection, FranchiseGraph } from '../../types'
 import { assetSrc } from '../../types'
@@ -24,8 +19,6 @@ interface Props {
 
 export default function DetailFranchiseTimeline({ items, currentId, franchise, yearOf, onNavigate, onOpenCrossLibrary, sections, viewMode, graph }: Props) {
   if (items.length <= 1) return null
-  // Graph mode wins whenever active — even with no nodes yet — so the
-  // strip acknowledges the setting rather than silently falling back.
   const showGraph = viewMode === 'graph'
   const graphHasContent = graph && graph.nodes.length > 0
 
@@ -44,9 +37,6 @@ export default function DetailFranchiseTimeline({ items, currentId, franchise, y
     </button>
   )
 
-  // Items referenced by a section that live in a different category are
-  // dropped here (the strip is category-scoped). Sections that end up
-  // empty after that filter don't render their header.
   const hasSections = !!sections && sections.length > 0 && viewMode !== 'year'
   const itemById = new Map(items.map((it) => [it.id, it] as const))
   const grouped = hasSections ? sections!

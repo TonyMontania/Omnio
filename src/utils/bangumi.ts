@@ -1,6 +1,3 @@
-// Bangumi (bgm.tv) subjects mapped onto Omnio fields. Names come in
-// Japanese or Chinese; the infobox is a list of free-form key/value rows.
-
 import type { Item, AnimeFormat, AnimeSeason } from '../types'
 
 export interface BangumiSubject {
@@ -24,7 +21,6 @@ const FORMATS: Record<string, AnimeFormat> = {
   'TV特别篇': 'special', '特别篇': 'special', SP: 'special', MV: 'music',
 }
 
-/** Every value an infobox row holds, as plain strings. */
 export function infoValues(s: BangumiSubject, ...keys: string[]): string[] {
   const out: string[] = []
   for (const row of s.infobox ?? []) {
@@ -32,7 +28,6 @@ export function infoValues(s: BangumiSubject, ...keys: string[]): string[] {
     const raw = typeof row.value === 'string' ? [row.value] : row.value.map((v) => v.v)
     for (const r of raw) {
       for (const part of r.split(/[、,，/／]/)) {
-        // "米二（天津动漫堂）" → "米二": drop the parenthesised studio / role note.
         const clean = part.replace(/[（(][^）)]*[）)]/g, '').trim()
         if (clean && !out.includes(clean)) out.push(clean)
       }
@@ -54,7 +49,6 @@ function seasonOf(month: number): AnimeSeason | undefined {
   return undefined
 }
 
-/** Original name as the title; the Chinese name and aliases as alternatives. */
 function titles(s: BangumiSubject): Pick<Item, 'title' | 'alternativeTitles'> {
   const title = s.name || s.name_cn || ''
   const alts = [s.name_cn ?? '', ...infoValues(s, '别名')].filter((a) => a && a !== title)

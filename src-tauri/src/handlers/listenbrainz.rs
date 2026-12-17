@@ -1,6 +1,3 @@
-// ListenBrainz: a user's most-listened releases from their public
-// statistics. No token is needed to read them.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::Method;
@@ -24,7 +21,6 @@ pub async fn listenbrainz_top_releases(user: String, range: String, count: u32, 
     let url = format!("https://api.listenbrainz.org/1/stats/user/{user}/releases?range={range}&count={}", count.clamp(1, 1000));
     let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("Accept", "application/json"), ("User-Agent", UA)], body: None, http_error_prefix: "ListenBrainz" };
     let v = proxy_json(&get_http_client(&state), &url, opts).await?;
-    // Statistics not computed yet come back empty.
     Ok(v.pointer("/payload/releases").cloned().unwrap_or(Value::Array(vec![])))
 }
 

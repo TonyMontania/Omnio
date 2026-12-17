@@ -1,7 +1,3 @@
-// VNDB fetcher for Visual Novels. Two POSTs — /kana/vn for the main
-// metadata, /kana/release for the per-release edition gallery (VNDB
-// stores publishers per-release, not per-VN).
-
 import type {
   Item, VnLength, VnStaffMember, VnStaffRole, VnCharacter, VnCharacterRole,
   VnCover, VnEdition, VnPublisher, VnScreenshot, VnDevStatus,
@@ -16,13 +12,12 @@ interface Props {
   onClose: () => void
 }
 
-// Mirrors VNDB_VN_FIELDS in src-tauri/src/handlers/fetchers.rs.
 interface VndbVnHit {
   id: string
   title: string
   alttitle?: string
   aliases?: string[]
-  description?: string               // BBCode-flavored
+  description?: string
   released?: string
   olang?: string
   languages?: string[]
@@ -30,8 +25,8 @@ interface VndbVnHit {
   length?: 1 | 2 | 3 | 4 | 5
   length_minutes?: number
   length_votes?: number
-  devstatus?: 0 | 1 | 2               // 0 finished, 1 in dev, 2 cancelled
-  rating?: number                     // /100
+  devstatus?: 0 | 1 | 2
+  rating?: number
   votecount?: number
   image?: { url?: string; sexual?: number; violence?: number }
   tags?: { name: string; category: 'cont' | 'ero' | 'tech'; spoiler: 0 | 1 | 2; rating: number }[]
@@ -53,15 +48,11 @@ interface VndbCharacterHit {
   original?: string
   description?: string
   gender?: string
-  /** [month, day]; null when VNDB doesn't know it. */
   birthday?: [number, number] | null
   image?: { url?: string; sexual?: number; violence?: number }
-  vns?: { id: string; role: string }[]  // vns this character appears in with per-VN role
+  vns?: { id: string; role: string }[]
 }
 
-// Shape matches VNDB_RELEASE_FIELDS. Note `images` is plural — VNDB's
-// /release exposes a typed image array (box front, back, disc, digital
-// cover), unlike /vn which returns a single `image`.
 interface VndbReleaseImage {
   url: string
   type?: 'pkgfront' | 'pkgmed' | 'pkgback' | 'pkgcontent' | 'dig' | string
@@ -100,8 +91,6 @@ function stripBBCode(v?: string): string | undefined {
     .trim()
 }
 
-// Keep non-spoiler content-category tags with a decent community score.
-// Categories: cont(ent) / ero(tic) / tech(nical). Spoiler tier: 0/1/2.
 function pickTags(hit: VndbVnHit): string[] {
   const raw = hit.tags ?? []
   return raw
@@ -123,8 +112,6 @@ function mapStaffRole(role: string): VnStaffRole {
 
 function toStaff(hit: VndbVnHit): VnStaffMember[] {
   const raw = hit.staff ?? []
-  // role="staff" is VNDB's "credited but no specific job" catch-all;
-  // those entries usually duplicate a proper credit elsewhere.
   const filtered = raw.filter((s) => s.role.toLowerCase() !== 'staff')
   const seen = new Set<string>()
   const out: VnStaffMember[] = []
@@ -143,7 +130,6 @@ function toStaff(hit: VndbVnHit): VnStaffMember[] {
   return out
 }
 
-// VNDB's "main" is the protagonist, "primary" is a main heroine.
 function mapCharRole(role?: string): VnCharacterRole {
   if (role === 'main') return 'protagonist'
   if (role === 'primary') return 'main'
@@ -153,8 +139,6 @@ function mapCharRole(role?: string): VnCharacterRole {
 }
 
 function toCharacters(vnHit: VndbVnHit, characters: VndbCharacterHit[]): VnCharacter[] {
-  // Multi-VA characters (age variants, route splits) keep the first
-  // entry as the headline seiyuu.
   const vaByChar = new Map<string, { staff: string; note?: string }>()
   for (const v of vnHit.va ?? []) {
     if (!v.character?.id) continue
@@ -189,8 +173,6 @@ function toEditions(hit: VndbVnHit): VnEdition[] {
   }))
 }
 
-// Unique (publisher, language) rows. A producer can be both dev and
-// publisher on a release; track that as `role` = 'both'.
 function toPublishers(releases: VndbReleaseHit[]): VnPublisher[] {
   const seen = new Map<string, VnPublisher>()
   for (const rel of releases) {
@@ -214,11 +196,6 @@ function toPublishers(releases: VndbReleaseHit[]): VnPublisher[] {
   return Array.from(seen.values())
 }
 
-// One entry per unique cover URL across every release. Keeps the front
-// package art (`pkgfront`) and digital covers (`dig`) — those are what
-// end-users think of as "the cover"; discs, back covers and inserts stay
-// out. No cap: the user can prune from the editor if a VN has 40
-// international releases and they only want a subset.
 function pickReleaseCovers(releases: VndbReleaseHit[]): { url: string; lang?: string; releaseTitle: string }[] {
   const bucket: { url: string; lang?: string; releaseTitle: string }[] = []
   const seenUrl = new Set<string>()
@@ -227,7 +204,6 @@ function pickReleaseCovers(releases: VndbReleaseHit[]): { url: string; lang?: st
       const url = img.url
       if (!url || seenUrl.has(url)) continue
       const t = img.type ?? ''
-      // Skip disc art, back covers, inserts — noise for a cover gallery.
       if (t === 'pkgmed' || t === 'pkgback' || t === 'pkgcontent') continue
       seenUrl.add(url)
       bucket.push({
@@ -240,9 +216,6 @@ function pickReleaseCovers(releases: VndbReleaseHit[]): { url: string; lang?: st
   return bucket
 }
 
-// VNDB stores engine per-release, not per-VN. Pick the most-common
-// non-null engine across every official release so re-releases on the
-// same engine dominate over one-off ports.
 function pickEngine(releases: VndbReleaseHit[]): string | undefined {
   const counts = new Map<string, number>()
   for (const r of releases) {
@@ -266,8 +239,6 @@ async function downloadCovers(
   let mainPath: string | undefined
   const seen = new Set<string>()
 
-  // Main cover first — it's the one VNDB thinks is the canonical one for
-  // the VN as a whole.
   if (mainCoverUrl) {
     const p = await downloadImageAsset(mainCoverUrl, 'visual_novels', 'cover', assetBasename(vnTitle, 'cover'))
     if (p) {
@@ -283,7 +254,6 @@ async function downloadCovers(
     }
   }
 
-  // Then the per-release covers, skipping URLs already grabbed.
   const releaseCovers = pickReleaseCovers(releases)
   for (const rc of releaseCovers) {
     if (seen.has(rc.url)) continue
@@ -335,8 +305,6 @@ async function downloadCharacterImages(
   characters: VnCharacter[],
   charHits: VndbCharacterHit[],
 ): Promise<VnCharacter[]> {
-  // Build a url map keyed by VNDB character id (each VnCharacter carries
-  // vndbId now, matching the id returned by /character).
   const urls = new Map<string, string>()
   for (const c of charHits) {
     const u = c.image?.url
@@ -365,10 +333,6 @@ export default function VndbFetcher({ initialQuery, onApply, onClose }: Props) {
   }
 
   const apply = async (h: VndbVnHit) => {
-    // Two extra calls: /release for publishers + multi-cover, /character
-    // for full character metadata (image, description, gender, per-VN
-    // role). Both fire in parallel with each other and with the VN hit
-    // we already have.
     const [rr, cr] = await Promise.all([
       window.ipcRenderer.invoke('vndb:releases', h.id),
       window.ipcRenderer.invoke('vndb:characters', h.id),
@@ -386,10 +350,6 @@ export default function VndbFetcher({ initialQuery, onApply, onClose }: Props) {
     const screenshots = await downloadScreenshots(h.title, h)
     const nsfw = (h.image?.sexual ?? 0) >= 1 || (h.image?.violence ?? 0) >= 2
 
-    // Populate the manual publishers list too, so users who just look at
-    // that field (instead of the per-region grid below it) still see
-    // something. Deduped by name; developers-only rows skip so the manual
-    // list stays as "publishers".
     const uniquePublisherNames = Array.from(new Set(
       publishers.filter((p) => p.role !== 'developer').map((p) => p.name),
     ))

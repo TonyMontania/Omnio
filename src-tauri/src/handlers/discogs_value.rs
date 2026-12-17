@@ -1,7 +1,3 @@
-// What a Discogs collection is worth: Discogs' own estimate for the whole
-// collection (owner only, with the user's token) and the lowest price a
-// release is for sale at. Both need the user's Personal Access Token.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::Method;
@@ -29,7 +25,6 @@ async fn get(state: &State<'_, AppState>, token: &str, url: &str) -> Result<Valu
     proxy_json(&get_http_client(state), url, opts).await
 }
 
-/// Discogs' estimate for the whole collection: minimum, median and maximum.
 #[command]
 pub async fn discogs_collection_value(username: String, token: String, state: State<'_, AppState>) -> Result<Value, String> {
     let user = username.trim();
@@ -39,7 +34,6 @@ pub async fn discogs_collection_value(username: String, token: String, state: St
     get(&state, &token, &format!("https://api.discogs.com/users/{user}/collection/value")).await
 }
 
-/// How many copies of a release are for sale and the lowest price.
 #[command]
 pub async fn discogs_release_stats(id: u64, token: String, currency: Option<String>, state: State<'_, AppState>) -> Result<Value, String> {
     let cur = currency.map(|c| c.to_ascii_uppercase()).filter(|c| CURRENCIES.contains(&c.as_str())).unwrap_or_else(|| "USD".into());

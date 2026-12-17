@@ -1,7 +1,3 @@
-// Gacha opens on its games as a grid of covers, like the other libraries;
-// each opens its own page. A game with no cover shows its icon on its
-// colour, and one with neither its initial.
-
 import type { KeyboardEvent } from 'react'
 import { plural } from '../i18n'
 import { assetSrc } from '../types'

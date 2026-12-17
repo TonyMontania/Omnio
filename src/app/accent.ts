@@ -1,6 +1,3 @@
-// A custom accent colour picked in Settings → Appearance: the same three
-// variables every preset sets in tokens.css, worked out from one colour.
-
 import type { CSSProperties } from 'react'
 
 export const DEFAULT_CUSTOM_ACCENT = '#c9a227'
@@ -30,7 +27,6 @@ function luminance([r, g, b]: number[]): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 }
 
-/** Buttons print dark text on the accent; true when that text would be hard to read. */
 export function accentTooDark(hex: string | undefined): boolean {
   const c = rgb(hex ?? '')
   if (!c) return false

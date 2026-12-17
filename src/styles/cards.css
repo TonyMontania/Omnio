@@ -2,12 +2,10 @@
 
 .list.grid {
   display: grid;
-  /* Card size slider: --card-min / --card-gap are set on .app (app/cardSize). */
   grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 150px), 1fr));
   gap: var(--card-gap, 22px);
 }
 
-/* Card size slider (Appearance, and the library's view options). */
 .card-size-slider { display: flex; align-items: center; gap: 10px; max-width: 360px; }
 .pop .card-size-slider { padding: 4px 8px 8px; }
 .card-size-icon { display: inline-flex; color: var(--text-dim); }
@@ -53,9 +51,6 @@
 .empty-state p { margin: 0; color: var(--text-dim); font-size: 13.5px; max-width: 380px; }
 .empty-state button { margin-top: 6px; }
 
-/* Modern virtualization: skip layout + paint work for off-screen cards.
-   `contain-intrinsic-size` reserves scroll height for the placeholder.
-   Kicks in automatically on Chromium webviews; harmless where unsupported. */
 .list > .item-card {
   content-visibility: auto;
   contain-intrinsic-size: 260px 320px;
@@ -82,8 +77,6 @@
 .list.grid .item-card:hover { background: transparent; }
 
 .cover-wrap { position: relative; flex-shrink: 0; }
-/* Cover-first grid card: the cover carries the hover state (thin outline
-   that turns accent, small lift); title and one status line sit below. */
 .list.grid .cover-wrap {
   width: 100%; border-radius: 10px; overflow: hidden;
   outline: 1px solid var(--border-soft); outline-offset: -1px;
@@ -150,10 +143,6 @@
 .list:not(.grid):not(.compact) .cover-wrap.square .cover-placeholder { height: 44px; }
 .list:not(.grid):not(.compact) .card-tags { margin-top: 4px; }
 
-/* Card text shared by every library: title with the rating on its right,
-   then a status line (coloured dot + status, then details). In the grid
-   the details may take a second line so long artist / author names and
-   years stay readable instead of being cut. */
 .card-title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .card-title-row h3 { flex: 1; min-width: 0; }
 .list.grid .card-title-row { margin-top: 9px; }
@@ -214,10 +203,6 @@
 .list.grid .delete { top: 9px; left: 6px; right: auto; }
 .delete:hover { color: var(--danger); }
 
-/* Item-level favorite star. Visible-when-favorited (always shows the
-   ⭐), otherwise revealed on card hover in the same "chrome slot" as
-   the delete X but on the opposite corner. Toggling doesn't change
-   size so a filled card doesn't jump layout. */
 .card-fav {
   position: absolute;
   top: 8px;
@@ -244,9 +229,6 @@
 .list.grid .card-fav { top: 9px; right: 6px; left: auto; width: 26px; height: 26px; font-size: 13px; background: rgba(0, 0, 0, .55); backdrop-filter: blur(4px); }
 .list.grid .card-fav.on { color: #ffce3a; }
 
-/* Progress bar overlaid on the cover for items tracking chapters /
-   episodes / pages consumed vs total. Full-width, bottom-aligned,
-   thin so it doesn't fight the cover art. */
 .card-progress {
   position: absolute;
   left: 0; right: 0; bottom: 0;
@@ -260,9 +242,6 @@
   transition: width 0.2s ease;
 }
 
-/* Reveal delete X on card hover OR whenever the list is in delete mode.
-   Default hidden keeps the grid clean; delete mode makes every X pop with
-   the danger color so it's obvious the click means removal. */
 .item-card:hover .delete { opacity: 0.85; }
 .list.delete-mode .delete {
   opacity: 1;
@@ -271,9 +250,6 @@
 }
 .list.delete-mode .item-card { outline: 1px dashed var(--danger); outline-offset: -1px; }
 
-/* Folder cards: groups and artists. The grid matches the library cards
-   (cover first, outline that turns accent on hover, name and one line
-   under it); list and compact are rows with a small thumbnail. */
 .folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px; }
 .folder-card {
   position: relative; cursor: pointer; min-width: 0;
@@ -290,9 +266,6 @@
 .folder-art.circle { border-radius: 50%; }
 .folder-card:hover .folder-art { outline-color: var(--accent); transform: translateY(-2px); }
 .folder-photo { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: -webkit-optimize-contrast; }
-/* Group covers are usually logos of every shape (wide wordmarks, square
-   icons): show the whole image centred instead of cropping it, over a
-   blurred copy of itself so the empty sides keep its colors. */
 .folder-grid-grid.groups { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .folder-art.logo {
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--text) 9%, var(--surface-2)), var(--surface-2) 70%);
@@ -341,7 +314,6 @@
 .folder-grid-list .folder-photo.placeholder, .folder-grid-compact .folder-photo.placeholder { font-size: 18px; }
 .folder-grid-list .folder-icon svg, .folder-grid-compact .folder-icon svg { width: 20px; height: 20px; }
 
-/* Card actions: edit (groups) and delete sit on the artwork. */
 .folder-card .delete { top: 9px; right: 6px; left: auto; }
 .folder-edit {
   position: absolute; top: 9px; left: 6px; z-index: 1;
@@ -387,15 +359,12 @@
 .status-dot.status-reading { background: var(--status-reading); }
 .status-dot.status-paused { background: var(--status-paused); }
 
-/* Marks the end of the cards drawn so far; reaching it draws the next page. */
 .list-sentinel { grid-column: 1 / -1; height: 1px; }
 
-/* Empty library: importers that fit it, under the add button. */
 .empty-state-imports { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; max-width: 640px; }
 .empty-state-imports-label { width: 100%; color: var(--text-faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
 .empty-state .empty-state-imports button { margin-top: 0; }
 
-/* Keyboard focus on a card (arrow keys move it): same lift as hover, plus a ring. */
 .item-card:focus { outline: none; }
 .item-card:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .list.grid .item-card:focus-visible { box-shadow: none; }

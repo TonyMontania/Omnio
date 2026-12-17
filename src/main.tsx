@@ -5,13 +5,8 @@ import { installNativeDrop } from './utils/nativeDrop'
 import { installClientHardening } from './utils/hardenClient'
 import { loadLanguage } from './i18n'
 
-// Install the Tauri IPC shim BEFORE React mounts so any
-// `window.ipcRenderer.*` call from a child component finds a working
-// router.
 async function boot() {
   installClientHardening()
-  // The language's dictionary comes first: the app's modules translate
-  // labels as they load.
   await Promise.all([installIpcShim(), loadLanguage()])
   const [{ default: App }, { default: FolderPickerHost }] = await Promise.all([import('./App.tsx'), import('./components/FolderPickerHost')])
   void installNativeDrop()

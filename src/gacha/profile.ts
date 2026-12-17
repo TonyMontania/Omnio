@@ -1,12 +1,3 @@
-// An account's characters from its in-game profile, through Enka.Network:
-// Genshin Impact, Honkai: Star Rail and Zenless Zone Zero share the
-// characters their players put on show (the profile's showcase), with
-// their level, duplicate level and weapon. Only the UID is needed; what
-// isn't on show stays as logged.
-//
-// Ids are matched against the game's list (catalog.ts) for Genshin Impact
-// and Star Rail; Zenless Zone Zero's come with Enka's own name tables.
-
 import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { loadCatalog, type CatalogEntry } from './catalog'
 import { buildRoster, dupeScaleOf, unitKey } from './roster'
@@ -25,10 +16,8 @@ const ENKA_URL: Record<string, (uid: string) => string> = {
 }
 const ZZZ_STORE = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz/'
 
-/** Whether the game's profile can be read. */
 export const hasProfile = (preset: string | undefined) => !!preset && preset in ENKA_URL
 
-/** One unit as the profile shows it. `dupe` is on the game's scale (C0–C6, R1–R5…). */
 export interface ProfileUnit {
   name: string
   kind: GachaUnitKind
@@ -38,13 +27,10 @@ export interface ProfileUnit {
   dupe: number
 }
 
-/** Catalog entries by id. */
 const byId = (list: CatalogEntry[]) => new Map(list.map((e) => [e.id, e]))
 
-// Genshin Impact's Traveler: the skill set's last digit is the element.
 const TRAVELER_ELEMENT: Record<string, string> = { 2: 'pyro', 3: 'hydro', 4: 'anemo', 5: 'cryo', 6: 'geo', 7: 'electro', 8: 'dendro' }
 
-/** Genshin Impact's showcase: constellations are the talents unlocked, refinement the affix plus one. */
 export function readGenshinProfile(data: Json, chars: CatalogEntry[], weapons: CatalogEntry[]): ProfileUnit[] {
   const c = byId(chars)
   const w = byId(weapons)
@@ -53,7 +39,6 @@ export function readGenshinProfile(data: Json, chars: CatalogEntry[], weapons: C
     let id = str(a.avatarId)
     if (id === '10000005' || id === '10000007') {
       const element = TRAVELER_ELEMENT[str(a.skillDepotId).slice(-1)]
-      // Either Traveler of that element: the list may keep only one of the two.
       id = element ? (c.has(`${id}-${element}`) ? `${id}-${element}` : [...c.keys()].find((k) => /^1000000[57]-/.test(k) && k.endsWith(`-${element}`)) ?? '') : ''
     }
     const entry = c.get(id)
@@ -70,7 +55,6 @@ export function readGenshinProfile(data: Json, chars: CatalogEntry[], weapons: C
   return out
 }
 
-/** Honkai: Star Rail's showcase: eidolons are the rank, superimposition the light cone's rank. */
 export function readStarRailProfile(data: Json, chars: CatalogEntry[], cones: CatalogEntry[]): ProfileUnit[] {
   const c = byId(chars)
   const w = byId(cones)
@@ -85,10 +69,8 @@ export function readStarRailProfile(data: Json, chars: CatalogEntry[], cones: Ca
   return out
 }
 
-/** Enka's ZZZ tables, reduced to what the profile needs: names and ranks by id. */
 export interface ZzzTables { agents: Record<string, { name: string; rarity: number }>; weapons: Record<string, { name: string; rarity: number }> }
 
-/** Enka's ranks (4 S, 3 A, 2 B) as the roster's rarities (5, 4, 3). */
 const zzzRarity = (r: unknown) => num(r) + 1
 
 export function readZzzTables(avatars: Json, weapons: Json, locs: Json): ZzzTables {
@@ -100,7 +82,6 @@ export function readZzzTables(avatars: Json, weapons: Json, locs: Json): ZzzTabl
   return { agents: named(avatars, 'Name'), weapons: named(weapons, 'ItemName') }
 }
 
-/** Zenless Zone Zero's showcase: the mindscape is the talent level, the W-Engine's phase its upgrade level. */
 export function readZzzProfile(data: Json, tables: ZzzTables): ProfileUnit[] {
   const out: ProfileUnit[] = []
   for (const a of arr(obj(obj(data.PlayerInfo).ShowcaseDetail).AvatarList).map(obj)) {
@@ -119,7 +100,6 @@ async function fetchJson(url: string): Promise<Json> {
   return obj(r.data)
 }
 
-/** Enka's answers in words: no such player, a game update it's catching up with, too many requests. */
 function profileError(e: string): string {
   if (/\b404\b/.test(e)) return 'No player with that UID.'
   if (/\b424\b/.test(e)) return 'The game is updating; try again in a while.'
@@ -135,14 +115,13 @@ async function zzzTables(): Promise<ZzzTables> {
   try {
     const saved = JSON.parse(localStorage.getItem(ZZZ_KEY) ?? 'null') as { at: number; tables: ZzzTables } | null
     if (saved && Date.now() - saved.at < ZZZ_AGE) return saved.tables
-  } catch { /* fetched again */ }
+  } catch {}
   const [avatars, weapons, locs] = await Promise.all(['avatars.json', 'weapons.json', 'locs.json'].map((f) => fetchJson(ZZZ_STORE + f)))
   const tables = readZzzTables(avatars, weapons, locs)
-  try { localStorage.setItem(ZZZ_KEY, JSON.stringify({ at: Date.now(), tables })) } catch { /* not kept */ }
+  try { localStorage.setItem(ZZZ_KEY, JSON.stringify({ at: Date.now(), tables })) } catch {}
   return tables
 }
 
-/** The account's showcase. An empty list means nothing is on show. */
 export async function fetchProfile(game: GachaGame): Promise<ProfileUnit[]> {
   const url = game.preset ? ENKA_URL[game.preset] : undefined
   const uid = game.uid?.trim()
@@ -155,11 +134,6 @@ export async function fetchProfile(game: GachaGame): Promise<ProfileUnit[]> {
   return game.preset === 'genshin' ? readGenshinProfile(data, chars, weapons) : readStarRailProfile(data, chars, weapons)
 }
 
-/**
- * The roster with the profile's units: their level, and copies raised to
- * the duplicate level shown (never lowered: the log may know of more).
- * Weapons on several characters count once, at the highest level shown.
- */
 export function applyProfile(game: GachaGame, shown: ProfileUnit[]): { units: GachaUnit[]; changed: string[] } {
   const best = new Map<string, ProfileUnit>()
   for (const u of shown) {

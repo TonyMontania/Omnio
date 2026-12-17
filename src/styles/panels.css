@@ -20,10 +20,6 @@
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
-  /* Hide overflow on the shell so header + footer stay pinned while only
-     the body scrolls. This keeps Delete / Cancel / Save visible from any
-     scroll position in every editor (games, music, movies, series, anime,
-     manga, artist), which was previously buried at the very bottom. */
   overflow: hidden;
   z-index: 60;
 }
@@ -254,7 +250,7 @@
   min-width: 0;
   height: calc(95vh - 130px - var(--titlebar-h, 0px));
   max-height: calc(95vh - 130px - var(--titlebar-h, 0px));
-  padding: 22px 34px; /* room for the section cards (forms.css) */
+  padding: 22px 34px;
   overflow-y: auto;
 }
 
@@ -315,8 +311,6 @@
   font-size: 13px;
 }
 
-/* The <CoverPlaceholder> component's inner wrapper — icon + optional
-   label stacked, centered inside whatever cover slot the caller has. */
 .cover-placeholder-inner {
   display: flex;
   flex-direction: column;
@@ -367,9 +361,6 @@
   z-index: 100;
 }
 
-/* Base panel used by any modal that doesn't scope its own header/body
-   with a parent class (shortcuts cheatsheet, broken assets audit, …).
-   The overlay dims the background, this panel is the readable surface. */
 .modal-panel {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -448,8 +439,6 @@
   border-color: var(--danger);
 }
 
-/* Tab bar sitting between modal-header and modal-body (Edit Artist uses
-   this pattern). Keeps the tabs visually anchored to the header block. */
 .modal-panel > .editor-tabs-bar {
   padding: 0 22px;
   background: var(--surface);
@@ -491,10 +480,6 @@
 .modal-actions .danger-solid:hover { opacity: 0.9; }
 .modal-actions .primary { background: var(--accent); color: #1a1408; font-weight: 600; }
 
-/* ---------------------------------------------------------------
-   First-run wizard — full overlay, no click-outside dismiss until
-   the user explicitly chooses a path.
-   --------------------------------------------------------------- */
 .first-run-panel {
   max-width: 900px;
   width: 92vw;
@@ -555,12 +540,6 @@
 
 .first-run-footer { text-align: center; margin-top: 8px; }
 
-/* ---------------------------------------------------------------
-   Image upload guide modal — reference table with recommended
-   dimensions per upload slot. Same modal-panel shell as the
-   normalizers; the table styling below keeps the four columns
-   aligned across the six sections without duplicating font work.
-   --------------------------------------------------------------- */
 .image-guide-modal .modal-body { padding: 16px 20px 20px; }
 .image-guide-section { margin-top: 18px; }
 .image-guide-section:first-of-type { margin-top: 6px; }
@@ -600,17 +579,12 @@
 .image-guide-size  { font-family: var(--font-mono); color: var(--accent); white-space: nowrap; }
 .image-guide-note  { margin-top: 3px; font-size: 11.5px; color: var(--text-dim); }
 
-/* Drag-and-drop image upload zones. Any .field-group.image-drop with a
-   dragged file over it lights up an accent outline to show it's a
-   valid target. The imageDropHandlers util sets data-dropzone-active
-   on the container while a file is hovering. */
 .image-drop { transition: outline-color 0.12s, background 0.12s; outline: 1px dashed transparent; outline-offset: 2px; border-radius: var(--radius-sm); }
 .image-drop[data-dropzone-active="1"] {
   outline-color: var(--accent);
   background: var(--accent-soft);
 }
 
-/* Tag hierarchy editor rows — flat list with per-row parent picker. */
 .tag-hierarchy-list {
   display: flex; flex-direction: column; gap: 6px;
   margin-top: 8px;
@@ -633,8 +607,6 @@
   padding: 4px 6px; font-size: 12.5px;
 }
 
-/* Randomizer: library select + pool size, then the pick as a cover with
-   its chips, title and creators beside it. */
 .randomizer-modal { width: min(560px, 92vw); }
 .randomizer-from { display: flex; align-items: center; gap: 12px; }
 .randomizer-pool { font-size: 12.5px; color: var(--text-faint); }
@@ -656,12 +628,6 @@
 .randomizer-pick-meta { font-size: 13px; color: var(--text-dim); }
 .randomizer-hint { margin: 18px 0 0; font-size: 11.5px; color: var(--text-faint); line-height: 1.5; }
 
-/* -----------------------------------------------------------------
-   Modal shell extras — a compact "×" close in the header and a
-   descriptive subtitle line under the title. Used by dialogs like
-   the Cover wall export where the header carries context, not just
-   a title. Kept generic so any modal-panel can adopt them.
-   ----------------------------------------------------------------- */
 .modal-panel > .modal-header h3 {
   margin: 0;
   font-family: var(--font-display);
@@ -700,12 +666,6 @@
   border-color: var(--border-soft);
 }
 
-/* -----------------------------------------------------------------
-   Cover wall export — a compose-a-shelfie modal. The body groups the
-   form into labeled rows; the footer carries Close + Render + (once
-   rendered) Download. Preview sits between the form and the footer
-   when available.
-   ----------------------------------------------------------------- */
 .cover-wall-modal {
   width: 100%;
   max-width: 780px;
@@ -819,7 +779,6 @@
   gap: 8px;
 }
 
-/* Category chip count — inline small number next to the label. */
 .pill .pill-count {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -832,7 +791,6 @@
   cursor: not-allowed;
 }
 
-/* Fetched metadata vs what's on the form, one field per row. */
 .merge-modal { width: min(760px, calc(100vw - 32px)); }
 .merge-hint { margin-top: 0; }
 .merge-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -878,7 +836,6 @@
   .merge-same .merge-new-value { grid-column: 2; }
 }
 
-/* Share an image */
 .share-image-modal { width: min(820px, 94vw); max-width: none; }
 .share-image-body { display: flex; gap: 20px; align-items: flex-start; }
 .share-image-options { display: flex; flex-direction: column; gap: 14px; flex: 0 0 240px; font-size: 12.5px; }
@@ -891,7 +848,6 @@
 .share-image-preview .hint { padding: 40px 0; }
 @media (max-width: 700px) { .share-image-body { flex-direction: column; } .share-image-options { flex: none; width: 100%; } }
 
-/* PDF catalog */
 .catalog-pdf-modal { width: min(560px, 94vw); }
 .catalog-pdf-body { display: flex; flex-direction: column; gap: 14px; }
 .catalog-pdf-body label, .catalog-pdf-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-dim); }
@@ -900,7 +856,6 @@
 .catalog-pdf-body .hint { margin: 0; }
 .catalog-pdf-count { margin: 0; font-weight: 600; }
 
-/* Encrypted backup password */
 .backup-password-modal { width: min(440px, 94vw); }
 .backup-password-body { display: flex; flex-direction: column; gap: 12px; }
 .backup-password-body .hint { margin: 0; }
@@ -908,7 +863,6 @@
 .backup-password-body label.backup-password-show { flex-direction: row; align-items: center; gap: 8px; }
 .backup-password-error { margin: 0; color: var(--danger, #e5484d); font-size: 12.5px; }
 
-/* Compare two titles. */
 .compare-panel { width: min(760px, 94vw); max-width: none; }
 .compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13.5px; }
 .compare-table th, .compare-table td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-soft); overflow-wrap: anywhere; }
@@ -929,7 +883,6 @@
 .compare-empty { color: var(--text-faint); }
 .compare-legend { margin: 12px 0 0; }
 
-/* Tier lists */
 .tier-lists-modal { width: min(1100px, 96vw); max-width: none; }
 .tier-lists-modal .modal-body { display: flex; flex-direction: column; gap: 12px; }
 .tier-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

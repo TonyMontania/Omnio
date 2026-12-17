@@ -1,6 +1,3 @@
-// What your records are worth on Discogs: the lowest price each release
-// is for sale at, and Discogs' own estimate for the whole collection.
-
 import type { AnyItem } from '../types'
 
 export interface DiscogsPrice { value?: number; currency?: string; forSale: number; checkedAt: string }
@@ -10,7 +7,6 @@ type Json = Record<string, unknown>
 const obj = (v: unknown): Json => (v && typeof v === 'object' ? (v as Json) : {})
 const norm = (s: string) => s.toLowerCase().replace(/\s*\(\d+\)\s*$/, '').normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '')
 
-/** Marketplace stats: how many copies are for sale and the lowest price. */
 export function readStats(raw: unknown, today: string): DiscogsPrice {
   const r = obj(raw)
   const low = obj(r.lowest_price)
@@ -28,7 +24,6 @@ export function readEstimate(raw: unknown): CollectionEstimate {
   return { minimum: s(r.minimum), median: s(r.median), maximum: s(r.maximum) }
 }
 
-/** Discogs release ids for Music albums, matched by artist and title. */
 export function matchReleases(items: AnyItem[], releases: unknown[]): Map<string, number> {
   const byKey = new Map<string, number>()
   for (const raw of releases) {
@@ -48,7 +43,6 @@ export function matchReleases(items: AnyItem[], releases: unknown[]): Map<string
   return out
 }
 
-/** Sum of lowest prices per currency, most valuable first. */
 export function totals(items: AnyItem[]): { currency: string; value: number }[] {
   const sums = new Map<string, number>()
   for (const it of items) {

@@ -1,9 +1,3 @@
-// Password-protected backups. The backup JSON is gzipped, then sealed
-// with AES-256-GCM under a key derived from the password with
-// PBKDF2-SHA256 (600,000 rounds, random salt). The file is a small JSON
-// envelope, so Import backup can tell it apart from a plain one. There
-// is no way back in without the password.
-
 const MAGIC = 'omnio-encrypted-backup'
 const ITERATIONS = 600_000
 
@@ -50,7 +44,6 @@ export function isEncryptedBackup(value: unknown): value is EncryptedBackup {
   return !!v && typeof v === 'object' && v.format === MAGIC && typeof v.data === 'string' && typeof v.salt === 'string' && typeof v.iv === 'string'
 }
 
-/** The envelope, as the text to save. */
 export async function encryptBackup(text: string, password: string, iterations = ITERATIONS): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const iv = crypto.getRandomValues(new Uint8Array(12))
@@ -62,7 +55,6 @@ export async function encryptBackup(text: string, password: string, iterations =
   return JSON.stringify(envelope)
 }
 
-/** The backup JSON inside; throws WrongPasswordError when the password doesn't open it. */
 export async function decryptBackup(envelope: EncryptedBackup, password: string): Promise<string> {
   const key = await keyFor(password, unb64(envelope.salt), envelope.iterations || ITERATIONS)
   let packed: Uint8Array

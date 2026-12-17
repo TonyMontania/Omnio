@@ -1,8 +1,3 @@
-// A game's covers: the main one (Item.cover, shown everywhere in the
-// library) and any others the user keeps — another region, the physical
-// box, fan art. The star makes a cover the main one; the old main one
-// moves to the extras, so nothing is lost by switching.
-
 import { useRef, useState } from 'react'
 import { t } from '../../i18n'
 import { StarIcon, XIcon } from '../../icons'
@@ -34,7 +29,6 @@ export default function GameCoversEditor({ title, cover, setCover, altCovers, se
         if (rel) added.push({ id: crypto.randomUUID(), path: rel })
       }
       if (added.length === 0) return
-      // With no main cover yet, the first one becomes it.
       if (!cover) {
         setCover(added[0].path)
         added.shift()

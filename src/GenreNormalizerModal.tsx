@@ -1,12 +1,3 @@
-// Genre normalizer. Detects genre labels that are the "same concept
-// different spelling" ("Sci-Fi" / "Science Fiction" / "Ciencia ficción")
-// by normalizing each string to a slug (lowercase, strip accents,
-// collapse whitespace, remove punctuation) and grouping variants that
-// collapse to the same slug. Users pick a canonical label per group and
-// merge — everything is rewritten in one pass across affected items.
-// Applies only to `genres[]`. Tags are user-authored and stay untouched
-// (see memory/feedback_genres_vs_tags.md).
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'
@@ -20,7 +11,7 @@ type Props = {
 function normalize(raw: string): string {
   return raw
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // strip diacritics
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
@@ -36,7 +27,6 @@ type Group = {
 
 export default function GenreNormalizerModal({ items, onClose, onApply }: Props) {
   const groups = useMemo<Group[]>(() => {
-    // variant string → count of items that carry it
     const counts = new Map<string, number>()
     const itemsByVariant = new Map<string, Set<string>>()
     for (const item of items) {
@@ -50,7 +40,6 @@ export default function GenreNormalizerModal({ items, onClose, onApply }: Props)
         itemsByVariant.get(g)!.add(item.id)
       }
     }
-    // Bucket variants by normalized slug.
     const buckets = new Map<string, { label: string; count: number }[]>()
     for (const [label, count] of counts) {
       const slug = normalize(label)
@@ -75,9 +64,6 @@ export default function GenreNormalizerModal({ items, onClose, onApply }: Props)
     return result
   }, [items])
 
-  // Per-group state: chosen canonical label + set of variants to include
-  // in the merge. Default: canonical = most-used variant, all variants
-  // selected. User can uncheck any variant to leave it alone.
   const [state, setState] = useState<Record<string, { canonical: string; selected: Set<string> }>>(() => {
     const init: Record<string, { canonical: string; selected: Set<string> }> = {}
     for (const g of groups) {
@@ -112,9 +98,6 @@ export default function GenreNormalizerModal({ items, onClose, onApply }: Props)
     }
     if (Object.keys(mapping).length === 0) return
     onApply(mapping)
-    // Local update: mark the merged group as resolved by removing it from
-    // the view. The parent's items reload will refresh groups anyway, but
-    // this makes the click feel snappier before that repaint.
     setState((s) => {
       const next = { ...s }
       delete next[group.slug]

@@ -1,8 +1,3 @@
-// Hardcover's GraphQL API with the user's personal token. The queries
-// themselves live in src/utils/hardcover.ts; this only adds the token,
-// keeps it out of the webview's network and turns GraphQL errors into
-// readable ones.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::Method;
@@ -12,7 +7,6 @@ use tauri::{command, State};
 const ENDPOINT: &str = "https://api.hardcover.app/v1/graphql";
 const UA: &str = "Omnio book tracker (https://github.com/TonyMontania/Omnio)";
 
-/// The token as Hardcover shows it may already start with "Bearer ".
 fn bearer(token: &str) -> String {
     let t = token.trim();
     let t = t.strip_prefix("Bearer ").or_else(|| t.strip_prefix("bearer ")).unwrap_or(t).trim();

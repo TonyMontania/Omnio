@@ -1,8 +1,3 @@
-// A gacha game's name, colour and banners with their pity rules, how its
-// characters grow (copies or stars with shards), its skill level range
-// and the player level cap. Removing a banner also removes the pulls
-// logged on it, after asking.
-
 import { useState } from 'react'
 import type { GachaBanner, GachaGame, GachaUnitKind, StarScale } from '../types/gacha'
 import { bannerGives, dupeScaleOf, kindsLabel, kindsOf, rarityLabel } from './roster'
@@ -38,7 +33,6 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
   const [skillMax, setSkillMax] = useState(game.skillRange ? String(game.skillRange.max) : '')
   const [levelMax, setLevelMax] = useState(game.playerLevelMax ? String(game.playerLevelMax) : '')
   const presetStars = presetOf(game)?.stars
-  // Games without weapons (Arknights, NIKKE, Make Drama) don't show their duplicates.
   const hasWeapons = kindsOf(game).includes('weapon')
 
   const patch = (id: string, p: Partial<GachaBanner>) => setBanners((list) => list.map((b) => (b.id === id ? { ...b, ...p } : b)))
@@ -48,7 +42,6 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
     setBanners((list) => list.filter((x) => x.id !== b.id))
   }
   const add = () => setBanners((list) => [...list, { id: crypto.randomUUID(), name: t('New banner'), hardPity: 90, topRarity: 5, guarantee: true, minorPity: 10 }])
-  // A pasted list (several lines or commas) splits into one row each.
   const setWikiAt = (i: number, v: string) => setWikis((list) => {
     const parts = /[\n,]/.test(v) ? parseWikis(v) : [v]
     return [...list.slice(0, i), ...(parts.length ? parts : ['']), ...list.slice(i + 1)]
@@ -57,7 +50,6 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
     const list = [...new Set(wikis.map(parseWiki).filter(Boolean))]
     return { wiki: list[0], wikis: list.length ? list : undefined }
   }
-  // Empty skill fields mean skills have no levels; an empty cap, no cap.
   const levels = (): Partial<GachaGame> => {
     const lo = num(skillMin) ?? (skillMax.trim() ? 1 : undefined)
     const hi = num(skillMax)
@@ -214,7 +206,6 @@ export default function GachaEditModal({ game, onSave, onClose }: Props) {
                   </select>
                   <input type="number" min={1} value={b.minorPity ?? ''} onChange={(e) => patch(b.id, { minorPity: num(e.target.value) })} placeholder="—" aria-label={t('Second-tier pity')} />
                   <select value={bannerGives(b)} onChange={(e) => patch(b.id, { gives: e.target.value as GachaUnitKind })} aria-label={t('Gives')}>
-                    {/* Only what the game has: Arknights has no weapons. */}
                     {[...new Set([...kindsOf(game), bannerGives(b)])].map((k) => <option key={k} value={k}>{kindsLabel(k, game)}</option>)}
                   </select>
                   <input type="number" min={1} value={b.spark ?? ''} onChange={(e) => patch(b.id, { spark: num(e.target.value) })} placeholder="—" aria-label={t('Spark')} />

@@ -1,5 +1,3 @@
-/* Keyboard-shortcut editor inside Settings. */
-
 .shortcuts-editor {
   display: flex;
   flex-direction: column;
@@ -79,7 +77,6 @@
   gap: 6px;
 }
 
-/* Library-level custom fields editor (Settings pane) */
 .library-custom-fields {
   display: flex;
   flex-direction: column;
@@ -151,9 +148,6 @@
   font-size: 13px;
 }
 
-/* Item editor — user-added-fields section rendered inline in the
-   add / edit panel between the tag editor and the free-form
-   key/value block. */
 .library-custom-fields-section {
   padding: 14px 0;
   margin: 6px 0;

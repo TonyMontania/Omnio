@@ -1,23 +1,14 @@
-// Everything a metadata source brings, before it reaches the form: fields
-// that are empty now (filled in unless unticked), fields that already hold
-// something else (pick which value to keep) and fields that already match.
-// Used by every library's fetchers (App.tsx → applyFetchedPatch) and the
-// artist profile autofill.
-
 import { useState } from 'react'
 import { plural, t } from '../i18n'
 import { CheckIcon } from '../icons'
 import { previewValue, type PatchConflict } from '../editor/patchConflicts'
 import { assetSrc } from '../types/helpers'
 
-/** Keys whose values are images (shown as thumbnails, not text). */
 const IMAGE_KEYS = new Set(['cover', 'bannerImage'])
 
 interface Props {
   sourceLabel: string
-  /** Every field the source brings, each with its kind (see PatchConflict). */
   conflicts: PatchConflict[]
-  /** `kept`: keys not to apply (new fields left out, current values kept). */
   onApply: (kept: Set<string>) => void
   onCancel: () => void
 }
@@ -37,7 +28,6 @@ function Value({ conflict, side }: { conflict: PatchConflict; side: 'current' | 
 }
 
 export default function MetadataMergeModal({ sourceLabel, conflicts, onApply, onCancel }: Props) {
-  // Fetching is asking for the new data, so everything is picked by default.
   const [kept, setKept] = useState<Set<string>>(() => new Set())
   const toggle = (key: string, keep: boolean) => setKept((prev) => {
     const next = new Set(prev)

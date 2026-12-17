@@ -25,7 +25,6 @@ interface Props {
   onDuplicate: () => void
   onNavigate: (id: string) => void
   allItems?: AnyItem[]
-  /** Saves a change made from the detail view (translations, endings seen). */
   onPatch?: (patch: Partial<VnItem>) => void
 }
 
@@ -50,7 +49,6 @@ export default function VisualNovelDetailModal({ item, groups, allVns, onEdit, o
     staffByRole.set(s.role, arr)
   }
 
-  // Publishers grouped by lang so the block reads as "🇯🇵 Frontwing · Prototype".
   const pubByLang = new Map<string, typeof item.vnPublishers>()
   for (const p of item.vnPublishers ?? []) {
     const arr = pubByLang.get(p.lang) ?? []

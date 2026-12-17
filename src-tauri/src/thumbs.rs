@@ -1,18 +1,3 @@
-// `omnio-thumb://` — a small copy of a stored image for grids and lists.
-//
-// Covers and banners are stored as downloaded, some of them many
-// megabytes; a grid of hundreds of cards only needs each one a few
-// hundred pixels wide. The first time a picture is asked for at a width,
-// it's scaled down and kept in the cache folder (JPEG, or lossless WebP
-// when it has transparency); afterwards that copy is served. A copy is
-// named after the file's path, size and date, so a replaced picture gets
-// a new one. Pictures already small, animated GIFs and SVGs are served as
-// they are.
-//
-// URI: `omnio-thumb://localhost/<asset path, percent-encoded>?w=<width>`
-// (`http://omnio-thumb.localhost/...` on Windows), as `convertFileSrc`
-// builds it.
-
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::{Condvar, Mutex};
@@ -21,17 +6,13 @@ use image::{DynamicImage, GenericImageView, ImageFormat};
 use sha1::{Digest, Sha1};
 use tauri::http::{Request, Response, StatusCode};
 
-/// The widths asked for are rounded up to one of these, so a few copies
-/// serve every card size.
 const WIDTHS: [u32; 4] = [240, 480, 720, 1080];
-/// Files under this are served as they are: scaling them saves nothing.
 const SMALL_FILE: u64 = 200 * 1024;
 
 fn error(status: StatusCode) -> Response<Vec<u8>> {
     Response::builder().status(status).body(Vec::new()).expect("error response")
 }
 
-/// The asset path and width a request asks for.
 pub fn parse(path: &str, query: Option<&str>) -> (String, u32) {
     let raw = path.trim_start_matches('/');
     let rel = urlencoding::decode(raw).map(|s| s.into_owned()).unwrap_or_else(|_| raw.to_string());
@@ -42,7 +23,6 @@ pub fn parse(path: &str, query: Option<&str>) -> (String, u32) {
     (rel, bucket(asked))
 }
 
-/// The smallest kept width at least as wide as `asked`.
 pub fn bucket(asked: u32) -> u32 {
     WIDTHS.iter().copied().find(|w| *w >= asked).unwrap_or(WIDTHS[WIDTHS.len() - 1])
 }
@@ -55,8 +35,6 @@ fn cache_file(cache_dir: &Path, rel: &str, abs: &Path, width: u32) -> Option<Pat
     Some(cache_dir.join("thumbs").join(&hex[..2]).join(hex))
 }
 
-/// Scales `img` down to `width` (never up) and encodes it: JPEG, or
-/// lossless WebP to keep transparency.
 pub fn encode(img: DynamicImage, width: u32) -> Option<(Vec<u8>, &'static str)> {
     let img = if img.width() > width { img.resize(width, u32::MAX, image::imageops::FilterType::Triangle) } else { img };
     let mut out = Cursor::new(Vec::new());
@@ -74,7 +52,6 @@ fn has_transparency(img: &DynamicImage) -> bool {
     img.pixels().any(|(_, _, p)| p.0[3] < 255)
 }
 
-// Decoding a large picture takes a lot of memory; a few at a time.
 static BUSY: Mutex<usize> = Mutex::new(0);
 static FREE: Condvar = Condvar::new();
 const AT_ONCE: usize = 3;
@@ -109,12 +86,10 @@ fn original(abs: &Path) -> Response<Vec<u8>> {
     }
 }
 
-/// Blocking: decodes and encodes. Run off the webview's thread.
 pub fn handle(req: Request<Vec<u8>>) -> Response<Vec<u8>> {
     serve(&req, crate::util::safe_relative, &crate::paths::get().cache_dir)
 }
 
-/// `resolve` turns an asset path into the file, refusing what's outside the assets folder.
 fn serve(req: &Request<Vec<u8>>, resolve: impl Fn(&str) -> Option<PathBuf>, cache_dir: &Path) -> Response<Vec<u8>> {
     let (rel, width) = parse(req.uri().path(), req.uri().query());
     let Some(abs) = resolve(&rel) else {
@@ -137,7 +112,6 @@ fn serve(req: &Request<Vec<u8>>, resolve: impl Fn(&str) -> Option<PathBuf>, cach
     }
     let made = with_slot(|| image::open(&abs).ok().and_then(|img| encode(img, width)));
     let Some((bytes, mime)) = made else {
-        // Not a picture this can read: the file itself.
         return original(&abs);
     };
     let ext = if mime == "image/webp" { "webp" } else { "jpg" };
@@ -172,7 +146,6 @@ mod tests {
         assert_eq!(mime, "image/webp");
         assert_eq!(image::load_from_memory(&bytes).unwrap().dimensions(), (240, 240));
 
-        // Never made bigger.
         let small = DynamicImage::ImageRgb8(image::RgbImage::new(100, 50));
         assert_eq!(image::load_from_memory(&encode(small, 480).unwrap().0).unwrap().dimensions(), (100, 50));
     }
@@ -185,7 +158,6 @@ mod tests {
         let cache = root.join("cache");
         let dir = assets.join("Thumb test");
         std::fs::create_dir_all(&dir).unwrap();
-        // Noise, so the file is big like a real cover.
         let mut seed = 7u32;
         let big = image::RgbImage::from_fn(1600, 1000, |_, _| {
             seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
@@ -202,10 +174,8 @@ mod tests {
         assert_eq!(first.headers()["Content-Type"], "image/jpeg");
         assert_eq!(image::load_from_memory(first.body()).unwrap().dimensions(), (480, 300));
         assert!(first.body().len() < std::fs::metadata(dir.join("Big cover.png")).unwrap().len() as usize / 10);
-        // Kept: the second time it's the same bytes, from the cache.
         assert_eq!(get("Thumb%20test%2FBig%20cover.png?w=300").body(), first.body());
 
-        // Small files come as they are; nothing outside the assets folder.
         assert_eq!(get("Thumb%20test%2FTiny.png").headers()["Content-Type"], "image/png");
         assert_eq!(get("..%2F..%2Fsecret.txt").status(), StatusCode::FORBIDDEN);
         assert_eq!(get("Thumb%20test%2FNope.png").status(), StatusCode::NOT_FOUND);

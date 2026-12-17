@@ -1,6 +1,3 @@
-// Catalog of the collection as a PDF: choose the library, what goes in
-// and the layout, then the system print dialog saves it ("Save as PDF").
-
 import { useMemo, useState } from 'react'
 import type { Collection, Item } from '../types'
 import { CATEGORIES } from '../categories'
@@ -13,7 +10,6 @@ interface Props {
   onClose: () => void
 }
 
-/** Prints html from a hidden frame once its pictures have loaded. */
 function printHtml(html: string): Promise<void> {
   return new Promise((resolve) => {
     const frame = document.createElement('iframe')
@@ -27,7 +23,6 @@ function printHtml(html: string): Promise<void> {
       await Promise.all([...doc.images].map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r }))))
       win.focus()
       win.print()
-      // print() returns once the dialog closes; give it a moment before cleanup.
       setTimeout(() => { frame.remove(); resolve() }, 1000)
     }
     document.body.appendChild(frame)

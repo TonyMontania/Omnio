@@ -1,7 +1,3 @@
-// Manga / Manhwa / Manhua / Western-comics slice of the item editor form.
-// Same extraction pattern as MovieEditorSection / GameEditorSection.
-// All state stays on App.tsx; this component takes value + setter per field.
-
 import StatusSelect from './StatusSelect'
 import type {
   Item, RelatedItem, RewatchEntry, Chapter, MangaVolume,

@@ -1,7 +1,3 @@
-// Helpers for the images Omnio draws on a canvas to share: covers loaded
-// as images, and the colours of the theme in use.
-
-/** The app's current look: a dark background or not, and its accent colour. */
 export function appTheme(): { dark: boolean; accent: string } {
   const app = document.querySelector('.app') ?? document.body
   const style = getComputedStyle(app)
@@ -10,7 +6,6 @@ export function appTheme(): { dark: boolean; accent: string } {
   return { dark, accent: style.getPropertyValue('--accent').trim() || '#c9a227' }
 }
 
-/** An image ready to draw, or null when it can't be loaded. */
 export function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image()

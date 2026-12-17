@@ -1,9 +1,3 @@
-// "Fill in the profile" for the artist editor: finds the artist on
-// MusicBrainz, the user picks the right one, and the profile (line-up with
-// periods and instruments, origin, status, years active, genres, labels)
-// comes from English Wikipedia, with MusicBrainz + Wikidata filling gaps. Fields that already hold something
-// different go through the same keep-or-replace dialog as item metadata.
-
 import { useState } from 'react'
 import { getLanguage, t } from '../../i18n'
 import { SyncIcon } from '../../icons'
@@ -19,7 +13,6 @@ const LABELS: Record<keyof ArtistProfile, string> = {
   genres: 'Genres', labels: 'Labels', members: 'Members',
 }
 
-// Ids are generated on every fetch, so line-ups compare by content.
 const comparable = (key: keyof ArtistProfile, v: unknown) =>
   key === 'members' && Array.isArray(v)
     ? (v as BandMember[]).map((m) => [m.name, m.roles, m.joinedIn ?? '', m.leftIn ?? '', m.membership ?? ''])
@@ -27,7 +20,6 @@ const comparable = (key: keyof ArtistProfile, v: unknown) =>
 const shown = (key: keyof ArtistProfile, v: unknown) =>
   key === 'bandStatus' ? BAND_STATUS_OPTIONS.find((o) => o.value === v)?.label ?? v : v
 
-// Every field the profile brings: new, replacing what's there, or the same.
 function profileFields(profile: ArtistProfile, current: Fields): PatchConflict[] {
   const out: PatchConflict[] = []
   for (const key of Object.keys(LABELS) as (keyof ArtistProfile)[]) {

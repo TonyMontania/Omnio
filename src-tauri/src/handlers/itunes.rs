@@ -1,6 +1,3 @@
-// iTunes Search: albums with their artwork, which Apple serves at any
-// size up to 3000 px. No key needed.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::Method;

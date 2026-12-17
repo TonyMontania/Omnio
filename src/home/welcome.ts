@@ -1,8 +1,3 @@
-// The one-line note under the Home greeting. It names at most one thing,
-// picked by what matters today: something airing, something just
-// finished, or what you were last into. Always friendly — no lists, no
-// counts of what's left, no comparisons.
-
 import type { Item } from '../types'
 import { getUniversalStatusValue, statusTone } from '../utils/statusUniversal'
 import { airingWeekday, isCurrentlyAiring } from '../utils/airing'
@@ -10,8 +5,6 @@ import { plural, t, tk } from '../i18n'
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
-// Phrasings for "what you were last into", rotated by day so the Home
-// doesn't read the same every morning.
 const LEFT_OFF = [
   tk('{title} is right where you left it.'),
   tk('{title} is waiting for you whenever you feel like it.'),

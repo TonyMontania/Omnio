@@ -1,16 +1,11 @@
-// TMDb results shaped into Omnio fields, shared by its fetcher and by
-// the automatic fill-in for Quick add (utils/autoFill).
-
 import type { Item, Season, SeriesFormat } from '../types'
 
 export type Kind = 'movie' | 'tv'
 
-// Only the fields we actually consume, typed loosely — TMDb payloads are
-// consistent enough that runtime shape-checks aren't worth the ceremony.
 export interface Hit {
   id: number
-  title?: string        // movie
-  name?: string         // tv
+  title?: string
+  name?: string
   original_title?: string
   original_name?: string
   overview?: string
@@ -47,7 +42,7 @@ export interface Details {
   first_air_date?: string
   last_air_date?: string
   runtime?: number
-  episode_run_time?: number[]      // tv: minutes per episode, array of samples
+  episode_run_time?: number[]
   number_of_seasons?: number
   number_of_episodes?: number
   genres?: Genre[]
@@ -57,19 +52,17 @@ export interface Details {
   networks?: Network[]
   origin_country?: string[]
   status?: string
-  type?: string             // 'Miniseries' / 'Scripted' / 'Reality' etc.
+  type?: string
   seasons?: TmdbSeason[]
   credits?: { cast?: CastMember[]; crew?: CrewMember[] }
   created_by?: { name: string }[]
   alternative_titles?: { titles?: { title: string }[]; results?: { title: string }[] }
   belongs_to_collection?: Collection | null
-  release_dates?: { results?: MovieReleaseCountry[] }   // movies
-  content_ratings?: { results?: TvContentRating[] }     // tv
+  release_dates?: { results?: MovieReleaseCountry[] }
+  content_ratings?: { results?: TvContentRating[] }
   keywords?: { keywords?: { name: string }[]; results?: { name: string }[] }
 }
 
-// TMDb reports certifications per country. Prefer US, then GB, then AU,
-// then whatever's first. TV series follow the same pattern under content_ratings.
 export function pickCertification(entries?: { iso_3166_1: string; rating?: string; release_dates?: MovieReleaseDate[] }[]): string | undefined {
   if (!entries || entries.length === 0) return undefined
   const order = ['US', 'GB', 'AU', 'CA']
@@ -128,20 +121,15 @@ export function detailsToPatch(kind: Kind, d: Details): Partial<Item> {
     patch.directors = crew.filter((c) => jobIs(c.job, ['Director'])).map((c) => c.name)
     patch.writers   = crew.filter((c) => jobIs(c.job, ['Writer', 'Screenplay', 'Story'])).map((c) => c.name)
     patch.productionCompanies = d.production_companies?.map((c) => c.name)
-    if (d.runtime) patch.duration = String(d.runtime)   // stored as minutes
+    if (d.runtime) patch.duration = String(d.runtime)
     if (d.belongs_to_collection?.name) patch.franchise = d.belongs_to_collection.name
     const cert = pickCertification(d.release_dates?.results)
     if (cert) patch.contentRating = cert
   } else {
     patch.seriesDescription = d.overview || d.tagline || undefined
     patch.releaseDate = d.first_air_date || undefined
-    // first_air_date + last_air_date go into the aired-range too so the
-    // detail modal shows "2015 → 2019" alongside the release date.
     if (d.first_air_date) {
       patch.airedFrom = d.first_air_date
-      // Series editor exposes "First season year" separately from the aired
-      // range — populate both so the year fields don't stay empty when the
-      // user only fetches metadata without opening the aired-range field.
       const y = d.first_air_date.slice(0, 4)
       if (/^\d{4}$/.test(y)) patch.startYear = y
     }
@@ -150,16 +138,12 @@ export function detailsToPatch(kind: Kind, d: Details): Partial<Item> {
       const y = d.last_air_date.slice(0, 4)
       if (/^\d{4}$/.test(y)) patch.endYear = y
     }
-    // TV series don't have belongs_to_collection, but number_of_episodes
-    // gives us the series-level total that number_of_seasons doesn't.
     if (d.number_of_episodes) patch.totalEpisodes = String(d.number_of_episodes)
     if (d.number_of_seasons) patch.unitCount = String(d.number_of_seasons)
     if (d.episode_run_time && d.episode_run_time.length > 0) {
       patch.episodeDuration = String(d.episode_run_time[0])
     }
     patch.cast = cast
-    // "Directors" for series is an ambiguous field in TMDb — creators are
-    // most useful as showrunners, and directing episodes rotates.
     patch.directors = crew.filter((c) => jobIs(c.job, ['Director'])).slice(0, 5).map((c) => c.name)
     patch.showrunners = d.created_by?.map((c) => c.name) ?? []
     patch.writers = crew.filter((c) => jobIs(c.job, ['Writer', 'Screenplay', 'Story'])).slice(0, 10).map((c) => c.name)
@@ -172,8 +156,6 @@ export function detailsToPatch(kind: Kind, d: Details): Partial<Item> {
     if (d.seasons && d.seasons.length > 0) {
       patch.hasSeasons = true
       patch.seasons = d.seasons
-        // TMDb often includes a "Season 0" for specials — keep it, callers can
-        // delete if they don't want it.
         .filter((s) => s.season_number !== undefined)
         .map<Season>((s) => ({
           id: crypto.randomUUID(),

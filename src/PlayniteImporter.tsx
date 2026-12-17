@@ -1,7 +1,3 @@
-// Playnite importer: takes the CSV its "Library Exporter Advanced"
-// add-on writes. Playnite's own database isn't meant to be read by
-// other apps, so the export is the supported way out.
-
 import type { AnyItem, Item } from './types'
 import { t } from './i18n'
 import LauncherImporter from './LauncherImporter'

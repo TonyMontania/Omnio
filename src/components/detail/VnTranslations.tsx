@@ -1,7 +1,3 @@
-// Translations of a VN per language: official release, fan patch or
-// machine translation, complete or partial, out or announced. Checked
-// on VNDB on demand; the result is kept with the VN.
-
 import { useState } from 'react'
 import type { VnItem } from '../../types'
 import { vnLangLabel } from '../../types'

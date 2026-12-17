@@ -1,13 +1,8 @@
-// A game's details beyond its title: abbreviation, franchise (used to
-// group the Arcade page), main chart or Extra, number in its series and
-// release date (used to sort), and the colour of cleared cells.
-
 import { t } from '../i18n'
 import type { ArcadeGame } from '../types/arcade'
 
 interface Props {
   game: ArcadeGame
-  /** Franchises already used, offered as suggestions. */
   franchises: string[]
   onUpdate: (patch: Partial<ArcadeGame>) => void
   onClose: () => void

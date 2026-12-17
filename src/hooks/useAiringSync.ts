@@ -16,14 +16,6 @@ interface Options {
   skipHistoryRef: MutableRefObject<boolean>
 }
 
-/**
- * Every 15 minutes while Omnio is open: refreshes the next episode of
- * airing anime (AniList) and series (TMDb with a key, TVmaze without) and the
- * latest chapter of manga you're reading (MangaUpdates) and critics'
- * scores of movies and series (OMDb, when a key is set), and sends
- * desktop notifications for new episodes and chapters if they're turned
- * on. These updates don't become undo steps.
- */
 export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRef }: Options) {
   const itemsRef = useRef(items)
   itemsRef.current = items
@@ -104,7 +96,6 @@ export function useAiringSync({ loaded, items, settings, setItems, skipHistoryRe
     void run()
     const timer = window.setInterval(() => void run(), 15 * 60 * 1000)
     return () => { cancelled = true; window.clearInterval(timer) }
-    // setItems / skipHistoryRef are stable; the refs carry the latest values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded])
 }

@@ -1,7 +1,3 @@
-// Card databases for the Trading Cards library: Scryfall (Magic), the
-// Pokémon TCG API and YGOPRODeck (Yu-Gi-Oh!). None needs a key; the
-// Pokémon one takes an optional key for higher limits.
-
 use crate::net::get_http_client;
 use crate::state::AppState;
 use reqwest::{StatusCode, Url};
@@ -35,7 +31,6 @@ fn card_url(game: &str, id: &str) -> Result<Url, String> {
     parsed.map_err(|e| e.to_string())
 }
 
-/// GETs a card database. "Nothing found" (404 / 400) comes back as null.
 async fn get(state: &State<'_, AppState>, game: &str, url: Url, api_key: Option<String>) -> Result<Value, String> {
     let mut req = get_http_client(state).get(url).header("Accept", "application/json");
     if game == "pokemon" {

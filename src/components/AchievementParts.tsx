@@ -1,7 +1,3 @@
-// Pieces shared by the achievement editor and the game page: the
-// achievement's icon and a description that stays covered while the
-// achievement is hidden and still locked, since those spoil the game.
-
 import { useState } from 'react'
 import { t, tk } from '../i18n'
 import { TrophyIcon } from '../icons'
@@ -29,7 +25,6 @@ export function AchievementDescription({ achievement }: { achievement: Achieveme
   return <div className="achievement-desc-static">{achievement.description}</div>
 }
 
-/** "12.4% of players", or nothing when Steam gave no rate. */
 export function AchievementRarity({ achievement }: { achievement: Achievement }) {
   const grade = achievement.grade ? <span className={`trophy-grade trophy-${achievement.grade}`}>{t(GRADE_LABELS[achievement.grade])}</span> : null
   if (achievement.percent === undefined) return grade
@@ -37,7 +32,6 @@ export function AchievementRarity({ achievement }: { achievement: Achievement })
   return <>{grade}<span className={achievement.percent < 10 ? 'achievement-percent rare' : 'achievement-percent'}>{t('{pct}% of players', { pct })}</span></>
 }
 
-// PlayStation trophy grades.
 const GRADE_LABELS: Record<TrophyGrade, string> = {
   platinum: tk('Platinum'), gold: tk('Gold'), silver: tk('Silver'), bronze: tk('Bronze'),
 }

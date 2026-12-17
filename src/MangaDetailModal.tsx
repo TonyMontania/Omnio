@@ -21,7 +21,6 @@ import { t } from './i18n'
 import { formatVolumes, missingVolumes } from './utils/physicalVolumes'
 import { licenseLine } from './utils/licenses'
 
-/** "Vol. 1–5, 7 · missing 6 · Ivrea". */
 function volumesLine(item: AnyItem): string | null {
   const v = item.physicalVolumes
   if (!v?.owned.length) return null

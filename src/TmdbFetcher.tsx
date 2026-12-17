@@ -1,7 +1,3 @@
-// TMDb (The Movie Database) metadata fetcher — Movies and TV Series.
-// Two-step flow: search a title, pick a hit, then fetch full details so we
-// can populate the editor with cover, banner, cast, crew, seasons, etc.
-
 import { BACK_URL, detailsToPatch, POSTER_URL, THUMB_URL, type Details, type Hit, type Kind } from './utils/tmdb'
 import { useMemo } from 'react'
 import type { Item } from './types'
@@ -40,9 +36,6 @@ export default function TmdbFetcher({ apiKey, initialQuery, kind, categoryId, on
       ? await downloadImageAsset( bannerUrl, categoryId, 'banner', assetBasename(title, 'banner')) as string | null
       : null
 
-    // TMDb keywords: freeform "spy thriller, cold war, nuclear paranoia".
-    // Movies use `keywords.keywords[]`; TV series use `keywords.results[]`.
-    // Cap at 15 so the suggestion strip doesn't dominate the editor.
     const kwSource = kind === 'movie' ? (d.keywords?.keywords ?? []) : (d.keywords?.results ?? [])
     const kwNames = kwSource.map((k) => k.name).filter(Boolean).slice(0, 15)
     onApply(

@@ -1,6 +1,3 @@
-// Share an image: a card for one title, a collage of what you finished
-// in a month, or your top 10. Saved as a PNG or copied to the clipboard.
-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Item } from '../types'
 import { assetSrc } from '../types'
@@ -16,7 +13,6 @@ type Mode = 'card' | 'month' | 'top'
 
 interface Props {
   items: Item[]
-  /** Opens on the card for this title. */
   item?: Item | null
   blurAdult: boolean
   onClose: () => void
@@ -102,7 +98,7 @@ export default function ShareImageModal({ items, item, blurAdult, onClose }: Pro
       if (!blob) return
       navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
         .then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600) })
-        .catch(() => { /* the clipboard refused; Save still works */ })
+        .catch(() => {})
     }, 'image/png')
   }
 

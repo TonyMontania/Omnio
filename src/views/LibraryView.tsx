@@ -57,7 +57,6 @@ interface Props {
   handleDeleteArtist: (id: string) => void
 }
 
-// A library's main area: groups, artists, or the item cards in the chosen layout.
 export default function LibraryView({ activeCategory, current, settings, setItems, itemsInCategory, visibleItems, musicArtists, musicList, categoryCollections, activeCollection, setActiveCollectionId, showFolderListing, subView, layout, classicLayout, groupBy, sortBy, setSortBy, folderSort, search, deleteMode, selectedIds, progressiveList, openAddPanel, openTool, openEditPanel, resetListControls, handleDelete, toggleItemFavorite, toggleSelect, handleReorder, handleReorderCategory, setCtxMenu, handleDeleteCollection, openCollectionEditModal, setViewingArtist, handleDeleteArtist }: Props) {
   return (
     <>

@@ -1,7 +1,3 @@
-// Floating action bar that appears when the user has shift-clicked to
-// select multiple items. Offers the bulk operations most likely to save
-// keystrokes: change status, tag or untag, add to a group, delete.
-
 import { useEffect, useMemo, useState } from 'react'
 import type { Item, Collection, GameStatus, MangaStatus, AnimeStatus, SeriesStatus } from './types'
 import {
@@ -13,7 +9,7 @@ import type { CategoryId } from './types/items'
 import { plural, t } from './i18n'
 
 interface Props {
-  items: Item[]                       // full library
+  items: Item[]
   selectedIds: Set<string>
   onClear: () => void
   onApplyStatus: (updater: (item: Item) => Partial<Item>) => void
@@ -24,7 +20,6 @@ interface Props {
   onMoveToLibrary: (targetCategoryId: CategoryId) => void
   onDelete: () => void
   onExportHtml: () => void
-  /** Shown when exactly two titles are selected. */
   onCompare?: (pair: [Item, Item]) => void
   collections: Collection[]
 }
@@ -41,7 +36,6 @@ export default function BulkActionBar({
     [items, selectedIds],
   )
 
-  // A single category means we can offer per-category status options.
   const singleCategory = selected.length > 0 && selected.every((it) => it.categoryId === selected[0].categoryId)
     ? selected[0].categoryId
     : null

@@ -1,8 +1,3 @@
-// Renders the current library to a standalone HTML file. Assets are
-// referenced by relative path (`assets/…`) so the caller must also copy
-// the assets/ folder next to index.html — the main process handles that
-// via export:site.
-
 import type { Item, MusicArtist } from './types'
 import { CATEGORIES } from './categories'
 
@@ -12,10 +7,8 @@ function esc(s: string): string {
 
 function localSrc(rel?: string): string | null {
   if (!rel) return null
-  if (/^(https?:|data:|blob:)/i.test(rel)) return rel  // remote / inline pass through
+  if (/^(https?:|data:|blob:)/i.test(rel)) return rel
   const bare = rel.startsWith('omnio-asset:') ? rel.replace(/^omnio-asset:\/*/i, '') : rel
-  // Percent-encode path segments so filenames with spaces ("Mirror's Edge
-  // Catalyst cover.jpg") load in a browser opening the exported index.html.
   return `assets/${bare.split('/').map(encodeURIComponent).join('/')}`
 }
 
@@ -120,8 +113,6 @@ export function buildStaticSiteHtml(items: Item[], artists: MusicArtist[], title
     footer { padding:24px 40px 40px; color:var(--mute); font-size:11px;
       font-family:"IBM Plex Mono", monospace; letter-spacing:.06em;
       border-top:1px solid var(--line); margin-top:32px; }
-    /* Interactive controls (search + theme toggle) added in the mejorado
-       export. Inline JS at the bottom of body wires them up. */
     .controls { margin-left:auto; display:flex; gap:8px; align-items:center; }
     .controls input {
       background:var(--surface-2); border:1px solid var(--line);
@@ -178,7 +169,6 @@ ${artistsSection}
 <footer>Exported from Omnio · read-only static snapshot. Search filters cards live; theme toggle persists in localStorage.</footer>
 <script>
 (function() {
-  // Client-side filter — hide cards whose title/sub don't contain the query.
   var q = document.getElementById('q');
   function norm(s){ return (s||'').toLowerCase(); }
   q && q.addEventListener('input', function() {
@@ -193,7 +183,6 @@ ${artistsSection}
       sec.classList.toggle('filtered-out', !any);
     });
   });
-  // Theme toggle — respects saved preference, defaults to dark.
   var t = document.getElementById('theme');
   var saved = localStorage.getItem('omnio-export-theme');
   if (saved === 'light') document.body.classList.add('light');

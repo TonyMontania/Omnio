@@ -1,11 +1,3 @@
-// Smart lists — create, edit, delete + apply.
-//
-// Ships as a single-modal CRUD panel. The left column lists every
-// saved smart list; the right column edits the selected one. Rules
-// use a fixed vocabulary declared in `types/smartLists` so any new
-// rule kind lights up here automatically (add a case in `renderRule`
-// and the pickers stay in sync with the matcher).
-
 import { useMemo, useState } from 'react'
 import type { SmartList, SmartListRule } from '../types/smartLists'
 import { CATEGORIES } from '../categories'

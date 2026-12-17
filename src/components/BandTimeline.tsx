@@ -1,16 +1,3 @@
-// Wikipedia-style member + release timeline for a MusicArtist.
-//
-// Reads:
-//   * artist.activeFrom / activeTo           → outer X-axis range
-//   * artist.members[].joinedIn / leftIn     → per-member primary span
-//   * artist.members[].roles                 → primary role color
-//   * artist.members[].stints[].from / to    → overlay bars in a different role color
-//   * releases                                → studio albums and EPs by this artist,
-//                                               placed as dashed vertical lines
-//
-// Everything's SVG so it renders crisply at any zoom, prints, and copies
-// cleanly. No external chart library — we own a tiny D3-shaped layout.
-
 import { useMemo } from 'react'
 import type { BandMember, Item, MusicArtist } from '../types'
 import { isFormerMember } from '../types'
@@ -21,11 +8,6 @@ interface Props {
   releases: Item[]
 }
 
-// Extract the first 4-digit year in a free-text string. "March 1998" → 1998,
-// "?" → undefined, "" → undefined. Falls back to `undefined` on any parse
-// failure so downstream code can gate rendering behind Number.isFinite.
-// Width of a member name as drawn in the chart (11px body font), so the
-// name column fits the longest one instead of cutting it off.
 let measureCtx: CanvasRenderingContext2D | null | undefined
 function nameWidth(text: string): number {
   if (measureCtx === undefined) {
@@ -39,7 +21,6 @@ function nameWidth(text: string): number {
 }
 const MAX_LABEL_WIDTH = 320
 
-/** Only names wider than the widest column get shortened, with an ellipsis. */
 function fitLabel(text: string, max: number): string {
   if (nameWidth(text) <= max) return text
   let cut = text
@@ -57,10 +38,6 @@ function pickYear(raw?: string): number | undefined {
   return m ? Number(m[1]) : undefined
 }
 
-// Role-name → hex mapping. Case- and whitespace-insensitive; the lookup
-// key is the lowercased role stripped of trailing "s" so "Vocals" and
-// "Vocal" collide. Unknown roles fall through to the palette cycle so
-// two members with the same "Percussion" tag get the same swatch.
 const ROLE_COLOR: Record<string, string> = {
   'lead vocal':     '#e63946',
   'vocal':          '#e63946',
@@ -101,23 +78,14 @@ function colorFor(role: string, cache: Map<string, string>): string {
 
 interface Segment {
   fromYear: number
-  toYear: number         // exclusive-ish; we render up to (toYear + 1) to include the whole final year
+  toYear: number
   role: string
   color: string
 }
 
 interface RowData {
   primary: Segment
-  // Stints that OVERLAP the primary span — render as a thinner centered
-  // strip inside the primary bar so a "clean vocals since 2019, also did
-  // unclean vocals 2019–2023" member reads as one long red bar with a
-  // blue strip through the middle for the overlap years, not as two
-  // sequential bars that visually cut the primary.
   overlays: Segment[]
-  // Stints that fall OUTSIDE the primary span — render as normal
-  // full-height bars in their own year range. Covers pre-membership
-  // guest stints, or a role held after officially "leaving" for a
-  // farewell tour, etc.
   sideBars: Segment[]
 }
 
@@ -139,12 +107,8 @@ function segmentsFor(m: BandMember, bandStart: number, bandEnd: number, colorCac
     if (from === undefined) continue
     const role = s.roles[0] ?? t('Member')
     const seg: Segment = { fromYear: from, toYear: to, role, color: colorFor(role, colorCache) }
-    // Overlap with primary = simultaneous second role → inner strip.
-    // Fully disjoint = side bar in its own space.
     const overlaps = from < primaryEnd && to > primaryStart
     if (overlaps) {
-      // Clip to the intersection with the primary span so the strip
-      // stays inside the base bar.
       overlays.push({
         ...seg,
         fromYear: Math.max(from, primaryStart),
@@ -176,9 +140,6 @@ export default function BandTimeline({ artist, releases }: Props) {
       segments: segmentsFor(m, bandStart, bandEnd, colorCache),
     }))
 
-    // Album markers — same-artist album-like items with a parseable year.
-    // Extract using YYYY-MM-DD's first four digits so timezone stays out
-    // of it (see utils/format.formatIsoDate for the same trick).
     const artistLc = artist.name.trim().toLowerCase()
     const albumYears: { year: number; title: string }[] = []
     const epYears: { year: number; title: string }[] = []
@@ -192,9 +153,6 @@ export default function BandTimeline({ artist, releases }: Props) {
     albumYears.sort((a, b) => a.year - b.year)
     epYears.sort((a, b) => a.year - b.year)
 
-    // Legend: every role that got a color, in first-seen order. Walks
-    // primary + overlays + sideBars so a role that only appears as a
-    // simultaneous second gig still gets its swatch.
     const seenRoles = new Set<string>()
     const roleLegend: { role: string; color: string }[] = []
     const pushRole = (seg: Segment) => {
@@ -209,8 +167,6 @@ export default function BandTimeline({ artist, releases }: Props) {
       for (const seg of row.segments.sideBars) pushRole(seg)
     }
 
-    // Global year range for the axis: min of all row/segment starts and
-    // the earliest album, max of all ends and the latest album.
     const allSegments = (r: typeof rows[number]) => [r.segments.primary, ...r.segments.overlays, ...r.segments.sideBars]
     const allStarts: number[] = rows.flatMap((r) => allSegments(r).map((s) => s.fromYear))
     const allEnds: number[] = rows.flatMap((r) => allSegments(r).map((s) => s.toYear))
@@ -219,8 +175,6 @@ export default function BandTimeline({ artist, releases }: Props) {
       allStarts.push(list[0].year)
       allEnds.push(list[list.length - 1].year)
     }
-    // Pad by a year on each side so segments touching the edge don't get
-    // clipped visually against the axis.
     const minYear = Math.min(bandStart, ...allStarts) - 1
     const maxYear = Math.max(bandEnd, ...allEnds) + 1
 
@@ -229,27 +183,17 @@ export default function BandTimeline({ artist, releases }: Props) {
 
   if (!hasData) return null
 
-  // Layout constants — expressed in the SVG's internal viewBox units.
-  // The container CSS caps max-width so the SVG renders roughly 1 unit
-  // per pixel: bars stay ~14px tall in real pixels, names stay ~10px.
-  // Without that cap, width: 100% on the SVG scales every dimension
-  // (including text) with the container and the whole chart becomes
-  // massive on wide screens.
   const rowHeight = 18
   const rowGap = 4
   const leftLabelWidth = Math.min(MAX_LABEL_WIDTH, Math.max(80, Math.ceil(Math.max(...rows.map((r) => nameWidth(memberLabel(r.member))))) + 14))
   const topPadding = 8
-  const bottomPadding = 32   // room for year axis
-  // Same overall width as always (so the text keeps its size); a wider
-  // name column takes the room from the bars.
+  const bottomPadding = 32
   const totalWidth = 870
   const chartWidth = totalWidth - 20 - leftLabelWidth
   const totalHeight = topPadding + rows.length * (rowHeight + rowGap) + bottomPadding
   const yearSpan = maxYear - minYear || 1
   const yearToX = (y: number) => leftLabelWidth + ((y - minYear) / yearSpan) * chartWidth
 
-  // Axis tick every 2 years, plus a labeled tick every 2. Skip when the
-  // span is so small that ticks would overlap.
   const ticks: number[] = []
   const tickStep = yearSpan > 30 ? 4 : yearSpan > 12 ? 2 : 1
   for (let y = Math.ceil(minYear / tickStep) * tickStep; y <= maxYear; y += tickStep) ticks.push(y)
@@ -257,11 +201,6 @@ export default function BandTimeline({ artist, releases }: Props) {
   return (
     <div className="band-timeline">
       <svg viewBox={`0 0 ${totalWidth} ${totalHeight}`} role="img" aria-label={t('Timeline for {name}', { name: artist.name })}>
-        {/* Member rows: primary bar + optional inner overlay strip for
-            simultaneous secondary stints + side-bar segments for stints
-            that fall outside the primary tenure. Inner strip is ~45% of
-            row height and vertically centered so both colors remain
-            readable through it. */}
         {rows.map((row, i) => {
           const y = topPadding + i * (rowHeight + rowGap)
           const overlayHeight = Math.max(6, Math.round(rowHeight * 0.45))
@@ -274,7 +213,6 @@ export default function BandTimeline({ artist, releases }: Props) {
                 <title>{memberLabel(row.member)}</title>
                 {fitLabel(memberLabel(row.member), leftLabelWidth - 10)}
               </text>
-              {/* Primary bar */}
               {(() => {
                 const x = yearToX(seg.primary.fromYear)
                 const w = Math.max(1, yearToX(seg.primary.toYear) - x)
@@ -284,7 +222,6 @@ export default function BandTimeline({ artist, releases }: Props) {
                   </rect>
                 )
               })()}
-              {/* Disjoint side bars (stints outside the primary span) */}
               {seg.sideBars.map((s, si) => {
                 const x = yearToX(s.fromYear)
                 const w = Math.max(1, yearToX(s.toYear) - x)
@@ -294,7 +231,6 @@ export default function BandTimeline({ artist, releases }: Props) {
                   </rect>
                 )
               })}
-              {/* Inner overlay strips (simultaneous second roles) */}
               {seg.overlays.map((s, si) => {
                 const x = yearToX(s.fromYear)
                 const w = Math.max(1, yearToX(s.toYear) - x)
@@ -308,7 +244,6 @@ export default function BandTimeline({ artist, releases }: Props) {
           )
         })}
 
-        {/* Album marker lines — drawn AFTER member rows so they overlay */}
         {albumYears.map((a, i) => {
           const x = yearToX(a.year)
           const topY = topPadding
@@ -329,7 +264,6 @@ export default function BandTimeline({ artist, releases }: Props) {
           )
         })}
 
-        {/* EP marker lines — lighter and dotted, so albums stand out */}
         {epYears.map((a, i) => {
           const x = yearToX(a.year)
           return (
@@ -349,7 +283,6 @@ export default function BandTimeline({ artist, releases }: Props) {
           )
         })}
 
-        {/* X axis */}
         {(() => {
           const y = topPadding + rows.length * (rowHeight + rowGap) + 4
           return (

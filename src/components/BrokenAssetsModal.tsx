@@ -10,7 +10,6 @@ interface Props {
   setToast: (message: string) => void
 }
 
-// Lists image paths whose files are gone and clears them one by one or all at once.
 export default function BrokenAssetsModal({ brokenAssets, setBrokenAssets, setBrokenAssetsOpen, applyClearedRefLocally, setToast }: Props) {
   return (
     <div className="modal-overlay" onClick={() => setBrokenAssetsOpen(false)}>

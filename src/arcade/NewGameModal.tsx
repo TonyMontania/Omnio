@@ -1,9 +1,3 @@
-// Modal shown when the user clicks "+ Add game" on the Arcade chart.
-// Collects title, cover image (optional drag-and-drop), and the game
-// type (grid tracker vs simple score log). Grid axes are added later
-// from the game's own detail view — this modal doesn't try to be a
-// grid editor too.
-
 import { useState } from 'react'
 import type { ArcadeGame, ArcadeGameType } from '../types/arcade'
 import { pickImageToDataUrl, imageDropHandlers } from '../utils/files'
@@ -13,7 +7,6 @@ import { TOUHOU_TEMPLATES, gameFromTemplate } from './touhouTemplates'
 interface Props {
   onCreate: (game: ArcadeGame) => void
   onClose: () => void
-  /** Games already in Arcade, so templates aren't added twice. */
   existing: ArcadeGame[]
 }
 
@@ -57,8 +50,6 @@ export default function NewGameModal({ onCreate, onClose, existing }: Props) {
       section: '1cc',
     }
     if (type === 'grid') {
-      // Seed an empty grid — the user fills characters + difficulties
-      // themselves once inside the detail view.
       game.grid = { characters: [], difficulties: [], trackedFlags: ['1cc', 'no-miss', 'no-bomb'] }
     }
     onCreate(game)

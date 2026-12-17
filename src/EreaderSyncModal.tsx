@@ -1,8 +1,3 @@
-// Kobo and KOReader → Books library: reading status and progress, time
-// spent reading (as reading sessions) and highlights. Both databases are
-// only read. Books already in the library are updated, the rest can be
-// added. Status and progress only move forward.
-
 import { useMemo, useState } from 'react'
 import type { AnyItem, Item } from './types'
 import { plural, t } from './i18n'
@@ -55,7 +50,6 @@ export default function EreaderSyncModal({ existingItems, initial = 'kobo', onAp
     }
   }
 
-  // KOReader's statistics have no highlights; its JSON export adds them.
   const addHighlights = async (file: File) => {
     setError(null)
     try {

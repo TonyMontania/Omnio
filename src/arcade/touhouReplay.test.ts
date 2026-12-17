@@ -4,7 +4,6 @@ import { matchColumn, matchRow, readReplay } from './touhouReplay'
 const ascii = (s: string) => Array.from(s, (c) => c.charCodeAt(0))
 const le = (n: number) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]
 
-/** A replay with a plain info block at offset 16. */
 function modern(magic: string, lines: string[], body: number[] = []): Uint8Array {
   const text = [...body, ...ascii(lines.join('\r\n') + '\r\n')]
   const head = [...ascii(magic), ...le(0), ...le(0), ...le(16)]
@@ -24,7 +23,6 @@ describe('Touhou replays', () => {
   })
 
   it('tells DDC from TD by the title', () => {
-    // 輝針城 in Shift-JIS.
     const title = [0x8b, 0x50, 0x90, 0x6a, 0x8f, 0xe9]
     const r = readReplay(modern('t13r', ['', 'Chara SakuyaA', 'Rank Normal'], title))
     expect(r.game).toBe('DDC')
@@ -36,7 +34,6 @@ describe('Touhou replays', () => {
     const inFile = new Uint8Array([...ascii('T8RP'), ...le(0), ...le(0), ...le(16), ...ascii('USER'), ...le(inText.length + 12), ...le(0), ...inText])
     expect(readReplay(inFile)).toMatchObject({ game: 'IN', date: '2018-05-25', character: 'Yukari', score: 1240093320, difficulty: 'Normal', cleared: true, misses: 7, bombs: 9 })
 
-    // EoSD: date, name and score behind a key that grows by 7 per byte.
     const plain = [0, ...ascii('05/19/22\0'), ...ascii('nrook\0\0\0\0'), 0, 0, ...le(92245410)]
     let key = 0x2b
     const enc = plain.map((v) => { const out = (v + key) & 255; key = (key + 7) & 255; return out })

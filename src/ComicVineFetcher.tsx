@@ -1,8 +1,3 @@
-// ComicVine metadata fetcher for Western Comics. Two-step: search
-// volumes (ComicVine's word for "series"), pick one, then fetch the
-// full details for the volume — including person_credits so we can
-// split creators into writers → authors and artists → mangaArtists.
-
 import { useMemo } from 'react'
 import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
@@ -36,12 +31,10 @@ interface CvSearchHit {
   image?: CvImage
 }
 interface CvVolume extends CvSearchHit {
-  description?: string        // HTML
+  description?: string
   person_credits?: CvPerson[]
 }
 
-// Strip HTML tags + collapse whitespace. ComicVine descriptions come
-// as HTML with <p>, <a>, <em>… — we don't want any of that in the notes.
 function stripHtml(s?: string): string | undefined {
   if (!s) return undefined
   return s
@@ -58,8 +51,6 @@ function stripHtml(s?: string): string | undefined {
     .trim()
 }
 
-// ComicVine person roles are comma-separated strings like
-// "writer, penciler, cover". Match loosely against writer/artist buckets.
 function splitCreators(people?: CvPerson[]): { writers: string[]; artists: string[] } {
   const writers: string[] = []
   const artists: string[] = []

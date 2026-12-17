@@ -1,7 +1,3 @@
-// Tier lists: rank titles of a library into rows (S to D by default) and
-// save the result as an image. Titles move by dragging, or by clicking a
-// title and then the row it goes to (which also works from the keyboard).
-
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { AnyItem, Item } from './types'
 import { assetSrc, thumbSrc } from './types'
@@ -84,7 +80,7 @@ function ExportView({ list, items, blurAdult, onBack }: { list: TierList; items:
       if (!blob) return
       navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
         .then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600) })
-        .catch(() => { /* the clipboard refused; Save still works */ })
+        .catch(() => {})
     }, 'image/png')
   }
 
@@ -191,7 +187,6 @@ export default function TierListsModal({ items, tierLists, setTierLists, blurAdu
   const pick = (item: AnyItem, tierId: string | null) => {
     if (!selected) { setSelected(item.id); return }
     if (selected === item.id) { setSelected(null); return }
-    // A second title clicked: the picked one goes right before it.
     place(selected, tierId, tierId ? item.id : undefined)
   }
 

@@ -1,8 +1,3 @@
-// OpenLibrary metadata fetcher for Books. Free, no API key.
-// Search hits carry enough to render a picker; picking an item optionally
-// resolves the /works/ endpoint to grab description + subjects. Covers are
-// keyed by the numeric cover_i field on the hit.
-
 import { COVER_URL, hitToPatch, type OlHit } from './utils/openLibrary'
 import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'

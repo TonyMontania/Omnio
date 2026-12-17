@@ -3,10 +3,6 @@ import { t } from '../i18n'
 import { LockIcon } from '../icons'
 import { checkPin, PIN_COOLDOWN_MS, PIN_TRIES, type PinLock } from '../utils/pinLock'
 
-/**
- * Covers the app until the PIN is entered. Everything behind it stays
- * mounted (an open editor keeps its changes) but can't be reached.
- */
 export default function LockScreen({ pin, onUnlock }: { pin: PinLock; onUnlock: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -17,7 +13,6 @@ export default function LockScreen({ pin, onUnlock }: { pin: PinLock; onUnlock: 
   const [checking, setChecking] = useState(false)
   const [help, setHelp] = useState(false)
 
-  // Nothing behind the lock can be focused, clicked or read aloud.
   useEffect(() => {
     const siblings = Array.from(rootRef.current?.parentElement?.children ?? []).filter((el) => el !== rootRef.current) as HTMLElement[]
     const before = siblings.map((el) => el.inert)

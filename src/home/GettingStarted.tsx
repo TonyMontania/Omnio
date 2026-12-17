@@ -1,6 +1,3 @@
-// The "Getting started" card at the top of Home: a few first steps that
-// tick themselves off, each with a button that takes you there.
-
 import { CheckIcon, XIcon } from '../icons'
 import { t } from '../i18n'
 import type { GuideStep, GuideStepId } from './guideSteps'

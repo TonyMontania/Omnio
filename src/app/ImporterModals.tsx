@@ -1,6 +1,3 @@
-// The import and sync tools, one at a time. App keeps which one is open
-// (Settings → Backup, import & export and the tool tiles open them).
-
 import { lazy, Suspense, type Dispatch, type SetStateAction } from 'react'
 import type { Settings } from './settings'
 import { plural, t } from '../i18n'

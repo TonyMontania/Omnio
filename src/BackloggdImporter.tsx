@@ -1,15 +1,3 @@
-// Backloggd CSV importer → Games library.
-//
-// Backloggd's account export (Profile → Settings → Import/Export → Export)
-// ships as a single CSV with columns roughly:
-//
-//   Title, Release Date, Platforms, Rating, Status, Review, Playing Hours,
-//   Started Playing, Finished Playing, Backloggd Link
-//
-// Rating comes in on a 10-point scale (half-point precision) — we halve
-// to Omnio's 5-point half-star rating. Backloggd Status strings map to
-// Omnio GameStatus. Rows dedupe against the library on title + year.
-
 import { useMemo, useState } from 'react'
 import type { Item, GameStatus } from './types'
 import { parseCsv, colIndex } from './utils/csv'
@@ -21,8 +9,6 @@ interface Props {
   onClose: () => void
 }
 
-// Backloggd's status labels → Omnio GameStatus. Anything unknown falls
-// through to 'backlog' so we never silently drop rows.
 const STATUS_MAP: Record<string, GameStatus> = {
   'completed': 'completed',
   'played':    'played',
@@ -34,13 +20,13 @@ const STATUS_MAP: Record<string, GameStatus> = {
 }
 
 interface Row {
-  key: string        // `${title}::${year}`
+  key: string
   title: string
   year?: string
-  rating?: number    // 0-5 half-star
+  rating?: number
   status?: GameStatus
   platforms?: string[]
-  playTime?: string  // hours as decimal
+  playTime?: string
   finishedAt?: string
   link?: string
 }

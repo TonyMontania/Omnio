@@ -16,8 +16,6 @@ export interface VndbListEntry {
   }
 }
 
-// VNDB's built-in labels: 1 Playing, 2 Finished, 3 Stalled, 4 Dropped,
-// 5 Wishlist, 6 Blacklist, 7 Voted. Custom labels (id ≥ 10) are ignored.
 const LABEL_STATUS: Record<number, VisualNovelStatus> = {
   1: 'playing', 2: 'completed', 3: 'paused', 4: 'dropped', 5: 'plan_to_play',
 }
@@ -34,7 +32,6 @@ export function statusFromLabels(entry: VndbListEntry): VisualNovelStatus {
   return entry.vote ? 'completed' : 'plan_to_play'
 }
 
-// VNDB votes are 10–100; Omnio rates 0–5 in half stars.
 export function ratingFromVote(vote?: number | null): number | undefined {
   if (!vote) return undefined
   return Math.round(vote / 10) / 2
@@ -65,8 +62,6 @@ export interface VndbImportPlan {
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '')
 
-// Existing VNs are matched by VNDB id, then by title. Matches only get
-// the list's own data (status, vote, dates); everything else is kept.
 export function planVndbImport(entries: VndbListEntry[], existing: AnyItem[], now = Date.now()): VndbImportPlan {
   const vns = existing.filter((i) => i.categoryId === 'visual_novels')
   const byId = new Map(vns.filter((i) => i.vndbId).map((i) => [i.vndbId!, i]))

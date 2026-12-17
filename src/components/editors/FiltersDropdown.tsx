@@ -1,7 +1,3 @@
-// The library toolbar's Filters button + popover. Sections that aren't
-// relevant to the current category (status/platform/genre) are gated with
-// show* flags from the parent.
-
 import { useState, useEffect, useRef, useMemo } from 'react'
 import type { GameStatus, Platform } from '../../types'
 import { GAME_STATUS_OPTIONS } from '../../types'

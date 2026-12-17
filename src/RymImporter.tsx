@@ -1,15 +1,3 @@
-// RateYourMusic (RYM) CSV importer → Music library.
-//
-// RYM's account export ("Data export" tool) hands out a CSV per shelf
-// (ratings, listened, etc.). The columns we look at:
-//   Title, First Name, Last Name, First Name localized, Last Name localized,
-//   Rating (0-10 or half increments; RYM uses 0.5 steps), Release_Date,
-//   Ownership, Purchase Date, Media Type, Review
-//
-// Rating comes on the 0-10 scale (Omnio uses 0-5) so we divide by 2
-// and snap to half stars. Ownership → the closest ownership enum
-// value we have.
-
 import { useMemo, useState } from 'react'
 import type { Item, Ownership } from './types'
 import { parseCsv, colIndex } from './utils/csv'

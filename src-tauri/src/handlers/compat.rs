@@ -1,7 +1,3 @@
-// How well a Steam game runs on Linux and the Steam Deck: the ProtonDB
-// community tier and Valve's Deck Verified category. Only the Steam app id
-// is sent. ProtonDB has no official API; its public summary file is used.
-
 use crate::net::get_http_client;
 use crate::state::AppState;
 use serde_json::{json, Value};
@@ -17,7 +13,6 @@ async fn get_json(client: &reqwest::Client, url: &str) -> Option<Value> {
     resp.json().await.ok()
 }
 
-/// Valve's numeric Deck category as the app's value.
 fn deck_category(n: i64) -> &'static str {
     match n {
         3 => "verified",
@@ -27,7 +22,6 @@ fn deck_category(n: i64) -> &'static str {
     }
 }
 
-/// `{ proton, deck }`, each null when the service has nothing for the game.
 #[command]
 pub async fn compat_lookup(appid: u32, state: State<'_, AppState>) -> Result<Value, String> {
     let client = get_http_client(&state);

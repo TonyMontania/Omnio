@@ -1,7 +1,3 @@
-// IGDB (Twitch) fetcher for Games. Single search returns full metadata,
-// cover, first artwork/screenshot as banner, dev+pub splits, platforms,
-// genres, franchises, release date and rating.
-
 import { gameToPatch, IMG, type Game } from './utils/igdb'
 import { useMemo } from 'react'
 import type { Item } from './types'
@@ -25,8 +21,6 @@ export default function IgdbFetcher({ clientId, clientSecret, initialQuery, onAp
   const search = async (q: string): Promise<FetcherResult<Game>> => {
     const r = await window.ipcRenderer.invoke('igdb:search', clientId, clientSecret, q)
     if (!r?.ok) return { ok: false, error: r?.error ?? t('Search failed') }
-    // Re-sort by rating count so the main game surfaces above DLCs /
-    // bundles / region variants that IGDB's own relevance mixes in.
     const games = (r.data as Game[]).slice().sort((a, b) => (b.total_rating_count ?? 0) - (a.total_rating_count ?? 0))
     return { ok: true, data: games }
   }
@@ -44,8 +38,6 @@ export default function IgdbFetcher({ clientId, clientSecret, initialQuery, onAp
       : null
 
     console.log('[IGDB] game:', g.name, '| age_ratings:', g.age_ratings, '| category:', g.category, '| parent_game:', g.parent_game)
-    // `themes` is excluded — it already goes into `genres`, adding it
-    // here would show the same values twice in the tag suggestion panel.
     const tagPool = [
       ...(g.player_perspectives ?? []).map((x) => x.name),
       ...(g.game_modes ?? []).map((x) => x.name),

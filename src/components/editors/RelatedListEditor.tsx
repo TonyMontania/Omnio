@@ -1,7 +1,3 @@
-// One editor for both Related (with per-row relation kind) and
-// Recommendations (plain id list). Callers pass either `related` OR `ids`
-// depending on the flavor — the row markup and picker are shared.
-
 import type { RelatedItem, Item, RelationKind } from '../../types'
 import { RELATION_OPTIONS } from '../../types'
 import AnimeItemPicker from './AnimeItemPicker'
@@ -12,11 +8,7 @@ type Props =
       mode?: 'related'
       related: RelatedItem[]
       options: Item[]
-      /** When true, the picker also searches items from other libraries
-       *  and renders a category badge on each result — used for the
-       *  cross-library "similar to" link. Defaults to false. */
       crossLibrary?: boolean
-      /** Full library, only used when crossLibrary is on. */
       allItems?: Item[]
       onAdd: (itemId: string) => void
       onRemove: (itemId: string) => void
@@ -35,9 +27,6 @@ type Props =
     }
 
 export default function RelatedListEditor(props: Props) {
-  // When cross-library is on the picker + row-lookup pool is the full library,
-  // so items from other categories resolve to their real title/cover instead
-  // of showing "(missing)".
   const pickerOptions = props.crossLibrary && props.allItems ? props.allItems : props.options
   const lookup = (id: string) => pickerOptions.find((o) => o.id === id) ?? props.options.find((o) => o.id === id)
   const ids = props.mode === 'recommendations' ? props.ids : props.related.map((r) => r.itemId)

@@ -1,16 +1,10 @@
-// Board game plays: totals for the plays log and the detail view. Only
-// counts what was logged; no goals, no streaks.
-
 import type { BoardGamePlay } from '../types/collectibles'
 
 export interface PlayStats {
   count: number
   minutes: number
-  /** Day of the latest play (YYYY-MM-DD). */
   last?: string
-  /** Who won most, most wins first. */
   winners: { name: string; wins: number }[]
-  /** Everyone who played, most plays first. */
   players: { name: string; plays: number }[]
 }
 
@@ -38,7 +32,6 @@ export function playStats(plays: BoardGamePlay[] | undefined): PlayStats {
   }
 }
 
-/** "Ana, Leo y Sam" / "Ana; Leo" → ["Ana", "Leo", "Sam"]. */
 export function parsePlayers(text: string): string[] {
   const seen = new Set<string>()
   const out: string[] = []
@@ -52,7 +45,6 @@ export function parsePlayers(text: string): string[] {
   return out
 }
 
-/** Today in local time (YYYY-MM-DD). */
 export function localToday(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

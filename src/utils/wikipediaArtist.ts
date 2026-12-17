@@ -1,14 +1,5 @@
-// Reads an artist's English Wikipedia article (wikitext): the infobox
-// (origin, genres, years active, labels, current and past members) and
-// the "Band members" section, where each line names the member, their
-// instruments and the years they played them:
-//
-//   * [[Gustavo Cerati]] – lead vocals, guitars <small>(1982–1997, 2007, died 2014)</small>
-//   * [[Brad Delson]] – lead guitar (1996–2017, 2023–present); keyboards (2007–2017)
-
 import type { MemberStatus } from '../types'
 
-/** Splits on `sep` outside [[links]] and {{templates}}. */
 export function splitTop(s: string, sep: string): string[] {
   const out: string[] = []
   let depth = 0
@@ -27,10 +18,8 @@ export function splitTop(s: string, sep: string): string[] {
 const stripComments = (s: string) => s.replace(/<!--[\s\S]*?-->/g, '')
 const stripRefs = (s: string) => s.replace(/<ref[^>]*\/>/gi, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
 
-/** Wikitext → plain text: links become their text, formatting and leftover templates go. */
 export function plain(s: string): string {
   let t = stripRefs(stripComments(s))
-  // Templates that just wrap text keep it; the rest are dropped.
   for (let i = 0; i < 5; i++) {
     t = t.replace(/\{\{\s*(?:nowrap|nobr|small|lang|lang-[a-z]+|transl|nihongo|ill|interlanguage link)\s*\|([^{}]*)\}\}/gi, (_, inner: string) => {
       const parts = inner.split('|').map((p) => p.trim()).filter((p) => p && !p.includes('='))
@@ -45,7 +34,6 @@ export function plain(s: string): string {
   return t.replace(/\s+/g, ' ').trim()
 }
 
-/** The infobox's `| key = value` fields. */
 export function parseInfobox(wikitext: string): Record<string, string> {
   const start = wikitext.search(/\{\{\s*Infobox (?:musical artist|band|person|musician)/i)
   if (start < 0) return {}
@@ -70,7 +58,6 @@ export function parseInfobox(wikitext: string): Record<string, string> {
 
 const LIST_TEMPLATE = /^\{\{\s*(?:hlist|flatlist|flat list|plainlist|plain list|ubl|unbulleted list|bulleted list)\s*\|?([\s\S]*)\}\}\s*$/i
 
-/** An infobox list field (hlist, flatlist, bullets or commas) as plain items. */
 export function listItems(value: string): string[] {
   let v = stripRefs(stripComments(value)).trim()
   const m = LIST_TEMPLATE.exec(v)
@@ -86,9 +73,8 @@ export function listItems(value: string): string[] {
   return out
 }
 
-export interface Period { from: string; to: string }   // to: '' = present
+export interface Period { from: string; to: string }
 
-/** "1982–1997, 2007, 2020–present" → periods. "died 2014" isn't one. */
 export function parsePeriods(text: string): Period[] {
   const t = text.replace(/\b(?:died|d\.|death in)\s*\d{4}/gi, '')
   const out: Period[] = []
@@ -108,20 +94,17 @@ export interface WikiMember {
   name: string
   link?: string
   status: MemberStatus
-  /** Roles with the years they were played; years empty when the line has none. */
   segments: { roles: string[]; periods: Period[] }[]
   deceased: boolean
 }
 
 function splitRoles(text: string): string[] {
-  // "lead and rap vocals" → "lead vocals", "rap vocals".
   return plain(text).replace(/\b(\w+) and (\w+) vocals\b/gi, '$1 vocals, $2 vocals')
     .split(/,|\/|\band\b(?=\s+(?:backing|lead|rhythm|bass|drums|keyboards|guitar|vocals))/i)
     .map((r) => r.replace(/^\s*(?:and\s+)/i, '').trim())
     .filter((r) => r.length > 1 && r.length < 40)
 }
 
-/** One bullet of a members list. */
 export function parseMemberLine(line: string, status: MemberStatus): WikiMember | null {
   let l = stripRefs(stripComments(line)).replace(/^\s*\*+\s*/, '').trim()
   if (!l) return null
@@ -141,11 +124,9 @@ export function parseMemberLine(line: string, status: MemberStatus): WikiMember 
   const rest = l.replace(/^\s*[–—:-]\s*/, '')
   const deceased = /\b(?:died|death|deceased|†)/i.test(rest)
   const segments: WikiMember['segments'] = []
-  // "roles (years)" pairs; a ";" separates role groups with their own years.
   const re = /([^()]*?)\(([^()]*)\)/g
   let m: RegExpExecArray | null
   let consumed = 0
-  // Links go first: "[[Sampling (music)|sampler]]" has parentheses of its own.
   const clean = plain(rest)
   while ((m = re.exec(clean))) {
     const roles = splitRoles(m[1].replace(/^[;,\s]+/, ''))
@@ -169,7 +150,6 @@ function statusFor(heading: string): MemberStatus | null {
   return null
 }
 
-/** The bullets of the "Members" / "Band members" / "Personnel" section. */
 export function parseMembersSection(wikitext: string, currentNames: string[], pastNames: string[]): WikiMember[] {
   const head = /^(={2,3})\s*(?:band\s+)?(?:members|personnel|line-?up)\s*\1\s*$/im.exec(wikitext)
   if (!head) return []
@@ -189,8 +169,6 @@ export function parseMembersSection(wikitext: string, currentNames: string[], pa
     const sub = /^=+\s*(.+?)\s*=+$/.exec(line) ?? /^'''(.+?)'''\s*:?$/.exec(line) ?? /^;\s*(.+)$/.exec(line)
     if (sub) {
       const s = statusFor(plain(sub[1]))
-      // A subsection about something else ("Timeline", "The fifth
-      // member") isn't part of the line-up.
       if (s) { status = s; skipping = false } else skipping = true
       continue
     }
@@ -202,8 +180,6 @@ export function parseMembersSection(wikitext: string, currentNames: string[], pa
     const ended = m.segments.length > 0 && m.segments.every((s) => s.periods.length > 0 && s.periods.every((p) => p.to !== ''))
     const touring = status === 'current-touring' || status === 'former-touring'
     if (touring) m.status = ended ? 'former-touring' : 'current-touring'
-    // The infobox's current / past lists are kept up to date more
-    // reliably than the section headings.
     else if (current.has(k) || current.has(kl)) m.status = 'current'
     else if (past.has(k) || past.has(kl)) m.status = 'former'
     else if (status === null) m.status = ended ? 'former' : 'current'

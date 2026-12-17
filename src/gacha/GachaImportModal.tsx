@@ -1,10 +1,3 @@
-// Imports a game's pull history. The link comes from the game's own
-// files (open the history in the game first) or is pasted; it's used for
-// this import only and never saved. Wuthering Waves keeps its link in the
-// game folder, so that folder is remembered once found or picked.
-// The HoYoverse games can also bring a UIGF / SRGF file from another
-// tracker, and save their log as one.
-
 import { useRef, useState } from 'react'
 import type { GachaGame } from '../types/gacha'
 import { locale, plural, t } from '../i18n'
@@ -30,7 +23,6 @@ const MENU: Record<string, string> = {
   wuwa: 'Convene → Convene History',
 }
 
-/** Games whose record API keeps only about six months. */
 const SIX_MONTHS = new Set(['genshin', 'hsr', 'zzz'])
 
 export default function GachaImportModal({ game, onApply, onClose }: Props) {
@@ -66,7 +58,6 @@ export default function GachaImportModal({ game, onApply, onClose }: Props) {
 
   const apply = (records: HistoryRecord[], uid?: string) => {
     if (!source) return
-    // Each account keeps its own log: a history from another UID asks first.
     const theirs = uid && uid !== '0' ? uid : undefined
     if (theirs && game.uid && theirs !== game.uid
       && !window.confirm(t('This history is from UID {theirs}, and this account is UID {mine}. Import it into this account anyway?', { theirs, mine: game.uid }))) return
@@ -95,7 +86,6 @@ export default function GachaImportModal({ game, onApply, onClose }: Props) {
     apply(r.records, r.uid)
   }
 
-  // UIGF / SRGF files.
   const fileInput = useRef<HTMLInputElement>(null)
   const readFile = async (file: File | undefined) => {
     if (!file) return

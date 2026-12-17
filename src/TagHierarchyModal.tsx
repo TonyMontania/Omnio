@@ -1,9 +1,3 @@
-// Tag hierarchy editor. Lists every tag currently in use across the
-// library and lets the user pick a parent tag for each row (or leave it
-// at "— top level"). The parent map lives in Settings.tagTree; the
-// FiltersDropdown reads it to render a nested tree, and filterAndSort
-// expands a parent selection to include every descendant.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { t } from './i18n'
@@ -21,9 +15,6 @@ function collectTags(items: Item[]): string[] {
   return Array.from(set).sort((a, b) => a.localeCompare(b))
 }
 
-// Refuse to make X a child of Y if Y is already (transitively) a child
-// of X — walking child→parent up to a bounded depth catches every cycle
-// without needing a real graph library.
 function wouldCycle(candidate: string, newParent: string, tree: Record<string, string>): boolean {
   if (candidate === newParent) return true
   let cur: string | undefined = newParent

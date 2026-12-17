@@ -1,6 +1,3 @@
-// Gallery of single artworks for an album — singles that shipped with their
-// own cover art (often before the album). Mirrors the manga VolumeCoverEditor.
-
 import { useState, useRef } from 'react'
 import type { SingleCover } from '../../types'
 import { assetSrc } from '../../types'

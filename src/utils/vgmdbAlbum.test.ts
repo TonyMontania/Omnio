@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { asVgmdbAlbum, parseVgmdbDate, splitNames, vgmdbToPatch, type VgmdbAlbum } from './vgmdbAlbum'
 
-// A trimmed album page with the same markup vgmdb.net uses.
 const PAGE = `
 <h1><span class="albumtitle" lang="en" style="display:inline">Sky Garden Original Soundtrack</span><span class="albumtitle" lang="ja" style="display:none"><em> / </em>スカイガーデン オリジナル・サウンドトラック</span><span class="albumtitle" lang="ja-Latn" style="display:none"><em> / </em>Sky Garden Original Soundtrack</span></h1>
 <div id="coverart" style="background-image: url('https://medium-media.vgm.io/albums/12/345/345-1.jpg')"></div>

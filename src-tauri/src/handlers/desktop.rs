@@ -1,9 +1,3 @@
-// Desktop-only conveniences: an icon in the system tray (closing the
-// window then keeps Omnio running there), a system-wide shortcut that
-// brings Omnio up with Quick add open, and starting with Windows. All are
-// set from Settings > Behavior; the renderer sends the tray menu's labels
-// in its language.
-
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tauri::AppHandle;
@@ -13,22 +7,17 @@ use std::sync::atomic::{AtomicBool, Ordering};
 #[cfg(desktop)]
 use tauri::{Emitter, Manager};
 
-/// Closing the main window hides it instead while the tray icon is on.
 #[cfg(desktop)]
 pub static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(false);
 
 #[cfg(desktop)]
 const TRAY_ID: &str = "omnio-tray";
 
-/// Windows started Omnio with "start minimized": the window waits in the
-/// taskbar, or in the tray once the renderer turns the tray icon on.
 #[cfg(desktop)]
 pub static LAUNCHED_MINIMIZED: AtomicBool = AtomicBool::new(false);
 
-/// The argument the startup entry adds for "start minimized".
 pub const MINIMIZED_ARG: &str = "--minimized";
 
-/// The renderer opens Quick add when it hears this.
 #[cfg(desktop)]
 const QUICK_ADD_EVENT: &str = "omnio-quick-add";
 
@@ -88,7 +77,6 @@ fn build_tray(app: &AppHandle, labels: &TrayLabels) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Turns the tray icon on or off (rebuilding it picks up new labels).
 #[tauri::command]
 pub fn desktop_set_tray(app: AppHandle, enabled: bool, labels: TrayLabels) -> Value {
     #[cfg(desktop)]
@@ -115,8 +103,6 @@ pub fn desktop_set_tray(app: AppHandle, enabled: bool, labels: TrayLabels) -> Va
     }
 }
 
-/// Replaces the system-wide Quick add shortcut; an empty one turns it off.
-/// Fails when the keys aren't valid or another app already uses them.
 #[tauri::command]
 pub fn desktop_set_quick_add_shortcut(app: AppHandle, accelerator: String) -> Value {
     #[cfg(desktop)]
@@ -144,11 +130,6 @@ pub fn desktop_set_quick_add_shortcut(app: AppHandle, accelerator: String) -> Va
     }
 }
 
-// ---- Start with Windows ----------------------------------------------
-// An entry under HKCU\...\Run, so it needs no admin rights and only
-// applies to this Windows user. The entry is the source of truth (the
-// settings file doesn't store it), so Task Manager changes show up too.
-
 #[cfg(windows)]
 mod autostart {
     use super::MINIMIZED_ARG;
@@ -157,7 +138,6 @@ mod autostart {
     use winreg::RegKey;
 
     const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-    // Where Task Manager > Startup apps records turning an entry off.
     const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     const NAME: &str = "Omnio";
 
@@ -177,7 +157,6 @@ mod autostart {
         RegKey::predef(HKEY_CURRENT_USER).open_subkey(RUN).ok()?.get_value::<String, _>(NAME).ok()
     }
 
-    /// Turned off in Task Manager (first byte 3 means disabled there).
     pub fn blocked() -> bool {
         RegKey::predef(HKEY_CURRENT_USER)
             .open_subkey(APPROVED)
@@ -189,7 +168,6 @@ mod autostart {
     pub fn enable(minimized: bool) -> Result<()> {
         let (key, _) = RegKey::predef(HKEY_CURRENT_USER).create_subkey(RUN)?;
         key.set_value(NAME, &command(minimized)?)?;
-        // Turning it on here also undoes an earlier "off" from Task Manager.
         ignore_missing(
             RegKey::predef(HKEY_CURRENT_USER)
                 .open_subkey_with_flags(APPROVED, KEY_SET_VALUE)
@@ -205,8 +183,6 @@ mod autostart {
         )
     }
 
-    /// A portable copy that was moved: point the entry at where Omnio runs
-    /// from now. Dev builds leave it alone so they never take it over.
     pub fn follow_moved_exe() {
         if cfg!(debug_assertions) {
             return;
@@ -219,8 +195,6 @@ mod autostart {
     }
 }
 
-/// Called once at startup: remembers a minimized start and keeps the
-/// startup entry pointing at this copy of Omnio.
 #[cfg(desktop)]
 pub fn on_launch(app: &AppHandle) {
     if std::env::args().any(|a| a == MINIMIZED_ARG) {
@@ -233,7 +207,6 @@ pub fn on_launch(app: &AppHandle) {
     autostart::follow_moved_exe();
 }
 
-/// Whether Omnio starts with Windows, and minimized or not.
 #[tauri::command]
 pub fn desktop_autostart_get() -> Value {
     #[cfg(windows)]
@@ -266,7 +239,6 @@ pub fn desktop_autostart_set(enabled: bool, minimized: bool) -> Value {
     }
 }
 
-/// Scales the whole interface (text, icons and spacing), like browser zoom.
 #[tauri::command]
 pub fn desktop_set_zoom(app: AppHandle, scale: f64) -> Value {
     #[cfg(desktop)]

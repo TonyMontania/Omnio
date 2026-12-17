@@ -13,7 +13,6 @@ interface Props {
   artist: MusicArtist
   items: Item[]
   layout: 'list' | 'grid' | 'compact'
-  // Search, sort, layout and Edit live in the top bar (App's page meta).
   search: string
   sortMode: SortMode
   onOpenItem: (item: Item) => void

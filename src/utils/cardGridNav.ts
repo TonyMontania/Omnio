@@ -1,9 +1,7 @@
-
 const CARD = '.item-card'
 
 const cardsIn = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>(`:scope > ${CARD}`))
 
-/** One card is reachable with Tab (the last one used, else the first); arrows move from there. */
 function settle(root: HTMLElement) {
   const cards = cardsIn(root)
   if (cards.length === 0) return
@@ -14,7 +12,6 @@ function settle(root: HTMLElement) {
   }
 }
 
-/** The card above or below `from`: the one in the next row whose middle is closest. */
 function vertical(cards: HTMLElement[], from: HTMLElement, down: boolean): HTMLElement | undefined {
   const a = from.getBoundingClientRect()
   const mid = a.left + a.width / 2
@@ -28,11 +25,6 @@ function vertical(cards: HTMLElement[], from: HTMLElement, down: boolean): HTMLE
   return row[0]?.c
 }
 
-/**
- * Keyboard use for a grid or list of item cards: arrows move between
- * cards, Home / End jump to the ends, Enter opens, Space selects and the
- * Menu key (or Shift+F10) opens the card's menu. Call it with the element whose children are the cards. Returns the cleanup.
- */
 export function attachCardGridNav(root: HTMLElement): () => void {
 
   settle(root)

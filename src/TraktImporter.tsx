@@ -1,29 +1,3 @@
-// Trakt.tv history JSON importer → Movies + Series libraries.
-//
-// Trakt lets users export their history at trakt.tv/settings/data as JSON
-// (one file per type: movies, shows, episodes, watchlist, ratings). We
-// accept any subset dropped in together and auto-detect what each file
-// contains by shape sniffing (the API shapes are stable and documented
-// at trakt.docs.apiary.io / trakt.tv/api-docs).
-//
-// Currently handled:
-//   - Watched movies (from movies.json / watched movies file). Each entry
-//     has { movie: { title, year, ids }, plays, last_watched_at? }. Maps
-//     to a Movie item with consumed=true and finishedAt.
-//   - Watched shows (from shows.json / watched shows file). Each entry has
-//     { show: { title, year, ids }, plays, last_watched_at?, seasons? }.
-//     Maps to a Series item with seriesStatus='watching' and
-//     episodesWatched = total watched-episode count across all seasons.
-//   - Ratings on movies / shows enrich the same item's .rating (10-scale
-//     halved into Omnio's 5-scale).
-//
-// Skipped for v1:
-//   - Per-episode granularity (Omnio's Episode[] is a lot to fill from a
-//     history dump and we don't know episode titles from Trakt export
-//     without an extra API call).
-//   - Watchlists — different semantics (plan_to_watch, not consumed).
-//     Could be a follow-up if users want it.
-
 import { useMemo, useState } from 'react'
 import type { Item, SeriesStatus } from './types'
 import { plural, t } from './i18n'
@@ -57,8 +31,6 @@ type ShowRow = {
   rating?: number
 }
 
-// Trakt's 10-point ratings mapped to Omnio's 5-point RatingPicker
-// (halved, floored to nearest 0.5).
 function toFiveScale(r: number | undefined): number | undefined {
   if (r === undefined || r === null || !Number.isFinite(r)) return undefined
   if (r <= 0) return undefined
@@ -78,10 +50,6 @@ function isoDateOf(raw?: string): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10)
 }
 
-// Sniff what a top-level JSON array holds by looking at the shape of its
-// first non-null element. Trakt's shapes are stable — every watched-movies
-// entry has `.movie`, watched-shows has `.show` + optional `.seasons`,
-// ratings have `.rating` + one of `.movie|.show|.episode|.season`.
 type Kind = 'watched-movies' | 'watched-shows' | 'ratings' | 'unknown'
 function sniffKind(arr: unknown[]): Kind {
   const first = arr.find((x) => x && typeof x === 'object') as Record<string, unknown> | undefined
@@ -148,7 +116,6 @@ function parseFile(text: string): Parsed {
       const year = yearFromString(s.year as string | number | undefined)
       const plays = typeof r.plays === 'number' ? r.plays : 0
       const lastWatchedAt = isoDateOf(typeof r.last_watched_at === 'string' ? r.last_watched_at : undefined)
-      // Count episodes watched across all seasons.
       let epCount = 0
       const seasons = r.seasons as unknown
       if (Array.isArray(seasons)) {
@@ -167,8 +134,6 @@ function parseFile(text: string): Parsed {
     }
   }
 
-  // Fold ratings into the matching rows if the same file also had watched
-  // data — rare but possible when the user concatenates their exports.
   for (const [k, r] of ratedMovies) {
     const row = movies.get(k)
     if (row) row.rating = toFiveScale(r)

@@ -3,7 +3,6 @@ import { pickNext, repeatStep, type Box } from './spatialNav'
 
 const box = (left: number, top: number, w = 100, h = 100): Box => ({ left, top, right: left + w, bottom: top + h })
 
-// A 3×2 grid of cards.
 const grid = [box(0, 0), box(110, 0), box(220, 0), box(0, 110), box(110, 110), box(220, 110)]
 
 describe('pickNext', () => {

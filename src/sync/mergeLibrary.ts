@@ -1,14 +1,3 @@
-// Merges two copies of a library (the phone's and the PC's) record by
-// record, using the change dates and deletions the change tracker keeps
-// (utils/changeTracker.ts):
-//
-// - a record on both sides keeps the copy changed last;
-// - a deletion wins over a record last changed before it, and loses to
-//   one changed after it (edited again on the other device);
-// - records only one side has are kept, unless the other side deleted them.
-//
-// Settings are left out: each device keeps its own theme, language, keys.
-
 import type { TrackedKind, Tombstone } from '../utils/changeTracker'
 
 interface SyncRecord { id: string; updatedAt?: number; createdAt?: number }
@@ -42,7 +31,6 @@ const LISTS: [keyof SyncLibrary, TrackedKind][] = [
 const changedAt = (r: SyncRecord) => r.updatedAt ?? r.createdAt ?? 0
 
 export function mergeLibraries(local: SyncLibrary, remote: SyncLibrary): MergedLibrary {
-  // The latest deletion of each record, from either side.
   const deleted = new Map<string, Tombstone>()
   for (const t of [...(local.deletions ?? []), ...(remote.deletions ?? [])]) {
     const key = `${t.kind}:${t.id}`
@@ -61,7 +49,6 @@ export function mergeLibraries(local: SyncLibrary, remote: SyncLibrary): MergedL
       deleted.delete(`${kind}:${r.id}`)
       merged.push(r)
     }
-    // Local order first, then what only the other side has.
     for (const r of mine) {
       const other = theirs.get(r.id)
       theirs.delete(r.id)
@@ -74,7 +61,6 @@ export function mergeLibraries(local: SyncLibrary, remote: SyncLibrary): MergedL
   return out
 }
 
-/** How many records of each list differ from `before`, for the summary after a sync. */
 export function countChanges(before: SyncLibrary, after: MergedLibrary): { added: number; updated: number; removed: number } {
   let added = 0, updated = 0, removed = 0
   for (const [key] of LISTS) {

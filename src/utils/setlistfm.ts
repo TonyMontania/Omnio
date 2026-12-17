@@ -1,6 +1,3 @@
-// setlist.fm answers: a show's venue, city and the songs played, as the
-// concert log keeps them (one song per line, encores under their own line).
-
 export interface SetlistFmSong { name?: string; tape?: boolean; cover?: { name?: string }; with?: { name?: string }; info?: string }
 export interface SetlistFmShow {
   id?: string
@@ -23,7 +20,6 @@ export interface FoundShow {
   setlist?: string
 }
 
-/** "10-07-2017" → "2017-07-10". */
 const isoDate = (d?: string) => {
   const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(d ?? '')
   return m ? `${m[3]}-${m[2]}-${m[1]}` : ''
@@ -34,7 +30,6 @@ export function setlistText(show: SetlistFmShow, encoreLabel = 'Encore'): { text
   let songs = 0
   let encores = 0
   for (const set of show.sets?.set ?? []) {
-    // Intro tapes aren't songs the band played.
     const played = (set.song ?? []).filter((s) => s.name && !s.tape)
     if (played.length === 0) continue
     if (set.encore) {

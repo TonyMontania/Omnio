@@ -14,15 +14,8 @@ interface Options {
   setToast: (msg: string) => void
 }
 
-// AniList asks for a gentle pace; the other sources are fine with it too.
 const GAP_MS = 1500
 
-/**
- * Looks up titles added with just a name (see utils/autoFill) one at a
- * time, and fills in what they leave empty. A source that doesn't answer
- * is tried again next time Omnio opens. These updates don't become undo
- * steps, so undoing the add still removes the title in one go.
- */
 export function useAutoFill({ loaded, items, settings, setItems, skipHistoryRef, setToast }: Options) {
   const itemsRef = useRef(items)
   itemsRef.current = items
@@ -57,7 +50,6 @@ export function useAutoFill({ loaded, items, settings, setItems, skipHistoryRef,
               for (const p of [cover, banner]) if (p) void window.ipcRenderer.invoke('image:delete', p)
               continue
             }
-            // A cover you set meanwhile wins; the downloaded one doesn't stay on disk.
             if (cover && still.cover) void window.ipcRenderer.invoke('image:delete', cover)
             if (banner && still.bannerImage) void window.ipcRenderer.invoke('image:delete', banner)
             skipHistoryRef.current = true
@@ -80,7 +72,6 @@ export function useAutoFill({ loaded, items, settings, setItems, skipHistoryRef,
         running.current = false
       }
     })()
-    // setItems / skipHistoryRef are stable; the refs carry the latest values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, pending])
 }

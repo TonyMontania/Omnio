@@ -1,12 +1,3 @@
-// Pure function that takes the editor form's current field values and
-// assembles the `AnyItem` payload that gets persisted. Kept out of
-// App.tsx so the per-category branches don't bloat the main component.
-//
-// Every field is passed in explicitly through `FormSnapshot` — no
-// closures over state, no hidden inputs. That makes the function easy
-// to test in isolation and easy to reason about when the output-shape
-// rules per category change.
-
 import { seasonsDerivedCounts, isAlbumLikeMusic, isMangaLike } from '../types'
 import { isAnimeLikeCategory } from '../categories'
 import { weekdayFromDate } from '../utils/airing'
@@ -29,11 +20,7 @@ import type {
   AgeRating, RelatedItem, RewatchEntry, Platform, AltCover,
 } from '../types'
 
-// Every editable field on the form. This mirrors the block of ~155
-// useStates that used to live at the top of App.tsx — App.tsx now
-// assembles this object on demand and passes it in.
 export interface FormSnapshot {
-  // -- Universal / Base --
   activeCategory: CategoryId
   title: string
   cover: string
@@ -44,7 +31,6 @@ export interface FormSnapshot {
   customStatus: string
   customFields: CustomField[]
 
-  // -- Games --
   devs: string[]
   publishers: string[]
   achievementsUnlocked: string
@@ -74,7 +60,6 @@ export interface FormSnapshot {
   hasSpoilers: boolean
   franchise: string
 
-  // -- Music --
   releaseYear: string
   duration: string
   consumed: boolean
@@ -94,7 +79,6 @@ export interface FormSnapshot {
   producers: string[]
   musicReview: string
 
-  // -- Manga / Comics --
   mangaAuthors: string[]
   mangaArtists: string[]
   volumeCovers: MangaVolume[]
@@ -117,7 +101,6 @@ export interface FormSnapshot {
   mangadexId: string
   metronId: string
 
-  // -- Anime / Donghua --
   studios: string[]
   animeFormat: AnimeFormat | ''
   airingStatus: AiringStatus | ''
@@ -146,7 +129,6 @@ export interface FormSnapshot {
   relatedItems: RelatedItem[]
   recommendedItems: string[]
 
-  // -- Series --
   seriesStatus: SeriesStatus
   seriesFormat: SeriesFormat | ''
   seriesDescription: string
@@ -164,7 +146,6 @@ export interface FormSnapshot {
   endYear: string
   units: Unit[]
 
-  // -- Movies --
   directors: string[]
   cast: string[]
   productionCompanies: string[]
@@ -176,7 +157,6 @@ export interface FormSnapshot {
   movieBanner: string
   timesWatched: string
 
-  // -- Books --
   bookStatus: BookStatus
   bookFormat: BookFormat | ''
   bookSource: BookSource | ''
@@ -191,7 +171,6 @@ export interface FormSnapshot {
   chapterNotes: ChapterNote[]
   readingSessions: ReadingSession[]
 
-  // -- Visual Novels --
   visualNovelStatus: VisualNovelStatus
   vnLength: VnLength | ''
   vnLengthHours: string
@@ -212,13 +191,10 @@ export interface FormSnapshot {
   vndbId: string
   nsfw: boolean
 
-  // -- Collection libraries (board games, figures, cards) --
   collectible: CollectibleFields
 }
 
 export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot): AnyItem {
-  // Trim custom-field keys/values and drop rows the user left completely
-  // empty so serialized JSON stays clean.
   const cleanCustomFields = f.customFields
     .map((x) => ({ ...x, key: x.key.trim(), value: x.value.trim() }))
     .filter((x) => x.key || x.value)
@@ -262,7 +238,6 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       isBundle: f.isBundle,
       bundleContents: f.isBundle && f.bundleContents.length > 0 ? f.bundleContents : undefined,
       altCovers: f.altCovers.length > 0 ? f.altCovers : undefined,
-      // Game editions (Standard, Deluxe, GOTY…), each with its own cover.
       editions: f.editions.length > 0 ? f.editions.map(({ id, name, cover }) => ({ id, name, cover })) : undefined,
       saveFiles: f.saveFiles.length > 0 ? f.saveFiles : undefined,
       achievements: f.achievementsList.length > 0 ? f.achievementsList : undefined,
@@ -501,10 +476,6 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
     const albumLike = isAlbumLikeMusic(f.musicType || undefined)
     return {
       ...base,
-      // Save whichever the user filled in — releaseDate is the more
-      // precise one and drives the Release calendar; releaseYear is the
-      // fallback shown on cards and used as the calendar's year-only
-      // entry when no full date exists.
       releaseYear: f.releaseYear || undefined,
       releaseDate: f.releaseDate || undefined,
       musicType: f.musicType || undefined,
@@ -525,8 +496,6 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       hasSpoilers: f.musicReview.trim() ? f.hasSpoilers : undefined,
       vinylCondition: f.vinylCondition || undefined,
       mediaOwnership: f.mediaOwnership || undefined,
-      // Discs split the tracklist into one section each, whatever the
-      // format: digital releases can be multi-disc too.
       discCount: albumLike && f.hasTracks ? (f.discCount.trim() || undefined) : undefined,
       rewatches: f.rewatches.length > 0 ? f.rewatches : undefined,
       relatedItems: f.relatedItems.length > 0 ? f.relatedItems : undefined,

@@ -1,7 +1,3 @@
-// Board games from BoardGameGeek (a user's collection and logged plays)
-// or from a BG Stats export. Games already in the library get the plays
-// they're missing; the rest can be added.
-
 import { useMemo, useState } from 'react'
 import type { AnyItem, Item } from '../types'
 import { OWN_STATUS_OPTIONS } from '../types'

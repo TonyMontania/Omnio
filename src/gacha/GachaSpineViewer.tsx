@@ -1,12 +1,3 @@
-// Plays an animated model (Spine) full screen: it idles, a click on it
-// plays its touch reaction, and every animation it has can be picked.
-// Where the game ships a skin differently per store (Make Drama: Google
-// Play's is censored, ONE store's isn't), both can be switched between.
-// The wheel or the buttons zoom in and dragging moves around; the model
-// is drawn again at each size, so it stays sharp. Each game's models are
-// made with their own Spine version, and that version's player is loaded
-// the first time one opens.
-
 import { useEffect, useRef, useState } from 'react'
 import { loadSpineInfo, MAD_STORES, playableAnimations, restingAnimation, touchAnimation, type GalleryItem, type SpineInfo } from './gallery'
 import { detectSpineRuntime, playSpine, type SpineModel } from './spineRuntime'
@@ -20,7 +11,6 @@ interface Props {
   onClose: () => void
 }
 
-/** Past this the canvas gets too big to draw smoothly. */
 const MAX_ZOOM = 4
 
 async function readAtlas(atlas: string): Promise<string | undefined> {
@@ -54,7 +44,6 @@ export default function GachaSpineViewer({ spine, title, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose, z.zoomed, reset])
 
-  // The chosen version's files.
   useEffect(() => {
     let live = true
     const version = spine.versions.find((v) => v.store === store) ?? spine.versions[0]
@@ -68,7 +57,6 @@ export default function GachaSpineViewer({ spine, title, onClose }: Props) {
     return () => { live = false }
   }, [spine, store, reset])
 
-  // The player, made again when the files change.
   useEffect(() => {
     if (!info || !host.current) return
     let live = true
@@ -81,7 +69,6 @@ export default function GachaSpineViewer({ spine, title, onClose }: Props) {
         made = await playSpine(version, el, { skel: info.skel, atlas: info.atlas, background: info.background, backgroundArea: info.backgroundArea, atlasText })
         if (!live) { made.dispose(); return }
         player.current = made
-        // Make Drama's folders list the animations; the rest are read off the model.
         const list = info.animations.length ? info.animations : playableAnimations(made.animations)
         const rest = (info.idle && list.includes(info.idle) ? info.idle : restingAnimation(list)) ?? ''
         setAnimations(list)
@@ -110,7 +97,6 @@ export default function GachaSpineViewer({ spine, title, onClose }: Props) {
     player.current?.react(reaction, anim)
   }
 
-  // Animations come grouped ("basic/idle", "asmr/loop_01"): one list per group.
   const groups = new Map<string, string[]>()
   for (const a of animations) {
     const g = a.includes('/') ? a.slice(0, a.indexOf('/')) : ''
@@ -149,7 +135,6 @@ export default function GachaSpineViewer({ spine, title, onClose }: Props) {
           onClick={touch}
           title={reaction ? t('Touch it to make it react') : undefined}
         >
-          {/* Grows with the zoom, so the player draws the model bigger rather than stretching it. */}
           <div className="gacha-spine-canvas" ref={host} style={{ width: `${scale * 100}%`, height: `${scale * 100}%`, transform: `translate(${x}px, ${y}px)` }} />
         </div>
         {!ready && !error && <p className="hint gacha-spine-note">{t('Loading the animated model…')}</p>}

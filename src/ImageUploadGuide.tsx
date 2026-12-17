@@ -1,10 +1,4 @@
-
-import { t } from './i18n'// Reference modal listing every image-upload slot in Omnio with the
-// recommended aspect ratio, target dimensions and accepted file formats.
-// Reachable from Settings → Maintenance & about → Image upload guide.
-// Formats: the whole pipeline accepts PNG, JPG/JPEG, WebP, GIF, AVIF,
-// BMP and SVG (see ext_from_mime in src-tauri/src/util.rs) — the docs are the
-// only place users learn what's on offer without opening the source.
+import { t } from './i18n'
 
 interface Props { onClose: () => void }
 

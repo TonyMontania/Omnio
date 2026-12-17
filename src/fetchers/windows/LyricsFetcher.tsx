@@ -1,7 +1,3 @@
-// Fetch metadata → LRCLIB: the album's tracklist with the lyrics each
-// track has, fetched one by one or all the missing ones at once. Each
-// result goes straight into that track.
-
 import { useState } from 'react'
 import type { Track } from '../../types/entities'
 import { t } from '../../i18n'

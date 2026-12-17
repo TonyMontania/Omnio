@@ -1,7 +1,3 @@
-// Upcoming concerts of an artist from Ticketmaster's Discovery API (free
-// key). The answer goes back as is; src/utils/concerts.ts keeps the
-// shows where the artist plays.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::Method;

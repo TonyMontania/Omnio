@@ -1,9 +1,3 @@
-// Generic granular list used by both ChapterListEditor (manga) and
-// EpisodeListEditor (anime). The two used to be near-identical files
-// differing only in the noun ("Chapter" vs "Episode"), the done flag name
-// ("read" vs "watched") and a filler column (episodes only). The concrete
-// wrappers below expose the same public API the app already calls with.
-
 import type React from 'react'
 import { useState } from 'react'
 import { StarRatingInput } from '../../StarRating'
@@ -24,23 +18,12 @@ export interface UnitLike {
 
 export interface UnitListConfig {
   noun: 'chapter' | 'episode'
-  doneLabel: string     // "Read" or "Watched"
+  doneLabel: string
   showFiller: boolean
-  showScanlator?: boolean   // per-chapter fan-translation attribution column
+  showScanlator?: boolean
   numberPlaceholder: string
-  // Optional hover-title on the # cell — used by anime episodes to
-  // explain AniDB's S / C / T / P / O prefixes without polluting the
-  // column with a legend column.
   numberTooltip?: (number: string) => string | undefined
-  // Optional group name derived from the unit number. When two
-  // consecutive units belong to different groups, the table renders
-  // a section header row between them. Used to visually break up
-  // the anime episode list into Regular / Specials / Openings &
-  // Endings / Trailers / Parody / Other blocks when AniDB's dump
-  // fills in prefix-tagged episodes.
   numberGroup?: (number: string) => string | undefined
-  // Optional AniDB metadata columns. Populated by the
-  // AniDB fetcher; empty when the user added the episode by hand.
   showAirdate?: boolean
   showLength?: boolean
 }
@@ -103,15 +86,12 @@ export function UnitListEditor({
           </thead>
           <tbody>
             {(() => {
-              // Compute the total column count for the group-header
-              // <td colSpan> so a header spans the entire row width
-              // regardless of which optional columns are on.
-              let cols = 5   // #, title, done, rating, remove
+              let cols = 5
               if (config.showAirdate) cols++
               if (config.showLength) cols++
               if (config.showFiller) cols++
               if (config.showScanlator) cols++
-              cols++   // col-spacer
+              cols++
               const rows: React.ReactNode[] = []
               let lastGroup: string | undefined | null = null
               for (const u of units) {

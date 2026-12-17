@@ -7,7 +7,6 @@ import { steamAppIdFromLinks } from '../utils/steamAchievements'
 
 const AUTO_EVERY_MS = 6 * 60 * 60 * 1000
 
-/** Whether a game's achievements can be refreshed from one of the player's accounts. */
 export function canSyncAchievements(item: AnyItem, settings: Settings): boolean {
   if (item.categoryId !== 'videojuegos') return false
   const list = item.achievements ?? []
@@ -17,12 +16,6 @@ export function canSyncAchievements(item: AnyItem, settings: Settings): boolean 
   return hasSteamAccount(settings) && !!steamAppIdFromLinks(item.storeLinks) && list.some((a) => a.apiName)
 }
 
-/**
- * Refreshes a game's unlocks from Steam or RetroAchievements: on request
- * (the game page's Sync button) and quietly when a linked game's page
- * opens, at most every few hours per game. Saves the result, keeps the
- * quick counter in step and updates the open page.
- */
 export function useAchievementSync(
   viewing: AnyItem | null,
   settings: Settings,
@@ -63,7 +56,6 @@ export function useAchievementSync(
     if (Date.now() - last < AUTO_EVERY_MS) return
     lastAuto.current.set(viewing.id, Date.now())
     void sync(viewing, true)
-    // Runs when a different game's page opens, not on every edit of it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewingId])
 

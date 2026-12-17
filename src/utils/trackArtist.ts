@@ -1,7 +1,3 @@
-// "Fill all with main artist" on a tracklist: songs with no artist get the
-// album's; songs that already list other artists keep them, with the main
-// artist added in front unless it's already there.
-
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 export function withMainArtist(current: string | undefined, main: string): string | undefined {

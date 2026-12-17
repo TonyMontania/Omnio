@@ -1,11 +1,3 @@
-// "New in this release" in Settings → About. Reads this version's
-// section straight from CHANGELOG.md (the same text GitHub Releases
-// shows) or from CHANGELOG.<lang>.md when the interface is in Spanish,
-// Portuguese or French, so the
-// notes are written once and never drift. Supports the subset the
-// changelog uses: `### headings` and `#### subheadings`, `- ` items (two-space nesting),
-// **bold**, `code` and [links](url).
-
 import { Fragment, type ReactNode } from 'react'
 import changelogEn from '../../CHANGELOG.md?raw'
 import changelogEs from '../../CHANGELOG.es.md?raw'
@@ -18,7 +10,6 @@ const LOCALIZED: Record<string, string> = { es: changelogEs, pt: changelogPt, fr
 interface Item { text: string; children: string[] }
 interface Section { heading: string; items: Item[] }
 
-/** The `## v<version>` section of a changelog, split into headings and items. */
 export function parseReleaseNotes(source: string, version: string): Section[] {
   const lines = source.split(/\r?\n/)
   const start = lines.findIndex((l) => new RegExp(`^## v${version.replace(/\./g, '\\.')}(?=\\s|$)`).test(l))
@@ -29,7 +20,6 @@ export function parseReleaseNotes(source: string, version: string): Section[] {
     if (line.startsWith('## ')) break
     const heading = line.match(/^### (.+)/)
     if (heading) { top = heading[1].trim(); sections.push({ heading: top, items: [] }); continue }
-    // `#### Games` under `### Added` reads "Added · Games".
     const sub = line.match(/^#### (.+)/)
     if (sub) { sections.push({ heading: top ? `${top} · ${sub[1].trim()}` : sub[1].trim(), items: [] }); continue }
     const current = sections[sections.length - 1]

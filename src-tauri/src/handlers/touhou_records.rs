@@ -1,6 +1,3 @@
-// Touhou world records: the verified score records per game, difficulty
-// and shot type that maribelhearn.com publishes. No key needed.
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use reqwest::Method;

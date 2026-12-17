@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** Open state for a popover or menu that closes on a click outside `ref` or on Escape. */
 export function usePopover() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)

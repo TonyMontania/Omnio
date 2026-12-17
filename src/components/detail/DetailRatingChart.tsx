@@ -1,7 +1,3 @@
-// Ratings at a glance: a bar per season (its own rating, or the average
-// of its rated episodes) and a grid of episode ratings, one row per
-// season. Shared by series (seasons) and anime (a single episode row).
-
 import type { SeasonBar, RatingRow } from '../../utils/seasonRatings'
 import { ratingBand } from '../../utils/seasonRatings'
 import { t } from '../../i18n'

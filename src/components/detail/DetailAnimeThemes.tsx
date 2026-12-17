@@ -1,7 +1,3 @@
-// The "Openings & endings" tab of an anime's page: its themes from
-// AnimeThemes, each one watchable in place. Looked up only when the tab
-// is opened; the videos stream and nothing is saved.
-
 import { useEffect, useState } from 'react'
 import type { AnyItem } from '../../types'
 import { isTauriHost } from '../../utils/ipc-shim'

@@ -4,17 +4,10 @@ import { formatMinutes, parsePlayTime } from '../insights/stats'
 import type { AnyItem } from '../types'
 import { isTauriHost } from '../utils/ipc-shim'
 
-/** Minutes back into the "H.MM" format Time played is stored in. */
 export function toPlayTime(totalMinutes: number): string {
   return `${Math.floor(totalMinutes / 60)}.${String(totalMinutes % 60).padStart(2, '0')}`
 }
 
-/**
- * Counts time played for games linked to an executable: Rust watches the
- * running processes (handlers/playtime.rs) and reports chunks of time,
- * which are added to the game's Time played. Leftover seconds carry over
- * to the next chunk so short ones aren't lost to rounding.
- */
 export function usePlaytimeWatcher(items: AnyItem[], setItems: Dispatch<SetStateAction<AnyItem[]>>, setToast: (message: string) => void) {
   const available = isTauriHost() && !/Android/i.test(navigator.userAgent)
   const leftover = useRef(new Map<string, number>())
@@ -31,7 +24,6 @@ export function usePlaytimeWatcher(items: AnyItem[], setItems: Dispatch<SetState
   useEffect(() => {
     if (!available) return
     void window.ipcRenderer.invoke('playtime:watch', watched)
-    // The list only matters when a link changes, not on every edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [available, key])
 

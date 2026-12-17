@@ -1,8 +1,3 @@
-// Fetch metadata → MangaUpdates: who publishes the series in English
-// (MangaUpdates) and in Spanish, country by country (Spanish Wikipedia).
-// Looks up as soon as it opens; new editions come ticked and are added
-// to the Licenses list of the editor when Done is pressed.
-
 import { useEffect, useState } from 'react'
 import type { AnyItem } from '../../types'
 import type { License } from '../../types/entities'

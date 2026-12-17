@@ -1,14 +1,7 @@
-// Controller support. With a gamepad connected, the d-pad or left stick
-// moves the focus around the screen, A presses what's focused, B goes
-// back (like Esc), X opens a card's menu, LB / RB switch library, Y opens
-// search, Start goes Home and the right stick scrolls. Nothing runs while no pad is
-// connected.
-
 import { useEffect, useRef } from 'react'
 import { FOCUSABLE, OVERLAYS, visible } from './useA11y'
 import { pickNext, repeatStep, type Direction } from '../utils/spatialNav'
 
-// Standard mapping (Xbox names): A, B, X, Y, LB, RB, LT, RT, View, Menu, LS, RS, up, down, left, right.
 const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, START = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15
 const STICK = 0.55
 const SCROLL_DEAD = 0.2
@@ -17,11 +10,9 @@ const TARGETS = `${FOCUSABLE}, .item-card`
 interface Handlers {
   onSearch: () => void
   onHome: () => void
-  /** First press of a session: tells the user the pad works. */
   onFirstUse?: () => void
 }
 
-/** Where focus can move: the topmost open dialog, or the whole window. */
 function scope(): ParentNode {
   const overlays = Array.from(document.querySelectorAll(OVERLAYS))
   return overlays[overlays.length - 1] ?? document
@@ -30,7 +21,6 @@ function scope(): ParentNode {
 function candidates(root: ParentNode): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(TARGETS)).filter((el) => {
     if (!visible(el) || el.closest('[inert], [aria-hidden="true"]')) return false
-    // A card's own small buttons are reached through its menu (X), not one by one.
     if (!el.matches('.item-card') && el.closest('.item-card')) return false
     const r = el.getBoundingClientRect()
     return r.width > 0 && r.height > 0
@@ -49,7 +39,6 @@ function move(dir: Direction) {
   if (list.length === 0) return
   const at = document.activeElement as HTMLElement | null
   if (!at || at === document.body || !list.includes(at)) {
-    // Start inside the page's content when there is some, else at the first thing.
     const main = list.find((el) => el.closest('main')) ?? list[0]
     focus(main)
     return
@@ -65,7 +54,6 @@ function press(key: string) {
   target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
 }
 
-/** The right-click menu of what's focused, opened at its middle. */
 function openMenu() {
   const el = document.activeElement as HTMLElement | null
   if (!el || el === document.body) return
@@ -80,7 +68,6 @@ function activate() {
   el.click()
 }
 
-/** Next or previous library in the side bar. */
 function cycleLibrary(step: 1 | -1) {
   const libs = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-library]')).filter(visible)
   if (libs.length === 0) return
@@ -155,7 +142,6 @@ export function useGamepad(enabled: boolean, handlers: Handlers): void {
     const start = () => { if (!frame) frame = requestAnimationFrame(tick) }
 
     window.addEventListener('gamepadconnected', start)
-    // A pad connected before the app opened shows up on its first press.
     start()
     return () => {
       cancelAnimationFrame(frame)

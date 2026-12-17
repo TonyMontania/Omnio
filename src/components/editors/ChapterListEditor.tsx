@@ -1,6 +1,3 @@
-// Thin wrapper — Chapter is just a UnitListEditor with the "read" flag
-// mapped onto the shared `done` and no filler column.
-
 import type { Chapter } from '../../types'
 import { UnitListEditor } from './UnitListEditor'
 import { t } from '../../i18n'

@@ -1,7 +1,3 @@
-// Ready-made Touhou Project boards: every game's shot types, difficulty
-// rows, chart colour and the cells that don't exist (Extra only for some
-// columns). Layout and colours follow doopu/1ccTracker.
-
 import type { ArcadeGame, ArcadeGrid } from '../types/arcade'
 import { cellKey } from '../types/arcade'
 
@@ -10,12 +6,9 @@ interface Template {
   title: string
   color: string
   rows: string[]
-  /** [name, code] per column, left to right. */
   cols: [string, string][]
   section: '1cc' | 'extra'
-  /** Whether an Easy row goes under Normal. */
   easy?: boolean
-  /** Cells to leave out, given the finished rows and columns. */
   skip?: (col: string, row: string) => boolean
 }
 
@@ -102,7 +95,6 @@ const TEMPLATES: Template[] = [
     cols: [['Reimu', 'R'], ['Marisa', 'M'], ['KA', 'KA'], ['MU', 'MU'], ['J', 'J'], ['Flandre A', 'FLA'], ['Flandre B', 'FLB'], ['Flandre C', 'FLC'], ['YT', 'YT']] },
 ]
 
-// Number in the series and first release (year-month), for sorting.
 const RELEASES: Record<string, [string, string]> = {
   HRtP: ['1', '1997-08'], SoEW: ['2', '1997-08'], PoDD: ['3', '1997-08'], LLS: ['4', '1998-08'], MS: ['5', '1998-12'],
   EoSD: ['6', '2002-08'], PCB: ['7', '2003-08'], IaMP: ['7.5', '2004-12'], IN: ['8', '2004-08'], PoFV: ['9', '2005-08'],
@@ -121,7 +113,6 @@ export interface TouhouTemplate {
 
 export const TOUHOU_TEMPLATES: TouhouTemplate[] = TEMPLATES.map(({ abbr, title, section }) => ({ abbr, title, section }))
 
-/** A new arcade game built from the template with this abbreviation. */
 export function gameFromTemplate(abbr: string, createdAt: number): ArcadeGame | null {
   const tpl = TEMPLATES.find((x) => x.abbr === abbr)
   if (!tpl) return null
@@ -152,7 +143,6 @@ export function gameFromTemplate(abbr: string, createdAt: number): ArcadeGame | 
   }
 }
 
-/** Number and release month of a Touhou game added before templates carried them. */
 export function touhouRelease(game: ArcadeGame): { number?: string; releaseDate?: string } {
   if (game.franchise !== 'Touhou Project' || !game.abbreviation) return {}
   const r = RELEASES[game.abbreviation]

@@ -1,8 +1,3 @@
-// Names of the item editor's tabs per library. The tabs are the same
-// everywhere, but what they hold isn't: "Progress" is the song list in
-// Music and the episode list in Anime, so each library names them after
-// what's inside. Labels are translation keys (tk), translated when shown.
-
 import { tk } from '../i18n'
 import type { CategoryId } from '../types/items'
 
@@ -44,7 +39,6 @@ const BY_LIBRARY: Partial<Record<CategoryId, Partial<Record<EditorTab, string>>>
   board_games: { identity: tk('Game'), progress: tk('Logged plays'), media: tk('Images'), history: tk('Purchase') },
 }
 
-/** The label of `tab` in `library`'s editor (a translation key). */
 export function editorTabLabel(library: CategoryId, tab: EditorTab): string {
   return BY_LIBRARY[library]?.[tab] ?? DEFAULT_LABELS[tab]
 }

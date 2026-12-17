@@ -1,6 +1,3 @@
-// Upcoming-releases view. Reads date fields off every item and renders
-// a "Coming up" list plus a paginated month grid. No network calls.
-
 import { useEffect, useMemo, useState } from 'react'
 import { adultCover } from './utils/adultContent'
 import type { Item } from './types'
@@ -22,7 +19,6 @@ type Entry = {
   date: Date
   label: string
   source: 'release' | 'aired' | 'episode'
-  // For per-episode entries: which episode number this event covers.
   episodeNumber?: number
 }
 
@@ -42,13 +38,11 @@ function parseYear(y?: string): Date | null {
   return new Date(parseInt(y, 10), 0, 1)
 }
 
-// 0 = Sunday to match JS Date.getDay().
 const WEEKDAY_INDEX: Record<string, number> = {
   sunday: 0, monday: 1, tuesday: 2, wednesday: 3,
   thursday: 4, friday: 5, saturday: 6,
 }
 
-// Roll `base` forward to the next occurrence of `weekdayIndex`. Copy.
 function nextWeekday(base: Date, weekdayIndex: number): Date {
   const d = new Date(base.getFullYear(), base.getMonth(), base.getDate())
   const delta = (weekdayIndex - d.getDay() + 7) % 7
@@ -56,8 +50,6 @@ function nextWeekday(base: Date, weekdayIndex: number): Date {
   return d
 }
 
-// Episodes from the exact next air date AniList or TMDb reported,
-// repeated weekly. TMDb only knows the next one, so series stop there.
 function scheduledEpisodes(it: Item, next: NonNullable<Item['nextAiring']>, startOfToday: Date): Entry[] {
   const out: Entry[] = []
   const total = parseInt(it.totalEpisodes ?? '', 10)
@@ -77,8 +69,6 @@ function scheduledEpisodes(it: Item, next: NonNullable<Item['nextAiring']>, star
   return out
 }
 
-// Capped at 60 events per item so long-runners (Detective Conan…)
-// don't dump hundreds of years of weekly events into the calendar.
 function collectEpisodeEntries(items: Item[], today: Date): Entry[] {
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
   const out: Entry[] = []
@@ -95,15 +85,11 @@ function collectEpisodeEntries(items: Item[], today: Date): Entry[] {
       continue
     }
 
-    // Only currently-airing items. Anime uses airingStatus; series has
-    // no equivalent enum, so fall back to seriesStatus === 'watching'
-    // + no airedTo (still ongoing).
     const airing = isAnimeLike
       ? it.airingStatus === 'airing'
       : it.seriesStatus === 'watching' && !it.airedTo && it.seriesFormat !== 'ended'
     if (!airing) continue
 
-    // Weekday: prefer airingDay explicit; else derive from airedFrom.
     const airedFromDate = parseISODate(it.airedFrom)
     let weekday: number | null = null
     if (it.airingDay && WEEKDAY_INDEX[it.airingDay] !== undefined) {
@@ -113,16 +99,11 @@ function collectEpisodeEntries(items: Item[], today: Date): Entry[] {
     }
     if (weekday === null) continue
 
-    // Starting date: airedFrom + (episodesWatched * 7d) if we know
-    // both — that keeps episode numbers in sync with the calendar. If
-    // we only know today, roll forward from today.
     const alreadyWatched = parseInt(it.episodesWatched ?? '0', 10) || 0
     let cursor: Date
     let episodeNumber: number
     if (airedFromDate) {
       const from = new Date(airedFromDate)
-      // Skip the ones the user already watched. Episode 1 lives on
-      // airedFrom, episode N on airedFrom + (N-1)*7 days.
       from.setDate(from.getDate() + alreadyWatched * 7)
       cursor = nextWeekday(from, weekday)
       episodeNumber = alreadyWatched + 1
@@ -130,9 +111,6 @@ function collectEpisodeEntries(items: Item[], today: Date): Entry[] {
       cursor = nextWeekday(startOfToday, weekday)
       episodeNumber = alreadyWatched + 1
     }
-    // If the earliest projected event is in the past, roll forward to
-    // this week's episode so we don't spam the calendar with catch-up
-    // entries the user obviously missed.
     while (cursor < startOfToday) {
       cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 7)
       episodeNumber += 1
@@ -162,8 +140,6 @@ function collectEpisodeEntries(items: Item[], today: Date): Entry[] {
   return out
 }
 
-// `startDate` is the personal "I started this" marker — excluded here
-// because it isn't a public release date.
 function collectEntries(items: Item[], today: Date): Entry[] {
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
   const out: Entry[] = []
@@ -172,16 +148,11 @@ function collectEntries(items: Item[], today: Date): Entry[] {
       if (!d || d < startOfToday) return
       out.push({ item: it, date: d, label, source })
     }
-    // Prefer the most-precise date the item carries. releaseDate covers
-    // games/movies/music-albums/books; airedFrom covers anime/donghua/series;
-    // releaseYear + startYear are year-only fallbacks for older entries.
     push(parseISODate(it.releaseDate), t('Release'), 'release')
     push(parseISODate(it.airedFrom), t('Airs from'), 'aired')
-    // Only fall back to releaseYear if there's no releaseDate (avoid dup).
     if (!it.releaseDate) push(parseYear(it.releaseYear), t('Release'), 'release')
     if (!it.airedFrom && !it.releaseDate) push(parseYear(it.startYear), t('Starts airing'), 'aired')
   }
-  // Dedup: same item + same date + same source is redundant.
   const seen = new Set<string>()
   return out.filter((e) => {
     const key = `${e.item.id}-${e.date.toISOString().slice(0, 10)}-${e.source}`
@@ -195,8 +166,6 @@ function fmtMonthYear(d: Date): string {
   return d.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
 }
 
-// Whole-day VEVENTs keyed by item id + source so re-imports dedupe
-// cleanly. CATEGORIES lets Google / Outlook color-code by library.
 function toICS(entries: Entry[]): string {
   const dt = (d: Date) => d.getFullYear().toString().padStart(4, '0') + (d.getMonth() + 1).toString().padStart(2, '0') + d.getDate().toString().padStart(2, '0')
   const now = new Date()
@@ -212,9 +181,6 @@ function toICS(entries: Entry[]): string {
   ]
   for (const e of entries) {
     const end = new Date(e.date); end.setDate(end.getDate() + 1)
-    // Episode UIDs carry the number so multiple weekly events don't
-    // collide when re-imported. Release/aired UIDs stay stable across
-    // exports so re-imports overwrite instead of duplicate.
     const uidTail = e.source === 'episode' && e.episodeNumber
       ? `${e.source}-${e.episodeNumber}`
       : e.source
@@ -256,10 +222,6 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
   const [monthCursor, setMonthCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
   const [categoryFilter, setCategoryFilter] = useState<string>('')
   const [comingLayout, setComingLayout] = useState<'list' | 'grid'>('list')
-  // ICS exports include per-episode events when this is on. Also folds
-  // the projected episode dates into the in-app view so the user can see
-  // what's about to hit their calendar. Off by default so the release
-  // list stays focused on macro dates.
   const [includeEpisodes, setIncludeEpisodes] = useState(false)
 
   const filteredItems = useMemo(
@@ -275,7 +237,6 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
   }, [filteredItems, today, includeEpisodes])
   const monthEntries = useMemo(() => entries.filter((e) => isSameMonth(e.date, monthCursor)), [entries, monthCursor])
 
-  // Group month entries by day-of-month for grid rendering.
   const byDay = useMemo(() => {
     const map = new Map<number, Entry[]>()
     for (const e of monthEntries) {
@@ -295,8 +256,6 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
 
   const upcoming = entries.slice(0, 20)
 
-  // Title, count, library filter, per-episode toggle and export live in
-  // the app's top bar.
   useEffect(() => {
     setPageMeta({
       icon: <CalendarIcon />,
@@ -343,8 +302,6 @@ export default function ReleaseCalendar({ items, onNavigate, setPageMeta }: Prop
             {upcoming.length === 0 ? (
               <p className="hint">{t('Nothing on the horizon yet. Items with a release or air date still to come show up here.')}</p>
             ) : comingLayout === 'grid' ? (
-              // Grid mode: cover-first cards laid out on an auto-fill grid.
-              // Same click target as the list rows so tap-to-open still works.
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 12 }}>
                 {upcoming.map((e, i) => {
                   const cover = thumbSrc(e.item.cover)

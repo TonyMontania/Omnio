@@ -1,8 +1,3 @@
-// Markdown vault: one note per item, one folder per library, ready to
-// open as an Obsidian vault. Each note has YAML properties (library,
-// status, rating, dates, people, tags, cover), then the cover, your
-// review, notes, the description and wikilinks to related items.
-
 import type { Item } from '../types'
 import { getRelationLabel } from '../types'
 import { peopleOf, reviewOf, statusOf } from './itemStatus'
@@ -11,7 +6,6 @@ import { CATEGORIES } from '../categories'
 
 const BAD = /[<>:"/\\|?*#^[\]\p{Cc}]/gu
 
-/** A file or folder name Windows, macOS and Obsidian links all accept. */
 export function safeName(s: string): string {
   const clean = s.replace(BAD, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 120).trim()
   return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(clean) ? `${clean}_` : clean || 'Untitled'
@@ -30,7 +24,6 @@ function coverLink(cover?: string): string {
   return `../assets/${bare.split('/').map(encodeURIComponent).join('/')}`
 }
 
-/** Path inside the vault ("Library/Title (Year).md") for every item, unique per folder. */
 function notePaths(items: Item[]): Map<string, string> {
   const paths = new Map<string, string>()
   const taken = new Set<string>()
@@ -83,7 +76,6 @@ function note(it: Item, paths: Map<string, string>, byId: Map<string, Item>): st
   return ['---', ...props, '---', '', ...body].join('\n')
 }
 
-/** Every note keyed by its path inside the vault, plus an index note at the root. */
 export function buildMarkdownVault(items: Item[], title: string): Record<string, string> {
   const paths = notePaths(items)
   const byId = new Map(items.map((i) => [i.id, i]))

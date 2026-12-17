@@ -1,8 +1,3 @@
-/* Styles for the extra utilities: rolling backups, global Ctrl+K search,
-   duplicate finder and the bulk-action bar for multi-select. Everything
-   here reuses the existing token palette so it inherits any theme change. */
-
-/* ===== Buttons: small variants ===== */
 .secondary-btn.small { padding: 4px 10px; font-size: 11.5px; }
 .link-btn {
   background: transparent;
@@ -17,7 +12,6 @@
 }
 .link-btn:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
-/* ===== BackupList ===== */
 .backup-list { max-width: 560px; }
 
 .import-mapping { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -111,7 +105,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ===== Global search / command palette ===== */
 .cmdk-backdrop {
   position: fixed;
   inset: 0;
@@ -251,7 +244,6 @@
 }
 .cmdk-foot kbd { padding: 1px 5px; margin-right: 4px; }
 
-/* ===== Duplicates modal ===== */
 .duplicates-modal {
   width: min(880px, 92vw);
   max-height: 82vh;
@@ -350,7 +342,6 @@
   color: var(--text-faint);
 }
 
-/* ===== Card selection state ===== */
 .item-card.selected, .item-card.compact.selected {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
@@ -376,7 +367,6 @@
 .item-card { position: relative; }
 .item-card.compact { position: relative; }
 
-/* ===== Bulk action bar ===== */
 .bulk-bar {
   position: fixed;
   left: 50%;
@@ -460,7 +450,6 @@
 }
 .bulk-clear:hover { background: var(--surface-2); color: var(--text); }
 
-/* ===== Metadata fetchers (SteamGridDB, AniList) ===== */
 .fetch-modal {
   width: min(760px, 92vw);
   max-height: 82vh;
@@ -583,7 +572,6 @@
 .sgdb-kind-tabs { margin: 0 0 12px; align-self: flex-start; }
 .sgdb-kind-tabs button { display: inline-flex; align-items: center; gap: 6px; }
 
-/* Fetch windows that fill one part of the editor (publishers, lyrics). */
 .fetch-pick-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .fetch-pick-list label,
 .fetch-pick-row {
@@ -631,7 +619,6 @@
   font-size: 12px;
 }
 
-/* Search results as a cover grid */
 .fetch-modal.wide { width: min(1040px, 94vw); }
 .fetch-hit-count { margin: 0; }
 .fetch-hit-grid {
@@ -713,7 +700,6 @@
   text-overflow: ellipsis;
 }
 
-/* AniList results */
 .anilist-results {
   list-style: none;
   margin: 0;
@@ -755,11 +741,6 @@
   font-family: var(--font-display);
   font-size: 24px;
 }
-/* The letter fallback always renders underneath — the thumbnail image
-   sits on top and covers it once loaded. If the image 404s (common for
-   sources like Cover Art Archive, which doesn't have art for every
-   release) it hides itself via onError and the letter shows through
-   instead of a broken-image icon. */
 .anilist-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .anilist-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .anilist-title { font-size: 14.5px; color: var(--text); font-weight: 500; }
@@ -787,7 +768,6 @@
   color: var(--accent);
 }
 
-/* ===== Heatmap (Statistics view) ===== */
 .heatmap {
   margin: 20px 0;
   padding: 18px;
@@ -882,7 +862,6 @@
 }
 .heatmap-legend .heatmap-cell { width: 10px; height: 10px; }
 
-/* ===== MAL importer ===== */
 .mal-user-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
 .mal-user-row input { flex: 1; min-width: 160px; }
 .mal-import-summary {
@@ -913,7 +892,6 @@
   padding: 8px 0;
 }
 
-/* ===== Yearly Wrapped ===== */
 .wrapped-modal {
   width: min(880px, 94vw);
   max-height: 88vh;
@@ -1103,13 +1081,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* -------------------------------------------------------------------------
-   Genre normalizer modal — Settings → Data → Maintenance. Each detected
-   group of duplicate-looking labels renders as a card with per-variant
-   checkboxes, a "Merge as" canonical input, and a Merge button. The list
-   is empty when your genre labels all normalize to unique slugs.
-   ------------------------------------------------------------------------- */
-
 .genre-groups {
   display: flex;
   flex-direction: column;
@@ -1205,12 +1176,6 @@
 .genre-canonical-field input:focus { border-color: var(--accent); outline: none; }
 .genre-group-actions .secondary-btn { padding: 6px 14px; font-size: 12.5px; }
 .genre-group-actions .secondary-btn:disabled { opacity: 0.5; cursor: default; }
-
-/* -------------------------------------------------------------------------
-   Data health audit — Settings → Data → Maintenance. Lists items missing
-   core fields for their category. Row layout: small cover · title + cat ·
-   row of "missing" chips. Whole row is a button that opens the editor.
-   ------------------------------------------------------------------------- */
 
 .audit-filters {
   display: flex;
@@ -1339,12 +1304,6 @@
   font-size: 10.5px;
   letter-spacing: 0.03em;
 }
-
-/* -------------------------------------------------------------------------
-   Shared importer modal styles — used by LetterboxdImporter and any
-   future CSV / API importer that follows the "pick files, preview rows,
-   confirm" pattern.
-   ------------------------------------------------------------------------- */
 
 .importer-dropzone {
   display: flex;
@@ -1479,12 +1438,6 @@
   border: 1px solid var(--border-soft);
 }
 
-/* -------------------------------------------------------------------------
-   Highlights importer + display. The importer reuses the .importer-* shell.
-   The read-only display in BookDetailModal renders each highlight as a
-   quote card with page/location/date metadata underneath.
-   ------------------------------------------------------------------------- */
-
 .highlights-table .hl-book-title {
   font-weight: 600;
   color: var(--text);
@@ -1561,8 +1514,6 @@
   text-transform: uppercase;
 }
 
-/* Discogs importer needs a two-field credential row (username + PAT) that
-   the other importers didn't. Uses the shared importer shell for the rest. */
 .discogs-creds {
   display: flex;
   flex-direction: column;
@@ -1605,11 +1556,6 @@
 .discogs-creds .importer-file-btn { align-self: flex-start; }
 .discogs-creds .importer-file-btn:disabled { opacity: 0.55; cursor: default; }
 
-/* -------------------------------------------------------------------------
-   Simulcast board (anime + donghua): one column per weekday, each holding
-   the grid cards of the shows airing that day; today's column is marked.
-   ------------------------------------------------------------------------- */
-
 .simulcast-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1650,19 +1596,12 @@
   text-align: center;
 }
 
-/* Narrow windows: wrap the week into rows instead of squeezing seven. */
 @media (max-width: 1150px) {
   .simulcast-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 800px) {
   .simulcast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* -------------------------------------------------------------------------
-   AniDB deep-fetch result preview. Compact card with cover + core meta +
-   tags. Reuses .discogs-creds for the input row and .pcgw-link for the
-   "Open on AniDB" outbound.
-   ------------------------------------------------------------------------- */
 
 .anidb-result {
   margin-top: 14px;
@@ -1772,7 +1711,6 @@
 }
 .anidb-episodes-options input { cursor: pointer; }
 
-/* Title-search mode inside the AniDB fetcher. */
 .anidb-mode-toggle {
   display: inline-flex;
   gap: 4px;
@@ -1853,12 +1791,6 @@
   color: var(--text);
 }
 
-/* -------------------------------------------------------------------------
-   Concert log editor + display. Music-only editor section that records
-   live shows the user attended for an album/artist. Reuses .field-group
-   for the outer shell; row/list styles below.
-   ------------------------------------------------------------------------- */
-
 .concert-add-row {
   display: grid;
   grid-template-columns: auto 1fr 1fr auto;
@@ -1920,7 +1852,6 @@
 .concert-delete:hover { color: var(--danger); }
 .concert-source { font-size: 11px; color: var(--text-dim); text-decoration: none; }
 .concert-source:hover { color: var(--accent); }
-/* setlist.fm shows found for a date. */
 .setlist-results { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
 .setlist-result {
   display: flex;
@@ -1956,8 +1887,6 @@
 }
 .concert-list.detail .concert-delete { display: none; }
 
-/* Per-track lyrics column in TrackListEditor. Fetch button pings lrclib,
-   View button opens the lyrics modal. */
 .track-lyrics-btn {
   padding: 3px 10px;
   background: transparent;
@@ -1985,12 +1914,6 @@
   overflow-x: auto;
 }
 
-/* -------------------------------------------------------------------------
-   Achievement list — Games editor Progress tab + detail modal view.
-   Unlocked entries get a subtle accent tint on the left border.
-   ------------------------------------------------------------------------- */
-
-/* Import from Steam: optional app-id field, then the button. */
 .achievement-steam-row { display: flex; gap: 6px; margin-bottom: 8px; }
 .achievement-steam-row input { flex: 1 1 auto; min-width: 0; }
 .achievement-steam-row button { flex: 0 0 auto; }
@@ -2053,7 +1976,6 @@
   background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
 }
 .achievement-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
-/* Unlocked toggle: outlined while locked, filled once unlocked. */
 .achievement-unlock {
   display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
   padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
@@ -2069,16 +1991,13 @@
   background: transparent !important; border: 1px dashed var(--border) !important; color: var(--text-dim) !important;
 }
 .achievement-group:focus { border-style: solid !important; background: var(--surface) !important; }
-/* Bulk editing bar and selected rows. */
 .achievement-bulk { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 6px; }
 .achievement-bulk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .achievement-bulk-row input { flex: 1 1 160px; min-width: 0; }
 .achievement-bulk-count { font-family: var(--font-mono); font-size: 11px; color: var(--accent); margin-right: auto; }
-/* Beats the form-wide input width so the checkbox stays a checkbox. */
 .achievement-row .achievement-select { flex: 0 0 18px; width: 18px !important; height: 18px; margin: 0; accent-color: var(--accent); }
 .achievement-row.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-/* Game page: list / grid / compact views. */
 .achievement-board-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .achievement-sync { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 .achievement-grid {
@@ -2111,7 +2030,6 @@
 .achievement-compact li.unlocked .achievement-compact-name { color: var(--text); }
 .achievement-compact-check { flex: 0 0 16px; display: inline-flex; color: var(--accent); }
 
-/* Base game and DLC sections. */
 .achievement-section + .achievement-section { margin-top: 14px; }
 .achievement-section-head {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
@@ -2160,11 +2078,6 @@
   font-size: 12px;
 }
 .achievement-delete:hover { color: var(--danger); }
-
-/* -------------------------------------------------------------------------
-   Screenshots gallery — Games editor + detail modal. Thumbnail grid with
-   caption input under each image.
-   ------------------------------------------------------------------------- */
 
 .screenshots-drop {
   display: flex;
@@ -2237,10 +2150,6 @@
 }
 .screenshot-tile:hover .screenshot-delete { opacity: 1; }
 .screenshot-delete:hover { background: var(--danger); }
-
-/* -------------------------------------------------------------------------
-   Chapter notes — Books editor Notes tab + detail modal.
-   ------------------------------------------------------------------------- */
 
 .chapter-notes-add {
   display: grid;
@@ -2324,9 +2233,6 @@
 }
 .chapter-notes-delete:hover { color: var(--danger); }
 
-/* Cross-library picker badge — small category label next to each result
-   when RelatedListEditor is in crossLibrary mode. Lets users tell a
-   "Berserk" manga apart from a "Berserk" game at a glance. */
 .anime-picker-cat {
   margin-left: auto;
   font-family: var(--font-mono);
@@ -2339,8 +2245,6 @@
   background: color-mix(in srgb, var(--text-dim) 12%, transparent);
 }
 
-/* Bulk rating menu — narrower than tag/genre menus, wraps the 11 rating
-   pills into a compact grid. */
 .bulk-menu-rating {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2348,13 +2252,6 @@
 }
 .bulk-menu-rating button { padding: 6px 8px !important; font-size: 12px !important; }
 
-/* -------------------------------------------------------------------------
-   Full-screen image viewer used by ScreenshotsGallery and VolumeCoverEditor
-   (in both the editor and the corresponding detail modals).
-   ------------------------------------------------------------------------- */
-
-/* Global click-to-zoom: any <img class="zoomable"> shows the resize cursor
-   and opens the app-level lightbox on click (the listener lives in App.tsx). */
 img.zoomable { cursor: zoom-in; }
 img.zoomable:hover { filter: brightness(1.05); }
 
@@ -2452,7 +2349,6 @@ img.zoomable:hover { filter: brightness(1.05); }
 }
 .lightbox-close:hover { background: var(--danger); }
 
-/* Zoom: the picture grows inside its own frame; once zoomed it drags. */
 .lightbox-zoom {
   display: flex;
   max-width: 100%;
@@ -2499,11 +2395,6 @@ img.zoomable:hover { filter: brightness(1.05); }
   height: 36px;
 }
 
-/* -------------------------------------------------------------------------
-   Band member editor extensions — deceased mark (†) + extra stints for
-   members who switched instruments over time.
-   ------------------------------------------------------------------------- */
-
 .band-member-deceased {
   padding: 3px 8px !important;
   font-size: 14px !important;
@@ -2546,15 +2437,12 @@ img.zoomable:hover { filter: brightness(1.05); }
   font-size: 11.5px !important;
 }
 
-/* ArtistDetailView — dagger tint for deceased members. */
 .m-deceased {
   color: var(--danger);
   font-weight: 600;
   margin-left: 4px;
 }
 
-/* Home → Currently strip. Compact cards with a badge in the corner
-   for the status verb (Playing / Watching / Reading). */
 .home-current-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -2615,7 +2503,6 @@ img.zoomable:hover { filter: brightness(1.05); }
   letter-spacing: 0.05em;
 }
 
-/* "Hide spoilers": an episode or chapter title you haven't reached, blurred until clicked. */
 .spoiler-blur {
   display: inline;
   padding: 0 2px;
@@ -2632,7 +2519,6 @@ img.zoomable:hover { filter: brightness(1.05); }
 .spoiler-blur:hover > span { filter: blur(3.5px); }
 .spoiler-blur:focus-visible { outline: 1px solid var(--accent); }
 
-/* "Blur adult covers": images of adult titles stay blurred until hovered. */
 .app[data-blur-adult] img[data-adult],
 .app[data-blur-adult] [data-adult] img:not(.hero-bg) {
   filter: blur(18px) saturate(0.7);
@@ -2642,7 +2528,6 @@ img.zoomable:hover { filter: brightness(1.05); }
 .app[data-blur-adult] [data-adult] img:not(.hero-bg):hover { filter: none; }
 .app[data-blur-adult] .item-hero[data-adult] .hero-bg { filter: blur(40px) saturate(0.6); }
 
-/* PIN lock screen: covers everything until the PIN is entered. */
 .lock-screen { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; padding: 24px; background: var(--bg); }
 .lock-card { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(340px, 100%); padding: 32px 28px 24px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-md); text-align: center; }
 .lock-card h2 { margin: 4px 0 0; font-family: var(--font-display); font-size: 20px; }
@@ -2654,7 +2539,6 @@ img.zoomable:hover { filter: brightness(1.05); }
 .lock-card .primary-btn { width: 100%; justify-content: center; }
 .lock-help-btn { font-size: 12px; }
 
-/* Drag-to-reorder lists (hooks/useSortable). */
 .sort-handle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 22px; height: 26px; padding: 0; border: none; border-radius: var(--radius-sm); background: none; color: var(--text-faint); cursor: grab; touch-action: none; }
 .sort-handle:hover, .sort-handle:focus-visible { color: var(--text); background: var(--surface-2); }
 .sort-handle:active { cursor: grabbing; }
@@ -2662,8 +2546,6 @@ img.zoomable:hover { filter: brightness(1.05); }
 [data-sorting="before"] { box-shadow: inset 0 2px 0 var(--accent); }
 [data-sorting="after"] { box-shadow: inset 0 -2px 0 var(--accent); }
 
-/* Pointer drags (utils/pointerDrag): the floating copy that follows the
-   pointer, and no text selection while dragging. */
 body.pointer-dragging,
 body.pointer-dragging * { user-select: none; cursor: grabbing !important; }
 .drag-ghost {
@@ -2693,7 +2575,6 @@ body.pointer-dragging * { user-select: none; cursor: grabbing !important; }
 .item-card[data-drag-source] { opacity: 0.4; }
 .item-card[data-drop-over] { outline: 2px dashed var(--accent); outline-offset: 2px; }
 
-/* Text for screen readers only. */
 .sr-only {
   position: absolute !important;
   width: 1px; height: 1px;
@@ -2702,7 +2583,6 @@ body.pointer-dragging * { user-select: none; cursor: grabbing !important; }
   white-space: nowrap; border: 0;
 }
 
-/* "Skip to content": hidden until reached with Tab. */
 .skip-link {
   position: absolute;
   left: 8px;
@@ -2719,14 +2599,12 @@ body.pointer-dragging * { user-select: none; cursor: grabbing !important; }
 main.content:focus,
 [role="dialog"][tabindex="-1"]:focus { outline: none; }
 
-/* PlayStation trophy grade next to the rarity. */
 .trophy-grade { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .03em; text-transform: uppercase; margin-right: 8px; }
 .trophy-platinum { color: #9fc3e8; }
 .trophy-gold { color: #e0b54a; }
 .trophy-silver { color: #b8bcc4; }
 .trophy-bronze { color: #c7875a; }
 
-/* A metadata source's error, explained */
 .fetch-error {
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
@@ -2744,7 +2622,6 @@ main.content:focus,
 .fetch-error-detail summary { cursor: pointer; }
 .fetch-error-detail code { display: block; margin-top: 4px; font-family: var(--font-mono); white-space: pre-wrap; word-break: break-word; }
 
-/* VGMdb: the album chosen in its window, before Done applies it. */
 .fetch-vgmdb-album {
   display: flex;
   gap: 14px;

@@ -1,7 +1,3 @@
-// The printed volumes of a series on the shelf: tap a number to mark it
-// owned, or type ranges ("1-12, 15"). Shows what's missing up to the last
-// volume out, the edition's publisher and the price of one volume.
-
 import { useState } from 'react'
 import type { PhysicalVolumes } from '../../types/entities'
 import { plural, t } from '../../i18n'
@@ -10,7 +6,6 @@ import { formatVolumes, lastVolume, missingVolumes, parseVolumes, priceNumber, s
 interface Props {
   value?: PhysicalVolumes
   onChange: (next: PhysicalVolumes | undefined) => void
-  /** Volumes out so far, from the progress tab. */
   totalVolumes: string
 }
 

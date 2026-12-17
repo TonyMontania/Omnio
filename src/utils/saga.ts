@@ -1,6 +1,3 @@
-// Series order for books: the volume number as typed ("2", "2.5", "Vol. 3",
-// "IV", "1-2") becomes a number, so a saga lists in reading order.
-
 import type { AnyItem } from '../types'
 
 const ROMAN: Record<string, number> = { i: 1, v: 5, x: 10, l: 50, c: 100 }
@@ -16,7 +13,6 @@ function fromRoman(s: string): number | undefined {
   return n
 }
 
-/** The volume number in a series index, or undefined when there is none. */
 export function sagaNumber(index?: string | number): number | undefined {
   if (index == null) return undefined
   const s = String(index).trim()
@@ -28,7 +24,6 @@ export function sagaNumber(index?: string | number): number | undefined {
 
 const sagaKey = (s?: string) => (s ?? '').trim().toLowerCase()
 
-/** Books of the same series, in volume order (unnumbered ones at the end, by year). */
 export function sagaBooks(items: AnyItem[], saga?: string): AnyItem[] {
   const key = sagaKey(saga)
   if (!key) return []
@@ -37,7 +32,6 @@ export function sagaBooks(items: AnyItem[], saga?: string): AnyItem[] {
     .sort(compareSaga)
 }
 
-/** Whole numbers between 1 and the highest volume that aren't in the list. */
 export function missingVolumes(books: AnyItem[]): number[] {
   const have = new Set(books.map((b) => sagaNumber(b.sagaIndex)).filter((n): n is number => n != null))
   const whole = [...have].filter(Number.isInteger)
@@ -49,7 +43,6 @@ export function missingVolumes(books: AnyItem[]): number[] {
   return out
 }
 
-/** Sort by series name, then volume; books without a series go last. */
 export function compareSaga(a: AnyItem, b: AnyItem): number {
   const sa = sagaKey(a.saga)
   const sb = sagaKey(b.saga)

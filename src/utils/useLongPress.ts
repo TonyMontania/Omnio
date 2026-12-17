@@ -1,19 +1,3 @@
-// Long-press hook for touch users. Desktop already gets a context menu
-// through `onContextMenu` (right click); on a touchscreen there is no
-// right click, so a hold-to-open gesture stands in.
-//
-// Contract:
-//   - fires `onLongPress(x, y)` after `delayMs` if the user hasn't
-//     lifted or moved beyond `moveTolerancePx`
-//   - cancels on touchmove past the tolerance, on touchend, and on
-//     touchcancel — so scrolling still works
-//   - suppresses the synthetic click that follows a long press by
-//     stopping propagation on the fired touchend
-//
-// Attach the returned object to any element: <div {...longPress}> or
-// spread alongside other props. Does nothing on non-touch pointers so
-// mouse users keep their existing context-menu behavior untouched.
-
 import { useRef } from 'react'
 
 export interface LongPressHandlers {
@@ -61,8 +45,6 @@ export function useLongPress(
     onTouchEnd: (e) => {
       clear()
       if (fired.current) {
-        // Swallow the click that would otherwise follow this touchend
-        // so we don't also fire onOpen after showing the context menu.
         e.preventDefault()
         e.stopPropagation()
         fired.current = false

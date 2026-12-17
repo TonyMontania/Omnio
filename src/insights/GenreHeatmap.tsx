@@ -1,13 +1,3 @@
-// Cross-library genre heatmap. Rows are the top-N genres across every
-// enabled category; columns are the categories themselves. Cell
-// intensity scales with the count — logarithmic so a music-heavy
-// library doesn't wash out low-count games/movies genres.
-//
-// Sits above the per-category Statistics view so the user can see at
-// a glance where their tastes cluster: "half my anime is Action, but
-// most of my music is Rock, and my books are exclusively Fantasy".
-// No time filter — this is a snapshot, not a timeline.
-
 import { useMemo, useState } from 'react'
 import type { Item } from '../types'
 import { CATEGORIES } from '../categories'
@@ -25,7 +15,7 @@ interface RowStat {
 }
 
 const DEFAULT_TOP = 15
-const MIN_ROW_COUNT = 2  // hide one-off genres
+const MIN_ROW_COUNT = 2
 
 function collectGenreStats(items: Item[], categoryIds: readonly string[]): RowStat[] {
   const catSet = new Set(categoryIds)
@@ -51,8 +41,6 @@ function collectGenreStats(items: Item[], categoryIds: readonly string[]): RowSt
     .sort((a, b) => b.total - a.total)
 }
 
-// Log-scaled intensity in [0, 1]. Zero counts render as an empty cell;
-// counts saturate as they approach `max`.
 function intensity(count: number, max: number): number {
   if (count <= 0) return 0
   if (max <= 1) return count > 0 ? 1 : 0

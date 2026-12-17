@@ -17,7 +17,6 @@ describe('TMDb collections', () => {
   it('finds the movies you have by title and year', () => {
     const lib = [movie('The Fellowship of the Ring', '2001'), movie('The Return of the King', '1980')]
     expect(ownedPart(parts[2], lib)?.id).toBe('The Fellowship of the Ring')
-    // Same name, another film (the 1980 animated one).
     expect(ownedPart(parts[0], lib)).toBeUndefined()
     expect(ownedPart(parts[0], [movie('the return of the king')])).toBeDefined()
   })

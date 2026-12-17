@@ -1,16 +1,3 @@
-// Offline copies of the gacha pages' web files: gallery pictures and
-// clips, animated models (their skeleton, atlas and textures), event art.
-// Each file is kept under assets/Gacha/Web/<host>/<path>, the same path it
-// has on the web, so a model's atlas still finds its textures next to it.
-// Paths that don't map to a plain file name (wiki thumbnails ending in
-// "/revision/latest?cb=…") are kept by a hash of their address instead.
-// Pages built from the web (a character's gallery) are kept as JSON next
-// to them, so they open offline too.
-//
-// The files are served to the webview by the `omnio-web` protocol, which
-// keeps the folder structure in the address (`omnio-web://localhost/Gacha/
-// Web/host/a/b.atlas`), so relative names in a model's files resolve.
-
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
@@ -25,7 +12,6 @@ use crate::net::get_http_client;
 use crate::state::AppState;
 use crate::util::safe_relative;
 
-/// Where offline copies live, inside the assets folder.
 pub const MIRROR_DIR: &str = "Gacha/Web";
 const SAVED_DIR: &str = "_saved";
 const UA: &str = "Omnio (offline copy; https://github.com/TonyMontania/Omnio)";
@@ -39,7 +25,6 @@ fn host_ok(host: &str) -> bool {
     host.contains('.') && host.split('.').all(|l| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
 }
 
-/// A path segment that's safe as a folder or file name on every system.
 fn segment_ok(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 120
@@ -51,13 +36,11 @@ fn segment_ok(s: &str) -> bool {
         && !s.chars().any(|c| c.is_control() || matches!(c, '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|'))
 }
 
-/// The file's extension when it has a short, plain one.
 fn extension(name: &str) -> Option<&str> {
     let (_, ext) = name.rsplit_once('.')?;
     (!ext.is_empty() && ext.len() <= 5 && ext.chars().all(|c| c.is_ascii_alphanumeric())).then_some(ext)
 }
 
-/// Where a web address is kept, relative to the assets folder.
 pub fn mirror_rel(url: &str) -> Option<String> {
     let rest = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://"))?;
     let rest = rest.split('#').next().unwrap_or("");
@@ -76,7 +59,6 @@ pub fn mirror_rel(url: &str) -> Option<String> {
         .map(|s| urlencoding::decode(s).map(|d| d.into_owned()).unwrap_or_else(|_| s.to_string()))
         .collect();
     let plain = segs.last().is_some_and(|l| extension(l).is_some()) && segs.iter().all(|s| segment_ok(s));
-    // A query changes the file (a size, a version) unless it's only a cache-buster.
     let only_buster = query.is_empty() || query.split('&').all(|p| p.starts_with("cb=") || p.starts_with("v="));
     if plain && only_buster {
         return Some(format!("{MIRROR_DIR}/{host}/{}", segs.join("/")));
@@ -103,7 +85,6 @@ async fn fetch_copy(client: &reqwest::Client, url: &str, rel: &str) -> Result<()
     if let Some(dir) = abs.parent() {
         fs::create_dir_all(dir).await.map_err(|e| e.to_string())?;
     }
-    // Written aside first, so a cut-off download never looks like the file.
     let tmp = abs.with_extension("omnio-part");
     fs::write(&tmp, &bytes).await.map_err(|e| e.to_string())?;
     fs::rename(&tmp, &abs).await.map_err(|e| {
@@ -112,7 +93,6 @@ async fn fetch_copy(client: &reqwest::Client, url: &str, rel: &str) -> Result<()
     })
 }
 
-/// The texture files an atlas names, as addresses next to it.
 pub fn atlas_pages(atlas_url: &str, atlas: &str) -> Vec<String> {
     let dir = match atlas_url.rfind('/') {
         Some(i) => &atlas_url[..=i],
@@ -134,16 +114,12 @@ pub fn atlas_pages(atlas_url: &str, atlas: &str) -> Vec<String> {
     out
 }
 
-/// Kept copies of these addresses, by address: with `download`, the
-/// missing ones are fetched first. An atlas brings its textures along.
-/// Addresses that couldn't be kept are left out.
 #[command]
 pub async fn gacha_mirror(urls: Vec<String>, download: bool, state: State<'_, AppState>) -> Result<HashMap<String, String>, ()> {
     let client = get_http_client(&state);
     let mut out: HashMap<String, String> = HashMap::new();
     let mut queue: Vec<String> = urls;
     let mut seen: HashSet<String> = HashSet::new();
-    // Rounds: the atlases fetched in one round add their textures to the next.
     for _ in 0..3 {
         let mut missing: Vec<(String, String)> = Vec::new();
         let mut atlases: Vec<(String, String)> = Vec::new();
@@ -200,7 +176,6 @@ fn saved_rel(key: &str) -> String {
     format!("{MIRROR_DIR}/{SAVED_DIR}/{clean}-{}.json", &hex(&digest)[..10])
 }
 
-/// Keeps a page built from the web (a gallery) to open offline.
 #[command]
 pub async fn gacha_offline_save(key: String, data: Value) -> Result<bool, ()> {
     let Some(abs) = safe_relative(&saved_rel(&key)) else { return Ok(false) };
@@ -213,7 +188,6 @@ pub async fn gacha_offline_save(key: String, data: Value) -> Result<bool, ()> {
     Ok(fs::write(&abs, text).await.is_ok())
 }
 
-/// A page kept with `gacha_offline_save`, if there is one.
 #[command]
 pub async fn gacha_offline_load(key: String) -> Result<Option<Value>, ()> {
     let Some(abs) = safe_relative(&saved_rel(&key)) else { return Ok(None) };
@@ -223,7 +197,6 @@ pub async fn gacha_offline_load(key: String) -> Result<Option<Value>, ()> {
     }
 }
 
-/// The kind of file by its first bytes, for copies kept without an extension.
 fn sniff(bytes: &[u8]) -> Option<&'static str> {
     if bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
         Some("image/png")
@@ -252,7 +225,6 @@ fn respond(status: StatusCode, mime: &str, body: Vec<u8>) -> Response<Vec<u8>> {
         .unwrap_or_else(|_| Response::builder().status(StatusCode::INTERNAL_SERVER_ERROR).body(Vec::new()).expect("response"))
 }
 
-/// Serves a kept copy: `omnio-web://localhost/Gacha/Web/<host>/<path>`.
 pub fn handle(req: Request<Vec<u8>>) -> Response<Vec<u8>> {
     let path = req.uri().path().trim_start_matches('/');
     let rel = urlencoding::decode(path).map(|d| d.into_owned()).unwrap_or_else(|_| path.to_string());

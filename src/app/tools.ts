@@ -1,4 +1,3 @@
-// Dialogs that Settings sections open by name; App keeps their open state.
 export type ToolId =
   | 'appsImport'
   | 'audit'

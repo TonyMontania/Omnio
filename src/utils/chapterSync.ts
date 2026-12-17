@@ -1,8 +1,3 @@
-// New chapters of the manga, manhwa and manhua you're reading, from
-// MangaUpdates. Each title is linked to its series by name once (0 = no
-// match, retried a week later), then its latest chapter is refreshed
-// twice a day.
-
 import type { AnyItem } from '../types'
 import { LOOKUP_RETRY_MS, type ItemPatch } from './airingSync'
 
@@ -27,7 +22,6 @@ export interface ChapterApi {
 export interface ChapterNotice { id: string; title: string; chapter: number }
 
 const TYPE_OF: Record<string, string> = { manga: 'manga', manhwa: 'manhwa', manhua: 'manhua', light_novels: 'novel' }
-// Fan works, prose and art books share names with the series they're about.
 const OTHER_WORKS = new Set(['doujinshi', 'novel', 'artbook'])
 
 export function tracksChapters(item: AnyItem): boolean {
@@ -49,7 +43,6 @@ export function pickSeries(hits: MuHit[], item: AnyItem): MuHit | undefined {
   return (year ? pool.find((h) => h.year === year) : undefined) ?? pool[0]
 }
 
-/** Chapters out past the one you're on; 0 when unknown or caught up. */
 export function unreadChapters(item: AnyItem): number {
   const latest = item.latestChapter?.chapter
   const read = parseFloat(item.chaptersRead ?? '')
@@ -88,8 +81,6 @@ export async function syncChapters(items: AnyItem[], api: ChapterApi, opts: { no
       const chapter = r.data.latestChapter ?? undefined
       if (chapter) {
         patch.latestChapter = { chapter, checkedAt: now, ...(r.data.url ? { url: r.data.url } : {}) }
-        // Only a chapter that came out since the last check is news; the
-        // first look just learns where the series is.
         const before = item.latestChapter?.chapter
         if (before && chapter > before && unreadChapters({ ...item, latestChapter: patch.latestChapter }) > 0) {
           notices.push({ id: item.id, title: item.title, chapter })

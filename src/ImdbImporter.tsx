@@ -1,19 +1,3 @@
-// IMDb list / watchlist CSV importer → Movies or Series library.
-//
-// From any IMDb list page (including your watchlist) → "Export".
-// The CSV columns we care about:
-//   Const (tt id), Title, Original Title, URL, Title Type (movie |
-//   tvSeries | tvMiniSeries | tvSpecial | short | video | videoGame),
-//   Year, Runtime (mins), Genres, Your Rating (1-10 or empty),
-//   Directors, Release Date, Date Rated
-//
-// Movies + tvSpecial + short + video → peliculas
-// tvSeries + tvMiniSeries → series
-// videoGame → videojuegos (best-effort — usually the user wants these
-//   in Games too)
-//
-// Your Rating (1-10) divided by 2 → Omnio 0-5.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { parseCsv, colIndex } from './utils/csv'

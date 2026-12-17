@@ -174,7 +174,6 @@ function LibraryDefaultsTable({ settings, setSettings }: { settings: Settings; s
           const all = { ...(s.libraryDefaults ?? {}) }
           if (!next.sort && !next.layout && !next.rating) delete all[c.id]
           else all[c.id] = { ...(next.sort && { sort: next.sort }), ...(next.layout && { layout: next.layout }), ...(next.rating && { rating: next.rating }) }
-          // A remembered sort would hide the one just chosen.
           const modes = { ...(s.categorySortModes ?? {}) }
           if ('sort' in patch) delete modes[c.id]
           return { ...s, libraryDefaults: all, categorySortModes: modes }

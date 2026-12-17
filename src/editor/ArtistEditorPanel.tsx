@@ -53,7 +53,6 @@ interface Props {
   setlistFmKey?: string
 }
 
-// Add / edit panel for a music artist: photo, banner, details, members and concerts.
 const ARTIST_TAB_LABELS = { overview: tk('Overview'), details: tk('Details'), members: tk('Members'), concerts: tk('Concerts') }
 
 export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, setArtistEditorTab, artistNameField, setArtistNameField, artistPhotoField, setArtistPhotoField, artistBannerField, setArtistBannerField, artistImageSearch, setArtistImageSearch, artistOrigin, setArtistOrigin, artistBandStatus, setArtistBandStatus, artistGenres, setArtistGenres, artistActiveFrom, setArtistActiveFrom, artistActiveTo, setArtistActiveTo, artistLabels, setArtistLabels, artistMembers, setArtistMembers, artistConcerts, setArtistConcerts, artistPhotoFileInputRef, artistBannerFileInputRef, handleArtistPhotoFile, handleArtistBannerFile, closeArtistPanel, handleSaveArtistEdit, handleDeleteArtist, setlistFmKey }: Props) {
@@ -74,7 +73,6 @@ export default function ArtistEditorPanel({ editingArtistId, artistEditorTab, se
     />
   )
   return (
-    // No overlay-click dismiss — matches other editors; Esc still closes.
     <div className="modal-overlay">
       <div className="modal-panel artist-editor-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720, width: '94vw', maxHeight: '88vh' }}>
         {isMobile ? (

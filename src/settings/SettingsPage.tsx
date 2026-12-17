@@ -1,7 +1,3 @@
-// The Settings page: the section list on the side and the open section.
-// On phones the list and each section are separate screens; the top
-// bar's back arrow returns to the list.
-
 import { Fragment, type ReactNode } from 'react'
 import { t } from '../i18n'
 import { ChevronIcon } from '../icons'

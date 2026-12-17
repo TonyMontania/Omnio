@@ -1,20 +1,3 @@
-// Local music-folder scanner. Points at a directory tree, walks it in
-// Rust, and returns one row per album folder (with track count, year
-// when detectable from `Album (2015)` naming, and a cover-art file
-// hint). The user picks which rows to import as Music items — nothing
-// hits the library until they click Import.
-//
-// Supported layouts (mixed within a root is OK):
-//   Root/Artist/Album/track.mp3
-//   Root/Artist - Album/track.mp3
-//   Root/Artist - Album (Year)/track.mp3
-//
-// Audio detection is extension-based (mp3, flac, m4a, mp4, aac, ogg,
-// opus, wav, wma). Files without a supported extension are ignored.
-//
-// Folders with unclear names can be recognized by how their songs sound
-// (AcoustID), which fixes the artist, album and year before importing.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'
@@ -40,12 +23,10 @@ interface Row extends ScannedAlbum {
   key: string
   action: 'create' | 'skip'
   existingId?: string
-  /** Folder name before AcoustID recognized the album. */
   folderName?: string
   recognition?: 'done' | 'unsure' | 'failed'
 }
 
-/** Under half of the sampled songs agreeing is shown as a guess. */
 const SURE = 0.5
 
 function normalizeKey(artist: string, album: string): string {
@@ -69,9 +50,6 @@ export default function MusicFolderScanner({ existingItems, acoustidKey, onImpor
   }, [existingItems])
 
   const pickFolder = async () => {
-    // dialog:pick-directory returns the picked path as a plain string,
-    // or null when the user cancels — same shape the other importers
-    // consume it as.
     const picked = await window.ipcRenderer.invoke('dialog:pick-directory', 'Pick your music root folder') as string | null
     if (picked) setRootPath(picked)
   }
@@ -106,7 +84,7 @@ export default function MusicFolderScanner({ existingItems, acoustidKey, onImpor
     : r))
   const setAll = (a: 'create' | 'skip') => setRows((rs) => rs.map((r) => ({
     ...r,
-    action: r.existingId ? 'skip' : a,   // never override an existing item
+    action: r.existingId ? 'skip' : a,
   })))
 
   const recognize = async () => {
@@ -151,8 +129,6 @@ export default function MusicFolderScanner({ existingItems, acoustidKey, onImpor
     const created: Item[] = []
     for (const r of rows) {
       if (r.action !== 'create') continue
-      // Prefix cover path with omnio-asset scheme so the app resolves
-      // it via the file:// protocol handler at render time.
       const cover = r.cover_path ? `file://${r.cover_path.replace(/\\/g, '/')}` : ''
       created.push({
         id: crypto.randomUUID(),

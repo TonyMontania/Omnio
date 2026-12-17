@@ -1,7 +1,3 @@
-// The screenshots Steam took of a game (F12), read from Steam's own
-// folder on this computer: userdata/<account>/760/remote/<appid>/screenshots.
-// Only lists the files; copying them into the library is asset-blob's job.
-
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use tauri::command;
@@ -45,8 +41,6 @@ fn is_image(p: &Path) -> bool {
     )
 }
 
-/// Image files in every account's screenshot folder for this app id,
-/// oldest first.
 fn list_shots(roots: &[PathBuf], appid: u32) -> Vec<Value> {
     let mut files: Vec<(u128, PathBuf)> = Vec::new();
     for root in roots {
@@ -74,7 +68,6 @@ fn list_shots(roots: &[PathBuf], appid: u32) -> Vec<Value> {
     files
         .into_iter()
         .map(|(taken, p)| {
-            // Steam keeps a small copy of each shot beside it, for previews.
             let thumb = p.parent().zip(p.file_name())
                 .map(|(dir, name)| dir.join("thumbnails").join(name))
                 .filter(|t| t.is_file());
@@ -88,7 +81,6 @@ fn list_shots(roots: &[PathBuf], appid: u32) -> Vec<Value> {
         .collect()
 }
 
-/// `{ ok, data: { files: [{ path, name, takenAt }] } }`, or `{ ok: false, error: "no-steam" }`.
 #[command]
 pub async fn steam_screenshots(appid: u32) -> Result<Value, ()> {
     let result = tokio::task::spawn_blocking(move || {

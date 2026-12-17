@@ -1,11 +1,4 @@
-
-import { t } from '../i18n'// Per-category SVG placeholder for items that don't (yet) have a cover.
-// Renders inside <div class="cover-preview-placeholder"> or any container
-// that sizes it (aspect-ratio + flex-center). Keeps the icon monochrome
-// so it inherits color from `currentColor` — themes swap `--text-dim`.
-//
-// Adding a new category: extend the switch below and pick a symbol from
-// the same visual vocabulary (thin strokes, 24-viewbox, no fills).
+import { t } from '../i18n'
 
 interface Props { categoryId: string; label?: string }
 
@@ -22,14 +15,14 @@ export default function CoverPlaceholder({ categoryId, label }: Props) {
 
 function glyphFor(categoryId: string) {
   switch (categoryId) {
-    case 'videojuegos': // controller — two grips + d-pad + buttons
+    case 'videojuegos':
       return (
         <>
           <path d="M7 9h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.24 2L15 17h-6l-.76 1A3 3 0 0 1 3 16v-3a4 4 0 0 1 4-4z" />
           <path d="M8 12v2M7 13h2M15 13h.01M17 13h.01M16 12h.01M16 14h.01" />
         </>
       )
-    case 'musica': // cassette — outer box + two spools + tape band
+    case 'musica':
       return (
         <>
           <rect x="2.5" y="6" width="19" height="12" rx="1.5" />
@@ -39,14 +32,14 @@ function glyphFor(categoryId: string) {
           <path d="M6 17l1.5-2M18 17l-1.5-2" />
         </>
       )
-    case 'peliculas': // clapperboard — top hinge + strip
+    case 'peliculas':
       return (
         <>
           <path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           <path d="M3 9l1-4 4-1 1 4M8 8l1-4 4-1 1 4M13 8l1-4 4-1 1 4" />
         </>
       )
-    case 'series': // TV — screen + antenna + stand
+    case 'series':
       return (
         <>
           <rect x="3" y="7" width="18" height="12" rx="2" />
@@ -54,14 +47,14 @@ function glyphFor(categoryId: string) {
           <path d="M8 22h8" />
         </>
       )
-    case 'anime': case 'donghua': // play triangle inside a rounded frame
+    case 'anime': case 'donghua':
       return (
         <>
           <rect x="3" y="4" width="18" height="16" rx="2" />
           <path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none" />
         </>
       )
-    case 'manga': case 'manhwa': case 'manhua': case 'comics_west': // stacked panels
+    case 'manga': case 'manhwa': case 'manhua': case 'comics_west':
       return (
         <>
           <rect x="3" y="4" width="8" height="6" rx="0.5" />
@@ -70,14 +63,14 @@ function glyphFor(categoryId: string) {
           <rect x="13" y="16" width="8" height="4" rx="0.5" />
         </>
       )
-    case 'tcg_cards': // two cards fanned out
+    case 'tcg_cards':
       return (
         <>
           <rect x="8" y="4" width="11" height="15" rx="1.5" transform="rotate(10 13.5 11.5)" />
           <rect x="5" y="5" width="11" height="15" rx="1.5" />
         </>
       )
-    case 'figures': // a figure on its base
+    case 'figures':
       return (
         <>
           <circle cx="12" cy="6" r="2.5" />
@@ -85,7 +78,7 @@ function glyphFor(categoryId: string) {
           <path d="M6 20h12" />
         </>
       )
-    case 'board_games': // a die
+    case 'board_games':
       return (
         <>
           <rect x="4" y="4" width="16" height="16" rx="3" />
@@ -94,7 +87,7 @@ function glyphFor(categoryId: string) {
           <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
         </>
       )
-    case 'libros': case 'light_novels': // open book with spine crease
+    case 'libros': case 'light_novels':
       return (
         <>
           <path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z" />
@@ -102,7 +95,7 @@ function glyphFor(categoryId: string) {
           <path d="M12 7v13" />
         </>
       )
-    default: // generic image frame
+    default:
       return (
         <>
           <rect x="3" y="4" width="18" height="16" rx="2" />

@@ -1,9 +1,3 @@
-// Vertical, per-item timeline that stacks every rewatch / reread / replay /
-// listen entry on a single line with dates + optional rating and notes.
-// Kept under the original name (DetailHistoryTable) so the seven detail
-// modals wire up unchanged; only the presentation swapped from a table
-// to the timeline layout requested in docs/DEFERRED.md.
-
 import { useState } from 'react'
 import { locale, t } from '../../i18n'
 

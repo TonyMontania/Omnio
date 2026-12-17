@@ -1,21 +1,5 @@
-// Inline brand marks for every third-party service Omnio integrates
-// with. Rendered as tight 18x18 square badges so they sit next to a
-// button label without changing its height.
-//
-// Real official logos: `src/assets/service-logos/*.svg` — pulled from
-// simpleicons.org at build time (single-colour glyphs, MIT-licensed),
-// rendered white on a brand-coloured square so the whole row reads
-// as its own visual language. See the `WITH_ASSET` map below.
-//
-// Niche services simpleicons doesn't ship (StoryGraph, Backloggd,
-// Serializd, RateYourMusic, Kindle) fall through to hand-drawn inline SVGs
-// in the `CUSTOM` switch so no button ends up unbadged.
-
 import type { CSSProperties } from 'react'
 
-// Real logos bundled from simpleicons.org. Vite treats an .svg
-// import as a URL — we drop that into an <img> and force the glyph
-// white so it can sit on the brand-tinted background.
 import mal from '../assets/service-logos/myanimelist.svg'
 import anilist from '../assets/service-logos/anilist.svg'
 import kitsu from '../assets/service-logos/kitsu.svg'
@@ -62,10 +46,6 @@ export type ServiceName =
   | 'hardcover' | 'googlebooks' | 'calibre' | 'koreader' | 'kobo'
   | 'bgg' | 'bgstats'
 
-// Real-logo entries: URL to the bundled SVG + the brand's primary
-// colour (used as the badge background). The SVG is rendered white
-// via a filter so any glyph — dark or coloured on the original —
-// renders as a crisp mark on the brand-tinted square.
 const WITH_ASSET: Partial<Record<ServiceName, { src: string; bg: string; noInvert?: boolean }>> = {
   mal:         { src: mal,        bg: '#2e51a2' },
   anilist:     { src: anilist,    bg: '#02a9ff' },
@@ -104,10 +84,6 @@ interface Props {
 export default function ServiceLogo({ service, size = 18, style }: Props) {
   const asset = WITH_ASSET[service]
   if (asset) {
-    // Most simpleicons SVGs are single-colour black glyphs — invert
-    // them to white so they read on the brand-tinted background.
-    // `noInvert` keeps a logo's own colours. Notion also stays
-    // un-inverted because its mark is dark-on-white by design.
     const invert = !asset.noInvert && service !== 'notion'
     return (
       <span
@@ -135,7 +111,6 @@ export default function ServiceLogo({ service, size = 18, style }: Props) {
     )
   }
 
-  // Fallback marks for services simpleicons doesn't ship.
   const sz = { width: size, height: size, ...style } satisfies CSSProperties
   switch (service) {
     case 'serializd':

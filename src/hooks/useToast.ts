@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react'
 
-// The one-line status message at the bottom of the window. Hides itself
-// after two seconds; any component can also show one without props by
-// dispatching `omnio-toast` with the text in `event.detail`.
 export function useToast() {
   const [toast, setToast] = useState<string | null>(null)
 

@@ -5,11 +5,6 @@ export interface ZoomState {
   index: number
 }
 
-/**
- * Any <img class="zoomable"> opens the lightbox; images sharing a
- * `data-zoom-group` can be walked with the arrow keys. Images whose own
- * view handles zooming set `data-zoom-handled="1"`.
- */
 export function useImageZoom() {
   const [zoomState, setZoomState] = useState<ZoomState | null>(null)
 

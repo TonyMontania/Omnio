@@ -1,7 +1,3 @@
-// Shared dialog for importing a PC launcher's library (GOG Galaxy 2,
-// Playnite): read it, pick the games, add them to Games. Games already
-// in the library start unticked.
-
 import { useMemo, useState, type ReactNode } from 'react'
 import type { AnyItem, Item } from './types'
 import { plural, t } from './i18n'
@@ -11,11 +7,8 @@ import { findExistingGame, hoursLabel, launcherGameToItem, storeLabels, type Lau
 interface Props {
   title: string
   intro: ReactNode
-  /** Desktop: reads the library from disk; `path` is empty for the default location. Throws a message to show. */
   load?: (path: string) => Promise<LauncherGame[]>
-  /** Placeholder for the optional file path. */
   pathPlaceholder?: string
-  /** Instead of `load`: the player picks an exported file. */
   file?: { accept: string; parse: (text: string) => LauncherGame[] }
   existingItems: AnyItem[]
   onImport: (items: Item[]) => void

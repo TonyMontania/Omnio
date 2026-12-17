@@ -1,8 +1,3 @@
-// Table-driven merge of a fetched metadata Partial<AnyItem> patch into
-// the editor form. Each row consumes one patch key. Anything that
-// needs renderer-only context (existing item lookups, IPC calls,
-// toasts, cover/banner cleanup) stays in the App.tsx wrapper.
-
 import type { AnyItem } from '../types'
 import { assertNever, isAnimeLikeCategory, isMangaLikeCategory } from '../categories'
 import type { CategoryId } from '../types/items'
@@ -18,7 +13,6 @@ export interface PatchRoute {
   apply: (patch: Partial<AnyItem>, s: FormSetters, ctx: PatchContext) => void
 }
 
-// `if (patch.X) apply(patch.X)` — skip empty/undefined values.
 function truthy<K extends keyof AnyItem>(
   from: K,
   apply: (v: NonNullable<AnyItem[K]>, s: FormSetters, ctx: PatchContext) => void,
@@ -32,8 +26,6 @@ function truthy<K extends keyof AnyItem>(
   }
 }
 
-// `if (patch.X !== undefined) apply(patch.X)` — applies even for empty
-// string / null so a fetcher can clear a field it previously filled.
 function defined<K extends keyof AnyItem>(
   from: K,
   apply: (v: AnyItem[K], s: FormSetters, ctx: PatchContext) => void,
@@ -46,7 +38,6 @@ function defined<K extends keyof AnyItem>(
   }
 }
 
-// Same as `truthy` but only when `onlyIf` returns true for the ctx.
 function truthyIf<K extends keyof AnyItem>(
   from: K,
   onlyIf: (ctx: PatchContext) => boolean,
@@ -61,26 +52,18 @@ function truthyIf<K extends keyof AnyItem>(
   }
 }
 
-// Route table. Runner walks top-to-bottom, so put more specific rows
-// (per-category description, etc.) before their generic fallback.
 export const PATCH_ROUTES: PatchRoute[] = [
-  // -- Universal -----------------------------------------------------
   truthy('title', (v, s) => s.setTitle(v)),
   truthy('alternativeTitles', (v, s) => s.setAlternativeTitles(v)),
   truthy('genres', (v, s) => s.setGenres(v)),
   truthy('releaseDate', (v, s) => {
     s.setReleaseDate(v)
-    // Movies + a few other cards show a separate "Release year" field
-    // that's disconnected from the ISO date. Derive it here so both
-    // stay in sync — otherwise the card shows the right year but the
-    // editor field is empty.
     const yr = v.slice(0, 4)
     if (/^\d{4}$/.test(yr)) s.setReleaseYear(yr)
   }),
   truthy('releaseYear', (v, s) => s.setReleaseYear(v)),
   truthy('duration', (v, s) => s.setDuration(v)),
 
-  // -- Anime / Donghua (AniList, Jikan, Kitsu) -----------------------
   truthy('airedFrom', (v, s) => s.setAiredFrom(v)),
   truthy('airedTo', (v, s) => s.setAiredTo(v)),
   truthy('seasonYear', (v, s) => s.setSeasonYear(v)),
@@ -95,7 +78,6 @@ export const PATCH_ROUTES: PatchRoute[] = [
   truthy('airingStatus', (v, s) => s.setAiringStatus(v)),
   truthy('demographic', (v, s) => s.setDemographic(v)),
 
-  // -- Movies / Series (TMDb) ----------------------------------------
   truthy('movieDescription', (v, s) => s.setMovieDescription(v)),
   truthy('seriesDescription', (v, s) => s.setSeriesDescription(v)),
   truthy('cast', (v, s) => s.setCast(v)),
@@ -116,7 +98,6 @@ export const PATCH_ROUTES: PatchRoute[] = [
   defined('hasEpisodes', (v, s) => s.setHasEpisodes(v ?? false)),
   truthy('episodes', (v, s) => s.setEpisodes(v)),
 
-  // -- Music (MusicBrainz) -------------------------------------------
   defined('artist', (v, s) => s.setArtist(v ?? '')),
   truthy('musicType', (v, s) => s.setMusicType(v)),
   truthy('musicSource', (v, s) => s.setMusicSource(v)),
@@ -126,7 +107,6 @@ export const PATCH_ROUTES: PatchRoute[] = [
   truthy('tracks', (v, s) => s.setTracks(v)),
   defined('discCount', (v, s) => s.setDiscCount(v ?? '')),
 
-  // -- Games (IGDB) --------------------------------------------------
   truthy('devs', (v, s) => s.setDevs(v)),
   truthy('publishers', (v, s) => s.setPublishers(v)),
   truthy('platforms', (v, s) => s.setPlatforms(v)),
@@ -134,7 +114,6 @@ export const PATCH_ROUTES: PatchRoute[] = [
   truthy('ageRating', (v, s) => s.setAgeRating(v)),
   truthy('gameSource', (v, s) => s.setGameSource(v)),
 
-  // -- Manga family (ComicVine, MangaDex) ----------------------------
   truthy('authors', (v, s) => s.setMangaAuthors(v)),
   truthy('mangaArtists', (v, s) => s.setMangaArtists(v)),
   truthy('mangaDescription', (v, s) => s.setMangaDescription(v)),
@@ -147,7 +126,6 @@ export const PATCH_ROUTES: PatchRoute[] = [
   defined('mangadexId', (v, s) => s.setMangadexId(v ?? '')),
   defined('metronId', (v, s) => s.setMetronId(v ? String(v) : '')),
 
-  // -- Books (OpenLibrary) -------------------------------------------
   defined('publisher', (v, s) => s.setPublisher(v ?? '')),
   defined('isbn', (v, s) => s.setIsbn(v ?? '')),
   defined('totalPages', (v, s) => s.setTotalPages(v ?? '')),
@@ -157,8 +135,6 @@ export const PATCH_ROUTES: PatchRoute[] = [
   truthy('bookSource', (v, s) => s.setBookSource(v)),
   defined('translator', (v, s) => s.setTranslator(v ?? '')),
 
-  // Ordered AFTER the per-category description rows so an explicit
-  // key wins over a generic one when both are present.
   truthy('description', (v, s, ctx) => {
     const cat = ctx.activeCategory
     if (isAnimeLikeCategory(cat)) { s.setAnimeDescription(v); return }
@@ -177,7 +153,6 @@ export const PATCH_ROUTES: PatchRoute[] = [
     }
   }),
 
-  // -- Visual Novels (VNDB) ------------------------------------------
   defined('vnDescription', (v, s) => s.setVnDescription(v ?? '')),
   truthy('vnAliases', (v, s) => s.setVnAliases(v)),
   truthy('vnLength', (v, s) => s.setVnLength(v)),
@@ -196,13 +171,9 @@ export const PATCH_ROUTES: PatchRoute[] = [
   defined('vndbId', (v, s) => s.setVndbId(v ?? '')),
   defined('nsfw', (v, s) => s.setNsfw(!!v)),
   truthy('visualNovelStatus', (v, s) => s.setVisualNovelStatus(v)),
-  // Only VN accepts tags from a fetcher; every other library's tags
-  // stay user-driven.
   truthyIf('tags', (ctx) => ctx.activeCategory === 'visual_novels', (v, s) => s.setTags(v)),
 ]
 
-// Board games, figures and cards: every collection field the patch
-// carries goes into the editor's `collectible` object.
 const collectibleRoute: PatchRoute = {
   from: 'ownStatus',
   apply: (patch, s) => {

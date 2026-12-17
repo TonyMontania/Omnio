@@ -1,11 +1,5 @@
 import { useCallback, useRef } from 'react'
 
-/**
- * For a strip that scrolls sideways: marks the element with
- * `data-more-start` / `data-more-end` while there is hidden content on that
- * side (CSS fades that edge), and lets the mouse wheel scroll it.
- * Returns a callback ref.
- */
 export function useEdgeFade<T extends HTMLElement>() {
   const cleanup = useRef<(() => void) | null>(null)
   return useCallback((el: T | null) => {

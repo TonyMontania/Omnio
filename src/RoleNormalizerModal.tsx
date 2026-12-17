@@ -1,11 +1,3 @@
-// Role normalizer. Same shape as GenreNormalizerModal but scans
-// MusicArtist.members[].roles and MusicArtist.members[].stints[].roles
-// across every artist. Detects variants that normalize to the same
-// slug ("Vocals" / "vocals" / "Voz" / "Vocal") and lets the user pick
-// a canonical label per group. Everything is rewritten in one pass so
-// the band-timeline color palette stays consistent and the roles
-// autocomplete stops offering three versions of the same thing.
-
 import { useMemo, useState } from 'react'
 import type { MusicArtist } from './types'
 import { plural, t } from './i18n'
@@ -26,9 +18,6 @@ function normalize(raw: string): string {
     .replace(/\s+/g, ' ')
 }
 
-// "vocals" → "Vocals", "clean vocals" → "Clean Vocals". Applied to the
-// default canonical suggestion so the picker leads with a properly
-// title-cased option instead of the noisiest raw variant.
 function titleCase(s: string): string {
   return s.trim().split(/\s+/).map((w) => w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w).join(' ')
 }
@@ -88,9 +77,6 @@ export default function RoleNormalizerModal({ artists, onClose, onApply }: Props
   const [state, setState] = useState<Record<string, { canonical: string; selected: Set<string> }>>(() => {
     const init: Record<string, { canonical: string; selected: Set<string> }> = {}
     for (const g of groups) {
-      // Default canonical = properly title-cased version of the most-used
-      // variant. Wikipedia-style capitalization matches what the roles
-      // autocomplete in the artist editor already suggests.
       init[g.slug] = {
         canonical: titleCase(g.variants[0].label),
         selected: new Set(g.variants.map((v) => v.label)),
@@ -186,9 +172,6 @@ export default function RoleNormalizerModal({ artists, onClose, onApply }: Props
                             list={`canon-suggest-${group.slug}`}
                           />
                           <datalist id={`canon-suggest-${group.slug}`}>
-                            {/* Title-cased suggestion first, then raw variants
-                                so the user gets both the "clean" option and the
-                                exact-string options in the same dropdown. */}
                             <option value={titleCased} />
                             {group.variants.map((v) => <option key={v.label} value={v.label} />)}
                           </datalist>

@@ -1,6 +1,3 @@
-// IGDB results shaped into Omnio fields, shared by its fetcher and by
-// the automatic fill-in for Quick add (utils/autoFill).
-
 import type { Item, AgeRating, GameSource } from '../types'
 
 export interface Company { name: string }
@@ -8,8 +5,6 @@ export interface InvolvedCompany { company?: Company; developer?: boolean; publi
 export interface Named { name: string }
 export interface ImageRef { image_id: string }
 export interface AltName { name: string; comment?: string }
-// Accepts both legacy `{category, rating}` and post-2024
-// `{organization, rating_category}` IGDB shapes.
 export interface AgeRatingRef {
   category?: number | string
   rating?: number | string
@@ -24,7 +19,7 @@ export interface Game {
   name: string
   summary?: string
   storyline?: string
-  first_release_date?: number   // unix seconds
+  first_release_date?: number
   cover?: ImageRef
   artworks?: ImageRef[]
   screenshots?: ImageRef[]
@@ -45,22 +40,18 @@ export interface Game {
   total_rating_count?: number
 }
 
-// IGDB `category` code → Omnio GameSource. Undocumented codes leave
-// the field unset rather than guessing.
 export const CATEGORY_TO_SOURCE: Record<number, GameSource> = {
-  0: 'original',    // main_game
-  2: 'expanded',    // expansion
-  3: 'collection',  // bundle
-  4: 'standalone',  // standalone_expansion
-  8: 'remake',      // remake
-  9: 'remaster',    // remaster
-  10: 'expanded',   // expanded_game
-  11: 'port',       // port
-  13: 'collection', // pack
+  0: 'original',
+  2: 'expanded',
+  3: 'collection',
+  4: 'standalone',
+  8: 'remake',
+  9: 'remaster',
+  10: 'expanded',
+  11: 'port',
+  13: 'collection',
 }
 
-// IGDB frequently mislabels Remake/Remaster as category=0; catch those
-// via the title as a fallback.
 export function inferSourceFromTitle(title: string): GameSource | undefined {
   const t = title.toLowerCase()
   if (/\bremake\b/.test(t)) return 'remake'
@@ -73,16 +64,12 @@ export function inferSourceFromTitle(title: string): GameSource | undefined {
   return undefined
 }
 
-// Legacy schema. `category` was the org enum (1=ESRB, 2=PEGI…) and
-// `rating` was the per-org value (ESRB range 6–12, PEGI 1–5).
 export const ESRB_NUM_LEGACY: Record<number, AgeRating> = {
   6: 'rp', 7: 'e', 8: 'e', 9: 'e10', 10: 't', 11: 'm', 12: 'ao',
 }
 export const PEGI_NUM_LEGACY: Record<number, AgeRating> = {
   1: 'e', 2: 'e10', 3: 't', 4: 't', 5: 'm',
 }
-// Post-2024 schema. `rating_category` is a global ID; ESRB occupies
-// 1–7 and PEGI 8–12 based on live API responses.
 export const ESRB_RATING_CATEGORY: Record<number, AgeRating> = {
   1: 'rp', 2: 'e', 3: 'e', 4: 'e10', 5: 't', 6: 'm', 7: 'ao',
 }
@@ -108,7 +95,6 @@ export function isPEGI(v: number | string | undefined): boolean {
 }
 export function pickAgeRating(refs?: AgeRatingRef[]): AgeRating | undefined {
   if (!refs || refs.length === 0) return undefined
-  // Prefer ESRB, fall through to PEGI.
   for (const r of refs) {
     if (!isESRB(orgOf(r))) continue
     if (typeof r.rating_category === 'number') {

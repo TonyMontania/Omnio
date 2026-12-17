@@ -1,19 +1,8 @@
-// Aggregations shown in the Insights tab.
-// Every function here is pure: it takes the current items list and returns
-// numbers, buckets, or "top N" lists. No React, no side effects.
-//
-// A lot of the "top X" functions look almost identical — that's deliberate.
-// They each read a different field of Item, so trying to factor them into
-// a single generic makes call sites less clear.
-
 import type { Item, MusicArtist } from '../types'
 import { GAME_STATUS_OPTIONS, MANGA_STATUS_OPTIONS, OWN_STATUS_OPTIONS, isCollectibleCategory } from '../types'
 import { locale, t } from '../i18n'
 import { formatPrice, totalsByCurrency } from '../collectibles/money'
 
-// ---- Playtime formatting ----
-
-// Playtime is stored as "H.MM" (e.g. "12.30" = 12h 30min). Returns total minutes.
 export function parsePlayTime(v?: string): number {
   if (!v) return 0
   const [h, m] = v.split('.')
@@ -24,11 +13,6 @@ export function formatMinutes(total: number): string {
   return `${Math.floor(total / 60)}h ${total % 60}m`
 }
 
-// ---- Headline stats per category ----
-
-// Small pill row shown at the top of a library view.
-// Shape and content are category-specific: games track hours + completion %,
-// movies track total watch time, manga tracks chapters read, etc.
 export function getCategoryStats(categoryId: string, list: Item[]): { label: string; value: string }[] {
   const currentYear = new Date().getFullYear()
   const finishedThisYear = list.filter((i) => i.finishedAt && new Date(i.finishedAt).getFullYear() === currentYear).length
@@ -114,17 +98,10 @@ export function getCategoryStats(categoryId: string, list: Item[]): { label: str
   return base
 }
 
-// ---- Top rated ----
-
 export function getTopRated(list: Item[], limit = 5): Item[] {
   return [...list].filter((i) => i.rating).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, limit)
 }
 
-// ---- "Top N by frequency" families ----
-// Two shapes cover every stat: either the item exposes an array (studios,
-// cast, genres, directors, devs, publishers, platforms, authors, mangaArtists)
-// or a single scalar (network, label, magazine). One helper each keeps the
-// callsites tiny and lets new "top X" queries land in a single line.
 function topByArray(list: Item[], get: (i: Item) => string[] | undefined, limit: number): { name: string; count: number }[] {
   const counts = new Map<string, number>()
   for (const i of list) for (const v of get(i) ?? []) counts.set(v, (counts.get(v) ?? 0) + 1)
@@ -155,11 +132,6 @@ export const getTopMangaArtists  = (list: Item[], limit = 5) => topByArray(list,
 export const getTopNetworks      = (list: Item[], limit = 5) => topByScalar(list, (i) => i.network, limit)
 export const getTopMusicLabels   = (list: Item[], limit = 5) => topByScalar(list, (i) => i.label, limit)
 export const getTopMagazines     = (list: Item[], limit = 5) => topByScalar(list, (i) => i.magazine, limit)
-
-// ---- Activity per month (last 12 months, oldest first) ----
-// One shared bucket walker: given a source of Date-like strings per item, we
-// count how many fall into each of the trailing 12 months. Every stat below
-// is a one-line adapter picking a different source.
 
 function last12Months(): { label: string; key: string }[] {
   const now = new Date()
@@ -192,12 +164,8 @@ export const getMonthlyActivity        = (list: Item[]) => bucketByMonth(list, (
 export const getAnimeEpisodesPerMonth  = (list: Item[]) => bucketByMonth(list, (i) => (i.episodes ?? []).filter((e) => e.watched).map((e) => e.watchedDate))
 export const getSeriesEpisodesPerMonth = (list: Item[]) => bucketByMonth(list, (i) => (i.seasons ?? []).flatMap((s) => (s.episodes ?? []).filter((e) => e.watched).map((e) => e.watchedDate)))
 export const getMangaChaptersPerMonth  = (list: Item[]) => bucketByMonth(list, (i) => (i.chapters ?? []).filter((c) => c.read).map((c) => c.readDate))
-// Music re-uses the rewatches[] field to store listen sessions.
 export const getMusicListensPerMonth   = (list: Item[]) => bucketByMonth(list, (i) => (i.rewatches ?? []).map((r) => r.date))
-// Movies count both the primary finishedAt and every rewatch entry.
 export const getMoviesWatchedPerMonth  = (list: Item[]) => bucketByMonth(list, (i) => [i.finishedAt, ...(i.rewatches ?? []).map((r) => r.date)])
-
-// ---- Status distribution (pie / bar chart data) ----
 
 export interface DistSlice { label: string; value: number; color: string }
 
@@ -241,8 +209,6 @@ export function getDistribution(categoryId: string, list: Item[]): DistSlice[] {
   ]
 }
 
-// ---- Time invested ----
-
 export interface TimeInvested {
   categoryId: string
   minutes: number
@@ -254,7 +220,6 @@ const toInt = (v?: string): number => {
   return Number.isFinite(n) && n > 0 ? n : 0
 }
 
-// "3:45" / "1:02:30" → minutes.
 function trackMinutes(duration?: string): number {
   if (!duration) return 0
   const parts = duration.split(':').map((p) => parseInt(p, 10))
@@ -263,7 +228,6 @@ function trackMinutes(duration?: string): number {
   return seconds / 60
 }
 
-// Free-text VN play time ("42h", "42.5", "12h 30m") → minutes.
 function vnPlayMinutes(v?: string): number {
   const m = /(\d+(?:[.,]\d+)?)\s*h?(?:\s*(\d+)\s*m)?/i.exec(v ?? '')
   if (!m) return 0
@@ -272,8 +236,6 @@ function vnPlayMinutes(v?: string): number {
 
 const MANGA_LIKE = new Set(['manga', 'manhwa', 'manhua', 'comics_west', 'light_novels'])
 
-// Running totals per library. Time where it's known; for libraries
-// that only count progress (chapters, pages) the unit count instead.
 export function getTimeInvested(categoryId: string, list: Item[]): TimeInvested {
   let minutes = 0
   let units: TimeInvested['units'] = null

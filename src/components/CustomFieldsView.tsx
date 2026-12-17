@@ -1,11 +1,6 @@
 import type { CustomField } from '../types'
 import { t } from '../i18n'
 
-// Renders an item's user-defined key/value list. Used at the bottom of
-// every category's detail view so any Notion-style custom fields the user
-// added in the editor show up alongside the built-in schema fields.
-// Returns null when the item has none, so callers can drop it in
-// unconditionally without a wrapper check.
 export default function CustomFieldsView({ fields }: { fields?: CustomField[] }) {
   if (!fields || fields.length === 0) return null
   return (

@@ -9,8 +9,6 @@ interface Props {
   onAdd: () => void
 }
 
-// Bottom bar of the phone layout: Home, Libraries (every library and
-// section, which the sidebar lists on wider screens), search and quick add.
 export default function MobileNav({ homeActive, onHome, onLibraries, onSearch, onAdd }: Props) {
   return (
     <nav className="mobile-nav" aria-label={t('Navigation')}>

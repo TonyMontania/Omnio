@@ -22,7 +22,6 @@ interface Props {
   startAssistedDownload: () => Promise<void>
 }
 
-/** Sources that work with nothing to set up. */
 const KEYLESS = ['AniList', 'Bangumi', 'Kitsu', 'MangaDex', 'MangaUpdates', 'MusicBrainz', 'MyAnimeList', 'Open Library', 'Pokémon TCG', 'Scryfall', 'Shikimori', 'TVmaze', 'VGMdb', 'VNDB', 'YGOPRODeck']
 
 const filled = (...values: (string | undefined)[]) => values.every((v) => !!v?.trim())
@@ -33,7 +32,6 @@ export default function IntegrationsSettings({ settings, setSettings, setToast, 
     onChange: (v: string) => setSettings((s) => ({ ...s, [key]: v })),
   })
 
-  // A service row: what it adds, whether it's ready, the guide button and its fields.
   const service = (name: string, hint: ReactNode, ready: boolean, guide: ApiGuideId | null, body: ReactNode, note?: ReactNode) => (
     <SettingsRow
       label={name}

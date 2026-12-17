@@ -1,7 +1,3 @@
-// The player's personal bests for this game, brought over from
-// speedrun.com. Read-only rows: the times live on speedrun.com, Omnio
-// keeps a copy with a link back.
-
 import { useState } from 'react'
 import type { SpeedrunRecord } from '../../types/entities'
 import { plural, t } from '../../i18n'

@@ -1,6 +1,3 @@
-// Shikimori metadata fetcher — free, no key. Covers anime, manga, manhwa,
-// manhua and light novels, with Russian names alongside the usual ones.
-
 import type { Item } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'

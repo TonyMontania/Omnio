@@ -1,32 +1,10 @@
-// Auto-status transitions — nudge an item's status when the user
-// commits a signal that implies "I finished this".
-//
-// Two triggers:
-//   - rating: a rating went from unset/0 to a real value, or moved
-//     between real values. Implies the user has enough exposure to
-//     rate → auto-mark as completed IF the current status is a
-//     backlog / in-progress one.
-//   - finishedAt: a date was set. If the status is still an unfinished
-//     one, bump it to completed.
-//
-// The reverse triggers (rating cleared → back to backlog) are on
-// purpose NOT implemented — clearing a rating shouldn't unwind the
-// user's status choice.
-//
-// Both transitions are gated by `settings.autoStatusOnRate` (default
-// on). Users who prefer to log status by hand can disable it in
-// Settings → Behavior and none of this fires.
-
 import type { AnyItem } from '../types/entities'
 
 interface AutoStatusOpts {
   enabled: boolean
-  autoFinishedAt?: boolean   // when we mark completed, also stamp finishedAt=now
+  autoFinishedAt?: boolean
 }
 
-// Given the item before and after an edit, return a patched "after"
-// with any auto-transition applied. When nothing changes, returns
-// `next` as-is (referentially stable) so callers can use === checks.
 export function applyAutoStatus(prev: AnyItem | null, next: AnyItem, opts: AutoStatusOpts): AnyItem {
   if (!opts.enabled) return next
 
@@ -39,11 +17,6 @@ export function applyAutoStatus(prev: AnyItem | null, next: AnyItem, opts: AutoS
 
   switch (next.categoryId) {
     case 'videojuegos': {
-      // Games get bumped to 'played' (not 'completed'). Users reserve
-      // 'completed' for the meaningful "I 100%'d this / got every
-      // achievement" milestone — auto-picking it would trample that.
-      // 'played' means "credits rolled or I stopped, and I have an
-      // opinion now" which is what a rating already signals.
       if (isUnfinishedGame(next.gameStatus)) {
         patched.gameStatus = 'played'
         touched = true

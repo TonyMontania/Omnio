@@ -1,6 +1,3 @@
-// Google Books volumes → Books fields. Covers come from the largest
-// image Google has for the volume, without the page-curl effect.
-
 import type { AnyItem } from '../types'
 
 export interface GbVolume {
@@ -33,7 +30,6 @@ export function thumbOf(v: GbVolume): string | undefined {
   return (l?.thumbnail ?? l?.smallThumbnail)?.replace(/^http:/, 'https:')
 }
 
-/** Google descriptions come as HTML. */
 export function plainText(html?: string): string | undefined {
   const s = html?.replace(/<br\s*\/?>|<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim()
   return s || undefined
@@ -43,7 +39,6 @@ export function volumePatch(v: GbVolume): Partial<AnyItem> {
   const i = v.volumeInfo ?? {}
   const ids = i.industryIdentifiers ?? []
   const isbn = ids.find((x) => x.type === 'ISBN_13')?.identifier ?? ids.find((x) => x.type === 'ISBN_10')?.identifier
-  // "Fiction / Fantasy / Epic" → "Fantasy", "Epic".
   const genres = [...new Set((i.categories ?? []).flatMap((c) => c.split('/').map((p) => p.trim())).filter((g) => g && !/^(general|fiction|ficción|nonfiction)$/i.test(g)))].slice(0, 5)
   const date = i.publishedDate ?? ''
   return {

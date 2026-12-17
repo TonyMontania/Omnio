@@ -27,19 +27,11 @@ interface SavedLibrary {
 }
 
 interface Options {
-  /** Shared with useHistory: loading and asset renames aren't undo steps. */
   skipHistoryRef: MutableRefObject<boolean>
-  /** Called after settings load, for the UI to apply startup choices. */
   onSettingsLoaded: (settings: Settings) => void
-  /** Called when the backend renamed asset files, for open editors to follow. */
   onAssetsRenamed: (swap: AssetSwap) => void
 }
 
-/**
- * The library and its settings: loads them from disk on start (and on F5
- * through `loadFromDisk`), and saves every change. Each save records
- * change dates and deletions (see changeTracker.ts).
- */
 export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenamed }: Options) {
   const [items, setItems] = useState<AnyItem[]>([])
   const [collections, setCollections] = useState<Collection[]>([])
@@ -54,7 +46,6 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
   const [customOrders, setCustomOrders] = useState<Record<string, string[]>>({})
   const changeTrackerRef = useRef(new ChangeTracker())
 
-  // The latest callbacks, so a load started earlier still reaches them.
   const callbacks = useRef({ onSettingsLoaded, onAssetsRenamed })
   callbacks.current = { onSettingsLoaded, onAssetsRenamed }
 
@@ -90,7 +81,6 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
 
   useEffect(() => {
     void loadFromDisk({ applySettings: true })
-    // Runs once on start; F5 calls loadFromDisk again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -111,8 +101,6 @@ export function useLibraryData({ skipHistoryRef, onSettingsLoaded, onAssetsRenam
         tierLists: tracker.track('tierList', tierLists, now),
         deletions: tracker.deletions(now),
       }) as { ok?: boolean; rewrites?: { from: string; to: string }[] } | boolean
-      // The backend renames asset files to match titles; follow those
-      // renames here so images keep resolving without a reload.
       const rewrites = (typeof res === 'object' && res?.rewrites) || []
       if (rewrites.length === 0) return
       const swap = assetSwap(rewrites)

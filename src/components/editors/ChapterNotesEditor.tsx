@@ -1,9 +1,3 @@
-// Per-chapter reading notes for a Book. Small editor: chapter label (free-
-// form so "Prologue" / "1" / "1.5" / "Chapter 12 — The Return" all work)
-// plus the note body. Sorted in insertion order — chapters aren't always
-// numeric so a natural sort would misorder "10" vs "2" and forcing manual
-// ordering keeps the display honest.
-
 import { useState } from 'react'
 import type { ChapterNote } from '../../types'
 import { t } from '../../i18n'

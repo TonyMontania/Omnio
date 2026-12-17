@@ -1,27 +1,3 @@
-// Last.fm scrobble CSV importer → Music library.
-//
-// Accepts CSV files exported from third-party tools that dump a user's
-// scrobbles: lastfm-to-csv, benjaminbenben's exporter, etc. The tools
-// differ slightly in column order and whether they include a header, so
-// we auto-detect by header name (or fall back to the most common order
-// when no header is present: artist,album,track,date).
-//
-// Scrobbles arrive at track granularity but Omnio tracks Music at album
-// granularity — so we aggregate by (artist, album), counting plays and
-// picking the most recent scrobble date as the last-listened timestamp.
-//
-// Import flow (per aggregated album):
-//   1. If the library already has a matching Music item → mark it
-//      consumed=true and stamp finishedAt with the last-scrobble date
-//      (only if not already set — never overwrites your own dates).
-//   2. Otherwise show it as "New" so the user can choose to add it as a
-//      Music item (defaults to skip: your Music library shouldn't grow
-//      by accident from a scrobble history dump).
-//
-// Tracks without an album (Last.fm scrobbles have an empty Album field
-// for singles / non-album stuff) are grouped separately at the bottom
-// and always default to Skip — they'd flood the library with noise.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { parseCsv, colIndex } from './utils/csv'
@@ -37,21 +13,17 @@ type ScrobbleRow = {
   artist: string
   album: string
   track?: string
-  date?: string       // ISO date or Unix epoch string
+  date?: string
 }
 
 type AggAlbum = {
-  key: string         // `${artistLc}::${albumLc}`
+  key: string
   artist: string
   album: string
   plays: number
-  lastPlayed?: string // ISO date
+  lastPlayed?: string
 }
 
-// Parses a header row and returns which column each field lives in — or
-// null when the first row doesn't look like headers (all cells are just
-// plain data), which we handle by assuming the classic artist/album/track/
-// date order.
 function detectColumns(firstRow: string[]): { iArtist: number; iAlbum: number; iTrack: number; iDate: number } | null {
   const lower = firstRow.map((c) => c.trim().toLowerCase())
   const looksLikeHeader = lower.some((c) => c === 'artist' || c === 'album' || c === 'track' || c === 'date' || c === 'timestamp' || c === 'uts')
@@ -64,23 +36,18 @@ function detectColumns(firstRow: string[]): { iArtist: number; iAlbum: number; i
   }
 }
 
-// Normalize a date cell: Unix epoch (seconds) or already-ISO. Return ISO
-// date (YYYY-MM-DD) when we can, undefined otherwise.
 function toIsoDate(raw?: string): string | undefined {
   if (!raw) return undefined
   const trimmed = raw.trim()
   if (!trimmed) return undefined
-  // Pure digits = Unix epoch. Seconds if <= 1e11, else milliseconds.
   if (/^\d+$/.test(trimmed)) {
     const n = parseInt(trimmed, 10)
     const ms = n > 1e11 ? n : n * 1000
     const d = new Date(ms)
     return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10)
   }
-  // Try native parse for ISO / RFC formats — Last.fm exports use these too.
   const d = new Date(trimmed)
   if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10)
-  // Match "DD MMM YYYY HH:MM" that Last.fm uses on their web UI export.
   const m = /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/.exec(trimmed)
   if (m) {
     const monthIdx = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase())
@@ -97,7 +64,6 @@ function parseScrobbles(text: string): ScrobbleRow[] {
   if (rows.length === 0) return []
   const detected = detectColumns(rows[0])
   const startAt = detected ? 1 : 0
-  // Fallback order when there's no header row: artist, album, track, date.
   const cols = detected ?? { iArtist: 0, iAlbum: 1, iTrack: 2, iDate: 3 }
   const out: ScrobbleRow[] = []
   for (const row of rows.slice(startAt)) {
@@ -128,16 +94,11 @@ function aggregate(rows: ScrobbleRow[]): { albums: AggAlbum[]; orphans: AggAlbum
     }
   }
   const all = Array.from(byKey.values())
-  // Album-less rows (scrobbles without an Album field) are tracks played
-  // without album metadata — keep them separated so they can be reviewed
-  // but not accidentally imported en masse.
   const albums = all.filter((a) => a.album).sort((a, b) => b.plays - a.plays || a.artist.localeCompare(b.artist))
   const orphans = all.filter((a) => !a.album)
   return { albums, orphans }
 }
 
-// Match against the Music library — case-fold artist + album equality.
-// Music items store the album title in .title and the artist in .artist.
 function findExisting(existing: Item[], artist: string, album: string): Item | undefined {
   const aLc = artist.toLowerCase()
   const alLc = album.toLowerCase()
@@ -182,9 +143,6 @@ export default function LastfmImporter({ existingItems, onImport, onClose }: Pro
       setOrphanCount(orphans.length)
       setTotalScrobbles(rows.length)
       setFileName(file.name)
-      // Default: mark listened for matched, skip for new (never grow the
-      // library silently — scrobble histories can be tens of thousands
-      // of albums the user never intended to track in Omnio).
       const init: Record<string, Action> = {}
       for (const a of agg) init[a.key] = findExisting(existingItems, a.artist, a.album) ? 'mark' : 'skip'
       setActions(init)

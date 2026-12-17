@@ -1,18 +1,4 @@
-// External metadata fetchers behind Fetch metadata: search and detail
-// commands for each source the editor offers (SteamGridDB, Kitsu,
-// MangaDex, ComicVine, MusicBrainz, IGDB, TMDb, AniList, Steam,
-// OpenLibrary, VNDB, Discogs, LRCLIB, AniDB, PCGamingWiki and more).
-// VGMdb has its own window in `vgmdb.rs`. Every command returns
-// `Result<Value, ()>` where the inner Value is the shared envelope
-// (`{ ok: true, data }` or `{ ok: false, error }`) the renderer
-// already pattern-matches on.
-//
-// Every JSON fetch goes through `net::proxy_json`; caching for search-
-// shaped calls goes through `net::cached_search`; rate-limited
-// endpoints (MusicBrainz, AniDB) go through the dedicated throttlers
-// in net.rs.
-
-#![allow(non_snake_case)]  // command args match renderer-side names (categoryId, dataUrl, etc.)
+#![allow(non_snake_case)]
 
 use crate::net::{cached_search, describe_http_failure, describe_send_error, get_http_client, proxy_json, ProxyJsonOptions, anidb_throttle, mb_throttle};
 use crate::state::AppState;
@@ -24,12 +10,6 @@ use std::time::{Duration, Instant};
 use tauri::{command, State};
 use tokio::sync::Mutex as AsyncMutex;
 
-// -- Envelope helpers ------------------------------------------------
-//
-// Same shape the TS returns: { ok: true, data } | { ok: false, error }.
-// Kept generic (`Value`) because every fetcher's success shape is API-
-// specific — the renderer already walks the payload manually.
-
 fn ok(data: Value) -> Value {
     json!({ "ok": true, "data": data })
 }
@@ -38,9 +18,6 @@ fn err(msg: impl Into<String>) -> Value {
     json!({ "ok": false, "error": msg.into() })
 }
 
-// URL-encoding — reqwest doesn't ship a public helper, so we hand-roll
-// one matching JavaScript's `encodeURIComponent`. Same char set: keep
-// A-Z a-z 0-9 - _ . ! ~ * ' ( ), percent-encode everything else.
 fn url_encode(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for b in s.bytes() {
@@ -53,7 +30,6 @@ fn url_encode(s: &str) -> String {
     out
 }
 
-// URLSearchParams-style querystring builder for readability.
 fn qs(pairs: &[(&str, &str)]) -> String {
     let mut out = String::new();
     for (i, (k, v)) in pairs.iter().enumerate() {
@@ -65,13 +41,8 @@ fn qs(pairs: &[(&str, &str)]) -> String {
     out
 }
 
-// Shared User-Agent used by every free / no-key public API that just
-// asks for one. Matches the TS constants.
 const OMNIO_UA: &str = "Omnio/0.5.0 ( https://github.com/TonyMontania/Omnio )";
 
-// ===================================================================
-// SteamGridDB
-// ===================================================================
 const SGDB_BASE: &str = "https://www.steamgriddb.com/api/v2";
 
 #[command]
@@ -97,8 +68,8 @@ pub async fn sgdb_search(apiKey: String, term: String, state: State<'_, AppState
 #[command]
 pub async fn sgdb_assets(
     apiKey: String,
-    kind: String,  // 'grids' | 'heroes' | 'logos'
-    gameId: Value,  // number or string
+    kind: String,
+    gameId: Value,
     state: State<'_, AppState>,
 ) -> Result<Value, ()> {
     let game_id = match &gameId {
@@ -111,8 +82,6 @@ pub async fn sgdb_assets(
     }
     let client = get_http_client(&state);
     let auth = format!("Bearer {apiKey}");
-    // SteamGridDB hands out 50 per page; up to four pages gives a wide pick
-    // without a long wait on games with thousands of uploads.
     const PAGE: usize = 50;
     let mut all: Vec<Value> = Vec::new();
     for page in 0..4 {
@@ -130,7 +99,6 @@ pub async fn sgdb_assets(
                 all.extend(items);
                 if n < PAGE { break; }
             }
-            // A later page failing still leaves the first ones to show.
             Err(e) if all.is_empty() => return Ok(err(e)),
             Err(_) => break,
         }
@@ -138,9 +106,6 @@ pub async fn sgdb_assets(
     Ok(ok(Value::Array(all)))
 }
 
-// ===================================================================
-// Kitsu — free, no-key anime/manga fallback (JSON:API).
-// ===================================================================
 const KITSU_BASE: &str = "https://kitsu.io/api/edge";
 
 #[command]
@@ -163,7 +128,6 @@ pub async fn kitsu_search(term: String, kind: String, state: State<'_, AppState>
         };
         match proxy_json(&client, &url, opts).await {
             Ok(v) => {
-                // Soft error: `{ errors: [{ title, detail }] }`
                 if let Some(errs) = v.get("errors").and_then(|e| e.as_array()) {
                     if let Some(first) = errs.first() {
                         let msg = first
@@ -182,14 +146,8 @@ pub async fn kitsu_search(term: String, kind: String, state: State<'_, AppState>
     Ok(result)
 }
 
-// ===================================================================
-// Bangumi (bgm.tv) — no key. The deepest catalogue for donghua and
-// Chinese animation, manhua and novels; names are Japanese / Chinese.
-// ===================================================================
 const BANGUMI_BASE: &str = "https://api.bgm.tv/v0";
 
-/// Subjects matching a name: `kind` "anime" searches animation, anything
-/// else searches books (manga, manhua, novels).
 #[command]
 pub async fn bangumi_search(term: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let term = term.trim().to_string();
@@ -215,10 +173,6 @@ pub async fn bangumi_search(term: String, kind: String, state: State<'_, AppStat
     Ok(result)
 }
 
-// ===================================================================
-// Shikimori — no key; its GraphQL API wants a User-Agent naming the app.
-// Ids are MyAnimeList's.
-// ===================================================================
 const SHIKIMORI_BASE: &str = "https://shikimori.io";
 
 #[command]
@@ -255,10 +209,6 @@ pub async fn shikimori_search(term: String, kind: String, state: State<'_, AppSt
     Ok(result)
 }
 
-// ===================================================================
-// MangaDex — no key. `includes[]` joins cover_art/author/artist so one
-// search returns everything needed to build a patch.
-// ===================================================================
 const MD_BASE: &str = "https://api.mangadex.org";
 
 fn md_soft_error(v: &Value) -> Option<String> {
@@ -278,8 +228,6 @@ pub async fn mangadex_search(term: String, state: State<'_, AppState>) -> Result
     if term.trim().is_empty() { return Ok(err("Missing search term")); }
     let key = term.clone();
     let result = cached_search(&state, "mangadex", &key, || async {
-        // The query needs multiple `includes[]=X` — qs() can't help because
-        // its keys are unique. Build the tail manually.
         let mut query = qs(&[("title", term.trim()), ("limit", "40"), ("order[relevance]", "desc")]);
         for inc in ["cover_art", "author", "artist"] {
             query.push_str("&includes%5B%5D=");
@@ -328,9 +276,6 @@ pub async fn mangadex_covers(mangaId: String, state: State<'_, AppState>) -> Res
     }
 }
 
-// ===================================================================
-// ComicVine (GameSpot). Free API key. "Volume" = series.
-// ===================================================================
 const CV_BASE: &str = "https://comicvine.gamespot.com/api";
 
 fn cv_soft_error(v: &Value) -> Option<String> {
@@ -378,7 +323,6 @@ pub async fn comicvine_volume(apiKey: String, id: Value, state: State<'_, AppSta
     if apiKey.is_empty() || id_str.is_empty() {
         return Ok(err("Missing API key or volume id"));
     }
-    // Volume ids are prefixed 4050- in ComicVine's canonical URL scheme.
     let url = format!(
         "{CV_BASE}/volume/4050-{id_str}/?api_key={}&format=json&field_list=id,name,deck,description,start_year,count_of_issues,publisher,image,person_credits,character_credits",
         url_encode(&apiKey)
@@ -399,11 +343,6 @@ pub async fn comicvine_volume(apiKey: String, id: Value, state: State<'_, AppSta
     }
 }
 
-// ===================================================================
-// MusicBrainz — 1 req/s throttled. release-group-details is
-// multi-stage (find releases → pick official → fetch tracklist →
-// optionally enrich with release-group tags).
-// ===================================================================
 const MB_BASE: &str = "https://musicbrainz.org/ws/2";
 fn mb_headers() -> Vec<(&'static str, &'static str)> {
     vec![("User-Agent", OMNIO_UA), ("Accept", "application/json")]
@@ -435,14 +374,6 @@ pub async fn mb_search(term: String, state: State<'_, AppState>) -> Result<Value
     Ok(result)
 }
 
-// Lists every release in a release-group — different countries, formats
-// (CD/vinyl/digital) and named editions (Deluxe, Limited, Reissue, 20th
-// Anniversary…) all live as distinct releases under one release-group,
-// which is what MB search itself returns. Without this, applying a hit
-// silently grabbed "the first Official release" and the user had no way
-// to pick e.g. the Deluxe tracklist over the original.
-// Artist search and lookup for filling an artist profile: line-up with
-// each member's periods and instruments, origin, years active, genres.
 #[command]
 pub async fn mb_artist_search(term: String, state: State<'_, AppState>) -> Result<Value, ()> {
     if term.trim().is_empty() { return Ok(err("Missing search term")); }
@@ -467,8 +398,6 @@ pub async fn mb_artist(mbid: String, state: State<'_, AppState>) -> Result<Value
     }
 }
 
-// An English Wikipedia article's wikitext (redirects followed). The artist
-// profile reads its infobox and its "Band members" section.
 #[command]
 pub async fn wikipedia_wikitext(title: String, state: State<'_, AppState>) -> Result<Value, ()> {
     if title.trim().is_empty() { return Ok(err("Missing article title")); }
@@ -486,9 +415,6 @@ pub async fn wikipedia_wikitext(title: String, state: State<'_, AppState>) -> Re
     }
 }
 
-// The Spanish Wikipedia article for a manga or comic, found by search
-// (its title there often differs), as wikitext. Its infobox lists the
-// publishers of each country's edition.
 #[command]
 pub async fn wikipedia_es_wikitext(title: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let term = title.trim();
@@ -523,8 +449,6 @@ pub async fn wikipedia_es_wikitext(title: String, state: State<'_, AppState>) ->
     Ok(err("Article not found"))
 }
 
-/// Where a wiki's API may be: a bare name is a Fandom wiki, a wiki.gg host
-/// has it at the root, any other host at /api.php or /w/api.php.
 fn wiki_api_candidates(wiki: &str) -> Option<Vec<String>> {
     let label_ok = |l: &str| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
     if label_ok(wiki) {
@@ -554,12 +478,6 @@ mod wiki_api_tests {
     }
 }
 
-// Main image of each page on a game wiki, for gacha portraits. `wiki` is
-// a Fandom subdomain ("genshin-impact"), a wiki.gg host
-// ("arknights.wiki.gg") or any other MediaWiki host. Pages with no main
-// image fall back to the file "<title> icon.png", the name several wikis
-// give character icons.
-// Answers { images: { <title as asked>: <url> } }, leaving out misses.
 #[command]
 pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<'_, AppState>) -> Result<Value, ()> {
     let wiki = wiki.trim().to_lowercase();
@@ -568,7 +486,6 @@ pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<
     };
     let titles: Vec<String> = titles.into_iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
     let client = get_http_client(&state);
-    // Other MediaWiki sites keep the API at /api.php or /w/api.php: the first that answers.
     let mut api = candidates[0].clone();
     if candidates.len() > 1 {
         let mut reached = false;
@@ -596,7 +513,6 @@ pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<
             Ok(v) => v,
             Err(e) => return Ok(err(e)),
         };
-        // Asked title → final page title, through normalization and redirects.
         let mut resolve: std::collections::HashMap<String, String> = chunk.iter().map(|t| (t.clone(), t.clone())).collect();
         for key in ["normalized", "redirects"] {
             if let Some(list) = v.pointer(&format!("/query/{key}")).and_then(|x| x.as_array()) {
@@ -624,7 +540,6 @@ pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<
             }
         }
     }
-    // Icons by file name for what the pages didn't give.
     let missing: Vec<&String> = titles.iter().filter(|t| !images.contains_key(t.as_str())).collect();
     for chunk in missing.chunks(50) {
         let files: Vec<String> = chunk.iter().map(|t| format!("File:{t} icon.png")).collect();
@@ -646,7 +561,6 @@ pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<
             }
         }
         for t in chunk {
-            // Titles come back normalized ("_" as spaces, first letter up).
             let key = format!("file:{} icon.png", t.replace('_', " ")).to_lowercase();
             if let Some(src) = by_file.get(&key) {
                 images.insert((*t).clone(), Value::String(src.clone()));
@@ -656,8 +570,6 @@ pub async fn fandom_page_images(wiki: String, titles: Vec<String>, state: State<
     Ok(ok(json!({ "images": images })))
 }
 
-// Wikidata entities by id (`Q15920`), in batches of 50 (the API limit).
-// `props` is e.g. "labels|claims"; `languages` e.g. "es|en".
 #[command]
 pub async fn wikidata_entities(ids: Vec<String>, props: String, languages: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let ids: Vec<String> = ids.into_iter()
@@ -711,11 +623,6 @@ pub async fn mb_release_group_details(
     if releaseGroupId.is_empty() { return Ok(err("Missing release-group id")); }
     let client = get_http_client(&state);
 
-    // When the caller already picked a specific edition (via
-    // mb_release_group_releases) we skip straight to step 2 — no need to
-    // re-list and auto-pick. Only auto-pick (first Official release, or
-    // the very first one) when no releaseId was given, e.g. a group that
-    // turned out to have just one release and never showed the picker.
     let chosen_id = match releaseId.filter(|s| !s.is_empty()) {
         Some(id) => id,
         None => {
@@ -742,7 +649,6 @@ pub async fn mb_release_group_details(
         }
     };
 
-    // Step 2 — full release payload with all the joins we can pull.
     mb_throttle().await;
     let rel_url = format!(
         "{MB_BASE}/release/{chosen_id}?fmt=json&inc=recordings+artist-credits+labels+release-groups+media+tags+genres+artist-rels+release-group-rels+recording-level-rels+release-group-level-rels"
@@ -755,7 +661,6 @@ pub async fn mb_release_group_details(
         Err(e) => return Ok(err(e)),
     };
 
-    // Step 3 — enrichment: release-group tags/genres, best-effort.
     let rg_mbid = rel_data.get("release-group")
         .and_then(|rg| rg.get("id")).and_then(|s| s.as_str()).map(String::from);
     if let Some(mbid) = rg_mbid {
@@ -779,10 +684,6 @@ pub async fn mb_release_group_details(
     }))
 }
 
-// ===================================================================
-// IGDB — Twitch OAuth two-step (token cached in-memory, ~60 day
-// expiry). Search uses POST + Apicalypse body.
-// ===================================================================
 struct IgdbToken { access_token: String, expires_at: Instant }
 static IGDB_TOKEN: Lazy<AsyncMutex<Option<IgdbToken>>> = Lazy::new(|| AsyncMutex::new(None));
 
@@ -792,7 +693,6 @@ async fn ensure_igdb_token(
     if client_id.is_empty() || client_secret.is_empty() {
         return Err("Missing IGDB Client ID or Secret".to_string());
     }
-    // Fast path: reuse cached token if it has ≥60s left.
     {
         let guard = IGDB_TOKEN.lock().await;
         if let Some(t) = guard.as_ref() {
@@ -824,8 +724,6 @@ async fn ensure_igdb_token(
     Ok(token)
 }
 
-// Apicalypse field list — same set as the TS. Everything the fetcher
-// needs in one call, no follow-up "details" round-trip.
 const IGDB_FIELDS: &str = "name,summary,storyline,first_release_date,cover.image_id,artworks.image_id,screenshots.image_id,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,platforms.name,genres.name,franchises.name,collection.name,alternative_names.name,alternative_names.comment,age_ratings.*,game_modes.name,themes.name,player_perspectives.name,keywords.name,category,parent_game.name,parent_game.id,total_rating,total_rating_count";
 
 #[command]
@@ -863,9 +761,6 @@ pub async fn igdb_search(
     Ok(result)
 }
 
-// ===================================================================
-// TMDb — free v3 API key. movie / tv.
-// ===================================================================
 const TMDB_BASE: &str = "https://api.themoviedb.org/3";
 
 #[command]
@@ -924,9 +819,6 @@ pub async fn tmdb_details(
     }
 }
 
-// ===================================================================
-// AniList — GraphQL, no API key.
-// ===================================================================
 const ANILIST_MEDIA_FIELDS: &str = r#"
       id
       title { romaji english native }
@@ -971,8 +863,6 @@ async fn anilist_post(state: &State<'_, AppState>, query: &str, variables: Value
     }
 }
 
-// Next episode for a batch of AniList ids. Never cached: the point is a
-// fresh countdown.
 #[command]
 pub async fn anilist_airing(ids: Vec<i64>, state: State<'_, AppState>) -> Result<Value, ()> {
     if ids.is_empty() { return Ok(ok(json!([]))); }
@@ -988,7 +878,6 @@ pub async fn anilist_airing(ids: Vec<i64>, state: State<'_, AppState>) -> Result
     Ok(ok(Value::Array(all)))
 }
 
-// One page of a season's anime, most popular first.
 #[command]
 pub async fn anilist_season(season: String, year: i64, page: i64, state: State<'_, AppState>) -> Result<Value, ()> {
     let key = format!("{season}-{year}-{page}");
@@ -1008,7 +897,6 @@ pub async fn anilist_search(term: String, kind: String, state: State<'_, AppStat
     let source = format!("anilist:{kind}");
     let key = term.clone();
     let result = cached_search(&state, &source, &key, || async {
-        // "NOVEL" searches light novels: AniList files them as MANGA with that format.
         let (media_type, format) = if kind == "NOVEL" { ("MANGA", json!("NOVEL")) } else { (kind.as_str(), Value::Null) };
         anilist_post(&state, &anilist_query(), json!({ "search": term.trim(), "type": media_type, "format": format })).await
     })
@@ -1016,15 +904,9 @@ pub async fn anilist_search(term: String, kind: String, state: State<'_, AppStat
     Ok(result)
 }
 
-// Relations followed to build a franchise's watch order: the main line
-// (prequels / sequels) plus side stories and their parents. Spin-offs,
-// alternatives and adaptations are left out: they balloon long-running
-// franchises into hundreds of entries.
 const FRANCHISE_RELATIONS: [&str; 4] = ["PREQUEL", "SEQUEL", "SIDE_STORY", "PARENT"];
 const FRANCHISE_MAX: usize = 40;
 
-/// Next ids to visit from a batch of media: related anime through the
-/// franchise relations, not yet seen.
 fn franchise_neighbours(media: &[Value], seen: &std::collections::HashSet<i64>) -> Vec<i64> {
     let mut out = Vec::new();
     for m in media {
@@ -1041,9 +923,6 @@ fn franchise_neighbours(media: &[Value], seen: &std::collections::HashSet<i64>) 
     out
 }
 
-// Every anime in a franchise, found from one entry (by AniList id, or by
-// title when the item has none) by walking prequels, sequels and side
-// stories. `{ ok, data: { rootId, media: [...] } | null }`.
 #[command]
 pub async fn anilist_franchise(id: Option<i64>, title: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let key = format!("{}|{}", id.unwrap_or(0), title.trim().to_lowercase());
@@ -1101,20 +980,14 @@ mod franchise_tests {
     }
 }
 
-// ===================================================================
-// Steam community XML — raw text return.
-// ===================================================================
 #[command]
 pub async fn steam_library(profileInput: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let raw = profileInput.trim();
     if raw.is_empty() { return Ok(err("Missing profile input")); }
-    // Vanity name (bare identifier) → /id/<name>. Otherwise parse the
-    // full URL and extract /id/<x> or /profiles/<x>.
     let is_vanity = raw.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
     let url = if is_vanity {
         format!("https://steamcommunity.com/id/{raw}/games?tab=all&xml=1")
     } else {
-        // steamcommunity.com/(id|profiles)/<slug>
         let re = regex::Regex::new(r"(?i)steamcommunity\.com/(id|profiles)/([^/?#]+)").unwrap();
         match re.captures(raw) {
             Some(caps) => format!(
@@ -1141,9 +1014,6 @@ pub async fn steam_library(profileInput: String, state: State<'_, AppState>) -> 
     }
 }
 
-// ===================================================================
-// OpenLibrary — search + work details.
-// ===================================================================
 const OL_BASE: &str = "https://openlibrary.org";
 
 fn ol_headers() -> Vec<(&'static str, &'static str)> {
@@ -1187,9 +1057,6 @@ pub async fn openlibrary_work(workKey: String, state: State<'_, AppState>) -> Re
     }
 }
 
-// ===================================================================
-// VNDB Kana API. POST + JSON body with filters.
-// ===================================================================
 const VNDB_BASE: &str = "https://api.vndb.org/kana";
 const VNDB_VN_FIELDS: &str = "id, title, alttitle, aliases, description, released, olang, languages, platforms, length, length_minutes, length_votes, devstatus, rating, votecount, image.url, image.sexual, image.violence, tags.name, tags.category, tags.spoiler, tags.rating, screenshots.url, screenshots.sexual, screenshots.violence, screenshots.thumbnail, developers.name, developers.original, editions.eid, editions.lang, editions.name, editions.official, staff.name, staff.original, staff.role, staff.note, va.note, va.character.id, va.character.name, va.character.original, va.character.description, va.character.image.url, va.staff.name, va.staff.original, relations.id, relations.title, relations.relation";
 const VNDB_RELEASE_FIELDS: &str = "id, title, alttitle, released, official, patch, vns.id, vns.rtype, engine, languages.lang, languages.main, languages.mtl, platforms, images.url, images.type, images.languages, images.sexual, images.violence, producers.id, producers.name, producers.original, producers.developer, producers.publisher";
@@ -1203,8 +1070,6 @@ fn vndb_headers() -> Vec<(&'static str, &'static str)> {
     ]
 }
 
-// A user's public AniList list of one kind (ANIME or MANGA): every
-// entry with its status, score out of 10, progress, dates and the media.
 #[command]
 pub async fn anilist_user_list(user: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let name = user.trim();
@@ -1233,8 +1098,6 @@ pub async fn anilist_user_list(user: String, kind: String, state: State<'_, AppS
     }
 }
 
-// A user's public MyAnimeList list of one kind ("anime" or "manga"), as
-// the list page loads it: 300 entries a page.
 #[command]
 pub async fn mal_user_list(user: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let name = user.trim();
@@ -1267,8 +1130,6 @@ pub async fn mal_user_list(user: String, kind: String, state: State<'_, AppState
     Ok(ok(Value::Array(entries)))
 }
 
-// A user's public Shikimori list of one kind ("anime" or "manga"). One
-// request brings the whole list.
 #[command]
 pub async fn shikimori_user_list(user: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let name = user.trim();
@@ -1291,7 +1152,6 @@ pub async fn shikimori_user_list(user: String, kind: String, state: State<'_, Ap
 
 const KITSU_API: &str = "https://kitsu.io/api/edge";
 
-/// Each library entry with its anime or manga (from `included`) under `media`.
 fn kitsu_join(page: &Value, kind: &str) -> Vec<Value> {
     let included = page.get("included").and_then(|i| i.as_array()).cloned().unwrap_or_default();
     page.get("data").and_then(|d| d.as_array()).map(|entries| entries.iter().filter_map(|e| {
@@ -1303,8 +1163,6 @@ fn kitsu_join(page: &Value, kind: &str) -> Vec<Value> {
     }).collect()).unwrap_or_default()
 }
 
-// A user's public Kitsu library of one kind, found by profile name or the
-// name in their profile's address. 500 entries a page.
 #[command]
 pub async fn kitsu_user_list(user: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let name = user.trim();
@@ -1373,7 +1231,6 @@ mod kitsu_tests {
     }
 }
 
-// A user's public VNDB list. Accepts a username or a `u123` id.
 #[command]
 pub async fn vndb_user_list(user: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let q = user.trim();
@@ -1468,7 +1325,6 @@ pub async fn vndb_characters(vnId: String, state: State<'_, AppState>) -> Result
     let client = get_http_client(&state);
     let url = format!("{VNDB_BASE}/character");
     let mut all: Vec<Value> = Vec::new();
-    // Cap at 6 pages (600 characters) — well above every real VN cast.
     for page in 1..=6 {
         let body = json!({
             "filters": ["vn", "=", ["id", "=", vnId.trim()]],
@@ -1498,7 +1354,6 @@ pub async fn vndb_releases(vnId: String, state: State<'_, AppState>) -> Result<V
     let client = get_http_client(&state);
     let url = format!("{VNDB_BASE}/release");
     let mut all: Vec<Value> = Vec::new();
-    // Cap defensively at 10 pages (250 releases).
     for page in 1..=10 {
         let body = json!({
             "filters": ["vn", "=", ["id", "=", vnId.trim()]],
@@ -1523,9 +1378,6 @@ pub async fn vndb_releases(vnId: String, state: State<'_, AppState>) -> Result<V
     Ok(ok(Value::Array(all)))
 }
 
-// ===================================================================
-// Discogs — paginated collection reader with Retry-After handling.
-// ===================================================================
 #[command]
 pub async fn discogs_collection(
     username: String, token: Option<String>,
@@ -1588,9 +1440,6 @@ pub async fn discogs_collection(
     })))
 }
 
-// ===================================================================
-// lrclib.net — free lyrics API.
-// ===================================================================
 #[command]
 pub async fn lrclib_track(
     trackName: String, artistName: String, albumName: Option<String>,
@@ -1609,14 +1458,13 @@ pub async fn lrclib_track(
         if !t.is_empty() {
             album_trim = t.to_string();
             pairs.push(("album_name", &album_trim));
-            // Ownership dance because pairs holds &str.
         } else {
             album_trim = String::new();
         }
     } else {
         album_trim = String::new();
     }
-    let _ = album_trim;  // suppress warning when we never append
+    let _ = album_trim;
 
     let url = format!("https://lrclib.net/api/get?{}", qs(&pairs));
     let client = get_http_client(&state);
@@ -1650,10 +1498,6 @@ pub async fn lrclib_track(
     Ok(ok(json!({ "lyrics": lyrics, "synced": is_synced })))
 }
 
-// ===================================================================
-// AniDB — one HTTP request per AID, throttled to 2s. Response is XML;
-// error envelopes come back as <error>...</error>.
-// ===================================================================
 #[command]
 pub async fn anidb_anime(client: String, aid: Value, state: State<'_, AppState>) -> Result<Value, ()> {
     let clean_client = client.trim().to_string();
@@ -1689,20 +1533,12 @@ pub async fn anidb_anime(client: String, aid: Value, state: State<'_, AppState>)
     if !resp.status().is_success() {
         return Ok(err(describe_http_failure("HTTP", resp).await));
     }
-    // AniDB's HTTP API serves the anime XML gzip-compressed but
-    // OMITS the Content-Encoding header, so reqwest's automatic
-    // decompression never kicks in. We have to inflate the raw body
-    // ourselves — try gzip (magic bytes 0x1f 0x8b) first, then
-    // zlib-wrapped deflate (0x78 ..), and finally treat the bytes
-    // as plain UTF-8 for the (rare) case where AniDB returns an
-    // error envelope without compression.
     let bytes = match resp.bytes().await {
         Ok(b) => b,
         Err(e) => return Ok(err(e.to_string())),
     };
     use std::io::Read;
     let text = if bytes.len() >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b {
-        // gzip
         let mut d = flate2::read::GzDecoder::new(&bytes[..]);
         let mut s = String::new();
         if let Err(e) = d.read_to_string(&mut s) {
@@ -1710,7 +1546,6 @@ pub async fn anidb_anime(client: String, aid: Value, state: State<'_, AppState>)
         }
         s
     } else if bytes.len() >= 2 && bytes[0] == 0x78 {
-        // zlib-wrapped deflate
         let mut d = flate2::read::ZlibDecoder::new(&bytes[..]);
         let mut s = String::new();
         if let Err(e) = d.read_to_string(&mut s) {
@@ -1718,12 +1553,8 @@ pub async fn anidb_anime(client: String, aid: Value, state: State<'_, AppState>)
         }
         s
     } else {
-        // Uncompressed — either an <error> envelope or a small ok
-        // payload. Decode as UTF-8; lossy so weird bytes don't
-        // panic the handler.
         String::from_utf8_lossy(&bytes).into_owned()
     };
-    // AniDB returns errors as XML: <error>Banned</error>, etc.
     static ERR_RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"(?is)<error[^>]*>(.*?)</error>").unwrap());
     if let Some(caps) = ERR_RE.captures(&text) {
         return Ok(err(caps[1].trim().to_string()));
@@ -1731,31 +1562,6 @@ pub async fn anidb_anime(client: String, aid: Value, state: State<'_, AppState>)
     Ok(ok(Value::String(text)))
 }
 
-// ===================================================================
-// AniDB titles dump — offline title search.
-//
-// The HTTP API has no title-search endpoint on purpose, but AniDB
-// publishes a full title dump (all AIDs + every title variant per
-// AID) at http://anidb.net/api/anime-titles.xml.gz, updated daily,
-// no rate limit, no client name required. We download it once, cache
-// the decompressed XML in the app's data dir, and search it locally.
-//
-// Two commands:
-//   - anidb_download_titles(): pull the dump, gunzip, write to disk,
-//                              return { count, path }
-//   - anidb_search_titles(query, limit): scan the cached XML for
-//                              case-insensitive substring matches,
-//                              return the top N candidates as
-//                              [{aid, mainTitle, altTitles: [...]}]
-// ===================================================================
-// AniDB serves this file with hard-coded gzip and a User-Agent
-// allowlist — the default reqwest UA gets a 403 and even our own
-// project UA gets rejected. Every known-good client uses a
-// browser-shaped UA; we match that for this ONE endpoint only. The
-// rest of the AniDB API (rate-limited anime httpapi) keeps the
-// project UA so we stay identifiable to the ratelimit / ban system.
-// The URL is HTTPS because plain http redirects and reqwest drops
-// custom headers on redirect chains that cross scheme.
 const ANIDB_TITLES_URL: &str = "https://anidb.net/api/anime-titles.xml.gz";
 const ANIDB_TITLES_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 const ANIDB_TITLES_CACHE: &str = "anidb-titles.xml";
@@ -1783,8 +1589,6 @@ pub async fn anidb_download_titles(state: State<'_, AppState>) -> Result<Value, 
         Ok(b) => b,
         Err(e) => return Ok(err(e.to_string())),
     };
-    // The dump ships gzip-compressed. Same magic-byte sniff as
-    // anidb_anime — usually 0x1f 0x8b but we accept zlib too.
     use std::io::Read;
     let xml = if bytes.len() >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b {
         let mut d = flate2::read::GzDecoder::new(&bytes[..]);
@@ -1803,7 +1607,6 @@ pub async fn anidb_download_titles(state: State<'_, AppState>) -> Result<Value, 
     if let Err(e) = tokio::fs::write(&path, xml.as_bytes()).await {
         return Ok(err(format!("write cache: {e}")));
     }
-    // Rough count of <anime> entries so the caller can show progress.
     let count = xml.matches("<anime ").count();
     Ok(ok(json!({ "count": count, "path": path.display().to_string() })))
 }
@@ -1821,15 +1624,6 @@ pub async fn anidb_search_titles(query: String, limit: Value) -> Result<Value, (
         Ok(s) => s,
         Err(_) => return Ok(err("Title cache not downloaded yet. Call anidb:download-titles first.")),
     };
-    // The dump structure is:
-    //   <anime aid="12345">
-    //     <title xml:lang="x-jat" type="main">...</title>
-    //     <title xml:lang="ja" type="official">...</title>
-    //     ...
-    //   </anime>
-    // We stream-parse by iterating <anime ...> ... </anime> blocks with
-    // regex — the file is 30-40 MB and full XML parsing would blow the
-    // memory budget. Regex is fine because the shape is regular.
     static ANIME_RE: Lazy<regex::Regex> = Lazy::new(||
         regex::Regex::new(r#"(?s)<anime\s+aid="(\d+)"[^>]*>(.*?)</anime>"#).unwrap()
     );
@@ -1846,7 +1640,7 @@ pub async fn anidb_search_titles(query: String, limit: Value) -> Result<Value, (
     for cap in ANIME_RE.captures_iter(&xml) {
         let aid = cap[1].to_string();
         let body = &cap[2];
-        let mut titles: Vec<(String, String)> = Vec::new();   // (type, text)
+        let mut titles: Vec<(String, String)> = Vec::new();
         let mut main = String::new();
         for tc in TITLE_RE.captures_iter(body) {
             let ttype = tc.get(2).map(|m| m.as_str().to_string()).unwrap_or_default();
@@ -1854,8 +1648,6 @@ pub async fn anidb_search_titles(query: String, limit: Value) -> Result<Value, (
             if ttype == "main" && main.is_empty() { main = text.clone(); }
             titles.push((ttype, text));
         }
-        // Match: any title contains the query. Score higher for shorter
-        // titles (more likely a direct hit) and for main / official types.
         let mut best_score: u32 = 0;
         for (ttype, text) in &titles {
             let lc = text.to_lowercase();
@@ -1865,7 +1657,6 @@ pub async fn anidb_search_titles(query: String, limit: Value) -> Result<Value, (
                 if lc.starts_with(&q) { s += 500; }
                 if ttype == "main" { s += 300; }
                 if ttype == "official" { s += 100; }
-                // shorter title wins ties
                 let len = text.chars().count() as u32;
                 s = s.saturating_add(200u32.saturating_sub(len.min(200)));
                 if s > best_score { best_score = s; }
@@ -1884,7 +1675,7 @@ pub async fn anidb_search_titles(query: String, limit: Value) -> Result<Value, (
                 score: best_score,
             });
         }
-        if hits.len() > n * 5 { break; }   // early exit; top N will still be within this pool
+        if hits.len() > n * 5 { break; }
     }
     hits.sort_by(|a, b| b.score.cmp(&a.score));
     hits.truncate(n);
@@ -1897,9 +1688,6 @@ pub async fn anidb_search_titles(query: String, limit: Value) -> Result<Value, (
     Ok(ok(Value::Array(out)))
 }
 
-// ===================================================================
-// PCGamingWiki — opensearch + wikitext parse for save/config paths.
-// ===================================================================
 const PCGW_BASE: &str = "https://www.pcgamingwiki.com/w/api.php";
 
 #[command]
@@ -1915,7 +1703,6 @@ pub async fn pcgw_search(term: String, state: State<'_, AppState>) -> Result<Val
         Ok(v) => v,
         Err(e) => return Ok(err(e)),
     };
-    // OpenSearch shape: [term, titles[], descriptions[], urls[]]
     let arr = match v.as_array() {
         Some(a) if a.len() >= 4 => a,
         _ => return Ok(ok(json!([]))),
@@ -1931,7 +1718,6 @@ pub async fn pcgw_search(term: String, state: State<'_, AppState>) -> Result<Val
     Ok(ok(Value::Array(out)))
 }
 
-// PCGW macro map — same as the TS PCGW_MACROS lookup.
 fn pcgw_macro(key: &str) -> Option<&'static str> {
     Some(match key {
         "userprofile" => "%USERPROFILE%",
@@ -1956,8 +1742,6 @@ fn pcgw_macro(key: &str) -> Option<&'static str> {
     })
 }
 
-// {{p|key}} / {{P|key}} → human-readable, plus a few decorative
-// wrappers stripped. Same behavior as `resolvePcgwMacros` in the TS.
 fn resolve_pcgw_macros(raw: &str) -> String {
     static P_RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"(?i)\{\{p\|([^}|]+)(?:\|[^}]*)?\}\}").unwrap());
     static CODE_RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"(?is)\{\{code\|([^}]+)\}\}").unwrap());
@@ -1980,7 +1764,6 @@ fn resolve_pcgw_macros(raw: &str) -> String {
 }
 
 fn normalize_os(raw: &str) -> String {
-    // Collapse runs of whitespace to a single space.
     let mut out = String::with_capacity(raw.len());
     let mut in_ws = false;
     for c in raw.chars() {
@@ -2026,15 +1809,11 @@ pub async fn pcgw_save_paths(pageName: String, state: State<'_, AppState>) -> Re
         .unwrap_or("")
         .to_string();
 
-    // Nested-brace-aware parser — same walker as the TS side. Finds
-    // {{Game data/saves|…}} / {{Game data/config|…}}, tracks {{ }}
-    // depth, splits on the first top-level `|`.
     let bytes = wikitext.as_bytes();
     static OPENER_RE: Lazy<regex::Regex> = Lazy::new(|| regex::Regex::new(r"(?i)\{\{Game data/(saves|config)\|").unwrap());
     let mut rows: Vec<Value> = Vec::new();
 
     for m in OPENER_RE.find_iter(&wikitext) {
-        // Which type? Look inside the captured group by re-running.
         let outer = &wikitext[m.start()..m.end()];
         let type_str = if outer.to_ascii_lowercase().contains("saves") { "Save" } else { "Config" };
 
@@ -2050,10 +1829,8 @@ pub async fn pcgw_save_paths(pageName: String, state: State<'_, AppState>) -> Re
             }
             i += 1;
         }
-        if depth != 0 { continue; }  // unbalanced, skip
+        if depth != 0 { continue; }
 
-        // Body is bytes[start..i-2] (strip the closing `}}`). Split on
-        // the FIRST top-level `|`.
         let body = &wikitext[start..i.saturating_sub(2)];
         let body_bytes = body.as_bytes();
         let mut pipe_at: Option<usize> = None;
@@ -2087,18 +1864,6 @@ pub async fn pcgw_save_paths(pageName: String, state: State<'_, AppState>) -> Re
     Ok(ok(json!({ "pageName": pageName, "pageUrl": page_url, "rows": rows })))
 }
 
-// -- Last.fm -----------------------------------------------------------
-//
-// Only two commands so far:
-//   - `lastfm_top_albums` fuels the bulk importer (map top albums from
-//     the user's overall scrobbles onto their Music library).
-//   - `lastfm_album_info` fuels the per-item lookup (userplaycount for
-//     one specific artist+album). Not wired to a fetcher yet.
-//
-// Free API key required (last.fm/api/account/create — no auth flow,
-// just a static key). The user-agent line matches what the client would
-// naturally send.
-
 const LASTFM_BASE: &str = "https://ws.audioscrobbler.com/2.0/";
 
 #[command]
@@ -2113,9 +1878,6 @@ pub async fn lastfm_top_albums(
         return Ok(err("Missing Last.fm API key or username"));
     }
     let capped = limit.clamp(1, 500);
-    // Period vocab: overall / 7day / 1month / 3month / 6month / 12month.
-    // Any unknown value falls back to overall so the caller never gets a
-    // 400 that's caused by a typo in a settings dropdown.
     let p = match period.as_str() {
         "7day" | "1month" | "3month" | "6month" | "12month" => period,
         _ => "overall".to_string(),
@@ -2141,8 +1903,6 @@ pub async fn lastfm_top_albums(
         };
         match proxy_json(&client, &url, opts).await {
             Ok(v) => {
-                // Last.fm 200s with an error envelope on invalid keys —
-                // surface it as an error instead of pretending success.
                 if let Some(msg) = v.get("message").and_then(|m| m.as_str()) {
                     if v.get("error").is_some() {
                         return err(format!("Last.fm: {msg}"));
@@ -2200,14 +1960,6 @@ pub async fn lastfm_album_info(
     }
 }
 
-
-// -- Artist images (Deezer + TheAudioDB) --------------------------------
-//
-// Last.fm stopped serving artist images through its API, so artist
-// photos and banners come from two keyless sources instead:
-//   - Deezer: square 1000×1000 photos, one per matching artist.
-//   - TheAudioDB: photo, wide thumb, fanart backdrops and a banner.
-//     `123` is its public free-tier key.
 
 const DEEZER_BASE: &str = "https://api.deezer.com";
 const AUDIODB_BASE: &str = "https://www.theaudiodb.com/api/v1/json/123";
@@ -2279,15 +2031,8 @@ pub async fn artist_images_search(name: String, state: State<'_, AppState>) -> R
     Ok(result)
 }
 
-// ===================================================================
-// Steam achievements — names, descriptions and icons in the requested
-// language (Steam serves English where a game has no translation) from
-// the public community page, plus each one's global unlock rate. No key.
-// ===================================================================
 const STEAM_ACH_ICON_BASE: &str = "https://shared.akamai.steamstatic.com/community_assets/images/apps";
 
-/// Finds the object holding the achievement groups inside the page data.
-/// Parts of that data are JSON stored as strings, so those are opened too.
 fn find_achievement_groups(v: &Value) -> Option<Value> {
     match v {
         Value::Object(map) => {
@@ -2304,9 +2049,6 @@ fn find_achievement_groups(v: &Value) -> Option<Value> {
     }
 }
 
-/// Reads the achievements out of the community page's embedded data
-/// (`<script id="valve-ssr-data">`). Returns them with the language the
-/// page was asked for.
 fn parse_steam_achievements(html: &str, appid: u32) -> Option<(Vec<Value>, String)> {
     let tag = html.find("id=\"valve-ssr-data\"")?;
     let body_start = tag + html[tag..].find('>')? + 1;
@@ -2314,8 +2056,6 @@ fn parse_steam_achievements(html: &str, appid: u32) -> Option<(Vec<Value>, Strin
     let outer: Value = serde_json::from_str(&html[body_start..body_end]).ok()?;
     let data = find_achievement_groups(&outer)?;
     let icon = |file: Option<&str>| file.filter(|f| !f.is_empty()).map(|f| format!("{STEAM_ACH_ICON_BASE}/{appid}/{f}"));
-    // Developers can file achievements under groups, one per DLC; the
-    // base game's group has no DLC app id.
     let list = data.get("groups")?.as_array()?.iter()
         .flat_map(|g| {
             let dlc = g.get("dlcappid").and_then(Value::as_u64).unwrap_or(0);
@@ -2341,7 +2081,6 @@ fn parse_steam_achievements(html: &str, appid: u32) -> Option<(Vec<Value>, Strin
 
 #[command]
 pub async fn steam_achievements(appid: u32, language: String, state: State<'_, AppState>) -> Result<Value, ()> {
-    // Steam language names are plain lowercase words ("spanish", "latam").
     let lang = if !language.is_empty() && language.chars().all(|c| c.is_ascii_lowercase()) { language } else { "english".into() };
     let client = get_http_client(&state);
     let page = format!("https://steamcommunity.com/achievements/{appid}?l={lang}");
@@ -2353,7 +2092,6 @@ pub async fn steam_achievements(appid: u32, language: String, state: State<'_, A
     let Some((mut list, served)) = parse_steam_achievements(&html, appid) else {
         return Ok(err("This game has no achievements on Steam."));
     };
-    // DLC groups without a name of their own take the DLC's store name.
     let mut dlc_names: std::collections::HashMap<u64, String> = std::collections::HashMap::new();
     for a in list.iter() {
         let dlc = a.get("dlcAppId").and_then(Value::as_u64).unwrap_or(0);
@@ -2370,7 +2108,6 @@ pub async fn steam_achievements(appid: u32, language: String, state: State<'_, A
         let dlc = a.get("dlcAppId").and_then(Value::as_u64).unwrap_or(0);
         if let Some(name) = dlc_names.get(&dlc) { a["group"] = json!(name) }
     }
-    // Global unlock rates are optional: the list is still useful without them.
     let rates_url = format!("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid={appid}");
     if let Ok(resp) = client.get(&rates_url).send().await {
         if let Ok(body) = resp.json::<Value>().await {
@@ -2387,13 +2124,6 @@ pub async fn steam_achievements(appid: u32, language: String, state: State<'_, A
     Ok(ok(json!({ "language": served, "achievements": list })))
 }
 
-// ===================================================================
-// Player progress: which achievements someone unlocked, and when.
-// Steam needs the player's own Web API key (free) and a public "game
-// details" setting; RetroAchievements needs a username + web API key.
-// ===================================================================
-
-/// SteamID64 from a profile URL, a 17-digit id or a custom (vanity) name.
 async fn resolve_steam_id(client: &reqwest::Client, key: &str, profile: &str) -> Result<String, String> {
     let p = profile.trim().trim_end_matches('/');
     if p.len() == 17 && p.chars().all(|c| c.is_ascii_digit()) {
@@ -2432,7 +2162,6 @@ pub async fn steam_player_achievements(key: String, profile: String, appid: u32,
     let status = resp.status();
     let body: Value = resp.json().await.unwrap_or(Value::Null);
     if let Some(e) = body.pointer("/playerstats/error").and_then(Value::as_str) {
-        // "Profile is not public", "Requested app has no stats", …
         return Ok(err(e));
     }
     if status == reqwest::StatusCode::FORBIDDEN || status == reqwest::StatusCode::UNAUTHORIZED {
@@ -2447,7 +2176,6 @@ pub async fn steam_player_achievements(key: String, profile: String, appid: u32,
     Ok(ok(json!({ "unlocks": unlocks })))
 }
 
-/// "2024-03-02 18:04:11" (UTC, as RetroAchievements writes it) → RFC 3339.
 fn ra_date(v: Option<&Value>) -> Option<String> {
     let s = v?.as_str()?.trim();
     if s.len() < 19 { return None }
@@ -2480,7 +2208,6 @@ pub async fn ra_game_progress(user: String, key: String, game: u32, state: State
             let id = a.get("ID").and_then(Value::as_i64).unwrap_or(0);
             let badge = a.get("BadgeName").and_then(Value::as_str).unwrap_or_default();
             let awarded = a.get("NumAwarded").and_then(Value::as_f64);
-            // Hardcore unlocks are the stricter record; fall back to softcore.
             let earned = ra_date(a.get("DateEarnedHardcore")).or_else(|| ra_date(a.get("DateEarned")));
             let order = a.get("DisplayOrder").and_then(Value::as_i64).unwrap_or(id);
             (order, json!({
@@ -2569,7 +2296,6 @@ mod tests {
 
     #[test]
     fn url_encode_matches_js() {
-        // JS: encodeURIComponent("a b/c?d") === "a%20b%2Fc%3Fd"
         assert_eq!(url_encode("a b/c?d"), "a%20b%2Fc%3Fd");
         assert_eq!(url_encode("Metal Gear Solid"), "Metal%20Gear%20Solid");
         assert_eq!(url_encode("normal-text_1.txt"), "normal-text_1.txt");
@@ -2621,9 +2347,6 @@ mod tests {
     }
 }
 
-// MangaUpdates: series matching a title, then the latest chapter of one.
-// Their API asks for no key; both answers are trimmed to what the
-// chapter check reads.
 const MANGAUPDATES_API: &str = "https://api.mangaupdates.com/v1";
 
 #[command]
@@ -2676,8 +2399,6 @@ pub async fn mangaupdates_series(id: i64, state: State<'_, AppState>) -> Result<
     }
 }
 
-// OMDb: IMDb, Rotten Tomatoes and Metacritic scores of a movie or series,
-// by IMDb id when known, else by title and year. Needs the user's key.
 #[command]
 pub async fn omdb_ratings(
     apiKey: String, imdbId: Option<String>, title: Option<String>, year: Option<String>, kind: String,
@@ -2700,7 +2421,6 @@ pub async fn omdb_ratings(
     match proxy_json(&client, &url, opts).await {
         Ok(v) if v.get("Response").and_then(|r| r.as_str()) == Some("False") => {
             let msg = v.get("Error").and_then(|e| e.as_str()).unwrap_or("Not found");
-            // "Movie not found!" is an answer, not a failure: the title just isn't there.
             if msg.to_ascii_lowercase().contains("not found") { Ok(ok(Value::Null)) } else { Ok(err(msg)) }
         }
         Ok(v) => Ok(ok(json!({
@@ -2713,9 +2433,6 @@ pub async fn omdb_ratings(
     }
 }
 
-// A TMDb collection ("The Lord of the Rings Collection") by name, with
-// every movie in it. The name usually comes from a movie's franchise,
-// which the TMDb fetcher fills from the same collection.
 #[command]
 pub async fn tmdb_collection(apiKey: String, name: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let term = name.trim().to_string();
@@ -2754,8 +2471,6 @@ pub async fn tmdb_collection(apiKey: String, name: String, state: State<'_, AppS
     Ok(result)
 }
 
-// Where a movie or show can be watched, per country, from TMDb (data by
-// JustWatch). Found by TMDb id when the item has one, otherwise by title.
 #[command]
 pub async fn tmdb_watch_providers(apiKey: String, kind: String, id: Option<i64>, title: String, year: Option<String>, state: State<'_, AppState>) -> Result<Value, ()> {
     let key = apiKey.trim().to_string();
@@ -2789,8 +2504,6 @@ pub async fn tmdb_watch_providers(apiKey: String, kind: String, id: Option<i64>,
     }
 }
 
-/// Picks the person a name search meant: an exact name match in the
-/// wanted department first, then any exact match, then the first result.
 fn pick_person<'a>(results: &'a [Value], name: &str, department: &str) -> Option<&'a Value> {
     let wanted = name.trim().to_lowercase();
     let same = |r: &&Value| r["name"].as_str().map(|n| n.to_lowercase() == wanted).unwrap_or(false);
@@ -2801,9 +2514,6 @@ fn pick_person<'a>(results: &'a [Value], name: &str, department: &str) -> Option
         .or_else(|| results.first())
 }
 
-/// A person's movies as `{ id, title, originalTitle, releaseDate, posterPath, overview }`:
-/// the ones they directed, or the ones they acted in (without uncredited
-/// bits, appearances as themselves, or direct-to-video extras).
 fn person_movies(credits: &Value, role: &str) -> Vec<Value> {
     let list = if role == "director" { &credits["crew"] } else { &credits["cast"] };
     let mut seen = std::collections::HashSet::new();
@@ -2832,8 +2542,6 @@ fn person_movies(credits: &Value, role: &str) -> Vec<Value> {
         .collect()
 }
 
-// The movies a director made or an actor appeared in, from TMDb, found
-// by the person's name. `{ ok, data: { id, name, profilePath, parts } | null }`.
 #[command]
 #[allow(non_snake_case)]
 pub async fn tmdb_person_movies(apiKey: String, name: String, role: String, language: Option<String>, state: State<'_, AppState>) -> Result<Value, ()> {
@@ -2843,7 +2551,6 @@ pub async fn tmdb_person_movies(apiKey: String, name: String, role: String, lang
         return Ok(err("Missing API key or name"));
     }
     let role = if role == "director" { "director" } else { "actor" };
-    // Titles in the player's language, so they match the library's.
     let lang = language.as_deref().map(str::trim).filter(|l| !l.is_empty() && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')).unwrap_or("en").to_string();
     let cache_key = format!("{role}|{lang}|{term}");
     let result = cached_search(&state, "tmdb:person-movies", &cache_key, || async {
@@ -2909,10 +2616,8 @@ mod person_tests {
     }
 }
 
-// TVmaze (no key): air dates of series, used when there is no TMDb key.
 const TVMAZE_BASE: &str = "https://api.tvmaze.com";
 
-/// Shows matching a title: the `show` objects of TVmaze's search.
 #[command]
 pub async fn tvmaze_search(title: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let term = title.trim();
@@ -2929,7 +2634,6 @@ pub async fn tvmaze_search(title: String, state: State<'_, AppState>) -> Result<
     }
 }
 
-/// A show with its next episode embedded.
 #[command]
 pub async fn tvmaze_show(id: i64, state: State<'_, AppState>) -> Result<Value, ()> {
     let client = get_http_client(&state);
@@ -2941,8 +2645,6 @@ pub async fn tvmaze_show(id: i64, state: State<'_, AppState>) -> Result<Value, (
     }
 }
 
-/// The best YouTube trailer TMDb lists: an official trailer in the
-/// player's language first, then any trailer, then a teaser.
 fn pick_trailer(videos: &[Value], lang: &str) -> Option<Value> {
     let score = |v: &Value| -> i32 {
         let kind = v["type"].as_str().unwrap_or_default();
@@ -2959,8 +2661,6 @@ fn pick_trailer(videos: &[Value], lang: &str) -> Option<Value> {
         .map(|v| json!({ "key": v["key"], "name": v["name"] }))
 }
 
-// TMDb trailer for a movie or show (YouTube key), found by id or by
-// title and year. `{ ok, data: { key, name } | null }`.
 #[command]
 #[allow(non_snake_case)]
 pub async fn tmdb_trailer(apiKey: String, kind: String, id: Option<i64>, title: String, year: Option<String>, language: String, state: State<'_, AppState>) -> Result<Value, ()> {
@@ -3019,8 +2719,6 @@ mod trailer_tests {
     }
 }
 
-// setlist.fm: the shows an artist played on a day (date as YYYY-MM-DD),
-// each with its venue and songs. Needs the user's key.
 #[command]
 pub async fn setlistfm_search(apiKey: String, artist: String, date: String, state: State<'_, AppState>) -> Result<Value, ()> {
     let key = apiKey.trim();
@@ -3041,7 +2739,6 @@ pub async fn setlistfm_search(apiKey: String, artist: String, date: String, stat
     };
     match proxy_json(&client, &url, opts).await {
         Ok(v) => Ok(ok(v.get("setlist").cloned().unwrap_or(json!([])))),
-        // No show that day comes back as a 404.
         Err(e) if e.contains("404") => Ok(ok(json!([]))),
         Err(e) => Ok(err(e)),
     }

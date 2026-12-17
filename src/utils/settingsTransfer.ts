@@ -1,7 +1,3 @@
-// Settings file: everything that shapes how Omnio looks and behaves,
-// so a second computer can be set up the same way. Library data is not
-// included — that's what backups are for.
-
 const MACHINE_FIELDS = [
   'lastCategory', 'welcomeShown', 'autoBackupTarget', 'autoBackupLastAt', 'lastExportFolder',
   'unlockedPlugins', 'hiddenPlugins', 'pluginCardFields', 'pinLock', 'pinLockAfter', 'uiScale', 'gamepad', 'discordPresence',
@@ -48,8 +44,6 @@ export function parseSettingsFile(text: string): SettingsFile {
   }
 }
 
-// Imported values win; this computer keeps its own machine-specific
-// fields, and its own keys when the file carries none.
 export function mergeImportedSettings<T extends object>(current: T, file: SettingsFile): T {
   return { ...current, ...file.settings } as T
 }

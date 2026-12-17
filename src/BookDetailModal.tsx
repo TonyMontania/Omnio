@@ -22,7 +22,7 @@ const yearOf = (i: Item) => timelineSortKey(i).slice(0, 4)
 interface Props {
   item: BookItem
   groups: Collection[]
-  allBooks: AnyItem[]     // sibling lookup still uses the bag — franchise / related pull from every category
+  allBooks: AnyItem[]
   onClose: () => void
   onEdit: () => void
   onDuplicate: () => void
@@ -37,8 +37,6 @@ interface Props {
 export default function BookDetailModal({ item, groups, allBooks, onEdit, onDuplicate, onNavigate, allItems, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraph }: Props) {
   const bs = getBookStatus(item.bookStatus)
   const customStatusName = useCustomStatusName()(item)
-  // Same franchise/related/recommended shape as every other detail view —
-  // Books share the code path so behaviour is identical.
   const franchiseItems = item.franchise
     ? allBooks.filter((a) => a.franchise === item.franchise).sort((a, b) => timelineSortKey(a).localeCompare(timelineSortKey(b)))
     : []

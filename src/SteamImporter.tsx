@@ -1,9 +1,3 @@
-// Steam library importer. Reads a public Steam profile's game list via
-// the community XML endpoint (no API key). The user pastes their profile
-// URL or vanity id; we fetch, parse, and let them choose which titles
-// to import into Games. Playtime maps to `playTime` in hours; ownership
-// defaults to 'owned'.
-
 import { useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'
@@ -21,8 +15,6 @@ interface SteamGame {
 }
 
 function parseSteamXml(xml: string): SteamGame[] {
-  // Simple regex parse — the XML is flat and predictable; a full DOMParser
-  // roundtrip works too but this keeps the module dependency-free.
   const games: SteamGame[] = []
   const re = /<game>([\s\S]*?)<\/game>/g
   const pick = (block: string, tag: string) => {

@@ -1,6 +1,3 @@
-// A metadata source's error as three plain lines: what happened, why,
-// and what to do, with the original text folded away for bug reports.
-
 import { explainFetchError } from '../utils/fetchErrors'
 import { t } from '../i18n'
 

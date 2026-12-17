@@ -1,5 +1,3 @@
-// Video of a run: any http(s) link, labelled by the site it is on.
-
 const SITES: [RegExp, string][] = [
   [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'],
   [/(^|\.)twitch\.tv$/, 'Twitch'],
@@ -7,7 +5,6 @@ const SITES: [RegExp, string][] = [
   [/(^|\.)bilibili\.com$|(^|\.)b23\.tv$/, 'Bilibili'],
 ]
 
-/** The link cleaned up, or undefined when it isn't a web address. */
 export function cleanVideoUrl(raw: string): string | undefined {
   const s = raw.trim()
   if (!s) return undefined

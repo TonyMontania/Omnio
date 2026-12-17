@@ -1,9 +1,3 @@
-// Dispatch component for the eight per-category detail modals.
-//
-// One `viewing: AnyItem | null` state slot flows through this router.
-// It calls a single type guard per branch (`isGameItem`, `isMusicItem`, …)
-// and hands the matching item to the right modal.
-
 import { lazy, Suspense } from 'react'
 import { DetailDeleteContext } from './detail/detailDeleteContext'
 import type { AnyItem, Collection, Track, MusicArtist, FranchiseSection, FranchiseGraph } from '../types'
@@ -33,9 +27,7 @@ export interface DetailModalRouterProps {
   onClose: () => void
   onEdit: () => void
   onDuplicate: () => void
-  /** Deletes the item shown, after the usual confirmation. */
   onDelete?: () => void
-  /** Refreshes a game's unlocks from the player's accounts (when linked). */
   onSyncAchievements?: () => Promise<void>
   onNavigate: (id: string) => void
   onOpenCrossLibraryFranchise?: (franchise: string) => void
@@ -43,7 +35,6 @@ export interface DetailModalRouterProps {
   franchiseViewMode?: Record<string, 'year' | 'sections' | 'graph'>
   franchiseGraphs?: Record<string, FranchiseGraph>
   onSaveTrackLyrics: (item: AnyItem, trackId: string, lyrics: string) => void
-  /** Saves a change made from a detail view. */
   onPatchItem?: (item: AnyItem, patch: Partial<AnyItem>) => void
   tmdbApiKey?: string
   onAddFromCollection?: (part: CollectionPart, collection?: TmdbCollection) => Promise<void>

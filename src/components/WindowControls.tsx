@@ -1,9 +1,3 @@
-// Minimize / maximize / close drawn by the app, living at the right end
-// of the top bar (the OS frame is off on Windows and Linux). They stay
-// above any open overlay so the window can always be controlled, and
-// overlays keep their content below --titlebar-h so nothing sits under
-// them. macOS keeps its native buttons; the browser build has no window.
-
 import { useEffect, useState } from 'react'
 import { usesCustomTitleBar } from '../utils/titleBar'
 import { t } from '../i18n'

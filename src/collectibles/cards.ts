@@ -1,7 +1,3 @@
-// Trading card databases: Scryfall (Magic), Pokémon TCG API and
-// YGOPRODeck (Yu-Gi-Oh!), read through the backend (`tcg:search`,
-// `tcg:card`) into one shape: a printing of a card in a set.
-
 import type { AnyItem } from '../types'
 import type { CardGame } from '../types/collectibles'
 import { localToday } from './plays'
@@ -11,7 +7,6 @@ export type DbCardGame = Exclude<CardGame, 'other'>
 export interface CardHit {
   key: string
   game: DbCardGame
-  /** The card's id in its database. */
   id: string
   name: string
   set?: string
@@ -21,7 +16,6 @@ export interface CardHit {
   type?: string
   artist?: string
   image?: string
-  /** YYYY-MM-DD. */
   released?: string
   text?: string
   price?: string
@@ -34,14 +28,11 @@ const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
 const opt = (v: unknown) => str(v) || undefined
-/** A price as typed in the editor: "1.5"; zero and junk are left out. */
 const money = (v: unknown) => {
   const n = Number(v)
   return Number.isFinite(n) && n > 0 ? String(Math.round(n * 100) / 100) : undefined
 }
 const capital = (s: string | undefined) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : undefined)
-
-// -- Scryfall (Magic) ---------------------------------------------------
 
 export function fromScryfall(raw: unknown): CardHit | null {
   const c = obj(raw)
@@ -73,9 +64,6 @@ export function fromScryfall(raw: unknown): CardHit | null {
   }
 }
 
-// -- Pokémon TCG API ----------------------------------------------------
-
-/** Market prices: TCGplayer (USD) by finish, else Cardmarket (EUR). */
 function pokemonPrices(c: Obj): Pick<CardHit, 'price' | 'foilPrice' | 'currency'> {
   const tp = obj(obj(c.tcgplayer).prices)
   const market = (k: string) => money(obj(tp[k]).market)
@@ -112,9 +100,6 @@ export function fromPokemon(raw: unknown): CardHit | null {
   }
 }
 
-// -- YGOPRODeck (Yu-Gi-Oh!) ---------------------------------------------
-
-/** One hit per printing (set) of each card; cards never printed in a set give one hit. */
 export function fromYgo(raw: unknown): CardHit[] {
   const c = obj(raw)
   const id = str(c.id)
@@ -151,8 +136,6 @@ export function fromYgo(raw: unknown): CardHit[] {
   })
 }
 
-// -- Search and refresh ---------------------------------------------------
-
 export function parseResults(game: DbCardGame, raw: unknown): CardHit[] {
   if (!raw) return []
   const data = arr(obj(raw).data)
@@ -166,7 +149,6 @@ export async function searchCards(game: DbCardGame, query: string): Promise<Card
   return parseResults(game, raw).slice(0, 60)
 }
 
-/** What a card fills in the editor. */
 export function cardPatch(hit: CardHit, foil = false): Partial<AnyItem> {
   const price = foil ? hit.foilPrice ?? hit.price : hit.price
   return {
@@ -187,7 +169,6 @@ export function cardPatch(hit: CardHit, foil = false): Partial<AnyItem> {
   }
 }
 
-/** Today's market price of a card in the library, or null if its database doesn't list one. */
 export async function currentPrice(item: Pick<AnyItem, 'cardGame' | 'cardApiId' | 'cardNumber' | 'cardFoil'>): Promise<Pick<AnyItem, 'cardPrice' | 'cardPriceCurrency' | 'cardPriceAt'> | null> {
   const game = item.cardGame
   if (!item.cardApiId || !game || game === 'other') return null
@@ -200,7 +181,6 @@ export async function currentPrice(item: Pick<AnyItem, 'cardGame' | 'cardApiId' 
   return { cardPrice: price, cardPriceCurrency: hit.currency, cardPriceAt: localToday() }
 }
 
-/** Value of a card entry: market price × copies. */
 export function cardValue(item: Pick<AnyItem, 'cardPrice' | 'cardQuantity'>): number {
   const price = Number(item.cardPrice)
   const qty = Math.max(1, Number(item.cardQuantity) || 1)

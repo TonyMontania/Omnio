@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { greeting, welcomeLine } from './welcome'
 import type { Item } from '../types'
 
-const now = new Date(2026, 9, 25, 9, 0) // Sunday morning
+const now = new Date(2026, 9, 25, 9, 0)
 const item = (p: Partial<Item>): Item => ({ id: Math.random().toString(), categoryId: 'anime', title: 'X', createdAt: 0, ...p } as Item)
 
 describe('welcomeLine', () => {

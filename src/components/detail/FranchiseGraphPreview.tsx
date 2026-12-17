@@ -1,7 +1,3 @@
-// Read-only, category-scoped mini-preview of a franchise graph. Nodes
-// referencing items outside the current category are filtered out along
-// with any edges attached to them so the strip stays legible.
-
 import { useMemo } from 'react'
 import { adultCover } from '../../utils/adultContent'
 import {
@@ -187,8 +183,6 @@ function graphNodeToRf(n: FranchiseGraphNode, itemById: Map<string, Item>, onOpe
 }
 
 function graphEdgeToRf(e: FranchiseGraphEdge, defaultColor: string): Edge {
-  // Older saves stored the raw `var(--accent)` string; SVG attributes
-  // don't resolve CSS variables, so those look invisible on reload.
   const savedColor = e.color?.startsWith('var(') ? undefined : e.color
   const stroke = savedColor || defaultColor
   const marker = e.marker ?? 'arrow-closed'

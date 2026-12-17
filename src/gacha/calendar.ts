@@ -1,14 +1,3 @@
-// The calendar of a gacha game: its banners, events and challenges with
-// their dates. Genshin Impact, Honkai: Star Rail and Zenless Zone Zero
-// come from api.ennead.cc, a community calendar built from the games'
-// own announcements; Arknights (Global server) and Arknights: Endfield
-// from their wiki.gg wikis, Endfield's in the account's server time
-// (Asia or Americas / Europe); NIKKE's events from its Fandom wiki and
-// Make Drama's events and rate-up summons from mad.altterisk.cc, both in
-// UTC+9. Any game can have entries added by hand.
-// Banners fetched before are kept after they end, so a character's past
-// banners can be counted.
-
 import type { GachaEvent, GachaGame } from '../types/gacha'
 import { fileUrls, templates } from './unitInfo'
 import { fetchNikkeCalendar, NIKKE_WIKI } from './nikke'
@@ -28,25 +17,15 @@ const WIKIS: Record<string, string> = { arknights: 'arknights.wiki.gg', endfield
 export const CALENDAR_SOURCE = 'api.ennead.cc'
 export const calendarSource = (preset: string | undefined) => WIKIS[preset ?? ''] ?? CALENDAR_SOURCE
 
-/** Arknights servers on their own schedule, which the wiki (it follows Global) doesn't list. */
 const AK_OWN_SCHEDULE = new Set(['cn', 'bilibili', 'tw'])
 
-/** Whether the game's calendar can be fetched, for this server when one is given. */
 export const hasCalendar = (preset: string | undefined, server?: string) =>
   !!preset && (preset in CALENDARS || preset in WIKIS) && !(preset === 'arknights' && server && AK_OWN_SCHEDULE.has(server))
 
-/** The game has a calendar, but not for this server. */
 export const calendarNotForServer = (preset: string | undefined, server?: string) => hasCalendar(preset) && !hasCalendar(preset, server)
 
-/** HoYoverse servers' clocks, in hours from UTC; the calendar gives Asia's (UTC+8). */
 const HOYO_OFFSET: Record<string, number> = { america: -5, europe: 1, asia: 8, tw: 8, cn: 8, bilibili: 8 }
 
-/**
- * A HoYoverse time moved to the server's clock. Times on the server's own
- * clock (resets at 04:00, events at 10:00, second-half banners at 12:00 or
- * 18:00, ends at hh:59) move with it; the rest, like the version update,
- * happen at once everywhere and stay.
- */
 export function onServer(ms: number | undefined, server: string | undefined): number | undefined {
   const offset = HOYO_OFFSET[server ?? '']
   if (ms == null || offset == null || offset === 8) return ms
@@ -57,7 +36,6 @@ export function onServer(ms: number | undefined, server: string | undefined): nu
   return local ? ms + (8 - offset) * 3_600_000 : ms
 }
 
-/** "2026/11/30 08:00:00" in a server's time zone (hours from UTC) as epoch ms. */
 export function wikiTime(s: string | undefined, offsetHours: number): number | undefined {
   const m = /(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s ?? '')
   if (!m) return undefined
@@ -69,11 +47,6 @@ const names = (s: string | undefined) => (s ?? '').split(',').map((x) => x.repla
 const AK_FILES = 'https://arknights.wiki.gg/images/'
 const fileKey = (s: string) => s.replace(/_/g, ' ').trim().toLowerCase()
 
-/**
- * The Arknights wiki's banner art for an entry: files named "EN_<name>_banner.png"
- * (or "CN_…" before the Global art is up), with "Rerun" or the pool number
- * added for reruns and standard pools, as the wiki's templates do.
- */
 function akArt(c: Record<string, string>, files: Map<string, string>): string | undefined {
   if (c.image?.trim() === 'none') return undefined
   const base = (c.image || c.imgtitle || c.name || '').trim()
@@ -91,7 +64,6 @@ function akArt(c: Record<string, string>, files: Map<string, string>): string | 
   return undefined
 }
 
-/** Banner art files on a wiki page, by name without the server prefix; the Global (EN) art wins. */
 function akFiles(list: string[]): Map<string, string> {
   const out = new Map<string, string>()
   for (const f of list) {
@@ -103,11 +75,6 @@ function akFiles(list: string[]): Map<string, string> {
   return out
 }
 
-/**
- * Banners and events from the Arknights wiki: "Banners cell" entries of
- * a year's banner page and "Onup events cell" entries of the events page,
- * with Global dates (UTC-7) and the art among the pages' files.
- */
 export function readArknightsWiki(banners: string, events: string, images: string[] = []): GachaEvent[] {
   const out: GachaEvent[] = []
   const files = akFiles(images)
@@ -124,14 +91,8 @@ export function readArknightsWiki(banners: string, events: string, images: strin
   return out
 }
 
-/** Endfield servers in the wiki's tables: their column prefix and UTC offset. */
 const EF_SERVERS: Record<string, { col: 'Asia' | 'Ameu'; offset: number }> = { asia: { col: 'Asia', offset: 8 }, ameu: { col: 'Ameu', offset: -5 } }
 
-/**
- * Endfield's operator banners and weapon issues from the wiki's tables,
- * in the given server's times, and events from its event table (UTC).
- * `art` turns a row's image file into its address.
- */
 export function readEndfieldWiki(banners: Json[], issues: Json[], events: Json[], server = 'asia', art: (file: string) => string | undefined = () => undefined): GachaEvent[] {
   const { col, offset } = EF_SERVERS[server] ?? EF_SERVERS.asia
   const out: GachaEvent[] = []
@@ -163,17 +124,14 @@ async function fetchData(url: string): Promise<Json> {
   return obj(r.data)
 }
 
-/** A wiki page's source and the files it shows. */
 async function wikiPage(host: string, page: string): Promise<{ text: string; images: string[] }> {
   const q = new URLSearchParams({ action: 'parse', page, prop: 'wikitext|images', format: 'json', formatversion: '2' })
   const p = obj((await fetchData(`https://${host}/api.php?${q}`)).parse)
   return { text: str(p.wikitext), images: arr(p.images).map(str) }
 }
 
-/** Top-rarity names of a list of characters or weapons (5, or rank S). */
 const tops = (list: unknown) => arr(list).map(obj).filter((x) => str(x.rarity) === '5' || str(x.rarity) === 'S').map((x) => str(x.name).trim()).filter(Boolean)
 
-/** The calendar's answer as entries, in the server's times; exported for tests. */
 export function readCalendar(preset: string, data: Json, server?: string): GachaEvent[] {
   const out: GachaEvent[] = []
   const at = (s: unknown) => onServer(ms(s), server)
@@ -210,7 +168,6 @@ const cargoRows = async (table: string, fields: string, where: string, order: st
   return arr((await fetchData(`https://${WIKIS.endfield}/api.php?${q}`)).cargoquery).map(obj)
 }
 
-/** The game's calendar; `server` picks the times where the source has one per server (Endfield). */
 export async function fetchCalendar(preset: string, server?: string): Promise<GachaEvent[]> {
   const year = new Date().getFullYear()
   if (!hasCalendar(preset, server)) throw new Error('This server has no calendar source')
@@ -228,7 +185,6 @@ export async function fetchCalendar(preset: string, server?: string): Promise<Ga
       cargoRows('Issues', `Issue,Image,RateUpWeapon,IsPermanent,${times}`, `AsiaEndTime > "${since}"`, 'AsiaStartTime'),
       cargoRows('Events', 'Event,Type,Image,AsiaStartTime,AsiaEndTime', `AsiaEndTime > "${since}"`, 'AsiaStartTime'),
     ])
-    // Only files that exist on the wiki get an address.
     const files = [...banners, ...issues, ...events].map((r) => str(obj(r.title).Image).trim()).filter(Boolean)
     const urls = await fileUrls(WIKIS.endfield, files)
     const art = (f: string) => (f ? urls.get(f) ?? urls.get(f.charAt(0).toUpperCase() + f.slice(1).replace(/_/g, ' ')) : undefined)
@@ -241,11 +197,6 @@ export async function fetchCalendar(preset: string, server?: string): Promise<Ga
 
 const KEEP_ENDED = 2 * 365 * 86_400_000
 
-/**
- * The fetched entries, plus the ones added by hand and the banners fetched
- * before that have since left the source (kept two years, for the count
- * of a character's banners). Earlier events and challenges that left go.
- */
 export function mergeCalendar(game: GachaGame, fetched: GachaEvent[], now = Date.now()): GachaEvent[] {
   const ids = new Set(fetched.map((e) => e.id))
   const kept = (game.events ?? []).filter((e) => e.manual
@@ -253,7 +204,6 @@ export function mergeCalendar(game: GachaGame, fetched: GachaEvent[], now = Date
   return [...kept, ...fetched]
 }
 
-/** Banners on the calendar that feature this name, newest first. */
 export function bannersOf(events: GachaEvent[] | undefined, name: string): GachaEvent[] {
   const key = name.trim().toLowerCase()
   return (events ?? [])
@@ -263,7 +213,6 @@ export function bannersOf(events: GachaEvent[] | undefined, name: string): Gacha
 
 export interface Birthday { name: string; key: string; date: string; inDays: number }
 
-/** Birthdays (MM-DD) coming up within `days`, soonest first; 0 is today. */
 export function upcomingBirthdays(list: { name: string; key: string; birthday?: string }[], days: number, now = new Date()): Birthday[] {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const out: Birthday[] = []
@@ -286,10 +235,8 @@ export function phaseOf(e: GachaEvent, now = Date.now()): EventPhase {
   return 'now'
 }
 
-/** Whole days between now and a moment, rounded up (an event ending tonight is 1). */
 export const daysTo = (at: number, now = Date.now()) => Math.max(0, Math.ceil((at - now) / 86_400_000))
 
-/** Running ones first (ending soonest), then upcoming (starting soonest). */
 export function sortEvents(list: GachaEvent[], now = Date.now()): GachaEvent[] {
   const rank: Record<EventPhase, number> = { now: 0, soon: 1, ended: 2 }
   const key = (e: GachaEvent) => {

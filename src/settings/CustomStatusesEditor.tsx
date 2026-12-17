@@ -1,7 +1,3 @@
-// Settings > Behavior: your own statuses for one library at a time. Each
-// has a name and the built-in status it counts as. Names save when you
-// leave the box, so typing doesn't rewrite the library on every key.
-
 import { useSortable, arrayMove } from '../hooks/useSortable'
 import { GripIcon } from '../icons'
 import { useState, type Dispatch, type SetStateAction } from 'react'

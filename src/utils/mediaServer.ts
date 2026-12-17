@@ -1,13 +1,7 @@
-// Watched movies and shows read from the user's own media server (Plex,
-// Jellyfin / Emby or Kodi), and how they line up with the library. The
-// server is only read; src-tauri/src/handlers/mediaserver.rs fetches its
-// raw answers and this turns them into rows.
-
 import type { Item } from '../types'
 
 export type MediaServerKind = 'plex' | 'jellyfin' | 'kodi'
 
-/** The connection kept in settings so the next sync is one click. */
 export interface MediaServerConnection {
   kind: MediaServerKind
   url: string
@@ -21,7 +15,6 @@ export interface WatchedRow {
   kind: 'movie' | 'show'
   title: string
   year?: string
-  /** Movies: times played. Shows: episodes watched. */
   watched: number
   totalEpisodes?: number
   lastWatchedAt?: string
@@ -46,11 +39,9 @@ function dateOf(v: unknown): string | undefined {
   const s = str(v)
   if (!s) return undefined
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(s)
-  // Kodi writes 0000-00-00 and .NET 0001-01-01 for "never".
   return m && !m[1].startsWith('000') ? m[1] : undefined
 }
 
-// Servers rate out of 10; the library rates out of 5 in half steps.
 function rating(v: unknown): number | undefined {
   const r = num(v)
   return r > 0 ? Math.round(r) / 2 : undefined
@@ -99,7 +90,6 @@ function parsePlex(raw: Obj): WatchedRow[] {
 }
 
 function parseJellyfin(raw: Obj): WatchedRow[] {
-  // Watched episodes per show, and when the latest one was played.
   const episodes = new Map<string, { count: number; last?: string }>()
   for (const e of arr(raw.episodes)) {
     const id = str(e.SeriesId)
@@ -153,11 +143,9 @@ function parseKodi(raw: Obj): WatchedRow[] {
   return rows
 }
 
-/** The watched movies and shows in a server's answer, sorted by title. */
 export function parseMediaServer(kind: MediaServerKind, raw: unknown): WatchedRow[] {
   const data = obj(raw)
   const rows = kind === 'plex' ? parsePlex(data) : kind === 'jellyfin' ? parseJellyfin(data) : parseKodi(data)
-  // The same title can sit in two server libraries (4K and HD copies).
   const byKey = new Map<string, WatchedRow>()
   for (const r of rows) {
     const prev = byKey.get(r.key)
@@ -178,7 +166,6 @@ export function normalizeTitle(title: string): string {
   return title.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, '')
 }
 
-/** The library item a row refers to: by IMDb or TMDb id, else by title and year. */
 export function findMatch(items: Item[], r: WatchedRow): Item | undefined {
   const categoryId = r.kind === 'movie' ? 'peliculas' : 'series'
   const pool = items.filter((it) => it.categoryId === categoryId)
@@ -194,7 +181,6 @@ export function findMatch(items: Item[], r: WatchedRow): Item | undefined {
   return pool.find((it) => normalizeTitle(it.title) === title && (!r.year || !it.releaseYear || it.releaseYear === r.year))
 }
 
-/** What syncing a row changes on a matched item; null when nothing would. */
 export function patchFor(item: Item, r: WatchedRow): Partial<Item> | null {
   const patch: Record<string, unknown> = {}
   const it = item as Item & { imdbId?: string; tmdbId?: number; episodesWatched?: string; totalEpisodes?: string; seriesStatus?: string }
@@ -206,8 +192,6 @@ export function patchFor(item: Item, r: WatchedRow): Partial<Item> | null {
     if (r.totalEpisodes && !it.totalEpisodes) patch.totalEpisodes = String(r.totalEpisodes)
     if (!it.seriesStatus || it.seriesStatus === 'plan_to_watch') patch.seriesStatus = 'watching'
   }
-  // A show with nothing left on the server may still be airing, so only
-  // movies get a finished date.
   if (r.kind === 'movie' && r.lastWatchedAt && !it.finishedAt) patch.finishedAt = r.lastWatchedAt
   if (r.rating && !it.rating) patch.rating = r.rating
   if (r.imdbId && !it.imdbId) patch.imdbId = r.imdbId
@@ -215,7 +199,6 @@ export function patchFor(item: Item, r: WatchedRow): Partial<Item> | null {
   return Object.keys(patch).length ? (patch as Partial<Item>) : null
 }
 
-/** A new library item for a row with no match. */
 export function itemFor(r: WatchedRow, now = Date.now()): Item {
   const base = { id: crypto.randomUUID(), title: r.title, releaseYear: r.year, rating: r.rating, imdbId: r.imdbId, createdAt: now }
   if (r.kind === 'movie') return { ...base, categoryId: 'peliculas', consumed: true, finishedAt: r.lastWatchedAt } as Item
@@ -229,7 +212,6 @@ export function itemFor(r: WatchedRow, now = Date.now()): Item {
   } as Item
 }
 
-/** Jellyfin with several users and none named: the error carries the names. */
 export function jellyfinUsers(error: string): string[] | null {
   const m = /users:(.*)$/.exec(error)
   return m ? m[1].split(',').map((s) => s.trim()).filter(Boolean) : null

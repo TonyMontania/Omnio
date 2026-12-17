@@ -1,7 +1,3 @@
-// Reading orders for comic events and story arcs: find an arc on Metron
-// or paste a list, then tick off each issue as you read it. Issues of a
-// series in your library link to it.
-
 import { useState } from 'react'
 import type { AnyItem } from './types'
 import { plural, t } from './i18n'

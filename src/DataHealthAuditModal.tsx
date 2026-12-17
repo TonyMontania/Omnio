@@ -1,14 +1,3 @@
-// Data health audit. Walks every item in the library and reports what
-// "important" fields are missing per category. Non-destructive — just a
-// diagnostic list. Click a row to jump into the editor and fix it.
-//
-// Field criteria are opinionated but conservative: they cover the fields
-// most users would consider "core" for that library type (a Game without
-// a status or platforms is incomplete; an Anime without a watchStatus or
-// studios is incomplete). Anything more subjective (reviews, franchise,
-// per-track ratings) is left out — this is about completeness of the
-// metadata skeleton, not about how much a user has annotated.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { assetSrc } from './types'
@@ -21,12 +10,9 @@ type Props = {
   items: Item[]
   onOpenItem: (item: Item) => void
   onClose: () => void
-  /** Settings → Library fields: fields turned off per library, which aren't reported. */
   hiddenFields?: Partial<Record<string, string[]>>
 }
 
-// The Library fields switch (label key) behind each rule. A rule is
-// skipped when any of its fields is turned off in that library.
 const RULE_FIELDS: Record<string, string[]> = {
   cover: ['Cover'], rating: ['Rating', 'Your rating'], gameStatus: ['Status'], platforms: ['Platforms'],
   releaseDate: ['Release date'], devs: ['Developers'], genres: ['Genres'], artist: ['Artist'], musicType: ['Type'],
@@ -44,10 +30,6 @@ type Row = { item: Item; misses: Miss[] }
 const isEmptyString = (v: unknown): boolean => typeof v !== 'string' || v.trim() === ''
 const isEmptyArr = (v: unknown): boolean => !Array.isArray(v) || v.length === 0
 
-// Rules per category. Each entry: field key (for the chip label), user-
-// facing label, and a predicate that returns true when the field is
-// considered missing on that item. Kept as arrays (not maps) so the UI
-// shows them in a consistent order.
 type Rule = { key: string; label: string; missing: (i: Item) => boolean }
 const RULES_PER_CATEGORY: Record<string, Rule[]> = {
   videojuegos: [
@@ -197,7 +179,6 @@ export default function DataHealthAuditModal({ items, onOpenItem, onClose, hidde
       const misses = rules.filter((r) => !(RULE_FIELDS[r.key] ?? []).some((f) => hidden.includes(f)) && r.missing(item)).map(({ key, label }) => ({ key, label }))
       if (misses.length > 0) out.push({ item, misses })
     }
-    // Most-missing first — the items that need the most love bubble up.
     out.sort((a, b) => b.misses.length - a.misses.length || a.item.title.localeCompare(b.item.title))
     return out
   }, [items, hiddenFields])
@@ -210,8 +191,6 @@ export default function DataHealthAuditModal({ items, onOpenItem, onClose, hidde
     })
   }, [rows, categoryFilter, severityFilter])
 
-  // Categories with hits + their per-category count in one pass — avoids the
-  // O(N × cats) rescans the dropdown would otherwise do inside its .map.
   const { categoriesInResults, countByCat } = useMemo(() => {
     const counts = new Map<string, number>()
     for (const r of rows) counts.set(r.item.categoryId, (counts.get(r.item.categoryId) ?? 0) + 1)

@@ -1,8 +1,3 @@
-// Reads Markdown notes as rows for the spreadsheet importer: an
-// Obsidian vault (YAML properties between --- lines) or Notion's
-// "Markdown & CSV" export (a # Title, then "Property: value" lines).
-// Every property becomes a column; the rest of the note is "Note text".
-
 export interface NoteFile { name: string; text: string }
 
 const BODY = 'Note text'
@@ -17,10 +12,8 @@ function unquote(v: string): string {
   return s
 }
 
-// Obsidian links in a value read as their text: [[Note|Shown]] → Shown, [[Note]] → Note.
 const plainLinks = (s: string) => s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a: string, b?: string) => b ?? a)
 
-/** The simple YAML Obsidian writes: key: value, inline [a, b] lists and "- item" lists. */
 export function parseFrontmatter(yaml: string): Record<string, string> {
   const out: Record<string, string> = {}
   let listKey: string | null = null
@@ -44,10 +37,8 @@ export function parseFrontmatter(yaml: string): Record<string, string> {
   return out
 }
 
-// Notion adds a 32-character id to every exported file name.
 const cleanName = (name: string) => name.replace(/\.md$/i, '').replace(/\s+[0-9a-f]{32}$/i, '').trim()
 
-/** One note's properties, title and text. */
 export function parseNote(note: NoteFile): Record<string, string> {
   let text = note.text.charCodeAt(0) === 0xfeff ? note.text.slice(1) : note.text
   let props: Record<string, string> = {}
@@ -64,7 +55,6 @@ export function parseNote(note: NoteFile): Record<string, string> {
   if (h1) {
     heading = h1[1]
     i++
-    // Notion: "Property: value" lines straight under the title.
     if (!fm) {
       while (i < lines.length && !lines[i].trim()) i++
       for (; i < lines.length; i++) {
@@ -84,11 +74,8 @@ export function parseNote(note: NoteFile): Record<string, string> {
   return { [TITLE]: title, ...props, ...(body ? { [BODY]: plainLinks(body) } : {}) }
 }
 
-/** All notes as one table: title first, then every property in the order it first appears. */
 export function notesToTable(notes: NoteFile[]): { headers: string[]; rows: string[][] } {
-  // Omnio's own vault export marks its index note; it isn't a title.
   const parsed = notes.map(parseNote).filter((p) => !Object.keys(p).some((k) => k.toLowerCase() === INDEX_MARK))
-  // "Status" in one note and "status" in another are the same column.
   const headers: string[] = [TITLE]
   const column = new Map<string, string>([[TITLE, TITLE]])
   for (const p of parsed) for (const k of Object.keys(p)) {
@@ -108,5 +95,4 @@ export function notesToTable(notes: NoteFile[]): { headers: string[]; rows: stri
   return { headers, rows }
 }
 
-/** The property Omnio puts on the index note of an exported vault. */
 export const INDEX_MARK = 'omnio-index'

@@ -1,7 +1,3 @@
-// "Where to watch" on a movie's or show's page: the services that stream,
-// rent or sell it in the chosen country, from TMDb (data by JustWatch).
-// Needs the user's TMDb key; the country is remembered on this device.
-
 import { useEffect, useState } from 'react'
 import type { AnyItem } from '../../types'
 import { isTauriHost } from '../../utils/ipc-shim'
@@ -30,7 +26,7 @@ export default function DetailWatchProviders({ item, kind, year, apiKey }: { ite
         providersCache.set(key, result)
         if (live) setState({ key, result })
       })
-      .catch(() => { /* offline: the section stays hidden */ })
+      .catch(() => {})
     return () => { live = false }
   }, [key, desktop, apiKey, kind, item.tmdbId, item.title, year])
 

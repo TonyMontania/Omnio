@@ -1,7 +1,3 @@
-// Playnite library CSV, as written by its "Library Exporter Advanced"
-// add-on. Columns are matched by name (the add-on lets the player pick
-// them), so any subset works as long as there is a name column.
-
 import type { GameStatus } from '../types/entities'
 import { colIndex, parseCsv } from './csv'
 import type { LauncherGame } from './launcherImport'
@@ -13,7 +9,6 @@ const STATUS: Record<string, GameStatus> = {
 
 const list = (v?: string) => (v ?? '').split(/[,;|]/).map((s) => s.trim()).filter(Boolean)
 
-/** Playnite counts play time in seconds; also takes "h:mm:ss" and "12h 30m". */
 export function playtimeMinutes(raw?: string): number | undefined {
   const v = (raw ?? '').trim()
   if (!v) return undefined

@@ -1,6 +1,3 @@
-// The other library entries by each of an anime's studios, with the
-// studio's average rating across everything of theirs you've rated.
-
 import type { Item } from '../../types'
 import { useRatingText } from '../../app/ratingScale'
 import type { StudioWorks } from '../../utils/studioWorks'

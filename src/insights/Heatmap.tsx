@@ -1,7 +1,3 @@
-// GitHub-style yearly activity heatmap. Reads the same `finishedAt` field
-// each detail modal already writes on completion — nothing new to fill in.
-// Rendered from the Statistics view; one grid per category.
-
 import { useMemo, useState } from 'react'
 import type { Item } from '../types'
 import { plural, t } from '../i18n'
@@ -17,7 +13,6 @@ function dayKey(d: Date): string {
 
 function isoOrNull(s?: string | null): string | null {
   if (!s) return null
-  // Accept 'YYYY-MM-DD' or full ISO. Reject anything else.
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s)
   return m ? `${m[1]}-${m[2]}-${m[3]}` : null
 }
@@ -38,7 +33,6 @@ export default function Heatmap({ items, label }: Props) {
 
   const [year, setYear] = useState<number>(availableYears[0])
 
-  // Group finishedAt counts by day for the chosen year.
   const buckets = useMemo(() => {
     const m: Record<string, Item[]> = {}
     for (const it of items) {
@@ -50,11 +44,8 @@ export default function Heatmap({ items, label }: Props) {
     return m
   }, [items, year])
 
-  // Layout: 53 columns × 7 rows. Column 0 is the ISO week that contains
-  // Jan 1st; each subsequent column is +7 days.
   const cells = useMemo(() => {
     const jan1 = new Date(Date.UTC(year, 0, 1))
-    // Roll back to the Sunday on or before Jan 1st so the column reads top-to-bottom Sun→Sat.
     const start = new Date(jan1.getTime() - jan1.getUTCDay() * DAY_MS)
     const columns: { date: Date; inYear: boolean; key: string; count: number }[][] = []
     for (let col = 0; col < 53; col++) {

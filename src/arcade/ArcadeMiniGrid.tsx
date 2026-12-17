@@ -1,10 +1,3 @@
-// One game's grid, drawn like the 1cc chart sheets: a coloured dot and
-// the abbreviation on top, one-letter difficulty rows (X, L, H, N, E),
-// square cells sharing their lines, and two lines of column labels
-// (shot types, then the character once under all of them). Cells the
-// game doesn't have are left blank. Click the header to open the game,
-// a cell to act on it.
-
 import { useMemo, type CSSProperties } from 'react'
 import type { ArcadeGame } from '../types/arcade'
 import { cellKey } from '../types/arcade'
@@ -13,15 +6,11 @@ import { t } from '../i18n'
 
 interface Props {
   game: ArcadeGame
-  onOpen: () => void                    // click on the header → open detail view
+  onOpen: () => void
   onCellClick?: (character: string, difficulty: string) => void
-  /** Cells that don't exist stay clickable, so they can be turned back on. */
   showOff?: boolean
-  /** Leave out the Easy rows. */
   hideEasy?: boolean
-  /** One-letter row labels (X, L, H, N) instead of the full names. */
   shortRows?: boolean
-  /** Key of the highlighted cell. */
   selected?: string
 }
 
@@ -103,7 +92,6 @@ export default function ArcadeMiniGrid({ game, onOpen, onCellClick, showOff, hid
             <th />
             {labels.top.map((code, i) => <td key={i} className={code.length > 2 ? 'long' : undefined}>{code}</td>)}
           </tr>
-          {/* Always present, so the grids of one line end at the same height. */}
           <tr className="arcade-mini-codes groups">
             <th />
             {labels.groups.map((g, i) => <td key={i} colSpan={g.span} className={g.label.length > 2 ? 'long' : undefined}>{g.label || ' '}</td>)}

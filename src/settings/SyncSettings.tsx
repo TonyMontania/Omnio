@@ -12,13 +12,9 @@ interface Props {
   setSettings: Dispatch<SetStateAction<Settings>>
   setToast: (message: string) => void
   serverInfo: SyncServerInfo | null
-  /** Reloads the library from disk after a sync wrote it. */
   reloadLibrary: () => Promise<void>
 }
 
-// Settings → Sync. On a PC it turns on the local-network server the phone
-// syncs with; on the phone it finds the PC and runs the sync. Using the
-// phone on its own needs none of this.
 export default function SyncSettings(props: Props) {
   if (!isTauriHost()) {
     return <p className="hint">{t('Sync between your PC and your phone works in the Omnio app.')}</p>

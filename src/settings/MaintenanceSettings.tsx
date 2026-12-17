@@ -27,7 +27,6 @@ interface Props {
 
 const openUrl = (url: string) => { void invoke('updates:open-url', url) }
 
-/** A maintenance task: what it does on the left, the button that runs it on the right. */
 function Task({ label, hint, action, onClick, danger }: { label: string; hint: ReactNode; action: string; onClick: () => void; danger?: boolean }) {
   return <SettingsRow label={label} hint={hint} control={<button type="button" className={danger ? 'danger-btn' : 'secondary-btn'} onClick={onClick}>{action}</button>} />
 }

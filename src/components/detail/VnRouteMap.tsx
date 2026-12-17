@@ -1,7 +1,3 @@
-// Route diagram of a VN, drawn from the routes and endings the user
-// tracks: the common route branches into each route, and each route
-// into its endings. Seen endings are filled; a click marks one seen.
-
 import type { VnEnding } from '../../types/entities'
 import { t } from '../../i18n'
 import { CheckIcon } from '../../icons'

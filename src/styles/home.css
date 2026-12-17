@@ -1,6 +1,3 @@
-/* Home dashboard: a board of widgets. Greeting, date and the layout
-   buttons live in the app's top bar. */
-
 .home {
   flex: 1;
   display: flex;
@@ -10,10 +7,6 @@
 }
 .home .content-scroll { flex: 1; overflow-y: auto; }
 .home-date { font-size: 12.5px; color: var(--text-faint); white-space: nowrap; margin-right: 4px; }
-
-/* Library cards — bigger than the earlier prototype since there's no
-   sidebar competing for real estate. Grid is 2 per row on typical
-   desktop, 3 with a wider window. Card zoom setting is respected. */
 
 .home-upcoming-list {
   display: flex;
@@ -62,8 +55,6 @@
   margin-top: 2px;
 }
 
-/* On this day: anniversary flashback. Same row shape as upcoming so the
-   sizing feels consistent, plus a small mono-caps header per year-bucket. */
 .home-on-this-day { display: flex; flex-direction: column; gap: 14px; }
 .home-on-this-day-group { display: flex; flex-direction: column; gap: 6px; }
 .home-on-this-day-header {
@@ -131,13 +122,6 @@
 }
 .home-on-this-day-rating { color: var(--accent); }
 
-/* -----------------------------------------------------------------
-   Widget-board home (HomeBoard.tsx). 4-column grid; each widget
-   spans 1 (small), 2 (medium) or 4 (large / full-width) columns.
-   Legacy `.home-current-list`, `.home-upcoming-list`
-   still apply inside individual widgets so covers/rows keep their
-   established look — the board only adds framing.
-   ----------------------------------------------------------------- */
 .home-board {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -145,7 +129,6 @@
   padding: 0 0 24px;
 }
 
-/* Greeting and a one- or two-line note about what's going on. */
 .home-welcome { margin: 4px 0 24px; }
 .home-welcome h1 {
   margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(24px, 2.6vw, 32px);
@@ -168,10 +151,6 @@
   cursor: grab;
 }
 .home-widget.editing:active { cursor: grabbing; }
-/* Drag & drop reorder feedback. The dragged card fades and gets a
-   dashed outline; potential drop targets get an accent bar on the
-   edge that faces the source. Uses ::before / ::after on the card
-   so no extra DOM. */
 .home-widget.dragging {
   opacity: 0.4;
   outline: 2px dashed var(--accent);
@@ -251,7 +230,6 @@
 }
 .home-edit-bar .hint { margin: 0; }
 
-/* Empty-board hint widget. */
 .home-empty-hint {
   padding: 28px;
   text-align: center;
@@ -265,7 +243,6 @@
 }
 .home-empty-hint p { margin: 0; font-size: 13px; }
 
-/* Add-widget picker: a grid of cards, each with a schematic drawing. */
 .home-widget-picker {
   list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px;
@@ -309,24 +286,15 @@
 .wp .wp-tiny { font-size: 5.5px; letter-spacing: .04em; }
 .wp .wp-big { fill: var(--text); font-size: 16px; font-family: var(--font-display); }
 
-/* Below 768px: collapse to single-column layout regardless of size. */
 @media (max-width: 768px) {
   .home-board { grid-template-columns: 1fr; }
   .home-widget { grid-column: 1 / -1 !important; }
 }
 
-/* -----------------------------------------------------------------
-   Home widgets — big numbers, quick add, cover carousel.
-   ----------------------------------------------------------------- */
-
-/* Big numbers — a row of chunky tiles with a hero value + label. Grid
-   wraps to two rows on narrower widget slots. */
 .home-bignum-grid {
   display: grid;
   gap: 12px;
 }
-/* Full-width slot: 4 tiles side-by-side. Medium slot: cap tile width so
-   the four tiles wrap 2x2 instead of stretching into ugly wide bars. */
 .home-bignum-grid-large { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .home-bignum-grid-medium { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .home-bignum-grid-small { grid-template-columns: 1fr; }
@@ -356,8 +324,6 @@
   color: var(--text-faint);
 }
 
-/* Quick add — popover fired from the sidebar footer, matching the rest
-   of the app's modal panels. */
 .quick-add-panel { max-width: 520px; width: 92vw; }
 .quick-add-panel .modal-body { padding: 16px 22px 10px; }
 .quick-add-panel .modal-actions { padding: 12px 22px 18px; }
@@ -373,9 +339,6 @@
 .quick-add-libs button.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); font-weight: 600; }
 .quick-add-input { width: 100%; box-sizing: border-box; height: 38px; font-size: 14px; }
 
-/* Currently hero — the top in-progress item gets a big cover-forward
-   card with a blurred-cover backdrop, followed by a compact strip of
-   the rest of the in-progress items. Only used at `large` size. */
 .home-currently-hero-wrap {
   display: flex;
   flex-direction: column;
@@ -486,8 +449,6 @@
   gap: 12px;
 }
 
-/* "Pick from your backlog" — decision-help widget with a reshuffle
-   button and a compact vertical stack of horizontal cards. */
 .home-backlog-pick {
   display: flex;
   flex-direction: column;
@@ -574,7 +535,6 @@
   margin-top: 2px;
 }
 
-/* Rating spread — 5 horizontal bar rows, best-to-worst. */
 .home-rating-spread {
   display: flex;
   flex-direction: column;
@@ -625,7 +585,6 @@
   text-align: right;
 }
 
-/* Genre spotlight — one row per genre with a mini cover strip. */
 .home-genre-spotlight {
   display: flex;
   flex-direction: column;
@@ -688,9 +647,6 @@
 .home-genre-cover:hover { transform: translateY(-2px); }
 .home-genre-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* Weekly airing schedule — one column per weekday. Today gets an accent
-   left border + label pill. Small covers stack vertically inside each
-   column so 7 days fit comfortably on a large slot. */
 .home-weekly-airing {
   display: grid;
   gap: 10px;
@@ -788,9 +744,6 @@
   min-height: 28px;
 }
 
-/* Continue where you left off — cover on the left with a subtle play
-   glyph, then title + explicit "Episode N of X" callout. Actionable
-   feel: the card should read as "resume this". */
 .home-continue-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -852,9 +805,6 @@
   color: var(--text-faint);
 }
 
-/* Cover carousel — infinite auto-scrolling marquee of cover images.
-   The track holds two copies of the strip so translateX(-50%) loops
-   seamlessly. Pause on hover so users can click a specific cover. */
 .home-carousel {
   overflow: hidden;
   padding: 4px 0;
@@ -964,19 +914,16 @@
 }
 .home-1cc-date { font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
 
-/* Character birthdays widget: round portraits, ringed in the game's colour for gacha */
 .home-birthday-art { border-radius: 50%; border: 2px solid var(--accent); }
 .home-birthday-art img { object-fit: cover; object-position: top; }
 .home-birthday-today { color: var(--accent); font-weight: 600; }
 
-/* Game deals widget */
 .home-deals .home-1cc-meta b { color: var(--text); font-family: var(--font-mono); }
 .home-deals .home-1cc-meta s { font-family: var(--font-mono); color: var(--text-faint); margin-left: 4px; }
 .home-deal-off { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--accent); }
 .home-deals-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .home-deals-foot .hint { margin: 0; font-size: 11px; }
 
-/* Getting started card (home/GettingStarted.tsx) */
 .getting-started {
   margin: 0 0 18px;
   padding: 14px 16px;
@@ -1012,7 +959,6 @@
   .getting-started-actions { grid-column: 2; justify-content: flex-start; }
 }
 
-/* "Mark as watched / read" beside a continue card. */
 .home-continue-slot { position: relative; display: flex; }
 .home-continue-slot > .home-continue-card { flex: 1; min-width: 0; padding-right: 44px; }
 .home-continue-done {

@@ -11,7 +11,6 @@ interface Props {
   finalizeUpdate: () => Promise<void>
 }
 
-// Download and install dialog for a newer release.
 export default function UpdateModal({ updateInfo, downloadState, updateInstallKind, setUpdateModalOpen, startAssistedDownload, finalizeUpdate }: Props) {
   return (
     <div className="modal-overlay" onClick={() => downloadState.phase !== 'downloading' && downloadState.phase !== 'installing' && setUpdateModalOpen(false)}>

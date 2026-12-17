@@ -1,8 +1,3 @@
-// Maintenance operations the user triggers from Settings → Maintenance.
-//
-// Every command that walks the assets/ tree does so via `tokio::fs`
-// so a large library doesn't block the main thread.
-
 use crate::handlers::data::{read_split_data, rename_all_assets, write_split_data, Rewrite};
 use crate::paths;
 use crate::state::AppState;
@@ -13,12 +8,6 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use tauri::{command, State};
 use tokio::fs;
-
-// -- Result shapes ---------------------------------------------------
-//
-// Match `IpcContract` in src/types/ipc-contract.ts. Untagged enums
-// serialize as either the ok variant or the err variant with no
-// discriminator field — same shape the renderer already destructures.
 
 #[derive(Serialize)]
 #[serde(untagged)]
@@ -60,21 +49,12 @@ pub enum RenameAllResult {
     Err { ok: bool, error: String },
 }
 
-// -- Referenced-asset field lists ------------------------------------
-//
-// Every AnyItem field that can hold an on-disk asset path — kept in
-// sync with the TS side. Forgetting to add a new asset-bearing field
-// here is a data-loss bug (the orphan sweep would delete the user's
-// file), so both sides must edit together.
 const SCALAR_ASSET_FIELDS: &[&str] = &[
     "cover", "bannerImage", "bannerImage2", "logoImage", "photo",
-    // Arcade games keep their logo under `logo`.
     "logo",
-    // Gacha games keep their upright cover under `poster`.
     "poster",
 ];
 
-// (top-level array key, sub-key holding the asset path).
 const ARRAY_ASSET_FIELDS: &[(&str, &str)] = &[
     ("volumeCovers", "cover"),
     ("singleCovers", "cover"),
@@ -87,29 +67,16 @@ const ARRAY_ASSET_FIELDS: &[(&str, &str)] = &[
     ("achievements", "icon"),
 ];
 
-// -- storage:root ----------------------------------------------------
-//
-// Exposes the resolved storage dir so the renderer's "Open in explorer" and
-// "Show storage path" affordances can find it.
 #[command]
 pub async fn storage_root() -> String {
     paths::get().storage_root.display().to_string()
 }
 
-// -- storage:copy-data-to --------------------------------------------
-//
-// Original: line 46. One-click remote backup — copies every JSON
-// under data/ plus the assets/ tree into a date-stamped subdir under
-// `target_dir`. Users point this at Dropbox / OneDrive / Google Drive
-// and the sync agent handles the upload.
 #[command]
 pub async fn storage_copy_data_to(target_dir: String) -> CopyResult {
     if target_dir.is_empty() {
         return CopyResult::Err { ok: false, error: "No folder chosen".into() };
     }
-    // Same date stem the TS side uses: YYYY-MM-DD. std lacks strftime,
-    // so we borrow the two datetime crates we already need (chrono
-    // isn't in the tree yet — hand-format from SystemTime instead).
     let dest = PathBuf::from(&target_dir).join(format!("omnio-backup-{}", today_iso_date()));
     if let Err(e) = fs::create_dir_all(&dest).await {
         return CopyResult::Err { ok: false, error: e.to_string() };
@@ -146,9 +113,6 @@ pub async fn storage_copy_data_to(target_dir: String) -> CopyResult {
             Err(e) => return CopyResult::Err { ok: false, error: e.to_string() },
         }
     }
-    // Include assets so a cold restore on a new machine has covers
-    // too. TS swallows failures here ("assets dir may not exist
-    // yet") — we do the same.
     let assets = &paths::get().assets_root;
     if assets.is_dir() {
         let _ = copy_dir_recursive(assets, &dest.join("assets")).await;
@@ -156,12 +120,6 @@ pub async fn storage_copy_data_to(target_dir: String) -> CopyResult {
     CopyResult::Ok { ok: true, path: dest.display().to_string(), files }
 }
 
-// -- storage:clean-orphan-assets ------------------------------------
-//
-// Original: line 80. Walks every file under assets/ and unlinks the
-// ones no JSON references — reclaims disk from the pre-"unlink on
-// cancel" leak where every re-fetch during an edit session stranded
-// an asset on save.
 #[command]
 pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
     let referenced = match collect_referenced_assets().await {
@@ -176,10 +134,6 @@ pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
     let mut removed = 0usize;
     let mut bytes = 0u64;
     for abs in &on_disk {
-        // The JSONs store paths in `cat/kind/file.ext` form with
-        // forward slashes — normalize regardless of the OS separator
-        // so a Windows walk still matches paths written on Linux (or
-        // vice versa, for users who cross-restore).
         let rel = match abs.strip_prefix(assets_root) {
             Ok(r) => normalize_asset_ref(&r.to_string_lossy()),
             Err(_) => continue,
@@ -187,7 +141,6 @@ pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
         if rel.starts_with("plugins/") {
             continue;
         }
-        // Offline copies of web files: nothing in the library points to them.
         if rel.starts_with(&format!("{}/", crate::handlers::web_mirror::MIRROR_DIR)) {
             continue;
         }
@@ -200,11 +153,8 @@ pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
                     removed += 1;
                     bytes += meta.len();
                 }
-                // If the unlink failed (file vanished between stat
-                // and unlink, permission race) we silently skip —
-                // same as the TS try/catch.
             }
-            Err(_) => { /* vanished before we could stat, fine */ }
+            Err(_) => { }
         }
     }
     CleanOrphanResult::Ok {
@@ -216,13 +166,6 @@ pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
     }
 }
 
-// -- storage:rename-all-assets --------------------------------------
-//
-// User-triggered "rename every asset now" pass — reads the full library off disk,
-// runs the same title-based renamer that the auto-save step uses,
-// writes the JSONs back with the new paths, hands the rewrite map to
-// the renderer so it can patch its in-memory state without a reload.
-// The renamer itself lives in data.rs.
 #[command]
 pub async fn storage_rename_all_assets(state: State<'_, AppState>) -> Result<RenameAllResult, ()> {
     let mut data = match read_split_data(&state).await {
@@ -232,9 +175,6 @@ pub async fn storage_rename_all_assets(state: State<'_, AppState>) -> Result<Ren
     };
     let rewrites = rename_all_assets(&mut data).await;
     if !rewrites.is_empty() {
-        // Persist rewritten paths. write_split_data invokes the
-        // renamer a second time, but every file is already correctly
-        // named so the short-circuit fires and no extra I/O happens.
         if let Err(e) = write_split_data(&state, &data).await {
             return Ok(RenameAllResult::Err { ok: false, error: e.to_string() });
         }
@@ -242,12 +182,6 @@ pub async fn storage_rename_all_assets(state: State<'_, AppState>) -> Result<Ren
     Ok(RenameAllResult::Ok { ok: true, renamed: rewrites.len(), rewrites })
 }
 
-// -- storage:import-assets-from -------------------------------------
-//
-// Original: line 170. Bulk copy from `source_assets_dir` into the
-// active assets/. Runs after a JSON restore from another install so
-// the covers restore alongside the metadata. Overwrites on collision
-// (the exporter's copy wins — user just chose it).
 #[command]
 pub async fn storage_import_assets_from(source_assets_dir: String) -> ImportAssetsResult {
     if source_assets_dir.is_empty() {
@@ -266,7 +200,6 @@ pub async fn storage_import_assets_from(source_assets_dir: String) -> ImportAsse
     if let Err(e) = copy_dir_recursive(&src, assets_root).await {
         return ImportAssetsResult::Err { ok: false, error: e.to_string() };
     }
-    // Count what we copied for the toast.
     let mut counted = 0usize;
     if let Err(e) = count_files(&src, &mut counted).await {
         return ImportAssetsResult::Err { ok: false, error: e.to_string() };
@@ -274,12 +207,6 @@ pub async fn storage_import_assets_from(source_assets_dir: String) -> ImportAsse
     ImportAssetsResult::Ok { ok: true, copied: counted }
 }
 
-// -- storage:cleanup-migration-artifacts ----------------------------
-//
-// Original: line 198. Frees disk from the one-shot restore safety
-// nets (`data.pre-split.json`, `data.pre-restore/`) that accumulate
-// as users experiment with restore. Never touches the live data/ or
-// numbered snapshots under `data/backups/`.
 #[command]
 pub async fn storage_cleanup_migration_artifacts() -> CleanupArtifactsResult {
     let root = &paths::get().storage_root;
@@ -295,10 +222,6 @@ pub async fn storage_cleanup_migration_artifacts() -> CleanupArtifactsResult {
             Err(_) => continue,
         };
         if meta.is_dir() {
-            // Sum sizes of the top-level entries before rm —
-            // matches the TS behavior (doesn't recurse into
-            // subdirs for the byte count, which is fine because the
-            // pre-restore payload is a flat set of .json files).
             if let Ok(mut entries) = fs::read_dir(p).await {
                 while let Ok(Some(e)) = entries.next_entry().await {
                     if let Ok(sub_meta) = e.metadata().await {
@@ -319,19 +242,10 @@ pub async fn storage_cleanup_migration_artifacts() -> CleanupArtifactsResult {
     CleanupArtifactsResult { removed, bytes }
 }
 
-// -- helpers --------------------------------------------------------
-
-// Read every category / collections / artists JSON off disk, extract
-// every asset path they reference, return the union as a HashSet.
-// Paths that are data:/https:/blob:/file:/omnio-asset: skip the set —
-// those aren't files under assets/ so the orphan sweep would never
-// touch them anyway.
 pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, String> {
     let mut refs: HashSet<String> = HashSet::new();
     let data_dir = &paths::get().data_dir;
 
-    // Every per-category shard, collections, artists and arcade games
-    // (cover, banner, logo). Settings / customOrders carry no asset paths.
     let mut names: Vec<String> =
         paths::CATEGORY_IDS.iter().map(|c| paths::file_for_category(c)).collect();
     names.push("collections.json".into());
@@ -358,15 +272,11 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
                 Some(o) => o,
                 None => continue,
             };
-            // Scalar fields — one path per Item field.
             for key in SCALAR_ASSET_FIELDS {
                 if let Some(v) = obj.get(*key) {
                     push_ref(v, &mut refs);
                 }
             }
-            // Gacha games: each roster entry's portrait, the art and icons
-            // saved with its page, the screenshots kept with pulls and the
-            // art of calendar entries added by hand.
             for list in ["pulls", "events"] {
                 for p in obj.get(list).and_then(|v| v.as_array()).into_iter().flatten() {
                     if let Some(v) = p.get("image") {
@@ -385,7 +295,6 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
                     }
                     for list in ["skills", "dupes", "materials", "modules"] {
                         for e in info.get(list).and_then(|v| v.as_array()).into_iter().flatten() {
-                            // Modules keep their picture under `art` too.
                             for key in ["icon", "art"] {
                                 if let Some(v) = e.get(key) {
                                     push_ref(v, &mut refs);
@@ -395,7 +304,6 @@ pub(crate) async fn collect_referenced_assets() -> Result<HashSet<String>, Strin
                     }
                 }
             }
-            // Array fields — each element carries one path under `sub`.
             for (key, sub) in ARRAY_ASSET_FIELDS {
                 let entries = obj.get(*key).and_then(|v| v.as_array());
                 if let Some(entries) = entries {
@@ -418,10 +326,6 @@ fn push_ref(v: &serde_json::Value, refs: &mut HashSet<String>) {
         Some(s) if !s.is_empty() => s,
         _ => return,
     };
-    // Skip anything that isn't a filesystem path under assets/. Same
-    // prefix set the TS side excludes so remote covers, data URLs and
-    // omnio-asset:// don't get counted as references (they're not
-    // files under assets/ anyway).
     let lower = s.to_ascii_lowercase();
     for prefix in &["data:", "http://", "https:", "file:", "blob:", "omnio-asset:"] {
         if lower.starts_with(prefix) {
@@ -431,15 +335,10 @@ fn push_ref(v: &serde_json::Value, refs: &mut HashSet<String>) {
     refs.insert(normalize_asset_ref(s));
 }
 
-// Stored paths use forward slashes and no leading separator, but some
-// saves wrote `/photo/x.jpg` for images outside the libraries. Both
-// sides are compared in one canonical form so those files are kept.
 fn normalize_asset_ref(s: &str) -> String {
     s.replace('\\', "/").trim_start_matches('/').to_string()
 }
 
-// Recursive walk collecting every file's absolute path. Same shape as
-// the TS `walk` closure in storage:clean-orphan-assets.
 async fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
     if !dir.exists() {
         return Ok(());
@@ -457,8 +356,6 @@ async fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
     Ok(())
 }
 
-// Recursive walk counting files. Uses a mutable counter so recursion
-// doesn't allocate a Vec per level.
 async fn count_files(dir: &Path, out: &mut usize) -> std::io::Result<()> {
     if !dir.exists() {
         return Ok(());
@@ -475,19 +372,12 @@ async fn count_files(dir: &Path, out: &mut usize) -> std::io::Result<()> {
     Ok(())
 }
 
-// Format today's date as YYYY-MM-DD for the backup subdir name.
-// Duplicates a tiny slice of what chrono/time crates offer — we don't
-// pull those in for one date stem.
 fn today_iso_date() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
         .unwrap_or(0);
-    // Days since 1970-01-01, then convert to Y-M-D via the civil-
-    // from-days algorithm (Howard Hinnant's, public domain). Handles
-    // every date after 1970 correctly — the app didn't exist before
-    // that anyway.
     let days = secs.div_euclid(86_400);
     let (y, m, d) = civil_from_days(days);
     format!("{y:04}-{m:02}-{d:02}")

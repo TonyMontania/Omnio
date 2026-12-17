@@ -1,5 +1,3 @@
-/* Settings → Integrations · API keys — step-by-step registration guide. */
-
 .api-key-help {
   background: transparent;
   border: 1px solid var(--border-soft);
@@ -17,7 +15,6 @@
   background: var(--accent-soft);
 }
 
-/* Modal */
 .modal.api-guide-modal {
   width: min(560px, 100%);
 }

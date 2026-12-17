@@ -1,8 +1,3 @@
-// Planner tab: the currency and tickets on hand (and, optionally, the
-// daily income up to a date) as pulls, set against each banner's pulls to
-// a sure top-rarity pull and to the featured one for sure. It only says
-// what fits; whether to pull is the player's call.
-
 import { useMemo } from 'react'
 import type { GachaEvent, GachaGame, GachaPlan } from '../types/gacha'
 import { rarityLabel } from './roster'
@@ -45,8 +40,6 @@ export default function GachaPlanner({ game, onUpdate }: Props) {
   const avail = availablePulls(plan)
   const have = plan.until && avail.days > 0 ? avail.later : avail.now
   const states = useMemo(() => game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })), [game])
-  // Quick dates: when the banners on the calendar end, the ones that
-  // feature a unit marked as wanted first.
   const wanted = new Set((game.units ?? []).filter((u) => u.wanted).map((u) => u.name.trim().toLowerCase()))
   const wantedIn = (e: GachaEvent) => e.featured?.find((f) => wanted.has(f.trim().toLowerCase()))
   const ends = (game.events ?? [])

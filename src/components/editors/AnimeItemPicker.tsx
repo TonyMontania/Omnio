@@ -1,11 +1,3 @@
-// Search-then-pick helper. Filters `options` by title match against the query
-// (excluding already-linked items) and returns the chosen id via onPick.
-// Used by Related and Recommendations editors — the name is historical.
-//
-// Cross-library mode: pass `showCategoryBadge` to render a small badge on
-// each result so users linking a Berserk manga ↔ Berserk PS2 game can
-// tell them apart even though the titles match.
-
 import { useState } from 'react'
 import type { Item } from '../../types'
 import { assetSrc } from '../../types'

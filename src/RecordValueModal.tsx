@@ -1,8 +1,3 @@
-// What your records are worth on Discogs. Albums are linked to the
-// releases in your Discogs collection by artist and title, then each one
-// is priced at the lowest copy for sale. Discogs' own estimate for the
-// whole collection is shown alongside.
-
 import { useMemo, useState } from 'react'
 import type { AnyItem } from './types'
 import { plural, t } from './i18n'
@@ -20,7 +15,6 @@ interface Props {
   onClose: () => void
 }
 
-/** Discogs allows 60 requests a minute with a token. */
 const GAP_MS = 1100
 
 export default function RecordValueModal({ items, user, token, onPatch, onOpenItem, onClose }: Props) {

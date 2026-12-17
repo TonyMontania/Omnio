@@ -1,7 +1,3 @@
-// Text that may spoil something you haven't seen yet: episode and chapter
-// titles past where you are. With "Hide spoilers" on it shows blurred
-// until clicked.
-
 import { useContext, useState, type ReactNode } from 'react'
 import { SpoilerContext } from '../app/spoilerContext'
 import { t } from '../i18n'

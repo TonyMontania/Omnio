@@ -1,7 +1,3 @@
-// Settings → Library fields: which fields each library's editor and item
-// pages show. Turned-off fields are hidden; a tab whose fields are all
-// off disappears from the editor.
-
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { type Settings } from '../app/settings'
 import { LIBRARY_FIELDS } from '../app/libraryFields'
@@ -23,8 +19,6 @@ export default function LibraryFieldsSettings({ settings, setSettings }: Props) 
   const [lib, setLib] = useState<CategoryId>((libraries[0]?.id ?? 'videojuegos') as CategoryId)
   const fields = LIBRARY_FIELDS[lib] ?? []
   const hidden = new Set(settings.hiddenFields?.[lib] ?? [])
-  // A label can appear twice in one library (two "Review" fields); one
-  // switch covers both.
   const seen = new Set<string>()
   const unique = fields.filter((f) => (seen.has(f.label) ? false : (seen.add(f.label), true)))
 

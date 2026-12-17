@@ -1,29 +1,3 @@
-// Character data for roster pages, from community databases built out of
-// each game's files (handlers/gacha.rs reads them):
-//
-//   Genshin Impact     gi.yatta.moe      element, weapon, region · talents
-//                                        · constellations · stories
-//   Honkai: Star Rail  sr.yatta.moe      type, path, faction · abilities
-//                                        · eidolons · stories
-//   Wuthering Waves    api.encore.moe    attribute, weapon · skills
-//                                        · resonance chain · stories
-//   Arknights          game data tables  class, branch, faction · skills,
-//                                        talents · potential · archives
-//   Zenless Zone Zero  Fandom wiki       attribute, specialty, faction
-//                                        · skills · mindscapes · agent intel
-//   Arknights: Endfield  wiki.gg         class, element, weapon · skills
-//                                        · potentials · profile
-//   NIKKE              Fandom wiki       class, code, burst, manufacturer
-//                                        · skills · story (nikke.ts)
-//   Make Drama: MAD    mad.altterisk.cc  attribute, role, faction · skills
-//                                        · profile (makeDrama.ts)
-//
-// Weapons (light cones, W-Engines) come from the same places: their type,
-// passive, what each refinement level gives and their story.
-//
-// Every game maps to the same shape (GachaUnitInfo), so the page shows
-// them alike. Labels are translation keys.
-
 import type { GachaInfoAttr, GachaInfoEntry, GachaMaterial, GachaModule, GachaUnitInfo, GachaUnitKind } from '../types/gacha'
 import { loadMadCharacter } from './makeDrama'
 import { loadNikke } from './nikke'
@@ -39,9 +13,6 @@ async function fetchJson(url: string): Promise<Json> {
   return obj(r.data)
 }
 
-// -- Text ----------------------------------------------------------------
-
-/** Game markup to plain text: colour tags, links, HTML, escaped line breaks. */
 export function cleanText(s: string): string {
   return s
     .replace(/\\n/g, '\n')
@@ -56,10 +27,6 @@ export function cleanText(s: string): string {
     .trim()
 }
 
-/**
- * Star Rail values: "#1[i]%" takes the first parameter, at its top level
- * or at `level` (0-based) when given.
- */
 function fillHsr(text: string, params: unknown, level?: number): string {
   const list = Array.isArray(params) ? params.map((p) => [p]) : Object.entries(obj(params)).sort(([a], [b]) => Number(a) - Number(b)).map(([, v]) => arr(v))
   return text.replace(/#(\d+)\[(i|f\d)\](%?)/g, (_, n: string, fmt: string, pct: string) => {
@@ -71,7 +38,6 @@ function fillHsr(text: string, params: unknown, level?: number): string {
   })
 }
 
-/** Arknights values: "{atk_scale:0%}" from the skill's blackboard. */
 function fillArknights(text: string, board: unknown): string {
   const values = new Map(arr(board).map((b) => [str(obj(b).key).toLowerCase(), obj(b).valueStr ?? obj(b).value]))
   return text.replace(/\{(-?)([\w.@[\]]+)(?::([^}]*))?\}/g, (_, neg: string, key: string, fmt?: string) => {
@@ -85,10 +51,8 @@ function fillArknights(text: string, board: unknown): string {
   })
 }
 
-/** "{0}", "{1}"… from a parameter list (Wuthering Waves). */
 const fillIndexed = (text: string, params: unknown) => text.replace(/\{(\d+)\}/g, (m, i: string) => str(arr(params)[Number(i)]) || m)
 
-/** "12.8%/16%/19.2%/22.4%/25.6%" → the value of one refinement level (0-based). */
 export const atRank = (text: string, level: number) =>
   text.replace(/-?\d+(?:\.\d+)?%?(?:\/-?\d+(?:\.\d+)?%?){4}/g,(m) => m.split('/')[level] ?? m)
 
@@ -102,7 +66,6 @@ const releaseDate = (seconds: unknown): GachaInfoAttr[] => {
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 const monthOf = (w: string) => MONTHS.findIndex((m) => w.length >= 3 && m.startsWith(w.toLowerCase())) + 1
 
-/** A birthday as MM-DD, from [month, day], "January 4th", "March 16" or "16 March". */
 export function birthdayOf(v: unknown): string | undefined {
   let m = 0
   let d = 0
@@ -118,7 +81,6 @@ export function birthdayOf(v: unknown): string | undefined {
   return `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
-/** Material counts added up by name, in the order they first appear. */
 class Tally {
   private m = new Map<string, GachaMaterial>()
   add(name: string, count: number, icon?: string) {
@@ -132,7 +94,6 @@ class Tally {
   }
 }
 
-/** "Protodisk x8, Pink Bolete x3, T-Creds x1600" (Endfield's wiki). */
 export function parseCosts(text: string, tally: Tally): void {
   for (const part of cleanWiki(text).split(/[,;](?!\d{3}\b)/)) {
     const m = /^\s*(.+?)\s*[x×]\s*([\d,]+)\s*$/i.exec(part)
@@ -140,8 +101,6 @@ export function parseCosts(text: string, tally: Tally): void {
   }
 }
 export const tally = () => new Tally()
-
-// -- Name lookups (one list per game and session) -------------------------
 
 const lists = new Map<string, Promise<Json[]>>()
 function cachedList(key: string, load: () => Promise<Json[]>): Promise<Json[]> {
@@ -155,13 +114,10 @@ function cachedList(key: string, load: () => Promise<Json[]>): Promise<Json[]> {
 }
 const sameName = (a: unknown, b: string) => str(a).trim().toLowerCase() === b.trim().toLowerCase()
 
-// -- Genshin Impact -------------------------------------------------------
-
 const GI_ELEMENT: Record<string, string> = { Fire: 'Pyro', Water: 'Hydro', Wind: 'Anemo', Electric: 'Electro', Grass: 'Dendro', Ice: 'Cryo', Rock: 'Geo' }
 const GI_WEAPON: Record<string, string> = { WEAPON_SWORD_ONE_HAND: 'Sword', WEAPON_CLAYMORE: 'Claymore', WEAPON_POLE: 'Polearm', WEAPON_BOW: 'Bow', WEAPON_CATALYST: 'Catalyst' }
 const giIcon = (icon: unknown) => (str(icon) ? `https://gi.yatta.moe/assets/UI/${str(icon)}.png` : undefined)
 
-/** Ascension costs of a Genshin character or weapon, with Mora. */
 function giMaterials(d: Json): GachaMaterial[] | undefined {
   const items = obj(d.items)
   const t = tally()
@@ -183,7 +139,7 @@ async function genshin(name: string, sourceId?: string): Promise<GachaUnitInfo> 
   const d = obj((await fetchJson(`https://gi.yatta.moe/api/v2/en/avatar/${id}`)).data)
   const f = obj(d.fetter)
   let stories: Json = {}
-  try { stories = obj(obj((await fetchJson(`https://gi.yatta.moe/api/v2/en/avatarFetter/${id}`)).data).story) } catch { /* stories are optional */ }
+  try { stories = obj(obj((await fetchJson(`https://gi.yatta.moe/api/v2/en/avatarFetter/${id}`)).data).story) } catch {}
 
   const talents = Object.entries(obj(d.talent)).sort(([a], [b]) => Number(a) - Number(b)).map(([, v]) => obj(v))
   let combat = 0
@@ -215,18 +171,15 @@ async function genshin(name: string, sourceId?: string): Promise<GachaUnitInfo> 
   }
 }
 
-// -- Honkai: Star Rail ----------------------------------------------------
-
 const srIcon = (icon: unknown) => (str(icon) ? `https://sr.yatta.moe/hsr/assets/UI/skill/${str(icon)}.png` : undefined)
 const trailblazer = (s: string) => s.replace(/\{NICKNAME\}/g, 'Trailblazer')
 
-/** Ascension costs of a Star Rail character or light cone, named from the item list. */
 async function srMaterials(upgrade: unknown): Promise<GachaMaterial[] | undefined> {
   let items: Json = {}
   try {
     const list = await cachedList('sr-items', async () => [obj(obj((await fetchJson('https://sr.yatta.moe/api/v2/en/item')).data).items)])
     items = list[0] ?? {}
-  } catch { /* named by id */ }
+  } catch {}
   const t = tally()
   for (const lv of arr(upgrade).map(obj)) {
     for (const [id, n] of Object.entries(obj(lv.costItems))) {
@@ -271,15 +224,12 @@ async function starRail(name: string, id?: string): Promise<GachaUnitInfo> {
   }
 }
 
-// -- Wuthering Waves ------------------------------------------------------
-
 const wwAsset = (path: unknown) => {
   const p = str(path)
   if (!p) return undefined
   return p.startsWith('http') ? p : `https://api-v2.encore.moe/resource/Data${p.endsWith('.webp') || p.endsWith('.png') ? p : `${p}.webp`}`
 }
 
-/** Ascension costs of a resonator or weapon; names come one item at a time. */
 async function wwMaterials(breaches: unknown): Promise<GachaMaterial[] | undefined> {
   const counts = new Map<string, { n: number; icon?: string }>()
   for (const b of arr(breaches).map(obj)) {
@@ -326,20 +276,11 @@ async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo>
   }
 }
 
-// -- Arknights ------------------------------------------------------------
-
 const AK_CLASS: Record<string, string> = { PIONEER: 'Vanguard', WARRIOR: 'Guard', TANK: 'Defender', SNIPER: 'Sniper', CASTER: 'Caster', MEDIC: 'Medic', SUPPORT: 'Supporter', SPECIAL: 'Specialist' }
-// The game's own pictures, kept current (the older Aceship set stopped in 2024).
 const akImg = (path: string) => `https://raw.githubusercontent.com/ArknightsAssets/ArknightsAssets2/cn/assets/dyn/arts/${path}`
-/**
- * A page saved before its game's data grew (Arknights' modules) or that
- * still points at pictures no longer there (the old Aceship set): it's
- * loaded again when opened.
- */
 export const infoOutdated = (preset: string | undefined, info: GachaUnitInfo) =>
   preset === 'arknights' && (info.modules === undefined || JSON.stringify(info).includes('Aceship/Arknight-Images'))
 
-/** The potential icons (the stars that fill in one by one), from the wiki. */
 const akPotential = (rank: number) => `https://arknights.wiki.gg/wiki/Special:FilePath/Potential_${rank}.png`
 
 const AK_STAT: Record<string, string> = {
@@ -347,14 +288,8 @@ const AK_STAT: Record<string, string> = {
   cost: 'DP Cost', respawn_time: 'Redeploy time', block_cnt: 'Block',
 }
 
-/** The last (highest potential) candidate of a part's bundle. */
 const lastCandidate = (bundle: unknown) => { const c = arr(obj(bundle).candidates).map(obj); return c[c.length - 1] }
 
-/**
- * An operator's modules (the game data's equipment entries, each with its
- * levels): what each level adds to the stats, and how it changes the
- * trait or a talent.
- */
 export function readArknightsModules(list: unknown): GachaModule[] {
   return arr(list).map(obj).map((m) => ({
     id: str(m.uniEquipId),
@@ -419,9 +354,6 @@ async function arknights(name: string, id?: string): Promise<GachaUnitInfo> {
   }
 }
 
-// -- Wikis: Zenless Zone Zero (Fandom) and Arknights: Endfield (wiki.gg) ---
-
-/** The first infobox of a page as key → value, wiki markup removed. */
 export function infobox(wikitext: string): Record<string, string> {
   const start = wikitext.search(/\{\{[^{}|]*infobox/i)
   if (start < 0) return {}
@@ -441,10 +373,6 @@ export function infobox(wikitext: string): Record<string, string> {
   return out
 }
 
-/**
- * Wiki markup to plain text. Inline templates keep their first argument
- * ({{Color|Electric DMG|6}} → "Electric DMG"); ones without arguments go.
- */
 export function cleanWiki(s: string): string {
   let out = s
     .replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/g, '')
@@ -457,7 +385,6 @@ export function cleanWiki(s: string): string {
   return cleanText(out.replace(/'''?/g, '').replace(/\}\}$/, ''))
 }
 
-/** Every use of a template on a page, as its named parameters (raw). */
 export function templates(wikitext: string, name: string): Record<string, string>[] {
   const out: Record<string, string>[] = []
   const lower = wikitext.toLowerCase()
@@ -467,10 +394,8 @@ export function templates(wikitext: string, name: string): Record<string, string
     const start = lower.indexOf(open, from)
     if (start < 0) break
     from = start + open.length
-    // The whole name must match: only spaces may follow before "|", a line break or "}}".
     const rest = /^[^|\n}]*/.exec(wikitext.slice(from))?.[0] ?? ''
     if (rest.trim()) continue
-    // Walk to the matching "}}", splitting parameters on top-level "|".
     let depth = 0
     let link = 0
     let part = ''
@@ -510,7 +435,6 @@ const ZZZ_SPECIALTIES = ['Attack', 'Stun', 'Anomaly', 'Support', 'Defense', 'Rup
 
 const ZZZ = 'zenless-zone-zero.fandom.com'
 
-/** Image addresses of wiki files, by file name (one request for all). */
 export async function fileUrls(host: string, files: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>()
   const names = Array.from(new Set(files.filter(Boolean)))
@@ -522,16 +446,11 @@ export async function fileUrls(host: string, files: string[]): Promise<Map<strin
         const url = str(obj(arr(p.imageinfo)[0]).url)
         if (url) out.set(str(p.title).replace(/^File:/, ''), url)
       }
-    } catch { /* icons are optional */ }
+    } catch {}
   }
   return out
 }
 
-/**
- * Agent skills from the wiki's skill table, expanded to HTML: each
- * section header (Basic Attack, Dodge…) with its icon, then a row per
- * skill with its name and, below it, the description.
- */
 export function zzzSkillTable(html: string): (GachaInfoEntry & { file?: string })[] {
   const out: (GachaInfoEntry & { file?: string })[] = []
   const heads = [...html.matchAll(/class="block-header"[\s\S]*?title="([^"]+)">\[\[File:([^|\]]+)/g)].map((m) => ({ at: m.index ?? 0, file: m[2] }))
@@ -547,7 +466,6 @@ export function zzzSkillTable(html: string): (GachaInfoEntry & { file?: string }
   return out
 }
 
-/** The ZZZ wiki colours values with {{color|green|20%}}: keep the value, not the colour. */
 export const zzzClean = (s: string) => cleanWiki(s.replace(/\{\{color\|[a-z]+\|([^{}|]*)\}\}/gi, '$1'))
 
 async function zenlessSkills(title: string): Promise<GachaInfoEntry[]> {
@@ -558,7 +476,6 @@ async function zenlessSkills(title: string): Promise<GachaInfoEntry[]> {
   return skills.map(({ file, ...s }) => ({ ...s, icon: file ? urls.get(file) : undefined }))
 }
 
-/** Agent Intel entries from the agent's Lore page. */
 async function zenlessLore(title: string): Promise<{ title: string; text: string }[]> {
   const { text } = await wikiPage(ZZZ, `${title}/Lore`)
   const out: { title: string; text: string }[] = []
@@ -578,7 +495,6 @@ async function zenless(name: string): Promise<GachaUnitInfo> {
     zenlessLore(title).catch(() => []),
   ])
   const box = infobox(text)
-  // Attribute and specialty aren't in the infobox; the page's categories say them.
   const inCat = (words: string[]) => words.find((w) => categories.some((c) => c === `${w} Agents` || c.startsWith(`${w} `) && c.endsWith('Agents')))
   const quote = /\{\{Description\|([^}]*)\}\}/.exec(text)?.[1]
   return {
@@ -594,8 +510,6 @@ async function zenless(name: string): Promise<GachaUnitInfo> {
       { kind: 'other', label: 'Release date', value: box.releasedate ?? '' },
     ].filter((a) => a.value) as GachaInfoAttr[],
     skills,
-    // Mindscape Cinema: M1–M6.
-    // Only the first: later ones on the page belong to other things.
     dupes: templates(text, 'Mindscape').slice(0, 1).flatMap((m) => [1, 2, 3, 4, 5, 6]
       .filter((n) => m[`mindscapetitle${n}`])
       .map((n) => ({ level: n, name: cleanWiki(m[`mindscapetitle${n}`]), description: zzzClean(m[`mindscapeeffect${n}`] ?? '') }))),
@@ -612,7 +526,6 @@ async function endfield(name: string): Promise<GachaUnitInfo> {
   const data = templates(text, 'Operator data')[0] ?? {}
   const costs = tally()
   for (const k of ['e1', 'e2', 'e3', 'e4']) if (data[k]) parseCosts(data[k], costs)
-  // Profile entries: expN / hbN titles with their texts.
   const lore: { title: string; text: string }[] = []
   for (const prefix of ['exp', 'hb']) {
     for (let i = 1; i < 10; i++) {
@@ -641,20 +554,16 @@ async function endfield(name: string): Promise<GachaUnitInfo> {
         name: cleanWiki(c.name ?? ''), description: cleanWiki(c.desc ?? ''), icon: efIcon(c.icon ?? ''),
       })),
       ...templates(text, 'Operator talent').map((c) => {
-        // The highest rank written in.
         const last = [4, 3, 2, 1].find((n) => (c[`desc${n}`] ?? '').trim())
         return { kind: 'Talent', name: cleanWiki(c.name ?? ''), description: last ? cleanWiki(c[`desc${last}`]) : '', icon: efIcon(c.icon ?? '') }
       }),
     ].filter((x) => x.name),
-    // Potentials P1–P5.
     dupes: [1, 2, 3, 4, 5].filter((n) => data[`pot${n}`]).map((n) => ({
       level: n, name: cleanWiki(data[`pot${n}t`] ?? '') || `Potential ${n}`, description: cleanWiki(data[`pot${n}`]),
     })),
     lore,
   }
 }
-
-// -- Weapons --------------------------------------------------------------
 
 const GI_PROP: Record<string, string> = {
   FIGHT_PROP_CRITICAL_HURT: 'CRIT DMG', FIGHT_PROP_CRITICAL: 'CRIT Rate', FIGHT_PROP_ATTACK_PERCENT: 'ATK',
@@ -675,7 +584,7 @@ async function genshinWeapon(name: string, id?: string): Promise<GachaUnitInfo> 
   let story = ''
   const storyId = str(arr(d.storyId)[0])
   if (storyId) {
-    try { story = cleanText(str((await fetchJson(`https://gi.yatta.moe/api/v2/en/readable/Weapon${storyId}`)).data)) } catch { /* optional */ }
+    try { story = cleanText(str((await fetchJson(`https://gi.yatta.moe/api/v2/en/readable/Weapon${storyId}`)).data)) } catch {}
   }
   return {
     source: 'gi.yatta.moe', fetchedAt: Date.now(),
@@ -733,7 +642,6 @@ async function zenlessWeapon(name: string): Promise<GachaUnitInfo> {
   const { text } = await wikiPage(ZZZ, name)
   const box = templates(text, 'W-Engine Infobox')[0]
   if (!box) throw new Error(`No W-Engine called "${name}"`)
-  // "(var1)%" takes the value of each refinement level (eff_var1_u1…u5).
   const levels = [1, 2, 3, 4, 5].map((u) => zzzClean((box.effect ?? '').replace(/\(var(\d+)\)/g, (m, n: string) => box[`eff_var${n}_u${u}`] ?? m)))
   const quotes = [...text.matchAll(/\{\{Description\|([\s\S]*?)\}\}/g)].map((m) => cleanWiki(m[1]))
   const image = box.image?.trim()
@@ -757,7 +665,6 @@ async function endfieldWeapon(name: string): Promise<GachaUnitInfo> {
   const box = infobox(text)
   if (!box.type && !box.rarity) throw new Error(`No weapon called "${name}"`)
   const data = templates(text, 'Weapon data')[0] ?? {}
-  // {{Weapon skill|Type|Stat [S]|Stat [S]|Skill name}}: the last argument is the skill.
   const skill = /\{\{Weapon skill\|([^}]*)\}\}/.exec(text)?.[1].split('|').map((x) => x.trim()) ?? []
   const desc = /\{\{Item description\|([^|}]*)\|([^}]*)\}\}/.exec(text)
   const quote = /\{\{Quote\|([\s\S]*?)\}\}/.exec(text)?.[1]
@@ -779,13 +686,10 @@ async function endfieldWeapon(name: string): Promise<GachaUnitInfo> {
   }
 }
 
-// -- Entry point ----------------------------------------------------------
-
 type Loader = (name: string, id?: string) => Promise<GachaUnitInfo>
 const SOURCES: Record<GachaUnitKind, Record<string, Loader>> = {
   character: {
     genshin, hsr: starRail, wuwa: wutheringWaves, arknights, zzz: zenless, endfield,
-    // Called through arrows: those modules import this one back.
     nikke: (name) => loadNikke(name),
     makedrama: (name, id) => loadMadCharacter(name, id),
   },
@@ -793,14 +697,8 @@ const SOURCES: Record<GachaUnitKind, Record<string, Loader>> = {
   bangboo: {},
 }
 
-/** Whether data can be loaded for this kind of entry in this game. */
 export const hasUnitInfo = (preset: string | undefined, kind: GachaUnitKind = 'character') => !!preset && preset in SOURCES[kind]
 
-/**
- * Data for one entry; throws with a readable message when it can't. `id`
- * is the source's own id (catalog.ts), for names more than one unit
- * shares; on the wikis it's the page title.
- */
 export async function loadUnitInfo(preset: string | undefined, name: string, kind: GachaUnitKind = 'character', id?: string): Promise<GachaUnitInfo> {
   const load = SOURCES[kind][preset ?? '']
   if (!load) throw new Error('This game has no data source yet')

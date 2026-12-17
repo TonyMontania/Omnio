@@ -1,7 +1,3 @@
-// Bringing board games in: a BoardGameGeek collection (with its plays) or
-// a BG Stats export. Both end up as the same rows, matched against the
-// library by BoardGameGeek id, then by title.
-
 import type { AnyItem, Item } from '../types'
 import type { BoardGamePlay, OwnStatus } from '../types/collectibles'
 
@@ -12,7 +8,6 @@ export interface ImportedGame {
   bggId?: string
   image?: string
   status: OwnStatus
-  /** 0–5, the library's scale. */
   rating?: number
   note?: string
   plays: BoardGamePlay[]
@@ -23,7 +18,6 @@ export interface ImportedGame {
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
-/** The board game in the library this row is, if any. */
 export function matchGame(existing: Item[], g: Pick<ImportedGame, 'title' | 'bggId'>): Item | undefined {
   const games = existing.filter((i) => i.categoryId === 'board_games')
   if (g.bggId) {
@@ -34,7 +28,6 @@ export function matchGame(existing: Item[], g: Pick<ImportedGame, 'title' | 'bgg
   return games.find((i) => norm(i.title) === title)
 }
 
-/** Plays not logged yet: same day, same players and same length count as the same play. */
 export function mergePlays(current: BoardGamePlay[] | undefined, incoming: BoardGamePlay[]): BoardGamePlay[] {
   const list = [...(current ?? [])]
   const sig = (p: BoardGamePlay) => [p.date, (p.players ?? []).map((x) => x.toLowerCase()).sort().join('|'), p.minutes ?? ''].join('#')
@@ -51,7 +44,6 @@ export function mergePlays(current: BoardGamePlay[] | undefined, incoming: Board
   return list.sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** What an imported row changes on a game already in the library. */
 export function importPatch(item: Item | undefined, g: ImportedGame): Partial<AnyItem> {
   const patch: Partial<AnyItem> = {}
   if (!item?.bggId && g.bggId) patch.bggId = g.bggId
@@ -72,15 +64,12 @@ export function importPatch(item: Item | undefined, g: ImportedGame): Partial<An
   return patch
 }
 
-// -- BG Stats -----------------------------------------------------------
-
 type Obj = Record<string, unknown>
 const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? v as Obj : {})
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
 const pos = (v: unknown) => (Number(v) > 0 ? String(Math.round(Number(v))) : undefined)
 
-/** Reads a BG Stats export (Settings → Export in the app, a JSON file). */
 export function parseBgStats(text: string): ImportedGame[] {
   const data = obj(JSON.parse(text))
   const games = arr(data.games).map(obj)

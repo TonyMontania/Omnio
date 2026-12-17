@@ -1,16 +1,3 @@
-// A roster entry's own page, in place of the roster: a header with its
-// art, duplicate level and copies, then a tab for each part. Summary has
-// the game's attributes (element, class, faction…), the birthday, every
-// time you pulled it and the banners that featured it; then skills (and
-// talents, where the game keeps them apart), what each duplicate level
-// unlocks (marked up to the level you have), ascension materials, its
-// stories and, for characters, the gallery of its art, outfits and
-// animations from the game's wiki (loaded when opened). Tab names follow the game (Talents, Traces, Forte; Potential,
-// Eidolons…). Data comes from the game's files (unitInfo.ts) and is kept
-// with the entry, its images saved locally. Skills that level have a
-// level control within the game's range, and games that raise stars with
-// shards show the star level and the shards toward the next one.
-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GachaGame, GachaInfoEntry, GachaModule, GachaUnit, GachaUnitInfo } from '../types/gacha'
 import type { RosterEntry } from './roster'
@@ -36,11 +23,8 @@ interface Props {
   onToggleWanted: () => void
   onEdit: () => void
   onBack: () => void
-  /** Sets how far a module is upgraded: 0 for not had, 1 to 3. */
   onModuleLevel: (id: string, level: number) => void
-  /** Sets a skill's level. */
   onSkillLevel: (skill: GachaInfoEntry, level: number) => void
-  /** Saves star level or shards. */
   onUnitPatch: (patch: Partial<GachaUnit>) => void
 }
 
@@ -53,10 +37,6 @@ const birthdayLabel = (mmdd: string) => {
 const day = (ms?: number) => (ms ? new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const isTalent = (s: GachaInfoEntry) => /talent/i.test(s.kind ?? '')
 
-/**
- * Each module: its type icon, name and code, whether you have it and to
- * what level, and what every level adds (stats, trait or talent).
- */
 function ModuleList({ list, owned, onLevel }: { list: GachaModule[]; owned: Record<string, number>; onLevel: (id: string, level: number) => void }) {
   const had = list.filter((m) => (owned[m.id] ?? 0) > 0).length
   return (
@@ -101,7 +81,6 @@ function ModuleList({ list, owned, onLevel }: { list: GachaModule[]; owned: Reco
   )
 }
 
-/** − level + for one skill, within its range. */
 function LevelStepper({ level, min, max, label, onChange }: { level: number; min: number; max: number; label: string; onChange: (n: number) => void }) {
   return (
     <span className={level >= max ? 'gacha-skill-level maxed' : 'gacha-skill-level'} role="group" aria-label={label}>
@@ -116,7 +95,6 @@ interface Levels { game: GachaGame; unit?: GachaUnit; onLevel: (skill: GachaInfo
 
 function SkillList({ list, levels }: { list: GachaInfoEntry[]; levels?: Levels }) {
   const range = levels ? skillRangeOf(levels.game) : null
-  // Where a whole kind shares one level, the control sits on its first skill.
   const seen = new Set<string>()
   return (
     <ul className="gacha-skill-list">
@@ -160,7 +138,6 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
     ? (preset?.id === 'endfield' ? 'Potential' : preset?.id === 'hsr' ? 'Superimpositions' : preset?.id === 'zzz' ? 'Phases' : 'Refinements')
     : preset?.dupeTitle ?? 'Duplicates'
   const canLoad = hasUnitInfo(game.preset, entry.kind)
-  // Talents get their own tab where the game keeps them apart (Arknights, Endfield).
   const apart = !weapon && !!preset?.tabs.talents
   const skills = info ? info.skills.filter((s) => !apart || !isTalent(s)) : []
   const talents = info && apart ? info.skills.filter(isTalent) : []
@@ -175,19 +152,16 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
       { id: 'materials' as Tab, label: t('Materials'), n: info.materials?.length ?? 0 },
       { id: 'lore' as Tab, label: t(weapon ? 'Story' : preset?.tabs.story ?? 'Story'), n: info.lore.length },
     ].filter((x) => x.n > 0) : []),
-    // No count: the gallery loads when the tab opens.
     ...(hasGallery(game, entry.kind) ? [{ id: 'gallery' as Tab, label: t('Gallery') }] : []),
   ]
   const [tab, setTab] = useState<Tab>('summary')
   const active = tabs.some((x) => x.id === tab) ? tab : 'summary'
   const [openLore, setOpenLore] = useState(0)
 
-  // The art the data brought is the bigger one; the roster portrait is the fallback.
   const art = info?.portrait ? assetSrc(info.portrait) : entry.unit?.portrait ? assetSrc(entry.unit.portrait) : undefined
   const avatar = entry.unit?.portrait ? assetSrc(entry.unit.portrait) : art
   const wanted = !!entry.unit?.wanted
 
-  // Every time it came out, with the pity for top pulls.
   const pulls = useMemo(() => {
     const pity = new Map(topsOf(game).map((x) => [x.pull.id, x.at]))
     const banners = new Map(game.banners.map((b) => [b.id, b]))
@@ -284,7 +258,6 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
                 <h3 className="gacha-card-title">{t('Stars')}</h3>
                 <div className="gacha-stars-row">
                   <div className="gacha-stars-pick" role="radiogroup" aria-label={t('Stars')}>
-                    {/* Stars below the rarity come with the character and can't be taken off. */}
                     {Array.from({ length: st.max }, (_, i) => i + 1).map((n) => (
                       <button key={n} type="button" role="radio" aria-checked={n === st.stars} disabled={n < st.from} className={n <= st.stars ? 'on' : ''} onClick={() => onUnitPatch({ stars: n > st.from ? n : undefined })} title={`${n}★`}>
                         <StarIcon size={16} />

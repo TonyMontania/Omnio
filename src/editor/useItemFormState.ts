@@ -12,20 +12,15 @@ import type {
 } from '../types'
 import type { CollectibleFields } from '../types/collectibles'
 
-// Every field of the item editor, one state per field. App reads them by
-// name (`const { title, setTitle, ... } = useItemFormState()`), and the
-// editor actions in formActions.ts fill and clear them.
 export function useItemFormState() {
   const [title, setTitle] = useState('')
   const [cover, setCover] = useState('')
   const [notes, setNotes] = useState('')
-  // Keyed by field id so renaming a custom field doesn't strand its value.
   const [libraryCustomValues, setLibraryCustomValues] = useState<Record<string, string | number | boolean | null>>({})
   const [tags, setTags] = useState<string[]>([])
   const [rating, setRating] = useState(0)
   const [finishedAt, setFinishedAt] = useState('')
   const [customStatus, setCustomStatus] = useState('')
-  // Auto-tag suggestions from the last fetch; click accepts, ✕ dismisses.
   const [suggestedTags, setSuggestedTags] = useState<string[]>([])
   const [devs, setDevs] = useState<string[]>([])
   const [publishers, setPublishers] = useState<string[]>([])
@@ -177,7 +172,6 @@ export function useItemFormState() {
   const [vnReview, setVnReview] = useState('')
   const [vndbId, setVndbId] = useState('')
   const [nsfw, setNsfw] = useState(false)
-  // Board games, figures and cards keep their fields in one object.
   const [collectible, setCollectible] = useState<CollectibleFields>({})
   const [movieSource, setMovieSource] = useState<MovieSource | ''>('')
   const [movieReview, setMovieReview] = useState('')

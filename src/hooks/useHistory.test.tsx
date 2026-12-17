@@ -9,8 +9,6 @@ import { useHistory } from './useHistory'
 
 const item = (title: string) => ({ id: title, categoryId: 'videojuegos', title, createdAt: 0 } as AnyItem)
 
-// Mounts a tiny component that owns the library state and the hook, and
-// exposes both to the test.
 function mount() {
   const api = {} as {
     items: AnyItem[]

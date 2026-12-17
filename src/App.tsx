@@ -29,8 +29,6 @@ import {
   assetSrc,
 } from './types'
 
-// Detail modals + heavy pages are lazy-loaded so the initial bundle
-// stays lean; users only pay for a modal's JS on first open.
 import ItemCard from './ItemCard'
 import { getUniversalStatusOptions, getUniversalStatusValue } from './utils/statusUniversal'
 import LibraryControls from './components/LibraryControls'
@@ -80,8 +78,6 @@ const RandomizerModal      = lazy(() => import('./RandomizerModal'))
 const GlobalSearch      = lazy(() => import('./GlobalSearch'))
 const SteamGridDbPicker = lazy(() => import('./SteamGridDbPicker'))
 import type { SgdbKind } from './SteamGridDbPicker'
-// Metadata fetchers (AniList, TMDb, IGDB, …) are lazy-loaded from
-// `fetchers/registrations.tsx`, not here — the registry owns them now.
 const ShareImageModal = lazy(() => import('./components/ShareImageModal'))
 const BackupPasswordModal = lazy(() => import('./components/BackupPasswordModal'))
 const CrossLibraryFranchiseModal = lazy(() => import('./components/CrossLibraryFranchiseModal'))
@@ -98,7 +94,6 @@ import {
 } from './icons'
 
 import { pickImageToDataUrl, assetBasename, downloadImageAsset } from './utils/files'
-// Side-effect import that seeds getFetchersFor() with every source.
 import './fetchers'
 import { getFetchersFor } from './fetchers/registry'
 import FiltersDropdown from './components/editors/FiltersDropdown'
@@ -169,20 +164,14 @@ import { useA11y } from './hooks/useA11y'
 import { useGamepad } from './hooks/useGamepad'
 import { useDiscordPresence } from './hooks/useDiscordPresence'
 
-// Date#getDay() index → the weekday values used by `airingDay`.
 const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
-// Views that publish their own top-bar meta.
 const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'gacha', 'calendar', 'playlists'])
 
-
-// Settings sections in display order, grouped under the sidebar headings.
 
 function App() {
   const { pickFolder, pickSaveFile, pickOpenFile } = useFolderPicker()
   const [activeCategory, setActiveCategory] = useState<CategoryId>(CATEGORIES[0].id)
-  // Library data, loading and saving (see hooks/useLibraryData.ts). The
-  // callbacks only touch UI state: startup view and open editor fields.
   const skipHistoryRef = useRef(false)
   const {
     items, setItems, collections, setCollections, settings, setSettings, loaded,
@@ -194,7 +183,6 @@ function App() {
       setLayout(merged.defaultLayout)
       if (merged.startupCategory === 'last' && merged.lastCategory && isCategoryId(merged.lastCategory)) {
         setActiveCategory(merged.lastCategory)
-        // Same per-library sort and view as switching categories by hand.
         setSortBy(sortForLibrary(merged, merged.lastCategory))
         setLayout(layoutForLibrary(merged, merged.lastCategory, merged.defaultLayout))
       }
@@ -231,10 +219,8 @@ function App() {
     },
   })
   const [layout, setLayout] = useState<Layout>('grid')
-  // Card size while the slider is being dragged; saved on release.
   const [cardSizeDraft, setCardSizeDraft] = useState<number | null>(null)
   const [groupBy, setGroupBy] = useState<GroupBy>('none')
-  // ItemCard only supports the three classic layouts; degrade for special views.
   const classicLayout: 'list' | 'grid' | 'compact' =
     layout === 'list' || layout === 'compact' ? layout : 'grid'
   const [specialView, setSpecialView] = useState<'none' | 'home' | 'libraries' | 'simulcastBoard' | 'stats' | 'calendar' | 'settings' | 'arcade' | 'gacha' | 'playlists'>('none')
@@ -280,7 +266,6 @@ function App() {
   const [viewing, setViewing] = useState<AnyItem | null>(null)
   const [comparing, setComparing] = useState<[AnyItem, AnyItem] | null>(null)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance')
-  // Phones show the section list first; picking one opens it full-screen.
   const [settingsSectionOpen, setSettingsSectionOpen] = useState(false)
   const isMobile = useIsMobile()
   const [welcomeStep, setWelcomeStep] = useState<'libraries' | 'keys' | 'tips'>('libraries')
@@ -289,8 +274,6 @@ function App() {
 
   useEffect(() => {
     if (settings.enabledCategories && settings.enabledCategories.length > 0 && !settings.enabledCategories.includes(activeCategory)) {
-      // Cross the string[] disk boundary through isCategoryId so a
-      // hand-edited settings file with a bad value falls back cleanly.
       const first = settings.enabledCategories[0]
       if (isCategoryId(first)) setActiveCategory(first)
     }
@@ -307,7 +290,6 @@ function App() {
   }, [settings.arcadeEnabled, settings.gachaEnabled, specialView])
 
   const [subView, setSubView] = useState<'items' | 'groups' | 'artists'>('items')
-  // Independent of the main library `sortBy` so the two don't clobber each other.
   const [folderSort, setFolderSort] = useState<FolderSort>('alpha')
   const [artistSort, setArtistSort] = useState<ArtistSort>('yearDesc')
   const [viewingArtist, setViewingArtist] = useState<MusicArtist | null>(null)
@@ -359,7 +341,6 @@ function App() {
   const importInputRef = useRef<HTMLInputElement>(null)
   const [chartMode, setChartMode] = useState<'pie' | 'bar'>('pie')
   const { toast, setToast } = useToast()
-  // A phone wrote a merged library to this PC: show it.
   const { syncAchievements } = useAchievementSync(viewing, settings, setItems, setViewing, setToast)
   useSteamScreenshotSync(viewing, settings, setItems, setViewing, setToast)
   usePlaytimeWatcher(items, setItems, setToast)
@@ -371,8 +352,6 @@ function App() {
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const [brokenAssets, setBrokenAssets] = useState<BrokenAsset[]>([])
 
-  // Mirror of storage:clear-asset-ref in memory so a Clear from the
-  // broken-cover modal reflects instantly instead of firing 404s until reload.
   const applyClearedRefLocally = (b: { itemId: string; category: string; field: string }) => {
     skipHistoryRef.current = true
     if (b.category === 'artists') {
@@ -421,21 +400,15 @@ function App() {
   const [editorTab, setEditorTab] = useState<EditorTab>('overview')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [sgdbOpen, setSgdbOpen] = useState<null | 'grids' | 'heroes' | 'logos'>(null)
-  // SteamGridDB cover for one bundled game or DLC entry of the game being edited.
   const [bundleSgdbFor, setBundleSgdbFor] = useState<null | { entryId: string; title: string; list?: 'bundle' | 'dlc' | 'editions' | 'altCovers' }>(null)
-  // In-app updates (see hooks/useUpdater.ts).
   const {
     updateInfo, updateCheckState, updateCheckError, updateBannerDismissed, setUpdateBannerDismissed,
     updateInstallKind, downloadState, updateModalOpen, setUpdateModalOpen,
     runUpdateCheck, startAssistedDownload, finalizeUpdate,
   } = useUpdater()
 
-  // Single open-state for every metadata fetcher. Holds the registration
-  // id (`'tmdb'` / `'igdb'` / …) of the modal currently on screen.
   const [activeFetcher, setActiveFetcher] = useState<string | null>(null)
-  // The import or sync tool on screen (see app/ImporterModals.tsx).
   const [importer, setImporter] = useState<ImporterId | null>(null)
-  // The library tool on screen (see app/ToolModals.tsx).
   const [toolModal, setToolModal] = useState<ToolModalId | null>(null)
   const [moveMenuOpen, setMoveMenuOpen] = useState(false)
   const [backupPassword, setBackupPassword] = useState<{ mode: 'set' | 'enter'; onSubmit: (password: string) => Promise<string | null> } | null>(null)
@@ -444,7 +417,6 @@ function App() {
   const [exporting, setExporting] = useState(false)
   const [exportScope, setExportScope] = useState<string>('all')
 
-  // Undo / redo (see hooks/useHistory.ts).
   const pinLock = usePinLock(settings.pinLock, settings.pinLockAfter, loaded)
   const { undo, redo } = useHistory({ loaded, items, collections, musicArtists, setItems, setCollections, setMusicArtists, setToast, skipHistoryRef })
 
@@ -453,7 +425,6 @@ function App() {
   const [alertMsg, setAlertMsg] = useState<string | null>(null)
   const askConfirm = (message: string, onConfirm: () => void, suppressible = false, onCancel?: () => void) => { setDontAskAgain(false); setConfirmState({ message, onConfirm, onCancel, suppressible }) }
 
-  // Item editor fields (see editor/useItemFormState.ts).
   const form = useItemFormState()
   const {
     title, setTitle, cover, setCover, notes, setNotes, libraryCustomValues, setLibraryCustomValues,
@@ -524,14 +495,12 @@ function App() {
     },
   })
 
-  // A game controller moves around the app (see hooks/useGamepad.ts).
   useGamepad(loaded && settings.gamepad !== false, {
     onSearch: () => setSearchOpen(true),
     onHome: () => { setSpecialView('home'); closePanel(); closeAllDetailViews() },
     onFirstUse: () => setToast(t('Controller ready: the d-pad moves, A selects, B goes back.')),
   })
 
-  // What Discord shows on the profile (see hooks/useDiscordPresence.ts).
   useDiscordPresence({
     mode: settings.discordPresence ?? 'off',
     appId: settings.discordAppId,
@@ -540,16 +509,11 @@ function App() {
     library: specialView === 'none' ? activeCategory : null,
   })
 
-  // Next episodes and new-episode notifications (see hooks/useAiringSync.ts).
   useAiringSync({ loaded, items, settings, setItems, skipHistoryRef })
-  // Wishlist prices, once a day (hooks/usePriceWatch.ts).
   usePriceWatch({ loaded, items, settings, setItems, skipHistoryRef })
-  // Titles added with just a name get looked up and filled in (hooks/useAutoFill.ts).
   useAutoFill({ loaded, items, settings, setItems, skipHistoryRef, setToast })
-  // Tray icon and the system-wide Quick add shortcut (hooks/useDesktopShell.ts).
   useDesktopShell(loaded, settings, () => setQuickAddOpen(true), setToast)
 
-  // Quick add (the popover and the Home widget): a title-only stub, filled in afterwards when possible.
   const addStub = (categoryId: CategoryId, title: string) => {
     const keys = { tmdb: settings.tmdbApiKey, igdbId: settings.igdbClientId, igdbSecret: settings.igdbClientSecret }
     const fill = settings.autoFillOnAdd !== false && !!autoFillSource(categoryId, keys)
@@ -578,12 +542,9 @@ function App() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-    // closePanel / closeArtistPanel change every render; the closure captures the latest.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alertMsg, confirmState, viewing, viewingArtist, artistPanelOpen, panelOpen])
 
-  // Surface image:download failures — otherwise a bad URL / rate-limit leaves
-  // the item with no cover and no visible reason why.
   useEffect(() => {
     const h = (e: Event) => {
       const detail = (e as CustomEvent<{ kind: string; error: string }>).detail
@@ -595,7 +556,6 @@ function App() {
 
   useAutoBackup(settings, setSettings, setToast)
 
-  // Clicking an <img class="zoomable"> opens the lightbox (see hooks/useImageZoom.ts).
   const { zoomState, setZoomState } = useImageZoom()
 
   const handlePlayTimeChange = (v: string) => { if (/^\d*\.?\d{0,2}$/.test(v)) setPlayTime(v) }
@@ -634,8 +594,6 @@ function App() {
   const availableTags = getUniqueTags(scopedItems)
   const availablePlatforms = Array.from(new Set(scopedItems.flatMap((i) => i.platforms || [])))
   const availableGenres = Array.from(new Set(scopedItems.flatMap((i) => i.genres || []))).sort()
-  // Inside a collection, `custom` reads the collection's itemIds; outside,
-  // the per-category custom order map. Memoized for a stable ref.
   const effectiveCustomOrder = useMemo(
     () => activeCollection ? activeCollection.itemIds : (customOrders[activeCategory] || []),
     [activeCollection, customOrders, activeCategory],
@@ -657,21 +615,16 @@ function App() {
     },
     [scopedItems, search, filterTags, filterStatus, statusFilter, customStatusMap, filterPlatforms, filterGenres, sortBy, effectiveCustomOrder, minRating, settings.tagTree, activeSmartList],
   )
-  // Long libraries draw a page of cards at a time; changing the view
-  // starts again from the top, editing an item keeps the current depth.
   const listViewKey = [activeCategory, activeCollectionId, search, sortBy, statusFilter, minRating, groupBy, layout, activeSmartList?.id, filterTags.join(), filterStatus.join(), filterPlatforms.join(), filterGenres.join()].join('|')
   const progressiveList = useProgressiveList(visibleItems.length, listViewKey)
 
   const editingItem = items.find((i) => i.id === editingId) || null
 
-  // Stable ref for every RelatedListEditor's cross-library allItems prop.
   const relatedCrossLibraryOptions = useMemo(
     () => items.filter((i) => i.id !== editingId),
     [items, editingId],
   )
 
-  // Setter bag reused by resetForm / loadItemIntoForm. Memoized just to
-  // avoid rebuilding the literal each render.
   const formSetters: FormSetters = useMemo(() => ({
     setActiveCategory, setEditingId,
     setTitle, setCover, setNotes, setTags, setRating, setFinishedAt, setCustomStatus, setCustomFields,
@@ -771,7 +724,6 @@ function App() {
       members: cleanMembers.length > 0 ? cleanMembers : undefined,
       concerts: artistConcerts.length > 0 ? artistConcerts : undefined,
     }
-    // Delete replaced/cleared image files.
     const oldArtist = musicArtists.find((a) => a.id === editingArtistId)
     if (oldArtist) {
       if (isLocalAssetPath(oldArtist.photo) && oldArtist.photo !== photo) deleteAssetFile(oldArtist.photo)
@@ -794,7 +746,6 @@ function App() {
     setSettings((s) => ({ ...s, lastCategory: id }))
   }
 
-  // Persists the sort for the active category; non-UI callers bypass this.
   const setSortByPersistent = (v: SortBy) => {
     setSortBy(v)
     if (settings.rememberCategorySort && activeCategory) {
@@ -818,7 +769,6 @@ function App() {
   }
 
   const captureCurrentTemplate = (): ItemTemplate => {
-    // `undefined` = "don't override"; empty arrays / '' are meaningful.
     const t: ItemTemplate = {}
     if (activeCategory === 'videojuegos') {
       t.gameStatus = gameStatus
@@ -844,15 +794,12 @@ function App() {
 
   const openAddPanel = () => {
     setEditingId(null); resetForm(); setBasedOnItemId('')
-    // Applied after resetForm so template slots override the reset defaults.
     applyItemTemplate(settings.itemTemplates?.[activeCategory])
     setPanelOpen(true)
   }
 
   const loadItemIntoForm = (item: AnyItem) => {
     loadItemIntoFormImpl(formSetters, item)
-    // Fields not covered by FormSetters — wired inline to avoid rippling
-    // through every form-related type.
     setBasedOnItemId((item as { basedOnItemId?: string }).basedOnItemId ?? '')
     setLibraryCustomValues(item.libraryCustomFieldValues ?? {})
     setPlaythroughs(item.playthroughs ?? [])
@@ -875,8 +822,6 @@ function App() {
     setSuggestedTags([])
   }
 
-  // Restore the pre-open scroll position after the list remounts. rAF so
-  // it runs after the DOM has repainted at scrollTop 0.
   useEffect(() => {
     const anyOpen = viewing || viewingArtist
     if (anyOpen) return
@@ -894,7 +839,6 @@ function App() {
   const openEditPanel = (item: AnyItem) => {
     const el = document.querySelector('main.content .content-scroll') as HTMLElement | null
     savedScrollRef.current = el?.scrollTop ?? 0
-    // Categories in this set route through DetailModalRouter; others open the editor.
     const HAS_DETAIL_MODAL = new Set([
       'videojuegos', 'musica', 'libros', 'visual_novels', 'peliculas', 'series',
     ])
@@ -923,7 +867,6 @@ function App() {
     setViewingArtist(a)
   }
 
-  // === Bulk selection ===
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev)
@@ -964,7 +907,6 @@ function App() {
       () => {
         const ids = new Set(selectedIds)
         setItems((all) => all.map((it) => ids.has(it.id) ? { ...it, categoryId: targetCategoryId } : it))
-        // Groups are per-category; drop moved items from mismatched groups.
         setCollections((all) => all.map((c) => c.categoryId === targetCategoryId ? c : { ...c, itemIds: c.itemIds.filter((id) => !ids.has(id)) }))
         clearSelection()
         setToast(plural(count, 'Moved {n} item to {targetLabel}', 'Moved {n} items to {targetLabel}', { targetLabel: targetLabel }))
@@ -988,15 +930,10 @@ function App() {
   type PendingMerge = { patch: Partial<AnyItem>; coverPath?: string; bannerPath?: string; sourceLabel: string; hints?: FetchHints; conflicts: PatchConflict[] }
   const [pendingMerge, setPendingMerge] = useState<PendingMerge | null>(null)
 
-  // A downloaded image the user chose not to use doesn't stay on disk.
   const discardFetchedImage = (path: string | undefined, current: string, saved: string | undefined) => {
     if (path && isLocalAssetPath(path) && path !== current && path !== saved) window.ipcRenderer.invoke('image:delete', path)
   }
 
-  // Everything the source brings is shown first: new fields, fields it
-  // would replace and fields that already match (MetadataMergeModal).
-  // Puts a SteamGridDB pick in its slot, dropping the previous pick of this
-  // session so re-picking doesn't leave stray files behind.
   const applySgdbArtwork = (rel: string, kind: SgdbKind) => {
     if (kind === 'grids') {
       if (isLocalAssetPath(cover) && cover !== editingItem?.cover && cover !== rel) window.ipcRenderer.invoke('image:delete', cover)
@@ -1045,7 +982,6 @@ function App() {
     sourceLabel = t('Metadata'),
     hints?: FetchHints,
   ) => {
-    // Buffered as chips so nothing overwrites the user's own tag list.
     if (hints?.suggestedTags && hints.suggestedTags.length > 0) {
       const clean = Array.from(new Set(
         hints.suggestedTags.map((t) => t.trim()).filter((t) => t.length > 0),
@@ -1062,7 +998,6 @@ function App() {
     }
     applyPatchFieldsToForm(patch, formSetters, { activeCategory })
 
-    // If IGDB reported a parent game, look for it locally and prefill originalWorkId.
     if (hints?.parentGameTitle && activeCategory === 'videojuegos') {
       const t = hints.parentGameTitle.toLowerCase().trim()
       const parent = items.find((i) => i.categoryId === 'videojuegos' && i.id !== editingId && i.title.toLowerCase().trim() === t)
@@ -1073,7 +1008,6 @@ function App() {
       franchiseSiblingCount = items.filter((i) => i.categoryId === 'videojuegos' && i.franchise === patch.franchise && i.id !== editingId).length
     }
 
-    // Match VNDB relation slugs against existing items' `vndbId`.
     if (hints?.vnRelations && activeCategory === 'visual_novels') {
       const mapRel = (r: string): RelatedItem['relation'] => {
         const t = r.toLowerCase()
@@ -1098,7 +1032,6 @@ function App() {
       }
     }
     if (coverPath) {
-      // Drop a pending-but-unsaved fetched cover so re-fetching doesn't orphan assets.
       const savedCover = editingItem?.cover
       if (isLocalAssetPath(cover) && cover !== savedCover && cover !== coverPath) {
         window.ipcRenderer.invoke('image:delete', cover)
@@ -1118,7 +1051,6 @@ function App() {
     setToast(t('{sourceLabel} data applied{franchiseNote}', { sourceLabel: sourceLabel, franchiseNote: franchiseNote }))
   }
 
-  // Book ISBN quick-lookup: OpenLibrary → cover → applyFetchedPatch.
   useEffect(() => {
     const handler = async (e: Event) => {
       const raw = (e as CustomEvent<string>).detail
@@ -1181,9 +1113,6 @@ function App() {
   }
 
   const closePanel = ({ afterSave = false }: { afterSave?: boolean } = {}) => {
-    // Unlink assets fetched during the session but never saved.
-    // afterSave=true skips this — handleSave already ran the cleanup and
-    // the editingItem here would still be stale from React's batch.
     if (!afterSave && editingId && editingItem) {
       const orphanCandidates: (string | undefined)[] = [
         cover !== editingItem.cover ? cover : undefined,
@@ -1199,7 +1128,6 @@ function App() {
         if (isLocalAssetPath(c)) window.ipcRenderer.invoke('image:delete', c)
       }
     } else if (!afterSave && !editingId) {
-      // Add + cancel: nothing persisted, so every form asset is transient.
       for (const c of [cover, bannerImage, logoImage, movieBanner]) {
         if (isLocalAssetPath(c)) window.ipcRenderer.invoke('image:delete', c)
       }
@@ -1287,7 +1215,6 @@ function App() {
     vnEditions, vnPublishers, vnCommunityRating, vnDevStatus, vnDescription,
     vnReview, vndbId, nsfw, collectible,
   })
-  // Saves an uploaded image (data URL) as an asset file through the backend.
   const saveImageFile: SaveImage = async (categoryId, kind, dataUrl, basename) => {
     const rel = await window.ipcRenderer.invoke('image:save', categoryId, kind, dataUrl, basename)
     return typeof rel === 'string' ? rel : null
@@ -1299,7 +1226,6 @@ function App() {
 
   const handleSave = async () => {
     if (!title.trim()) return
-    // basedOnItemId lives on BaseItem but the form scaffolding is per-category.
     const withBasedOn = (it: AnyItem): AnyItem =>
       basedOnItemId ? ({ ...it, basedOnItemId } as AnyItem) : ({ ...it, basedOnItemId: undefined } as AnyItem)
     const withPlaythroughs = (it: AnyItem): AnyItem => {
@@ -1406,7 +1332,6 @@ function App() {
     closePanel({ afterSave: true })
   }
 
-  // Ctrl/Cmd+S saves whichever editor is open.
   useEffect(() => {
     if (!panelOpen && !artistPanelOpen) return
     const onKey = (e: KeyboardEvent) => {
@@ -1611,7 +1536,6 @@ function App() {
       },
     })
   }
-  // Asks before replacing everything with a backup's contents.
   const applyBackup = (parsed: { items?: AnyItem[]; collections?: Collection[]; settings?: typeof settings; artists?: MusicArtist[]; customOrders?: typeof customOrders }) => {
     askConfirm(t('This replaces all current data with the imported file. Continue?'), () => {
       if (parsed.items) setItems(parsed.items)
@@ -1621,7 +1545,6 @@ function App() {
       if (parsed.customOrders) setCustomOrders(parsed.customOrders)
     })
   }
-  // Plain backups go straight to the confirmation; encrypted ones ask for their password first.
   const restoreBackupText = async (text: string) => {
     let parsed: unknown
     try { parsed = JSON.parse(text) } catch { setAlertMsg(t('That file is not a valid Omnio backup.')); return }
@@ -1661,7 +1584,6 @@ function App() {
     await restoreBackupText(r.text)
   }
   const handleImportFile = (e: ChangeEvent<HTMLInputElement>) => {
-    // Legacy OS-input fallback for the hidden <input>; new callers use handleImportBackup.
     const file = e.target.files?.[0]
     if (!file) return
     const reader = new FileReader()
@@ -1670,7 +1592,6 @@ function App() {
     e.target.value = ''
   }
 
-  // Opens one of the dialogs listed in app/tools.ts.
   const openImporter = (id: ImporterId) => (open: boolean) => setImporter(open ? id : null)
   const openToolModal = (id: ToolModalId) => (open: boolean) => setToolModal(open ? id : null)
   const openTool = (id: ToolId) => {
@@ -1736,7 +1657,6 @@ function App() {
     })
   }
 
-  // Kanban / Timeline / Diary need a real item list — artist/group views degrade to classic.
   const supportsExtendedViews = subView === 'items' && !viewingArtist && !activeCollectionId
   const VIEW_OPTIONS: { value: Layout; icon: React.ReactNode; label: string; extended?: boolean }[] = [
     { value: 'list',     icon: <ListIcon />, label: t('List') },
@@ -1761,7 +1681,6 @@ function App() {
   }
   const backToLibrary = () => setSpecialView('none')
   type PageChip = { key: string; label: string; count: number; active: boolean; onClick: () => void; accent?: boolean }
-  // Status segments in the top bar filter the library in place.
   const buildCategoryChips = (): PageChip[] => {
     const options = getUniversalStatusOptions(activeCategory)
     if (options.length === 0) return []
@@ -1784,13 +1703,10 @@ function App() {
       }),
     ]
   }
-  // Settings → Appearance: open titles beside the library instead of over it.
   const splitOn = !!settings.splitView && !isMobile && specialView === 'none' && !viewingArtist
   type PageCount = { n: number; unit: string }
   const pageMeta: { icon: React.ReactNode; title: string; count?: PageCount; onBack?: () => void; actions?: React.ReactNode; chips?: PageChip[] } | null = (() => {
-    // These views publish their own meta through setViewPageMeta.
     if (SELF_META_VIEWS.has(specialView)) return viewPageMeta
-    // An open item: back arrow + title; its actions live in the page hero.
     if (viewing && !splitOn) {
       const lib = CATEGORIES.find((c) => c.id === viewing.categoryId)
       return { icon: <CategoryIcon id={viewing.categoryId} />, title: lib?.label ?? viewing.title, onBack: () => setViewing(null) }
@@ -1852,7 +1768,6 @@ function App() {
       : { n: visibleItems.length, unit: visibleItems.length === 1 ? tk('item') : tk('items') }
     const isAnimeLike = activeCategory === 'anime' || activeCategory === 'donghua'
     const label = current?.label ?? ''
-    // Groups and Artists are sub-pages of the library with a back arrow.
     if (subView !== 'items' && !activeCollectionId) {
       const isGroups = subView === 'groups'
       return {
@@ -1950,7 +1865,6 @@ function App() {
         onAdd={openAddPanel}
       />
     )
-    // Chips only render at the library root; groups/artist views suppress them.
     const chips = !activeCollectionId ? buildCategoryChips() : []
     return {
       icon: activeCollectionId ? <FolderIcon /> : <CategoryIcon id={current?.id ?? ''} />,
@@ -1962,17 +1876,11 @@ function App() {
     }
   })()
 
-  // With app-drawn window controls every view keeps a top bar, even one
-  // that hasn't published its meta yet, so the controls have a place.
   const customTitleBar = usesCustomTitleBar()
   const navMeta: typeof pageMeta = pageMeta ?? (customTitleBar ? { icon: null, title: '' } : null)
   const goHome = () => { setSpecialView('home'); closePanel(); closeAllDetailViews() }
-  // Phone Libraries tab: every library and section, as a screen.
   const openLibrariesTab = () => { setSpecialView('libraries'); closePanel(); closeAllDetailViews() }
 
-  // Android's back gesture asks window.__omnioBack first (MainActivity.kt):
-  // close whatever is on top, then step back a page, then go Home. False
-  // lets Android send the app to the background.
   const backRef = useRef<() => boolean>(() => false)
   backRef.current = () => {
     const sheet = document.querySelector<HTMLElement>('.mobile-sheet-backdrop')
@@ -1985,7 +1893,6 @@ function App() {
       return true
     }
     if (navMeta?.onBack) { navMeta.onBack(); return true }
-    // On phones, a library or section returns to the Libraries tab first.
     if (isMobile && specialView !== 'home' && specialView !== 'libraries') { openLibrariesTab(); return true }
     if (specialView !== 'home') { goHome(); return true }
     return false
@@ -1996,9 +1903,6 @@ function App() {
     return () => { delete w.__omnioBack }
   }, [])
 
-  // On phones menus are bottom sheets whose dimmed backdrop belongs to the
-  // menu element itself (mobile.css). A tap there counts as a tap outside,
-  // which every menu already closes on.
   useEffect(() => {
     if (!isMobile) return
     const onClick = (e: MouseEvent) => {
@@ -2010,23 +1914,17 @@ function App() {
     return () => document.removeEventListener('click', onClick)
   }, [isMobile])
 
-  // Applied during render so every t() call below already sees it; the
-  // keyed body remounts the screens when it changes. Until settings load,
-  // the language remembered from the last launch stays in place.
   const uiLanguage: Language = settings.language ?? getLanguage()
   const statusStripRef = useEdgeFade<HTMLDivElement>()
   if (loaded) applyUiLanguage(uiLanguage)
   const switchLanguage = (language: Language) => {
     if (language === uiLanguage) return
     setSettings((s) => ({ ...s, language }))
-    // Labels built when modules load only change on a fresh start, so the
-    // window reloads once the setting is saved.
     window.setTimeout(() => window.location.reload(), 600)
   }
 
   useCustomCss(settings.customCssEnabled === false ? '' : settings.customCss ?? '')
   useA11y()
-  // Read while rendering by calendars and short dates everywhere below.
   setDatePrefs(settings.weekStart, settings.dateFormat)
   const ratingScales = useMemo(() => Object.fromEntries(Object.entries(settings.libraryDefaults ?? {}).filter(([, d]) => d?.rating).map(([id, d]) => [id, d!.rating!])), [settings.libraryDefaults])
 
@@ -2150,7 +2048,6 @@ function App() {
         </div>
       )}
       <div className="body" key={uiLanguage}>
-        {/* Phones reach these from the Libraries tab instead. */}
         {!isMobile && (
         <div className="sidebar-slot">
         <Sidebar
@@ -2160,7 +2057,7 @@ function App() {
           arcadeEnabled={settings.arcadeEnabled}
           arcadeCount={arcadeGames.length}
           gachaEnabled={settings.gachaEnabled}
-          gachaCount={new Set(gachaGames.map((g) => g.preset ?? `custom:${g.title.trim().toLowerCase()}`)).size /* games, not accounts: as gacha/accounts.ts groups them */}
+          gachaCount={new Set(gachaGames.map((g) => g.preset ?? `custom:${g.title.trim().toLowerCase()}`)).size }
           active={
             specialView === 'home' ? { kind: 'home' } :
             specialView === 'calendar' ? { kind: 'special', id: 'calendar' } :
@@ -2406,8 +2303,6 @@ function App() {
 
           {specialView === 'settings' && (
             <>
-              {/* On phones the section list and each section are separate
-                  screens; the top bar's back arrow returns to the list. */}
               <SettingsPage tab={settingsTab} onTab={(id) => { setSettingsTab(id); setSettingsSectionOpen(true) }} sectionOpen={settingsSectionOpen} isMobile={isMobile}>
                 {settingsTab === 'appearance' && <AppearanceSettings settings={settings} setSettings={setSettings} setLayout={setLayout} switchLanguage={switchLanguage} cardSize={cardSizeControl} />}
 
@@ -2605,7 +2500,6 @@ function App() {
             setSpecialView('none')
             openAddPanel()
             if (!a.title) return
-            // Wait for the panel to mount before prefilling the title.
             setTimeout(() => {
               const el = document.querySelector<HTMLInputElement>('.add-panel input[name="title"], .add-panel input[type="text"]')
               if (el) { el.value = a.title; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus() }
@@ -2752,7 +2646,6 @@ function App() {
           saveAsKind={bundleSgdbFor.list === 'altCovers' ? 'cover' : bundleSgdbFor.list ?? 'bundle'}
           onPick={(rel) => {
             if (bundleSgdbFor.list === 'altCovers') {
-              // An extra cover; with no main cover yet it becomes the main one.
               if (!cover) setCover(rel)
               else setAltCovers((prev) => [...prev, { id: crypto.randomUUID(), path: rel }])
               setToast(t('Cover added'))
@@ -2804,7 +2697,6 @@ function App() {
             achievements: achievementsList,
             onAchievements: (next) => {
               setAchievementsList(next)
-              // The quick counters follow the list once there is one, as in the editor.
               if (next.length > 0) {
                 setAchievementsUnlocked(String(next.filter((a) => a.unlockedAt).length))
                 setAchievementsTotal(String(next.length))
@@ -2934,9 +2826,6 @@ function App() {
         />
       )}
 
-      {/* First-run wizard: shown once on a fresh install. Any of the three
-          CTAs dismisses it permanently (setting welcomeShown=true) and
-          routes the user to the matching entry point. */}
       {items.length === 0 && !settings.welcomeShown && (
         <FirstRunWizard
           onImport={() => { setSettings((s) => ({ ...s, welcomeShown: true })); setSpecialView('settings') }}

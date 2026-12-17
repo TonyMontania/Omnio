@@ -1,5 +1,3 @@
-// Free-form tags input. Enter (or the Add button) commits the current draft.
-
 import { XIcon } from '../../icons'
 import { useState } from 'react'
 import { t } from '../../i18n'

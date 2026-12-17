@@ -1,8 +1,3 @@
-// Shared helpers for the handlers: asset file naming, path checks,
-// extension maps and the SHA-1 write dedup. Every helper is pure or
-// takes its side-effect surface (a mutex, a path) explicitly through a
-// parameter; the only shared state is the SHA-1 map in `AppState`.
-
 use crate::paths;
 use crate::state::AppState;
 use regex::Regex;
@@ -12,15 +7,6 @@ use std::sync::LazyLock as Lazy;
 use tauri::State;
 use tokio::fs;
 use uuid::Uuid;
-
-// -- sanitize_asset_name ---------------------------------------------
-//
-// Strips filesystem-
-// reserved characters (Windows is the strictest), folds fullwidth
-// CJK punctuation to ASCII, collapses whitespace runs, trims edges,
-// prefixes bare DOS device names (CON, PRN, …) with `_`, and clamps
-// to 80 chars — same limit as the TS side so both backends pick
-// identical on-disk names for identical titles.
 
 static BAD_CHARS: Lazy<Regex> =
     Lazy::new(|| Regex::new(r#"[<>:"/\\|?*\x00-\x1f]"#).expect("BAD_CHARS regex"));
@@ -34,10 +20,6 @@ pub fn sanitize_asset_name(raw: &str) -> String {
     if raw.is_empty() {
         return String::new();
     }
-    // Fold fullwidth CJK punctuation (U+FF01..U+FF5E) to ASCII by
-    // subtracting the 0xFEE0 offset — mirrors the character-map
-    // replace in the TS version so save files keep their original
-    // title on Japanese Windows.
     let folded: String = raw
         .chars()
         .map(|c| {
@@ -59,13 +41,9 @@ pub fn sanitize_asset_name(raw: &str) -> String {
     } else {
         step4
     };
-    // Clamp to 80 CHARACTERS (not bytes) to match JS `String.slice(0, 80)`.
     prefixed.chars().take(80).collect()
 }
 
-// Same as `sanitizeAssetName` but more permissive — spaces and
-// parentheses are kept so blob-dir names browsing under Explorer stay
-// readable.
 static FRAGMENT_BAD: Lazy<Regex> =
     Lazy::new(|| Regex::new(r#"[\\/:*?"<>|]+"#).expect("FRAGMENT_BAD regex"));
 
@@ -75,12 +53,6 @@ pub fn safe_asset_fragment(s: &str) -> String {
     step2.trim().to_string()
 }
 
-// -- SHA-1 -----------------------------------------------------------
-//
-// Content hash for split-file write dedup. Same algorithm the TS
-// `crypto.createHash('sha1')` produces so a mixed-backend save (rare
-// but possible during migration) doesn't double-write on the first
-// hand-off.
 pub fn sha1_hex(s: &str) -> String {
     let mut h = Sha1::new();
     h.update(s.as_bytes());
@@ -95,34 +67,15 @@ fn hex(bytes: &[u8]) -> String {
     out
 }
 
-// -- File existence --------------------------------------------------
-//
-// True when `p` exists — file, dir, symlink, whatever. Same "if it's
-// not there that's fine" probe the TS `fileExists` provides.
 pub async fn file_exists(p: &Path) -> bool {
     fs::metadata(p).await.is_ok()
 }
 
-// -- Path safety -----------------------------------------------------
-//
-// Resolve a caller-supplied relative asset path to an absolute one,
-// refusing anything that escapes ASSETS_ROOT. Every command that reads
-// or writes an asset by relative path goes through this — a renderer
-// that supplies "../.././etc/passwd" gets None back before we touch
-// disk.
 pub fn safe_relative(rel: &str) -> Option<PathBuf> {
     let assets_root = &paths::get().assets_root;
-    // Strip any leading path separators the same way the TS code does
-    // (`replace(/^([\/\\])+/, '')`).
     let stripped = rel.trim_start_matches(|c| c == '/' || c == '\\');
     let joined = assets_root.join(stripped);
-    // `canonicalize` would refuse missing files. We match TS
-    // `path.resolve` semantics with a manual normalization pass — join
-    // then walk components dropping `..` unless it escapes.
     let normalized = normalize_no_follow(&joined);
-    // Rejection: any resolved path that doesn't start with the assets
-    // root. Compare canonicalized roots to defeat symlink shenanigans
-    // to the extent std::path allows without touching disk.
     let root_abs = normalize_no_follow(assets_root);
     if !normalized.starts_with(&root_abs) {
         return None;
@@ -130,9 +83,6 @@ pub fn safe_relative(rel: &str) -> Option<PathBuf> {
     Some(normalized)
 }
 
-// Walk components, resolving `.` and `..` without touching disk. Used
-// by safe_relative so we don't require the target file to exist yet
-// (image:save writes brand new paths).
 fn normalize_no_follow(p: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for c in p.components() {
@@ -148,13 +98,6 @@ fn normalize_no_follow(p: &Path) -> PathBuf {
     out
 }
 
-// -- writeIfChanged --------------------------------------------------
-//
-// Write `content` to `filepath` iff its hash differs from the last
-// value we recorded for the same path. Returns true when the write
-// happened, false when it was skipped. Creates parent dirs as needed.
-// State lives in `AppState.last_hashes` — the Mutex means concurrent
-// writes to different files never block each other on the hash check.
 pub async fn write_if_changed(
     state: &State<'_, AppState>,
     filepath: &Path,
@@ -176,10 +119,6 @@ pub async fn write_if_changed(
     Ok(true)
 }
 
-// -- MIME / extension maps -------------------------------------------
-//
-// Every value is a lossless format. Used by the image:save handler
-// to turn a data-URL mime into the file extension we write.
 pub fn ext_from_mime(mime: &str) -> Option<&'static str> {
     match mime {
         "image/png" => Some("png"),
@@ -193,9 +132,6 @@ pub fn ext_from_mime(mime: &str) -> Option<&'static str> {
     }
 }
 
-// Reverse look-up used by image:download when the remote server
-// refuses a Content-Type header. Keys are the extension *without* the
-// leading dot.
 pub fn ext_from_url_ext(ext: &str) -> Option<&'static str> {
     match ext.to_ascii_lowercase().as_str() {
         "png" => Some("png"),
@@ -209,12 +145,6 @@ pub fn ext_from_url_ext(ext: &str) -> Option<&'static str> {
     }
 }
 
-// -- Asset filename builders ----------------------------------------
-//
-// Compose an on-disk filename for a new asset. When `basename` is
-// present (e.g. "Metro 2033 Redux cover"), uses it with a
-// numeric-suffix collision handler; when absent, falls back to a UUID
-// so callers without the item title still work.
 pub async fn build_asset_filename(
     dir: &Path,
     basename: Option<&str>,
@@ -234,15 +164,10 @@ pub async fn build_asset_filename(
             return candidate;
         }
     }
-    // 1000 same-name files is basically never; fall back to UUID
-    // suffix like the TS side does.
     let uuid = Uuid::new_v4().simple().to_string();
     format!("{clean} {}.{}", &uuid[..8], ext)
 }
 
-// Append " (2)", " (3)"… before the extension until unused. Preserves
-// the original filename when there's no conflict. Used by asset-blob
-// saves where the user picked the source filename.
 pub async fn next_available_asset_name(dir: &Path, original: &str) -> String {
     if !file_exists(&dir.join(original)).await {
         return original.to_string();
@@ -261,13 +186,6 @@ pub async fn next_available_asset_name(dir: &Path, original: &str) -> String {
     format!("{stem}-{}{ext}", &uuid[..8])
 }
 
-// -- Recursive directory copy ---------------------------------------
-//
-// Rust std has no `fs.cp(..., { recursive: true })` — walk it
-// ourselves with tokio::fs so the whole tree stays non-blocking.
-// Destination files are overwritten. `Box::pin` inside is required by
-// async recursion (the returned Future would otherwise be infinitely
-// sized).
 pub async fn copy_dir_recursive(src: &Path, dst: &Path) -> std::io::Result<()> {
     fs::create_dir_all(dst).await?;
     let mut entries = fs::read_dir(src).await?;
@@ -312,11 +230,6 @@ mod tests {
 
     #[test]
     fn folds_fullwidth_cjk_punct() {
-        // U+FF01 FULLWIDTH EXCLAMATION MARK → '!' (ASCII). `!` isn't
-        // in the bad-chars set, so it survives — this just checks
-        // the fold half of the pipeline runs. U+FF1F FULLWIDTH
-        // QUESTION MARK folds to '?' which IS a bad char and gets
-        // stripped, tested in `strips_reserved_chars` indirectly.
         assert_eq!(sanitize_asset_name("hi\u{FF01}"), "hi!");
     }
 
@@ -337,7 +250,6 @@ mod tests {
 
     #[test]
     fn sha1_matches_known_digest() {
-        // Same digest the TS `crypto.createHash('sha1').update('abc')` produces.
         assert_eq!(sha1_hex("abc"), "a9993e364706816aba3e25717850c26c9cd0d89d");
     }
 }

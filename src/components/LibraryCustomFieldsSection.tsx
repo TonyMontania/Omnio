@@ -1,9 +1,3 @@
-// Item-editor section — renders the user-defined library custom
-// fields for the current category. Drops into every add / edit
-// panel; when the library has no custom fields, the section shows
-// nothing at all (not even a title) so it stays invisible unless
-// the user has opted in.
-
 import type { LibraryCustomFieldDef, LibraryCustomFieldValue } from '../types/customFields'
 import { normalizeLibraryCustomValue } from '../types/customFields'
 import { t } from '../i18n'

@@ -1,7 +1,3 @@
-// Brings watched movies and shows over from the user's own Plex,
-// Jellyfin or Kodi. The server is only read; each row says what it would
-// change in the library, and nothing is applied until the user confirms.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'
@@ -51,7 +47,6 @@ export default function MediaServerSync({ existingItems, connection, onSaveConne
   const needsToken = kind !== 'kodi'
   const ready = !!url.trim() && (!needsToken || !!token.trim())
 
-  // Matches and what each row would change, worked out once per answer.
   const plan = useMemo(() => {
     if (!rows) return null
     const list = rows.map((r) => {

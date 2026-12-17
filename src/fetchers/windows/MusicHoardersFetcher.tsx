@@ -1,15 +1,8 @@
-// Fetch metadata → Music Hoarders (covers.musichoarders.xyz): a cover
-// search across Apple Music, Deezer, Bandcamp, Spotify and many more
-// stores. The site has no API for apps, so it opens in the browser with
-// the artist and album filled in; the chosen cover comes back by pasting
-// its image link here (or dragging it onto the Cover field).
-
 import { useState } from 'react'
 import { t } from '../../i18n'
 import { assetBasename, downloadImageAsset } from '../../utils/files'
 import FetchWindow from './FetchWindow'
 
-// Countries the site's store searches cover (its own country menu).
 const COUNTRIES = ['au', 'br', 'ca', 'cn', 'fr', 'de', 'in', 'it', 'jp', 'kr', 'es', 'tw', 'gb', 'us']
 
 interface Props {

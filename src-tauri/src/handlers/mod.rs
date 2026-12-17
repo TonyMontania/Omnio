@@ -1,5 +1,3 @@
-// Tauri command handlers, one module per IPC channel group.
-
 pub mod data;
 pub mod animethemes;
 pub mod mediaserver;

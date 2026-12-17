@@ -1,6 +1,3 @@
-// Fetch metadata → speedrun.com for games: the player's personal bests,
-// the game closest to the title first, ticked runs added on Done.
-
 import { useEffect, useState } from 'react'
 import type { SpeedrunRecord } from '../../types/entities'
 import { t } from '../../i18n'
@@ -47,12 +44,10 @@ export default function SpeedrunFetcher({ gameTitle, runs, onRuns, user, onClose
       .catch((e) => {
         if (!alive) return
         const msg = e instanceof Error ? e.message : String(e)
-        // A missing user gets its own line; anything else is explained below.
         setError(msg === 'no-user' ? t('speedrun.com has no user called {user}.', { user: account }) : msg)
         setUnknownUser(msg === 'no-user')
       })
     return () => { alive = false }
-    // Looked up once, when the window opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

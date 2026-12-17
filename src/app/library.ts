@@ -1,6 +1,3 @@
-// Filtering, sorting and grouping of a library's items, plus the option
-// lists the top bar offers for them.
-
 import { createElement, type ReactNode } from 'react'
 import { CompactIcon, GridIcon, ListIcon } from '../icons'
 import type { AnyItem, CategoryId, GameStatus, Platform } from '../types'
@@ -36,7 +33,6 @@ export function compareDates(a?: string, b?: string, asc = true): number {
   return asc ? da - db : db - da
 }
 
-// Items without a key land in the "Unknown" bucket at the end.
 export interface Bucket { key: string; label: string; list: AnyItem[] }
 export function groupItems(list: AnyItem[], by: 'year' | 'decade' | 'status' | 'rating', categoryId: string): Bucket[] {
   const buckets = new Map<string, Bucket>()
@@ -44,8 +40,6 @@ export function groupItems(list: AnyItem[], by: 'year' | 'decade' | 'status' | '
     if (!buckets.has(key)) buckets.set(key, { key, label, list: [] })
     buckets.get(key)!.list.push(it)
   }
-  // `||` (not `??`) so unset-but-empty-string year fields fall through
-  // to the next candidate instead of pinning to '' and returning NaN.
   const yearOf = (it: AnyItem): number => {
     const raw = it.releaseYear
       || it.seasonYear
@@ -102,7 +96,6 @@ export function pickYear(i: AnyItem): number {
   return isNaN(n) ? 0 : n
 }
 
-// Total runtime in seconds across categories.
 export function pickDuration(i: AnyItem): number {
   if (i.tracks && i.tracks.length > 0) {
     return i.tracks.reduce((acc: number, t) => acc + parseDurationToSeconds(t.duration), 0)
@@ -158,7 +151,6 @@ export const GROUP_OPTIONS: { value: GroupBy; label: string }[] = [
   { value: 'rating', label: tk('By rating') },
 ]
 
-// Sort choices offered for a library, in the order the top bar lists them.
 export function sortOptionsFor(categoryId: CategoryId, inCollection: boolean): { value: SortBy; label: string }[] {
   const base: { value: SortBy; label: string }[] = [
     { value: 'recent', label: tk('Most recent') },
@@ -223,7 +215,6 @@ export function filterAndSort<T extends AnyItem>(list: T[], search: string, filt
   else if (sortBy === 'yearAsc') arr.sort((a, b) => (pickYear(a) || 9999) - (pickYear(b) || 9999))
   else if (sortBy === 'yearDesc') arr.sort((a, b) => pickYear(b) - pickYear(a))
   else if (sortBy === 'ownStatus') arr.sort((a, b) => statusRank(a.ownStatus, 'owned', OWN_STATUS_OPTIONS) - statusRank(b.ownStatus, 'owned', OWN_STATUS_OPTIONS))
-  // Cards by what they're worth (market price × copies), the rest by what you paid.
   else if (sortBy === 'value') arr.sort((a, b) => worth(b) - worth(a))
   else if (sortBy === 'duration') arr.sort((a, b) => pickDuration(b) - pickDuration(a))
   else if (sortBy === 'episodes') arr.sort((a, b) => (parseInt(b.episodesWatched || '0', 10) || 0) - (parseInt(a.episodesWatched || '0', 10) || 0))

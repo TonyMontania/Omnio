@@ -1,16 +1,3 @@
-// Spotify library importer → Music library.
-//
-// Spotify's "Download your data" export (Account → Privacy Settings)
-// ships a ZIP; the important file is `YourLibrary.json` which contains
-// `albums`, `artists`, `tracks`. We accept the file directly (drop into
-// any archiver first).
-//
-// Each `albums[]` entry becomes a Music item (album). Tracks and
-// standalone artists are surfaced but not imported by default because
-// Omnio's Music model is album-first — a user usually wants "every
-// album in my Spotify library" as their baseline; individual tracks
-// live inside albums after MusicBrainz fetches the full tracklist.
-
 import { useMemo, useState } from 'react'
 import type { Item } from './types'
 import { plural, t } from './i18n'

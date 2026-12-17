@@ -1,8 +1,3 @@
-/* Smart lists modal. */
-
-/* Modal backdrop / shell — mirrors the pattern used elsewhere in the
-   app but scoped so it doesn't collide with the older .modal-overlay
-   used by the update dialog. */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -13,11 +8,6 @@
   z-index: 900;
   padding: calc(24px + var(--titlebar-h, 0px)) 24px 24px;
 }
-/* Every modal spawned inside a .modal-backdrop shares an opaque panel
-   surface. Individual modals override only what they need (width,
-   max-height). Without this base, modals like library-picker /
-   playlist-picker inherit the backdrop's translucency and read as
-   "see-through" over the app behind. */
 .modal-backdrop > .modal {
   background: var(--surface);
   border: 1px solid var(--border);

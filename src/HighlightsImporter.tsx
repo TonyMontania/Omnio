@@ -1,27 +1,3 @@
-// Import book highlights + notes from Kindle's "My Clippings.txt".
-//
-// Kindle writes every highlight, note and bookmark to a single .txt on the
-// device (root of the Kindle when plugged in via USB). Entries are separated
-// by a line of "==========". Each entry:
-//
-//   Book Title (Author Name)
-//   - Your Highlight on page N | location A-B | Added on Day, Month DD, YYYY HH:MM:SS
-//   [blank line]
-//   The highlighted text on one or more lines.
-//   ==========
-//
-// Note entries have "Your Note on page N | location A" and their text is the
-// note body. Bookmarks have no text — we skip them. Kindle firmware
-// localizes the fixed strings ("Your Highlight", "on page", "Added on") so
-// we match on structure (dash prefix, pipe separators) instead of English
-// keywords when possible.
-//
-// Grouping: entries with the same "Book Title (Author)" first line are one
-// book. Author is parsed out of the trailing parenthesized part when present.
-// After parsing the whole file we match each book against the existing
-// library (title + author fuzzy match); per-book the user picks "merge into
-// existing" or "create new".
-
 import { useMemo, useState } from 'react'
 import type { Item, Highlight } from './types'
 import { plural, t } from './i18n'
@@ -41,21 +17,15 @@ type ParsedEntry = {
 }
 
 type ParsedBook = {
-  key: string          // `${titleLc}::${authorLc}`
+  key: string
   title: string
   author?: string
   entries: ParsedEntry[]
 }
 
-// Matches page number in the metadata line: `page 42`, `página 42`, etc.
 const PAGE_RE = /page\s+(\S+)|p[áa]gina\s+(\S+)|pág(?:\.|ina)?\s+(\S+)/i
-// Matches location range: `location 1200-1204`, `ubicación 1200-1204`.
 const LOC_RE = /location\s+([\d-]+)|ubicaci[óo]n\s+([\d-]+)|posici[óo]n\s+([\d-]+)/i
-// Matches trailing date on the metadata line — Kindle formats vary by
-// locale/firmware, so we grab everything after "Added on"/"Añadido" up to
-// end of line and store it verbatim.
 const DATE_RE = /(?:Added on|A[ñn]adido(?: el)?|Ajout[eé] le|Aggiunto il|Adicionado em)\s*(.+?)$/i
-// Whether the metadata line describes a Note vs a Highlight vs a Bookmark.
 const NOTE_HINT = /note|nota|remarque|annotazione/i
 const BOOKMARK_HINT = /bookmark|marcador|signet|segnalibro/i
 
@@ -63,10 +33,6 @@ function stripBom(s: string): string {
   return s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s
 }
 
-// Splits "The Great Gatsby (Fitzgerald, F. Scott)" into title + author.
-// Author is optional — some books have no parenthesized author. If there
-// are multiple parenthesized groups we treat the last one as the author
-// (safer against titles like "Foo (revised edition) (Someone)").
 function splitTitleAuthor(line: string): { title: string; author?: string } {
   const trimmed = line.trim()
   const lastOpen = trimmed.lastIndexOf('(')
@@ -90,15 +56,10 @@ function parseClippings(text: string): ParsedBook[] {
     const headLine = lines[0]
     const metaLine = lines[1]
     if (!metaLine.startsWith('-')) continue
-    if (BOOKMARK_HINT.test(metaLine)) continue // bookmarks carry no text
+    if (BOOKMARK_HINT.test(metaLine)) continue
     const { title, author } = splitTitleAuthor(headLine)
     if (!title) continue
-    // Body is everything after the meta line, joined back with newlines
-    // and trimmed. Some Kindle exports have a blank line between meta and
-    // body; splitting on \n already handled it, we just skip the leading
-    // empties.
     const bodyLines = lines.slice(2).map((l) => l.trim()).filter((l, i, arr) => {
-      // Drop leading empty lines but keep interior ones for multi-paragraph highlights.
       if (l.length > 0) return true
       return arr.slice(0, i).some((x) => x.length > 0)
     })
@@ -121,8 +82,6 @@ function parseClippings(text: string): ParsedBook[] {
   return Array.from(byKey.values()).sort((a, b) => a.title.localeCompare(b.title))
 }
 
-// Fuzzy match against the library — case-insensitive title equality, and
-// author overlap when both sides have an author. Falls back to title-only.
 function findExistingBook(existing: Item[], title: string, author?: string): Item | undefined {
   const titleLc = title.toLowerCase()
   const authorLc = author?.toLowerCase()
@@ -134,7 +93,6 @@ function findExistingBook(existing: Item[], title: string, author?: string): Ite
     if (itAuthors.length === 0) return it
     if (itAuthors.some((a) => a.includes(authorLc) || authorLc.includes(a))) return it
   }
-  // Second pass: title-only fallback (no author on either side).
   for (const it of existing) {
     if (it.categoryId !== 'libros') continue
     if (it.title.toLowerCase() === titleLc) return it
@@ -170,7 +128,6 @@ export default function HighlightsImporter({ existingItems, onImport, onClose }:
       }
       setBooks(parsed)
       setFileName(file.name)
-      // Default action per book: merge if we found a match, else create.
       const init: Record<string, Action> = {}
       for (const b of parsed) init[b.key] = findExistingBook(existingItems, b.title, b.author) ? 'merge' : 'create'
       setActions(init)
@@ -198,7 +155,7 @@ export default function HighlightsImporter({ existingItems, onImport, onClose }:
   }, [books, actions])
 
   const handleImport = () => {
-    const updates = new Map<string, Highlight[]>() // itemId -> new highlights to append
+    const updates = new Map<string, Highlight[]>()
     const creates: Item[] = []
     const now = Date.now()
     for (const b of books) {
@@ -215,8 +172,6 @@ export default function HighlightsImporter({ existingItems, onImport, onClose }:
       if (action === 'merge') {
         const match = matches.get(b.key)
         if (!match) continue
-        // Preserve any existing highlights + append new. Dedupe by (text, location)
-        // so re-importing the same clippings file doesn't double up.
         const existing = match.highlights ?? []
         const seen = new Set(existing.map((h) => `${h.text}::${h.location ?? ''}`))
         const filtered = asHighlights.filter((h) => !seen.has(`${h.text}::${h.location ?? ''}`))

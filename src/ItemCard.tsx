@@ -25,7 +25,6 @@ interface Props {
   selected?: boolean
   selectionActive?: boolean
   draggableEnabled?: boolean
-  /** Dropped `draggedId` onto `targetId` (only when `draggableEnabled`). */
   onDropItem?: (draggedId: string, targetId: string) => void
   gameFields?: Record<GameField, boolean>
   musicFields?: Record<MusicField, boolean>
@@ -36,10 +35,6 @@ interface Props {
   bookFields?: Record<BookField, boolean>
   vnFields?: Record<VnField, boolean>
   collectionFields?: Record<CollectionField, boolean>
-  // Library-level custom fields declared in Settings +
-  // per-field on/off flags picked by the user for the card view.
-  // Only the flagged fields render on the card, everything else stays
-  // in the editor as before.
   libraryCustomFields?: LibraryCustomFieldDef[]
   libraryCustomFieldsShown?: Record<string, boolean>
 }
@@ -52,14 +47,9 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
     e.preventDefault()
     onContextMenu(item, e.clientX, e.clientY)
   }
-  // Touch users get the same menu via long-press (~500ms hold). The hook
-  // no-ops for mouse pointers so desktop behavior stays exactly as-is.
   const longPressProps = useLongPress((x, y) => {
     if (onContextMenu) onContextMenu(item, x, y)
   })
-  // Shift+click always toggles selection. Once any card is selected,
-  // plain clicks also toggle so the user can keep going without holding
-  // shift each time (macOS Finder pattern).
   const handleClick = (e: React.MouseEvent) => {
     if (onToggleSelect && (e.shiftKey || selectionActive)) onToggleSelect(item.id)
     else onOpen(item)
@@ -105,7 +95,6 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
 
   const line = getCategoryLine(item)
 
-  // One line under the title: status dot + label, then details, then rating.
   const builtInStatus = gs ?? ms ?? as ?? ss ?? bs ?? vns ?? own
   const statusLabel = (builtInStatus ? customStatusName(item) : undefined) ?? gs?.label ?? ms?.label ?? as?.label ?? ss?.label ?? bs?.label ?? vns?.label ?? own?.label
     ?? (showMovieStatus ? (item.consumed ? t('Watched') : t('Not watched')) : null)
@@ -125,8 +114,6 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
   ].filter(Boolean)
   const ratingText = showRating && item.rating ? rateText(item.rating, item.categoryId) : ''
 
-  // Cards can always be dragged onto a library in the sidebar to move
-  // them there; onto another card only when the list is in custom order.
   const dragProps = {
     'data-item-id': item.id,
     'data-item-title': item.title,
@@ -163,10 +150,6 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
           <div className="cover-placeholder">{item.title.charAt(0).toUpperCase()}</div>
         )}
         {(() => {
-          // Compute a 0-1 progress ratio from whichever pair of "read /
-          // total" fields is populated for this item's category. Only
-          // renders the bar when both sides parse to positive numbers,
-          // so unread items stay clean.
           const pair = (a?: string, b?: string): [number, number] | null => {
             const cur = a ? parseInt(a, 10) : NaN
             const tot = b ? parseInt(b, 10) : NaN

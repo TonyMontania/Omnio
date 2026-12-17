@@ -1,14 +1,3 @@
-// Structured playthroughs / runs editor. Sits inside the
-// Game item editor as its own section. Renders every playthrough as
-// a collapsible card so a game with a lot of runs (a soulslike NG+
-// grinder, a Roguelite) doesn't blow up the form vertically.
-//
-// The editor is purely a value shape — it never touches the parent
-// item's playTime string. `sumHours` displayed in the header is
-// informational: the parent stays authoritative for total-hours
-// aggregation elsewhere in the app, and a user can leave individual
-// playthroughs blank without polluting the total.
-
 import { useState } from 'react'
 import type { Playthrough } from '../../types/entities'
 import { parseDurationToSeconds } from '../../types'
@@ -35,8 +24,6 @@ export default function PlaythroughsEditor({ playthroughs, onChange }: Props) {
     if (openId === id) setOpenId(null)
   }
 
-  // Aggregate seconds across every playthrough with a parseable
-  // hours value — display as a running total in the section header.
   const totalSeconds = playthroughs.reduce((sum, p) => {
     const s = p.hours ? parseDurationToSeconds(p.hours) : 0
     return sum + (s ?? 0)

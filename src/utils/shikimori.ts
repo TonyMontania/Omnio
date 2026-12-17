@@ -1,6 +1,3 @@
-// Shikimori (shikimori.io) search results as library fields. Its ids are
-// MyAnimeList's; names come in romaji, English, Japanese and Russian.
-
 import type { Item, AnimeFormat, AiringStatus, PublicationStatus } from '../types'
 import { inferDemographic } from './anilist'
 
@@ -43,7 +40,6 @@ export function shikimoriTitle(e: ShikimoriEntry): string {
   return e.english || e.name || e.japanese || e.russian || ''
 }
 
-/** A poster that isn't Shikimori's "missing" placeholder. */
 export function shikimoriPoster(e: ShikimoriEntry): string | undefined {
   const url = e.poster?.originalUrl ?? undefined
   return url && !url.includes('missing') ? url : undefined

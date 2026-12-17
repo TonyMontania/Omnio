@@ -1,9 +1,3 @@
-// Watched movies and shows from the user's own media server: Plex,
-// Jellyfin (or Emby) and Kodi. Each server is reached at the address the
-// user gives, usually on their own network. This only reads; nothing is
-// changed on the server. The raw answers go back to the app, which turns
-// them into rows (src/utils/mediaServer.ts).
-
 use crate::net::{get_http_client, proxy_json, ProxyJsonOptions};
 use crate::state::AppState;
 use base64::Engine;
@@ -99,7 +93,6 @@ async fn kodi(client: &reqwest::Client, base: &str, user: &str, password: &str) 
     Ok(json!({ "movies": movies["result"]["movies"], "tvshows": shows["result"]["tvshows"] }))
 }
 
-/// Everything the server knows about movies and shows, in its own shape.
 #[command]
 pub async fn mediaserver_library(
     kind: String,

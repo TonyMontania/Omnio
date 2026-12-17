@@ -1,11 +1,3 @@
-// Serializd export importer → Series library.
-//
-// Serializd exports come in two flavors:
-//   * JSON export from serializd.com → shows[] with { title, year, status, rating }
-//   * CSV export → Title, Year, Status, Rating, Watched Date
-//
-// This importer accepts either — parses by first-char sniff.
-
 import { useMemo, useState } from 'react'
 import type { Item, SeriesStatus } from './types'
 import { parseCsv, colIndex } from './utils/csv'
@@ -40,8 +32,6 @@ interface Row {
 
 function keyOf(t: string, y?: string): string { return `${t.trim().toLowerCase()}::${(y ?? '').trim()}` }
 
-// Serializd JSON exports historically nest shows under { shows: […] }
-// or return a bare array. Accept both.
 function fromJson(text: string): Row[] {
   const parsed = JSON.parse(text) as unknown
   const arr = Array.isArray(parsed) ? parsed : ((parsed as { shows?: unknown[]; data?: unknown[] })?.shows ?? (parsed as { data?: unknown[] })?.data)
@@ -54,8 +44,6 @@ function fromJson(text: string): Row[] {
     const yr = /^\d{4}$/.test(yearRaw) ? yearRaw : undefined
     const status = STATUS_MAP[String(raw.status ?? '').toLowerCase()]
     const ratingRaw = Number(raw.rating ?? 0)
-    // Serializd rates on a 10-point scale like Backloggd — halve to fit
-    // Omnio's 5-star. Guard against out-of-range garbage.
     const rating = ratingRaw > 0 && ratingRaw <= 10 ? Math.round((ratingRaw / 2) * 2) / 2 : undefined
     rows.push({
       key: keyOf(title, yr),
@@ -117,7 +105,6 @@ export default function SerializdImporter({ existingItems, onImport, onClose }: 
     setError(null)
     try {
       const text = await file.text()
-      // First non-whitespace char decides JSON vs CSV — cheap and reliable.
       const firstChar = text.trimStart()[0]
       const parsed = firstChar === '{' || firstChar === '[' ? fromJson(text) : fromCsv(text)
       if (parsed.length === 0) { setError(t('No rows found. Expected Serializd JSON or CSV export.')); return }

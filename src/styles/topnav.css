@@ -1,10 +1,3 @@
-/* Top-nav chrome — the only layout. A single horizontal bar spans the
-   window with the brand on the left, a Home button, the live page
-   context (icon + title + count + back), per-view actions (view toggle,
-   +Add), and the utility icons on the right. The .content pane goes
-   full-width beneath it. Collections for the active library reflow as
-   chips inside the content header. */
-
 .app[data-layout="topnav"] .body {
   flex-direction: column;
 }
@@ -21,8 +14,6 @@
   min-height: 48px;
 }
 
-/* Live page context — icon + title + count + back button. Grows to fill
-   the middle space so the utility cluster stays anchored to the right. */
 .topnav-page {
   display: flex;
   align-items: center;
@@ -73,14 +64,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
-  /* The status segments give way first; only very long group names cut. */
   flex-shrink: 0;
   max-width: 260px;
 }
-/* Count reads as a small metric ("7 items") rather than a badge — the
-   number carries the accent so the eye lands there first, the unit is
-   uppercased-dim so it feels like a caption. No pill background — the
-   topnav-page's left border and the chips already give enough structure. */
 .topnav-page-count {
   display: inline-flex;
   align-items: baseline;
@@ -107,9 +93,6 @@
   line-height: 1;
 }
 
-/* Per-view actions on the right side of the page slot: view-toggle
-   (list / grid / compact) and the +Add button. Anchored just before the
-   utility cluster. */
 .topnav-page-actions {
   display: flex;
   align-items: center;
@@ -140,12 +123,9 @@
 .topnav-page-actions .view-toggle { padding: 2px; align-items: stretch; }
 .topnav-page-actions .view-toggle button { padding: 0 10px; }
 
-/* Status segments sit right after the count and scroll sideways on
-   narrow windows so the controls on the right never get squeezed. */
 .topnav-seg { overflow-x: auto; scrollbar-width: none; min-width: 0; flex-shrink: 1; }
 .topnav-seg::-webkit-scrollbar { display: none; }
 
-/* Filters dropdown trigger matches the icon buttons next to it. */
 .ctl .filters-btn {
   box-sizing: border-box; height: 30px; padding: 0 10px;
   background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
@@ -154,11 +134,9 @@
 .ctl .filters-btn:hover, .ctl .filters-btn.active { color: var(--text); border-color: var(--accent); }
 .ctl .filters-wrap { position: relative; }
 
-/* When the bar is tight, the search box gives up room to the status tabs. */
 @container topnav (max-width: 1200px) {
   .topnav-page-actions .search-box { width: 150px; }
 }
-/* Status tabs that don't all fit: fade the edge with more behind it. */
 .topnav-seg[data-more-end] { mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
 .topnav-seg[data-more-start] { mask-image: linear-gradient(90deg, transparent, #000 32px); }
 .topnav-seg[data-more-start][data-more-end] { mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); }

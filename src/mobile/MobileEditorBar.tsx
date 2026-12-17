@@ -6,7 +6,6 @@ export interface MobileEditorAction {
   label: string
   onClick?: () => void
   danger?: boolean
-  /** A second level, e.g. the libraries an item can move to. */
   options?: { label: string; onClick: () => void }[]
 }
 
@@ -15,13 +14,9 @@ interface Props {
   onBack: () => void
   onSave: () => void
   saveLabel?: string
-  /** Secondary actions (delete, clear, move…) in the ⋮ menu. */
   actions?: MobileEditorAction[]
 }
 
-// Top bar every editor uses on phones, in place of the desktop header and
-// footer: back to leave without saving, the title, Save, and the rest of
-// the actions behind ⋮ — the layout Android apps use.
 export default function MobileEditorBar({ title, onBack, onSave, saveLabel, actions = [] }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [submenu, setSubmenu] = useState<MobileEditorAction | null>(null)

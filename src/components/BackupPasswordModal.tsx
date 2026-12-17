@@ -1,6 +1,3 @@
-// Asks for the password of an encrypted backup: twice when making one,
-// once when opening one. onSubmit returns an error to show, or null.
-
 import { useState } from 'react'
 import { t } from '../i18n'
 

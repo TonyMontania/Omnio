@@ -1,24 +1,14 @@
-// Dated activity log for an item — replays, relectures, first
-// finishes, drops, and plain journal notes. Called "Rewatch history"
-// / "Reread history" / "Play history" in each editor's UI, but the
-// same shape backs all of them. Every entry carries a `kind` so the
-// detail views can distinguish a first finish from a rewatch and
-// count "3rd time" chips accordingly.
-
 import { useState } from 'react'
 import type { RewatchEntry, RewatchKind } from '../../types'
 import { StarRatingInput } from '../../StarRating'
 import { t } from '../../i18n'
 
-// The verbs shown in the picker adapt to the surrounding category so
-// "Finished reading" reads naturally in Books and "Finished watching"
-// in Anime. Missing labels fall back to a bare verb.
 export interface RewatchLabels {
-  rewatch?: string   // "Rewatched" / "Reread" / "Replayed"
-  started?: string   // "Started watching" / "Started reading" / "Started playing"
-  finished?: string  // "Finished watching" / "Finished reading" / "Finished playing"
-  dropped?: string   // "Dropped"
-  note?: string      // "Journal note"
+  rewatch?: string
+  started?: string
+  finished?: string
+  dropped?: string
+  note?: string
 }
 
 const KIND_ORDER: RewatchKind[] = ['rewatch', 'started', 'finished', 'dropped', 'note']
@@ -60,10 +50,6 @@ export default function RewatchListEditor({
     setKind('rewatch')
   }
 
-  // Count finishes (including legacy entries with no kind, which we
-  // treated as rewatches — those DO count as "another time through").
-  // We build a per-entry "Nth time" only for entries that mark an
-  // actual completion of the work.
   const sorted = [...rewatches].sort((a, b) => a.date.localeCompare(b.date))
   const nthFor = new Map<string, number>()
   let seenCompletions = 0
@@ -71,8 +57,6 @@ export default function RewatchListEditor({
     const k = r.kind ?? 'rewatch'
     if (k === 'rewatch' || k === 'finished') {
       seenCompletions += 1
-      // First completion isn't "1st time" — the item's original finish
-      // is implicit (finishedAt). This is the 2nd, 3rd, etc.
       if (seenCompletions >= 1) nthFor.set(r.id, seenCompletions + 1)
     }
   }

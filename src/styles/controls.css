@@ -1,7 +1,3 @@
-/* Library page controls shared by every library: segmented
-   status filter, search box, icon buttons and the small popovers they
-   open. They render inside the top bar (pageMeta.actions / chips). */
-
 .ctl { display: flex; align-items: center; gap: 8px; }
 .ctl > * { flex-shrink: 0; }
 
@@ -32,8 +28,6 @@
   color: var(--text-faint);
 }
 .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-/* The box draws the focus ring; the bare input inside must not add the
-   app-wide input ring on top of it. */
 .search-box input:focus, .search-box input:focus-visible { outline: none; box-shadow: none; }
 .search-box input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text); font: inherit; font-size: 13px; padding: 0; }
 .search-box button { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 15px; padding: 0; }
@@ -64,8 +58,6 @@
 }
 .pop-label { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); margin-top: 2px; }
 .pop-list { display: flex; flex-direction: column; gap: 4px; }
-/* Every option is a visible button: filled row with a border, an icon
-   slot on the left and a check on the chosen one. */
 .pop-list button, .pop-foot {
   display: flex; align-items: center; gap: 9px; width: 100%;
   text-align: left; padding: 7px 10px; border-radius: 6px; cursor: pointer;
@@ -84,7 +76,6 @@
 .pop-foot { margin-top: 6px; color: var(--text-dim); }
 .pop-sep { height: 1px; background: var(--border-soft); margin: 4px 0; }
 
-/* "+ New …" button that asks for a name in a small popover. */
 .pop.pop-create { flex-direction: row; align-items: center; width: 280px; padding: 8px; }
 .pop-create input {
   flex: 1; min-width: 0; height: 30px; padding: 0 10px; box-sizing: border-box;
@@ -93,7 +84,6 @@
 .pop-create input:focus { outline: none; border-color: var(--accent); box-shadow: none; }
 .pop-create .add-btn:disabled { opacity: .5; cursor: default; }
 
-/* Native select sized like the other top-bar controls. */
 .ctl-select {
   width: auto; height: 30px; padding: 0 10px; box-sizing: border-box; max-width: 180px;
   background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);

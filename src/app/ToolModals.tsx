@@ -1,7 +1,3 @@
-// Library tools that open in their own window: duplicates, data health,
-// tag and genre clean-up, catalog and cover wall exports, scanners and the
-// yearly recap. One at a time; App keeps which one is open.
-
 import { lazy, Suspense, type Dispatch, type SetStateAction } from 'react'
 import type { Settings } from './settings'
 import { plural, t } from '../i18n'
@@ -147,7 +143,6 @@ export default function ToolModals({ open, onClose, items, setItems, collections
             artists={musicArtists}
             onClose={onClose}
             onApply={(mapping) => {
-              // Dedupe: two variants may collapse into a canonical the member already had.
               let touchedArtists = 0
               setMusicArtists((prev) => prev.map((a) => {
                 if (!a.members || a.members.length === 0) return a
@@ -205,7 +200,6 @@ export default function ToolModals({ open, onClose, items, setItems, collections
           items={items}
           onClose={onClose}
           onApply={(mapping) => {
-            // Dedupe: two variants may collapse into a canonical the item already had.
             let changed = 0
             setItems((prev) => prev.map((it) => {
               const g = it.genres

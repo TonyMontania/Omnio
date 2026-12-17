@@ -1,7 +1,3 @@
-// Cover, banner and logo of an arcade game: upload from the PC or pick
-// from SteamGridDB. Files are saved like library images and end up in
-// assets/Arcade/<game>/ (asset_layout.rs) on the next save.
-
 import { lazy, Suspense, useRef, useState } from 'react'
 import { t } from '../i18n'
 import type { ArcadeGame } from '../types/arcade'

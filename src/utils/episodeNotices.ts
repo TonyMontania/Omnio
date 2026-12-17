@@ -12,8 +12,6 @@ function following(item: AnyItem): boolean {
   return false
 }
 
-// Episodes of shows you're watching that came out since the last
-// check and haven't been announced yet.
 export function newEpisodes(items: AnyItem[], now = Date.now()): EpisodeNotice[] {
   const out: EpisodeNotice[] = []
   for (const item of items) {

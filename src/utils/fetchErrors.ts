@@ -1,8 +1,3 @@
-// Turns the technical error a metadata source gives back ("HTTP 401
-// Unauthorized (api.igdb.com): …", "Timed out waiting for …") into three
-// plain sentences in the app's language: what happened, why, and what to
-// do. The original text stays available as the details.
-
 import { t } from '../i18n'
 
 export type FetchErrorKind =
@@ -14,11 +9,9 @@ export interface ExplainedError {
   title: string
   why: string
   fix: string
-  /** The original text, for the details line and bug reports. */
   detail: string
 }
 
-/** The HTTP status in texts like "HTTP 503 Service Unavailable (host)". */
 function statusOf(raw: string): number | null {
   const m = raw.match(/\b(?:HTTP|status)\s*:?\s*(\d{3})\b/i)
   return m ? Number(m[1]) : null

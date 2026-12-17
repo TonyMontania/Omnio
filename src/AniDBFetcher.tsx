@@ -1,7 +1,3 @@
-// AniDB fetcher for anime / donghua. Two lookup modes: by AID (fetches
-// via AniDB's HTTP API, rate-limited server-side to 1 req / 2.1 s), or
-// by title against the locally cached anime-titles.xml dump.
-
 import { useState } from 'react'
 import type { Item, AnimeFormat, AiringStatus, Episode } from './types'
 import { assetBasename, downloadImageAsset } from './utils/files'
@@ -19,9 +15,6 @@ interface Props {
 type ParsedTitle = { text: string; type?: string; lang?: string }
 type ParsedTag = { name: string; weight: number }
 
-// AniDB prefixes non-regular episodes with a letter (S1/S2 = special,
-// C/T/P/O = credits/trailer/parody/other). `numeric` strips the prefix
-// so buckets can be sorted numerically inside each group.
 type ParsedEpisode = {
   epno: string
   numeric: string
@@ -48,7 +41,6 @@ type ParsedAnime = {
   siteUrl: string
 }
 
-// Accepts a bare number, `.../anime/12345`, `.../a12345` or `aid=12345`.
 function extractAid(raw: string): string | null {
   const trimmed = raw.trim()
   if (!trimmed) return null
@@ -57,9 +49,6 @@ function extractAid(raw: string): string | null {
   return m ? m[1] : null
 }
 
-// AniDB descriptions embed unclickable in-house cross-refs like
-// `http://anidb.net/cr1283 [Capcom]`. Keep the bracketed label and
-// drop everything else so the field reads as prose.
 function cleanAnidbDescription(text: string): string {
   return text
     .replace(/https?:\/\/anidb\.net\/[a-z]+\d+\s*\[([^\]]+)\]/gi, '$1')
@@ -120,8 +109,6 @@ function parseAnidbXml(xml: string, aid: string): ParsedAnime | null {
   const rawDescription = anime.querySelector('description')?.textContent?.trim()
   const description = rawDescription ? cleanAnidbDescription(rawDescription) : undefined
   const picture = anime.querySelector('picture')?.textContent?.trim()
-  // <creators> mixes studios, directors, character designers, etc. Only
-  // the "Animation Work" entries map onto Item.studios.
   const studios = Array.from(anime.querySelectorAll('creators > name'))
     .filter((n) => (n.getAttribute('type') ?? '').toLowerCase().includes('animation work'))
     .map((n) => n.textContent?.trim() ?? '')
@@ -135,9 +122,6 @@ function parseAnidbXml(xml: string, aid: string): ParsedAnime | null {
     .filter((t) => t.name && t.weight >= 300)
     .sort((a, b) => b.weight - a.weight)
     .slice(0, 15)
-  // AniDB's episode type attribute: 1 regular, 2 special, 3-6 credits/
-  // trailer/parody/other. Collapsed to 3 buckets so apply() can offer
-  // "regular only" vs "everything" without re-parsing.
   const bucketOf = (t: string | null): 'regular' | 'special' | 'other' => {
     if (t === '1' || t === null) return 'regular'
     if (t === '2') return 'special'
@@ -165,10 +149,6 @@ function parseAnidbXml(xml: string, aid: string): ParsedAnime | null {
       } as ParsedEpisode
     })
     .filter((e) => e.epno.length > 0)
-    // Regulars first, then specials, then the "other" bucket grouped
-    // by prefix letter (all C's then T's then P's, etc). AniDB
-    // interleaves those in the raw dump; grouping keeps openings /
-    // endings / trailers together in the editor.
     .sort((a, b) => {
       const rank = (t: ParsedEpisode['type']) => t === 'regular' ? 0 : t === 'special' ? 1 : 2
       const dr = rank(a.type) - rank(b.type)
@@ -245,7 +225,6 @@ export default function AniDBFetcher({ initialUrl, categoryId, onApply, onClose,
     setInput(aid)
     setSearchMode(false)
     setSearchResults(null)
-    // Yield a tick so the setInput above lands before fetchOne reads it.
     setTimeout(() => { void fetchOne(aid) }, 0)
   }
 
@@ -262,9 +241,6 @@ export default function AniDBFetcher({ initialUrl, categoryId, onApply, onClose,
       if (!res.ok) { setError(res.error); setBusy(false); return }
       const parsed = parseAnidbXml(res.data, aid)
       if (!parsed) {
-        // Surface the raw response preview so a rate-limit, banned
-        // client or maintenance page reads distinctly from a genuine
-        // "no such AID".
         const preview = res.data.trim().replace(/\s+/g, ' ').slice(0, 250)
         setError(t('Could not parse AniDB response. First bytes of what AniDB sent back: {preview} Common causes: newly-registered clients can take up to ~15 min to activate; API=UDP instead of HTTP on the client; wrong client version; rate limit exceeded ("banned" for ~24h).', { preview: preview || t('(empty response)') }))
         setBusy(false)

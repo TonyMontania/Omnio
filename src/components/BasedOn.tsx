@@ -1,22 +1,8 @@
-// Cross-library adaptation link — picker + display.
-//
-// `basedOnItemId` on any item points to another item in the library
-// (from ANY category), typically the original work an adaptation is
-// based on:
-//   Anime  → Manga / Book / VN
-//   Movie  → Book / Comic
-//   Series → Book / Comic / VN
-//   Game   → Novel / Movie / VN
-// The reverse edge ("adapted as") is rendered by scanning every
-// item that has `basedOnItemId === me.id`.
-
 import { useMemo, useState } from 'react'
 import type { Item } from '../types'
 import { assetSrc } from '../types'
 import { CATEGORIES } from '../categories'
 import { t } from '../i18n'
-
-// ---- Picker (used inside editor panels) ----
 
 interface PickerProps {
   currentItemId?: string
@@ -29,9 +15,6 @@ export function BasedOnPicker({ currentItemId, value, onChange, allItems }: Pick
   const [query, setQuery] = useState('')
   const linked = value ? allItems.find((i) => i.id === value) : null
 
-  // Search across every category except the item's own if we know it
-  // — an adaptation usually crosses categories, and self-linking is
-  // handled by `originalWorkId` instead.
   const hits = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return []
@@ -90,8 +73,6 @@ export function BasedOnPicker({ currentItemId, value, onChange, allItems }: Pick
     </div>
   )
 }
-
-// ---- Display (used inside detail modals) ----
 
 interface DisplayProps {
   itemId: string

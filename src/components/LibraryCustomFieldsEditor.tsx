@@ -1,16 +1,3 @@
-// Settings pane — define user-added fields per library.
-//
-// Sits under Settings → Custom fields. Left column: a library
-// selector. Right column: the list of fields for that library, plus
-// an "add field" form. Each field has a name, a kind, an optional
-// description, and (for select fields) a list of options.
-//
-// The editor never touches item data — schema changes only. When a
-// user renames a field, existing values keep flowing because they're
-// keyed by field id, not by display name. Deleting a field leaves
-// stale values on items untouched too; if the field is re-added
-// later, the old values quietly reappear.
-
 import { useSortable, arrayMove } from '../hooks/useSortable'
 import { GripIcon } from '../icons'
 import { useState } from 'react'

@@ -1,6 +1,3 @@
-// Native desktop notifications (Windows toast, macOS Notification Center,
-// libnotify on Linux).
-
 use tauri::{command, AppHandle};
 use tauri_plugin_notification::NotificationExt;
 

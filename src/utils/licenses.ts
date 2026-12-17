@@ -1,12 +1,7 @@
-// Who publishes a manga or comic in English and in Spanish. English
-// comes from MangaUpdates' publisher list; Spanish from the Spanish
-// Wikipedia infobox, which names each country's edition with its flag.
-
 import type { License } from '../types/entities'
 import type { AnyItem } from '../types'
 import { pickSeries, type MuHit, type MuSeries } from './chapterSync'
 
-/** Spanish-speaking countries as their flag templates name them. */
 const SPANISH: Record<string, string> = {
   esp: 'España', españa: 'España', spain: 'España',
   mex: 'México', méxico: 'México', mexico: 'México',
@@ -19,7 +14,6 @@ const SPANISH: Record<string, string> = {
   ecu: 'Ecuador', ecuador: 'Ecuador',
 }
 
-/** English publishers from a MangaUpdates series. */
 export function englishLicenses(series: Pick<MuSeries, 'publishers'>): License[] {
   const names = (series.publishers ?? [])
     .filter((p) => p.type === 'English' && p.publisher_name?.trim())
@@ -27,7 +21,6 @@ export function englishLicenses(series: Pick<MuSeries, 'publishers'>): License[]
   return [...new Set(names)].map((publisher) => ({ lang: 'en', publisher }))
 }
 
-/** Plain text of a bit of wikitext: links to their label, templates and refs gone. */
 function plain(s: string): string {
   return s
     .replace(/<ref[^>]*\/>/gi, '')
@@ -42,13 +35,11 @@ function plain(s: string): string {
     .trim()
 }
 
-/** The value of an infobox field, up to the next field. */
 function field(wikitext: string, name: string): string | undefined {
   const m = wikitext.match(new RegExp(`\\|\\s*${name}\\s*=([\\s\\S]*?)(?=\\n\\s*\\|\\s*[\\w ]+=|\\n\\}\\})`, 'i'))
   return m?.[1]
 }
 
-/** Spanish publishers from a Spanish Wikipedia article, grouped with their countries. */
 export function spanishLicenses(wikitext: string): License[] {
   const value = field(wikitext, 'editorial[ _]otros') ?? field(wikitext, 'editoriales[ _]otros')
   if (!value) return []
@@ -58,7 +49,6 @@ export function spanishLicenses(wikitext: string): License[] {
     const countries = flags.map((f) => SPANISH[f]).filter((c): c is string => !!c)
     if (!countries.length) continue
     for (const piece of plain(line).split(/\s*(?:,|\/| y )\s*/)) {
-      // Editions that ended don't count.
       if (/\((?:antes|anterior|expirad|cancelad|formerly)/i.test(piece)) continue
       const name = piece.replace(/\s*\([^)]*\)/g, '').trim()
       if (!name) continue
@@ -68,7 +58,6 @@ export function spanishLicenses(wikitext: string): License[] {
   return [...byPublisher.entries()].map(([publisher, countries]) => ({ lang: 'es', publisher, countries }))
 }
 
-/** One line per language: "Viz Media" / "Panini (España, México)". */
 export function licenseLine(list: License[], lang: License['lang']): string | null {
   const own = list.filter((l) => l.lang === lang)
   if (!own.length) return null
@@ -77,7 +66,6 @@ export function licenseLine(list: License[], lang: License['lang']): string | nu
 
 type Envelope<T> = { ok: true; data: T } | { ok: false; error: string }
 
-/** English and Spanish publishers of a series, looked up by its titles. Empty when neither source knows it. */
 export async function lookupLicenses(item: Pick<AnyItem, 'title' | 'categoryId' | 'alternativeTitles' | 'mangaupdatesId' | 'releaseYear'>): Promise<License[]> {
   const invoke = window.ipcRenderer.invoke as (channel: string, ...args: unknown[]) => Promise<unknown>
   const english = async (): Promise<License[]> => {

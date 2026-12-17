@@ -1,7 +1,3 @@
-// Small picker modal for "Add this item to a playlist". Shows every
-// playlist the user has plus an inline "New playlist" affordance so
-// they can bottle a new list without leaving the current view.
-
 import { useState } from 'react'
 import type { Playlist } from '../types/playlists'
 import { plural, t } from '../i18n'
@@ -12,7 +8,7 @@ interface Props {
   itemId: string
   onClose: () => void
   onPick: (playlistId: string) => void
-  onCreate: (name: string) => string | null   // returns the new playlist id or null on empty name
+  onCreate: (name: string) => string | null
 }
 
 export default function PlaylistPickerModal({ playlists, itemCategoryId, itemId, onClose, onPick, onCreate }: Props) {
