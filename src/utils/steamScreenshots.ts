@@ -5,7 +5,13 @@
 import type { AnyItem, Screenshot } from '../types'
 import { steamAppIdFromLinks } from './steamAchievements'
 
-export interface SteamShot { path: string; name: string; takenAt: number }
+export interface SteamShot {
+  path: string
+  name: string
+  takenAt: number
+  /** Steam's own small copy, when it made one. */
+  thumb?: string | null
+}
 
 type Envelope = { ok: true; data: { files: SteamShot[] } } | { ok: false; error: string }
 

@@ -600,6 +600,24 @@
 .fetch-pick-num { min-width: 2ch; color: var(--text-faint); font-family: var(--font-mono); font-size: 12px; }
 .fetch-pick-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fetch-pick-meta { display: inline-flex; align-items: center; gap: 4px; color: var(--text-dim); font-size: 12px; white-space: nowrap; }
+.fetch-pick-row.needs-account { background: none; border-style: dashed; color: var(--text-dim); }
+.fetch-rating {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fetch-asset-tick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #15161b;
+}
 .fetch-external-btn { display: inline-flex; align-self: flex-start; margin: 4px 0 14px; text-decoration: none; }
 .fetch-asset-status {
   position: absolute;

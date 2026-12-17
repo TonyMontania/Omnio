@@ -2891,7 +2891,23 @@ function App() {
           settings,
           onApply: (p, c, b, h) => applyFetchedPatch(p, c, b, reg.label, h),
           onClose: () => setActiveFetcher(null),
-          game: { onArtwork: applySgdbArtwork, pcgwPage, onPcgwPage: setPcgwPage },
+          game: {
+            onArtwork: applySgdbArtwork, pcgwPage, onPcgwPage: setPcgwPage,
+            storeLinks, onStoreLinks: setStoreLinks,
+            deckCompat, onDeckCompat: setDeckCompat,
+            protonRating, onProtonRating: setProtonRating,
+            screenshots, onScreenshots: setScreenshots,
+            achievements: achievementsList,
+            onAchievements: (next) => {
+              setAchievementsList(next)
+              // The quick counters follow the list once there is one, as in the editor.
+              if (next.length > 0) {
+                setAchievementsUnlocked(String(next.filter((a) => a.unlockedAt).length))
+                setAchievementsTotal(String(next.length))
+              }
+            },
+            speedruns, onSpeedruns: setSpeedruns,
+          },
           manga: {
             item: { title, categoryId: activeCategory, alternativeTitles, releaseYear, mangaupdatesId: editingItem?.mangaupdatesId },
             licenses,

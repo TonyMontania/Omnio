@@ -29,6 +29,9 @@ const BggFetcher         = lazy(() => import('../collectibles/BggFetcher'))
 const CardFetcher        = lazy(() => import('../collectibles/CardFetcher'))
 const SteamGridDbPicker  = lazy(() => import('../SteamGridDbPicker'))
 const PcgwFetcher        = lazy(() => import('./windows/PcgwFetcher'))
+const SteamFetcher       = lazy(() => import('./windows/SteamFetcher'))
+const AchievementsFetcher = lazy(() => import('./windows/AchievementsFetcher'))
+const SpeedrunFetcher    = lazy(() => import('./windows/SpeedrunFetcher'))
 const LicensesFetcher    = lazy(() => import('./windows/LicensesFetcher'))
 const LyricsFetcher      = lazy(() => import('./windows/LyricsFetcher'))
 const MusicHoardersFetcher = lazy(() => import('./windows/MusicHoardersFetcher'))
@@ -254,6 +257,61 @@ const registrations: FetcherRegistration[] = [
         gameTitle: ctx.initialQuery,
         pcgwPage: ctx.game.pcgwPage,
         onPageMatched: ctx.game.onPcgwPage,
+        onClose: ctx.onClose,
+      }),
+    ) : null,
+  },
+  {
+    id: 'steam',
+    label: t('Steam'),
+    categories: ['videojuegos'],
+    auth: 'none',
+    hint: t('Steam Deck and ProtonDB ratings, and your screenshots'),
+    render: (ctx: FetcherContext) => ctx.game ? suspense(
+      createElement(SteamFetcher, {
+        gameTitle: ctx.initialQuery,
+        categoryId: ctx.categoryId,
+        storeLinks: ctx.game.storeLinks,
+        onStoreLinks: ctx.game.onStoreLinks,
+        deckCompat: ctx.game.deckCompat,
+        onDeckCompat: ctx.game.onDeckCompat,
+        protonRating: ctx.game.protonRating,
+        onProtonRating: ctx.game.onProtonRating,
+        screenshots: ctx.game.screenshots,
+        onScreenshots: ctx.game.onScreenshots,
+        onClose: ctx.onClose,
+      }),
+    ) : null,
+  },
+  {
+    id: 'achievements',
+    label: t('Achievements'),
+    categories: ['videojuegos'],
+    auth: 'none',
+    hint: t('Steam, Xbox, PlayStation and RetroAchievements'),
+    render: (ctx: FetcherContext) => ctx.game ? suspense(
+      createElement(AchievementsFetcher, {
+        gameTitle: ctx.initialQuery,
+        storeLinks: ctx.game.storeLinks,
+        achievements: ctx.game.achievements,
+        onAchievements: ctx.game.onAchievements,
+        accounts: ctx.settings,
+        onClose: ctx.onClose,
+      }),
+    ) : null,
+  },
+  {
+    id: 'speedruncom',
+    label: 'speedrun.com',
+    categories: ['videojuegos'],
+    auth: 'none',
+    hint: t('Your personal bests'),
+    render: (ctx: FetcherContext) => ctx.game ? suspense(
+      createElement(SpeedrunFetcher, {
+        gameTitle: ctx.initialQuery,
+        runs: ctx.game.speedruns,
+        onRuns: ctx.game.onSpeedruns,
+        user: ctx.settings.speedrunUser,
         onClose: ctx.onClose,
       }),
     ) : null,

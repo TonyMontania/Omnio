@@ -73,11 +73,18 @@ fn list_shots(roots: &[PathBuf], appid: u32) -> Vec<Value> {
     files.sort();
     files
         .into_iter()
-        .map(|(taken, p)| json!({
-            "path": p.to_string_lossy(),
-            "name": p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-            "takenAt": taken as u64,
-        }))
+        .map(|(taken, p)| {
+            // Steam keeps a small copy of each shot beside it, for previews.
+            let thumb = p.parent().zip(p.file_name())
+                .map(|(dir, name)| dir.join("thumbnails").join(name))
+                .filter(|t| t.is_file());
+            json!({
+                "path": p.to_string_lossy(),
+                "name": p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+                "takenAt": taken as u64,
+                "thumb": thumb.map(|t| t.to_string_lossy().into_owned()),
+            })
+        })
         .collect()
 }
 
@@ -114,6 +121,7 @@ mod tests {
         let mut names: Vec<_> = files.iter().map(|f| f["name"].as_str().unwrap().to_string()).collect();
         names.sort();
         assert_eq!(names, ["20240101120000_1.jpg", "20240102120000_1.png"]);
+        assert!(files.iter().all(|f| f["thumb"].as_str().is_some_and(|t| t.contains("thumbnails"))));
         assert!(list_shots(&[root.clone()], 999).is_empty());
         let _ = std::fs::remove_dir_all(&root);
     }

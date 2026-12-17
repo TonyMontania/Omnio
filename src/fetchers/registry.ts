@@ -13,7 +13,8 @@
 
 import type { ReactElement } from 'react'
 import type { Item } from '../types'
-import type { License, Track } from '../types/entities'
+import type { AchievementAccounts } from '../utils/achievementSync'
+import type { Achievement, DeckCompat, License, ProtonRating, Screenshot, SpeedrunRecord, StoreLink, Track } from '../types/entities'
 
 // Runtime settings the fetchers actually read. Kept as a structural
 // subtype of the full Settings so the registry doesn't have to import
@@ -33,7 +34,11 @@ export interface FetcherSettings {
   hardcoverToken?: string
   googleBooksApiKey?: string
   bggToken?: string
+  speedrunUser?: string
 }
+
+/** Plus the accounts the achievements window imports from. */
+export type FetcherSettingsWithAccounts = FetcherSettings & AchievementAccounts
 
 // The context a registration's `render` receives. `kind` is optional
 // because most sources are single-purpose; TMDb/AniList/Kitsu/Jikan use
@@ -59,7 +64,7 @@ export interface FetcherContext {
   initialQuery: string
   categoryId: string
   kind?: string
-  settings: FetcherSettings
+  settings: FetcherSettingsWithAccounts
   onApply: (patch: Partial<Item>, coverPath?: string, bannerPath?: string, hints?: FetcherApplyHints) => void
   onClose: () => void
   // Game sources that fill one part of the editor instead of a patch:
@@ -69,6 +74,20 @@ export interface FetcherContext {
     onArtwork: (relativePath: string, kind: 'grids' | 'heroes' | 'logos') => void
     pcgwPage?: string
     onPcgwPage: (pageName: string | undefined) => void
+    // The parts the Steam, achievements and speedrun.com windows fill in.
+    storeLinks: StoreLink[]
+    onStoreLinks: (next: StoreLink[]) => void
+    deckCompat?: DeckCompat
+    onDeckCompat: (next: DeckCompat | undefined) => void
+    protonRating?: ProtonRating
+    onProtonRating: (next: ProtonRating | undefined) => void
+    screenshots: Screenshot[]
+    onScreenshots: (next: Screenshot[]) => void
+    achievements: Achievement[]
+    /** Also updates the unlocked and total counters. */
+    onAchievements: (next: Achievement[]) => void
+    speedruns: SpeedrunRecord[]
+    onSpeedruns: (next: SpeedrunRecord[]) => void
   }
   // Manga-like libraries: MangaUpdates adds to the Licenses list.
   manga?: {
