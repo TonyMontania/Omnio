@@ -1,4 +1,4 @@
-// Fetcher plugin registry. Each metadata source (IGDB, TMDb, MangaDex, …)
+// Fetcher registry. Each metadata source (IGDB, TMDb, MangaDex, …)
 // declares an id, the categories it covers, its credential requirement,
 // and a `render(ctx)` function that produces the modal JSX. The context
 // carries everything a fetcher might need (current category, item kind,

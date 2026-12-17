@@ -184,9 +184,6 @@ pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
             Ok(r) => normalize_asset_ref(&r.to_string_lossy()),
             Err(_) => continue,
         };
-        // `plugins/` holds files from a removed feature. Nothing in the
-        // library points to them, so leave them alone instead of
-        // deleting them as orphans.
         if rel.starts_with("plugins/") {
             continue;
         }

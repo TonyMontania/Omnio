@@ -2,8 +2,6 @@
 // so a second computer can be set up the same way. Library data is not
 // included — that's what backups are for.
 
-// The three *Plugin* keys belong to a removed feature; older settings
-// may still hold them, so they never travel in a settings file.
 const MACHINE_FIELDS = [
   'lastCategory', 'welcomeShown', 'autoBackupTarget', 'autoBackupLastAt', 'lastExportFolder',
   'unlockedPlugins', 'hiddenPlugins', 'pluginCardFields', 'pinLock', 'pinLockAfter', 'uiScale', 'gamepad', 'discordPresence',

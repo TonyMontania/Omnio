@@ -8,7 +8,7 @@ const settings = {
 }
 
 describe('buildSettingsFile', () => {
-  it('drops machine-specific and plugin fields, and keys unless asked', () => {
+  it('drops machine-specific fields, and keys unless asked', () => {
     const f = buildSettingsFile(settings, [], false)
     expect(f.settings).toEqual({ theme: 'nord', accent: 'gold', homeWidgets: [{ id: 'pinned', size: 'large' }] })
     expect(buildSettingsFile(settings, [], true).settings).toMatchObject({ tmdbApiKey: 'secret', httpProxy: 'http://u:p@proxy' })
