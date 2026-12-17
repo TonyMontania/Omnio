@@ -68,11 +68,13 @@ export function atlasTextureUrls(atlasUrl: string, atlas: string): Record<string
   return out
 }
 
-/** A player's error is HTML with the details after a break: its first line. */
+/**
+ * A player's error is HTML with the details after a break: its first line.
+ * Parsed inert, since the message can carry asset URLs from a wiki.
+ */
 const errorText = (msg: string) => {
-  const el = document.createElement('div')
-  el.innerHTML = msg.split(/<br\s*\/?>/i)[0]
-  return (el.textContent ?? msg).replace(/^Error:\s*/, '').trim()
+  const doc = new DOMParser().parseFromString(msg.split(/<br\s*\/?>/i)[0], 'text/html')
+  return (doc.body.textContent ?? msg).replace(/^Error:\s*/, '').trim()
 }
 
 export interface SpineModel {
