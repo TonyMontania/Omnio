@@ -124,6 +124,7 @@ export const PATCH_ROUTES: PatchRoute[] = [
   truthy('producers', (v, s) => s.setProducers(v)),
   defined('hasTracks', (v, s) => s.setHasTracks(v ?? false)),
   truthy('tracks', (v, s) => s.setTracks(v)),
+  defined('discCount', (v, s) => s.setDiscCount(v ?? '')),
 
   // -- Games (IGDB) --------------------------------------------------
   truthy('devs', (v, s) => s.setDevs(v)),

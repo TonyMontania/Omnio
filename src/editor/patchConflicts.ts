@@ -41,7 +41,7 @@ const LABELS: Partial<Record<keyof AnyItem, string>> = {
   productionCompanies: 'Production companies', distributors: 'Distributors', network: 'Network',
   country: 'Country', language: 'Language', contentRating: 'Content rating', seriesFormat: 'Format',
   startYear: 'Start year', endYear: 'End year', seasons: 'Seasons', episodes: 'Episodes',
-  artist: 'Artist', musicType: 'Type', label: 'Label', producers: 'Producers', tracks: 'Tracks',
+  artist: 'Artist', musicType: 'Type', label: 'Label', producers: 'Producers', tracks: 'Tracks', discCount: 'Discs',
   devs: 'Developers', publishers: 'Publishers', platforms: 'Platforms', franchise: 'Franchise',
   ageRating: 'Age rating', authors: 'Authors', mangaArtists: 'Artists', totalChapters: 'Total chapters',
   totalVolumes: 'Total volumes', magazine: 'Magazine', pubStatus: 'Publication status',

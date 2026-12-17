@@ -530,13 +530,10 @@ export function buildItemFromForm(id: string, createdAt: number, f: FormSnapshot
       musicReview: f.musicReview.trim() || undefined,
       hasSpoilers: f.musicReview.trim() ? f.hasSpoilers : undefined,
       vinylCondition: f.vinylCondition || undefined,
-      // Music now also uses mediaOwnership (physical / digital / both /
-      // neither) and discCount for multi-disc CDs / vinyl sets. Both
-      // were previously only saved on manga items, which meant the
-      // Format dropdown in the music editor silently threw its value
-      // away on save.
       mediaOwnership: f.mediaOwnership || undefined,
-      discCount: (f.mediaOwnership === 'physical' || f.mediaOwnership === 'both') ? (f.discCount.trim() || undefined) : undefined,
+      // Discs split the tracklist into one section each, whatever the
+      // format: digital releases can be multi-disc too.
+      discCount: albumLike && f.hasTracks ? (f.discCount.trim() || undefined) : undefined,
       rewatches: f.rewatches.length > 0 ? f.rewatches : undefined,
       relatedItems: f.relatedItems.length > 0 ? f.relatedItems : undefined,
       recommendedItems: f.recommendedItems.length > 0 ? f.recommendedItems : undefined,
