@@ -5,14 +5,11 @@
 .app[data-motion="reduced"] * { transition: none !important; animation: none !important; }
 
 .app[data-density="compact"] .content { --content-pad-x: 20px; padding-top: 18px; }
-.app[data-density="compact"] .content-header { margin-bottom: 14px; }
 .app[data-density="compact"] .sidebar { padding: 14px 8px; }
-.app[data-density="compact"] .nav-item { padding: 6px 10px; font-size: 12.5px; }
 .app[data-density="compact"] .item-card { padding: 8px; gap: 8px; }
 .app[data-density="compact"] .list.grid { gap: 12px; }
 .app[data-density="compact"] .field-group { gap: 4px; }
 .app[data-density="compact"] .form input, .app[data-density="compact"] .form textarea, .app[data-density="compact"] .form select { padding: 6px 9px; font-size: 12.5px; }
-.app[data-density="compact"] .panel-body { padding: 16px; gap: 12px; }
 .app[data-density="compact"] .panel-header { padding: 12px 16px; }
 
 html, body, #root { height: 100%; margin: 0; padding: 0; }

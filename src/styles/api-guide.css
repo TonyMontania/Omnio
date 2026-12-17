@@ -1,11 +1,5 @@
 /* Settings → Integrations · API keys — step-by-step registration guide. */
 
-.api-key-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
 .api-key-help {
   background: transparent;
   border: 1px solid var(--border-soft);

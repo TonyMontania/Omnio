@@ -21,42 +21,6 @@
   min-height: 48px;
 }
 
-.topnav-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.topnav-brand .brand-logo {
-  width: 24px;
-  height: 24px;
-}
-
-/* Home button — fixed, sits next to the brand. */
-.topnav-home {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--text-dim);
-  font-size: 13px;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background 0.12s, color 0.12s;
-}
-.topnav-home:hover { background: var(--surface-2); color: var(--text); }
-.topnav-home .nav-icon { display: flex; align-items: center; }
-.topnav-home .nav-icon svg { width: 16px; height: 16px; }
-
 /* Live page context — icon + title + count + back button. Grows to fill
    the middle space so the utility cluster stays anchored to the right. */
 .topnav-page {
@@ -175,30 +139,6 @@
 .topnav-page-actions .secondary-btn { padding: 0 12px; }
 .topnav-page-actions .view-toggle { padding: 2px; align-items: stretch; }
 .topnav-page-actions .view-toggle button { padding: 0 10px; }
-
-.topnav-utils {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-  padding-left: 8px;
-  border-left: 1px solid var(--border-soft);
-}
-.topnav-util {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--text-dim);
-  cursor: pointer;
-  transition: background 0.12s, color 0.12s;
-}
-.topnav-util:hover { background: var(--surface-2); color: var(--text); }
-.topnav-util.active { background: var(--surface-2); color: var(--accent); }
-.topnav-util svg { width: 18px; height: 18px; }
 
 /* Status segments sit right after the count and scroll sideways on
    narrow windows so the controls on the right never get squeezed. */

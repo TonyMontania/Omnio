@@ -150,10 +150,6 @@
 .list:not(.grid):not(.compact) .cover-wrap.square .cover-placeholder { height: 44px; }
 .list:not(.grid):not(.compact) .card-tags { margin-top: 4px; }
 
-.item-status { color: var(--status-completed) !important; font-weight: 500; }
-.item-time { color: var(--accent) !important; }
-.item-meta { color: var(--text-dim); }
-
 /* Card text shared by every library: title with the rating on its right,
    then a status line (coloured dot + status, then details). In the grid
    the details may take a second line so long artist / author names and

@@ -14,134 +14,6 @@
 /* Library cards — bigger than the earlier prototype since there's no
    sidebar competing for real estate. Grid is 2 per row on typical
    desktop, 3 with a wider window. Card zoom setting is respected. */
-.home-lib-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
-}
-.app[data-card-zoom="sm"] .home-lib-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
-.app[data-card-zoom="lg"] .home-lib-grid { grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 24px; }
-.app[data-card-zoom="xl"] .home-lib-grid { grid-template-columns: repeat(auto-fill, minmax(680px, 1fr)); gap: 28px; }
-
-.home-lib-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
-}
-.home-lib-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-}
-
-.home-lib-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.home-lib-icon { display: flex; align-items: center; color: var(--accent); }
-.home-lib-icon svg { width: 26px; height: 26px; }
-.home-lib-name {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-  flex: 1;
-}
-.home-lib-count {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--text-dim);
-  padding: 3px 10px;
-  background: var(--surface-2);
-  border-radius: 999px;
-}
-
-.home-lib-covers {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  min-height: 110px;
-}
-.home-lib-cover {
-  aspect-ratio: 2 / 3;
-  background: var(--surface-2);
-  border-radius: 4px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.15s;
-  border: 1px solid transparent;
-}
-.home-lib-cover:hover { transform: scale(1.08); border-color: var(--accent); }
-.home-lib-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.home-lib-cover-fallback {
-  display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 100%;
-  color: var(--text-dim);
-  font-family: var(--font-display);
-  font-size: 24px;
-}
-.home-lib-empty {
-  grid-column: 1 / -1;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--text-dim);
-  font-size: 13px;
-  padding: 16px;
-  background: var(--surface-2);
-  border-radius: 4px;
-  min-height: 110px;
-}
-
-.home-lib-summary {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-dim);
-  letter-spacing: 0.03em;
-}
-
-.home-lib-recent {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.home-lib-recent li {
-  font-size: 13.5px;
-  color: var(--text-dim);
-  padding: 4px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.home-lib-recent li:hover { background: var(--surface-2); color: var(--text); }
-.home-lib-recent li::before { content: '• '; color: var(--accent); }
-
-.home-section { margin-bottom: 36px; }
-.home-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.home-section-header h2 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 22px;
-  margin: 0;
-}
 
 .home-upcoming-list {
   display: flex;
@@ -262,7 +134,7 @@
 /* -----------------------------------------------------------------
    Widget-board home (HomeBoard.tsx). 4-column grid; each widget
    spans 1 (small), 2 (medium) or 4 (large / full-width) columns.
-   Legacy `.home-lib-grid`, `.home-current-list`, `.home-upcoming-list`
+   Legacy `.home-current-list`, `.home-upcoming-list`
    still apply inside individual widgets so covers/rows keep their
    established look — the board only adds framing.
    ----------------------------------------------------------------- */
@@ -379,35 +251,6 @@
 }
 .home-edit-bar .hint { margin: 0; }
 
-/* Compact KPI-tile row inside `library-totals`. */
-.home-kpi-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-}
-.home-kpi-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  text-align: left;
-  color: var(--text);
-}
-.home-kpi-tile:hover { border-color: var(--accent); }
-.home-kpi-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-dim);
-}
-.home-kpi-value { font-family: var(--font-display); font-size: 24px; font-weight: 600; }
-.home-kpi-sub  { font-size: 11.5px; color: var(--text-faint); }
-
 /* Placeholder widget (1cc coming-soon tile). */
 .home-empty-hint {
   padding: 28px;
@@ -471,40 +314,6 @@
   .home-board { grid-template-columns: 1fr; }
   .home-widget { grid-column: 1 / -1 !important; }
 }
-
-/* Compact library chips — used by the default `libraries-compact`
-   widget. One row of icon + name + count buttons, wraps to as many
-   lines as needed. Meant to sit on top of the board without stealing
-   space from the content widgets below. */
-.home-lib-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.home-lib-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-soft);
-  border-radius: 999px;
-  color: var(--text);
-  cursor: pointer;
-  font-size: 13px;
-  transition: border-color 120ms ease, color 120ms ease;
-}
-.home-lib-chip:hover { border-color: var(--accent); color: var(--accent); }
-.home-lib-chip-icon { display: inline-flex; color: currentColor; }
-.home-lib-chip-name { font-weight: 500; }
-.home-lib-chip-count {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--text-dim);
-  padding-left: 6px;
-  border-left: 1px solid var(--border);
-}
-.home-lib-chip:hover .home-lib-chip-count { color: var(--accent); border-left-color: var(--accent-soft); }
 
 /* -----------------------------------------------------------------
    Sprint A widgets — big numbers, quick add, cover carousel.

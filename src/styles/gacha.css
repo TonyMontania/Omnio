@@ -18,7 +18,6 @@
 
 .gacha-pity-left { margin-left: auto; font-size: 11.5px; color: var(--text-faint); }
 
-
 .gacha-facts { display: flex; flex-wrap: wrap; gap: 6px; }
 .gacha-chip {
   display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
@@ -216,8 +215,6 @@ button.gacha-unit-top:hover strong { color: var(--accent); }
 .gacha-lore-head { width: 100%; text-align: left; padding: 10px 12px; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .gacha-lore-head:hover { color: var(--accent); }
 .gacha-lore p { margin: 0; padding: 0 12px 12px; font-size: 13px; line-height: 1.6; color: var(--text-dim); white-space: pre-line; }
-.gacha-unit-footer { align-items: center; }
-.gacha-unit-footer .hint { margin: 0 auto 0 0; font-size: 11.5px; }
 
 /* ==== Redesign: game colour, header, ring, roster art, planner, calendar ==== */
 

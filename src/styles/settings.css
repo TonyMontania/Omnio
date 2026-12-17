@@ -237,40 +237,6 @@
   gap: 18px;
 }
 
-/* -----------------------------------------------------------------
-   Multi-item card — for tabs like Card fields where a bunch of small
-   related sub-forms (one per library) share one outer card and lay
-   themselves out in a 2-column grid that wraps on narrower widths.
-   ----------------------------------------------------------------- */
-.settings-grid-card {
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
-  padding: 20px 22px;
-}
-.settings-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 28px;
-}
-@media (max-width: 900px) {
-  .settings-grid-2 { grid-template-columns: 1fr; }
-}
-.settings-grid-item {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-.settings-grid-item-title {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border-soft);
-}
 .settings-form > .field-group > label {
   font-family: var(--font-display);
   font-size: 15px;
@@ -338,22 +304,6 @@
 }
 .danger-btn:hover { background: rgba(217, 105, 95, 0.22); }
 
-.about-text { font-size: 13px; color: var(--text-dim); margin: 0; }
-
-/* Sub-heading inside a settings tab — visually stronger than a field
-   label so users can scan Data / Integrations / Danger zone quickly.
-   Sits above the card group it introduces. */
-.settings-section-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 22px 4px 2px;
-}
-.settings-form > .settings-section-title:first-child { margin-top: 4px; }
-
 .spoiler-reveal-btn {
   background: var(--surface-2);
   border: 1px dashed var(--border);
@@ -373,55 +323,6 @@
    right. Groups get a small mono header to break up the density
    without adding a second sidebar level.
    --------------------------------------------------------------- */
-.maintenance-group { margin-bottom: 22px; }
-.maintenance-group:last-of-type { margin-bottom: 0; }
-.maintenance-group-title {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  margin: 0 0 8px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--border-soft);
-}
-.maintenance-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  margin-bottom: 6px;
-}
-.maintenance-row:last-child { margin-bottom: 0; }
-.maintenance-row:hover { border-color: var(--border); }
-.maintenance-row-info { flex: 1; min-width: 0; }
-.maintenance-row-info h4 {
-  margin: 0 0 3px;
-  font-family: var(--font-body);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text);
-}
-.maintenance-row-info p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text-dim);
-  line-height: 1.45;
-}
-.maintenance-row-info p code {
-  font-size: 11px;
-  padding: 1px 4px;
-  background: var(--surface);
-  border-radius: 3px;
-  color: var(--accent);
-}
-.maintenance-row > button {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
 
 .settings-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-dim); cursor: pointer; margin-right: 6px; }
 /* A checkbox inside a field group reads as body text, not as the group's title. */
@@ -448,9 +349,6 @@
 .sync-error { color: var(--danger); }
 
 /* Settings → Library fields */
-.library-fields-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
-.library-fields-bar select { width: auto; min-width: 200px; }
-.library-fields-tab + .library-fields-tab { margin-top: 14px; }
 .library-fields-gone {
   margin-left: 8px; font-size: 11px; font-weight: 500; text-transform: none; letter-spacing: 0;
   padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim);

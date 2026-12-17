@@ -4,16 +4,6 @@
    and the topnav provides the visual separation instead. */
 .content { --content-pad-x: 32px; flex: 1; display: flex; flex-direction: column; padding: 20px var(--content-pad-x) 0; overflow: hidden; }
 
-.content-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 22px;
-  flex-wrap: wrap;
-  gap: 16px;
-  flex-shrink: 0;
-}
-
 .content-scroll {
   flex: 1;
   overflow-y: scroll;
@@ -85,7 +75,6 @@
 .toolbar .search-input,
 .toolbar .sort-select,
 .toolbar .filters-btn,
-.toolbar .delete-mode-btn,
 .toolbar .secondary-btn {
   box-sizing: border-box;
   height: var(--control-h);
@@ -93,8 +82,7 @@
   padding-bottom: 0;
   font-size: 13px;
 }
-.toolbar .filters-btn,
-.toolbar .delete-mode-btn { color: var(--text); }
+.toolbar .filters-btn { color: var(--text); }
 
 .search-input {
   flex: 1;
@@ -119,9 +107,6 @@
   font-size: 13px;
   font-family: var(--font-body);
 }
-.delete-mode-btn { cursor: pointer; white-space: nowrap; }
-.delete-mode-btn:hover { border-color: var(--danger); color: var(--danger); }
-.delete-mode-btn.active { background: var(--danger); color: #fff; border-color: var(--danger); }
 
 .filters-wrap { position: relative; }
 
@@ -168,7 +153,6 @@
   align-self: flex-start;
   padding: 0;
 }
-
 
 .stats-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
 

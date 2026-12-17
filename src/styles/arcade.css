@@ -101,35 +101,6 @@
 .arcade-credit a { color: var(--accent); text-decoration: none; }
 .arcade-credit a:hover { text-decoration: underline; }
 
-/* ---- Template picker ---- */
-
-.arcade-template-list {
-  list-style: none;
-  padding: 0;
-  margin: 8px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 60vh;
-  overflow-y: auto;
-}
-.arcade-template-list button {
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
-  color: var(--text);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.arcade-template-list button:hover { border-color: var(--accent); }
-.arcade-template-list .picker-title { font-weight: 600; font-size: 13.5px; font-family: var(--font-mono); }
-.arcade-template-list .picker-desc  { font-size: 12px; color: var(--text-dim); }
-
 /* ---- Detail view: the item hero from styles/hero.css (banner, logo,
    cover); without a cover the abbreviation fills the cover slot. ---- */
 

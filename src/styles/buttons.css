@@ -29,8 +29,7 @@
 .secondary-btn,
 .add-btn,
 .filters-btn,
-.danger-btn,
-.delete-mode-btn {
+.danger-btn {
   font-family: var(--font-body);
   font-size: 13px;
   line-height: 1.2;
@@ -49,8 +48,7 @@
 .add-btn:focus-visible,
 .filters-btn:focus-visible,
 .danger-btn:focus-visible,
-.pill:focus-visible,
-.delete-mode-btn:focus-visible {
+.pill:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 }
@@ -100,24 +98,16 @@
 
 /* ---------- Toolbar row-mates (filter dropdown look) ---------- */
 
-.filters-btn,
-.delete-mode-btn {
+.filters-btn {
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text-dim);
 }
-.filters-btn:hover:not(:disabled),
-.delete-mode-btn:hover:not(:disabled) {
+.filters-btn:hover:not(:disabled) {
   color: var(--text);
   border-color: var(--accent);
 }
 .filters-btn.active { border-color: var(--accent); color: var(--accent); }
-.delete-mode-btn:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
-.delete-mode-btn.active {
-  background: var(--danger);
-  color: #fff;
-  border-color: var(--danger);
-}
 
 /* ---------- Danger action ------------------------------------- */
 
