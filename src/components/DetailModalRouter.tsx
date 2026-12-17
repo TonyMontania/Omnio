@@ -5,6 +5,7 @@
 // and hands the matching item to the right modal.
 
 import { lazy, Suspense } from 'react'
+import { DetailDeleteContext } from './detail/detailDeleteContext'
 import type { AnyItem, Collection, Track, MusicArtist, FranchiseSection, FranchiseGraph } from '../types'
 import {
   isGameItem, isMusicItem, isMangaItem, isAnimeItem,
@@ -32,6 +33,8 @@ export interface DetailModalRouterProps {
   onClose: () => void
   onEdit: () => void
   onDuplicate: () => void
+  /** Deletes the item shown, after the usual confirmation. */
+  onDelete?: () => void
   /** Refreshes a game's unlocks from the player's accounts (when linked). */
   onSyncAchievements?: () => Promise<void>
   onNavigate: (id: string) => void
@@ -52,14 +55,18 @@ function groupsFor(item: AnyItem, collections: Collection[]): Collection[] {
 }
 
 export default function DetailModalRouter(props: DetailModalRouterProps) {
-  const { viewing, items, collections, onClose, onEdit, onDuplicate, onSyncAchievements, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraphs, onSaveTrackLyrics, onPatchItem, tmdbApiKey, onAddFromCollection, onAddFromWatchOrder } = props
+  const { viewing, items, collections, onClose, onEdit, onDuplicate, onDelete, onSyncAchievements, onNavigate, onOpenCrossLibraryFranchise, franchiseSections, franchiseViewMode, franchiseGraphs, onSaveTrackLyrics, onPatchItem, tmdbApiKey, onAddFromCollection, onAddFromWatchOrder } = props
   if (!viewing) return null
   const ox = onOpenCrossLibraryFranchise
   const secs = viewing.franchise ? franchiseSections?.[viewing.franchise] : undefined
   const mode = viewing.franchise ? franchiseViewMode?.[viewing.franchise] : undefined
   const graph = viewing.franchise ? franchiseGraphs?.[viewing.franchise] : undefined
 
-  const wrap = (child: React.ReactElement) => <Suspense fallback={null}>{child}</Suspense>
+  const wrap = (child: React.ReactElement) => (
+    <DetailDeleteContext.Provider value={onDelete ?? null}>
+      <Suspense fallback={null}>{child}</Suspense>
+    </DetailDeleteContext.Provider>
+  )
 
   if (isGameItem(viewing)) {
     return wrap(

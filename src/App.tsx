@@ -2133,6 +2133,7 @@ function App() {
         onClose={() => setViewing(null)}
         onEdit={openEditFromModal}
         onDuplicate={handleDuplicate}
+        onDelete={() => { if (viewing) handleDelete(viewing) }}
         onSyncAchievements={canSyncAchievements(viewing, settings) ? () => syncAchievements(viewing) : undefined}
         onNavigate={(id) => { const target = items.find((i) => i.id === id); if (target) setViewing(target) }}
         onOpenCrossLibraryFranchise={(name) => setFranchiseTimelineOpen(name)}

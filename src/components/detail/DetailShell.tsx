@@ -11,7 +11,8 @@ import { assetSrc } from '../../types'
 import CoverPlaceholder from '../CoverPlaceholder'
 import { HiddenFieldsContext } from '../../app/hiddenFieldsContext'
 import { t } from '../../i18n'
-import { CopyIcon, DownloadIcon, MoreIcon, PencilIcon } from '../../icons'
+import { CopyIcon, DownloadIcon, MoreIcon, PencilIcon, TrashIcon } from '../../icons'
+import { DetailDeleteContext } from './detailDeleteContext'
 
 export interface DetailTab {
   id: string
@@ -42,6 +43,7 @@ interface Props {
 }
 
 export default function DetailShell({ item, coverShape = 'poster', banner = item.bannerImage, chips, subtitle, meta, stats, tabs, onEdit, onDuplicate, onExport, altCovers, actions }: Props) {
+  const onDelete = useContext(DetailDeleteContext)
   // Hovering a cover thumbnail previews it in the main slot.
   const [previewCover, setPreviewCover] = useState<string | null>(null)
   const covers = item.cover && altCovers && altCovers.length > 0 ? [item.cover, ...altCovers] : []
@@ -107,6 +109,7 @@ export default function DetailShell({ item, coverShape = 'poster', banner = item
                   <div className="pop-list">
                     <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDuplicate() }}><span className="pop-icon" aria-hidden><CopyIcon /></span>{t('Duplicate')}</button>
                     <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onExport() }}><span className="pop-icon" aria-hidden><DownloadIcon /></span>{t('Export as JSON')}</button>
+                    {onDelete && <button type="button" role="menuitem" className="danger" onClick={() => { setMenuOpen(false); onDelete() }}><span className="pop-icon" aria-hidden><TrashIcon /></span>{t('Delete')}</button>}
                   </div>
                 </div>
               )}
