@@ -136,8 +136,9 @@ export function getTotalDuration(tracks: Track[]): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
 }
 
+/** Releases with a tracklist, label and genres; only singles have none. */
 export function isAlbumLikeMusic(type?: MusicType): boolean {
-  return type === 'album' || type === 'ep' || type === 'live' || type === 'recopilation'
+  return type === 'album' || type === 'ep' || type === 'ost' || type === 'live' || type === 'recopilation'
 }
 
 // ---- Label lookups ----
