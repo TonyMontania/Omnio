@@ -142,64 +142,6 @@ pub async fn sgdb_assets(
 }
 
 // ===================================================================
-// Jikan v4 — unofficial MyAnimeList proxy with retries on 5xx / 429.
-// ===================================================================
-#[command]
-pub async fn jikan_search(term: String, kind: String, state: State<'_, AppState>) -> Result<Value, ()> {
-    if term.trim().is_empty() { return Ok(err("Missing search term")); }
-    let source = format!("jikan:{kind}");
-    let key = term.clone();
-    let result = cached_search(&state, &source, &key, || async {
-        let url = format!(
-            "https://api.jikan.moe/v4/{kind}?q={}&limit=12&sfw=false",
-            url_encode(term.trim())
-        );
-        let client = get_http_client(&state);
-        let mut last_error = String::from("Search failed");
-        for attempt in 0..3usize {
-            match client.get(&url).send().await {
-                Ok(resp) => {
-                    let status = resp.status().as_u16();
-                    if resp.status().is_success() {
-                        match resp.bytes().await {
-                            Ok(body) => match serde_json::from_slice::<Value>(&body) {
-                                Ok(json) => {
-                                    let data = json.get("data").cloned().unwrap_or(json!([]));
-                                    return ok(data);
-                                }
-                                Err(e) => last_error = format!("bad JSON: {e}"),
-                            },
-                            Err(e) => last_error = e.to_string(),
-                        }
-                    } else {
-                        let hint = match status {
-                            504 => " — MAL upstream timed out, retry in a moment",
-                            429 => " — Jikan rate limit hit (3/sec, 60/min). Wait a few seconds and retry.",
-                            _ => "",
-                        };
-                        last_error = format!("HTTP {status}{hint}");
-                        let retriable = matches!(status, 504 | 502 | 503 | 429 | 408);
-                        if !retriable { return err(last_error); }
-                    }
-                }
-                Err(e) => last_error = e.to_string(),
-            }
-            if attempt < 2 {
-                let wait_ms = if last_error.contains("429") {
-                    3000 * (attempt as u64 + 1)
-                } else {
-                    800 * (attempt as u64 + 1)
-                };
-                tokio::time::sleep(Duration::from_millis(wait_ms)).await;
-            }
-        }
-        err(last_error)
-    })
-    .await;
-    Ok(result)
-}
-
-// ===================================================================
 // Kitsu — free, no-key anime/manga fallback (JSON:API).
 // ===================================================================
 const KITSU_BASE: &str = "https://kitsu.io/api/edge";
@@ -838,56 +780,6 @@ pub async fn mb_release_group_details(
         "chosenReleaseId": chosen_id,
         "releaseGroupId": releaseGroupId,
     }))
-}
-
-// ===================================================================
-// VGMdb (via vgmdb.info community JSON proxy).
-// ===================================================================
-const VGMDB_BASE: &str = "https://vgmdb.info";
-
-#[command]
-pub async fn vgmdb_search(term: String, state: State<'_, AppState>) -> Result<Value, ()> {
-    if term.trim().is_empty() { return Ok(err("Missing search term")); }
-    let key = term.clone();
-    let result = cached_search(&state, "vgmdb", &key, || async {
-        let url = format!("{VGMDB_BASE}/search/albums/{}?format=json", url_encode(term.trim()));
-        let client = get_http_client(&state);
-        let opts = ProxyJsonOptions::default();
-        match proxy_json(&client, &url, opts).await {
-            Ok(v) => {
-                let albums = v.get("results")
-                    .and_then(|r| r.get("albums"))
-                    .cloned()
-                    .unwrap_or(json!([]));
-                ok(albums)
-            }
-            Err(e) => err(e),
-        }
-    })
-    .await;
-    Ok(result)
-}
-
-#[command]
-pub async fn vgmdb_album(link: String, state: State<'_, AppState>) -> Result<Value, ()> {
-    if link.is_empty() { return Ok(err("Missing album link")); }
-    let key = link.clone();
-    // Cached: the search picker now fetches this per top hit just to
-    // read its cover, and applying a hit fetches it again right after —
-    // caching means picking a hit the picker already thumbnailed is
-    // instant instead of a second round-trip.
-    let result = cached_search(&state, "vgmdb-album", &key, || async {
-        let clean = link.trim_start_matches('/');
-        let url = format!("{VGMDB_BASE}/{clean}?format=json");
-        let client = get_http_client(&state);
-        let opts = ProxyJsonOptions::default();
-        match proxy_json(&client, &url, opts).await {
-            Ok(v) => ok(v),
-            Err(e) => err(e),
-        }
-    })
-    .await;
-    Ok(result)
 }
 
 // ===================================================================

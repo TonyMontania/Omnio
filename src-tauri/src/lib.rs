@@ -174,7 +174,6 @@ pub fn run() {
             // Fetchers — 28 commands across 17 sources
             handlers::fetchers::sgdb_search,
             handlers::fetchers::sgdb_assets,
-            handlers::fetchers::jikan_search,
             handlers::fetchers::kitsu_search,
             handlers::fetchers::bangumi_search,
             handlers::fetchers::shikimori_search,
@@ -198,8 +197,6 @@ pub fn run() {
             handlers::gacha::gacha_fetch_json,
             handlers::gacha::arknights_operator,
         handlers::gacha::arknights_operators,
-            handlers::fetchers::vgmdb_search,
-            handlers::fetchers::vgmdb_album,
             handlers::fetchers::igdb_search,
             handlers::fetchers::tmdb_search,
             handlers::fetchers::tmdb_details,

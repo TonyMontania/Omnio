@@ -87,7 +87,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   // -- fetchers -----------------------------------------------------
   'sgdb:search': ['apiKey', 'term'],
   'sgdb:assets': ['apiKey', 'kind', 'gameId'],
-  'jikan:search': ['term', 'kind'],
   'kitsu:search': ['term', 'kind'],
   'bangumi:search': ['term', 'kind'],
   'shikimori:search': ['term', 'kind'],
@@ -112,8 +111,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'gacha:fetch-json': ['url'],
   'arknights:operator': ['name'],
   'arknights:operators': [],
-  'vgmdb:search': ['term'],
-  'vgmdb:album': ['link'],
   'igdb:search': ['clientId', 'clientSecret', 'term'],
   'tmdb:search': ['apiKey', 'term', 'kind'],
   'tmdb:details': ['apiKey', 'kind', 'id'],

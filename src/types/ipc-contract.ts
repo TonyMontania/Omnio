@@ -237,8 +237,6 @@ export type IpcContract = {
     { args: [apiKey: string, term: string]; result: FetcherHitsEnvelope }
   'sgdb:assets':
     { args: [apiKey: string, kind: 'grids' | 'heroes' | 'logos', gameId: number | string]; result: FetcherHitsEnvelope }
-  'jikan:search':
-    { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
   'kitsu:search':
     { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
   'bangumi:search':
@@ -265,10 +263,6 @@ export type IpcContract = {
     { args: [releaseGroupId: string]; result: FetcherHitsEnvelope }
   'mb:release-group-details':
     { args: [releaseGroupId: string, releaseId?: string]; result: Envelope<Record<string, unknown>> & { chosenReleaseId?: string; releaseGroupId?: string } }
-  'vgmdb:search':
-    { args: [term: string]; result: FetcherHitsEnvelope }
-  'vgmdb:album':
-    { args: [link: string]; result: FetcherObjectEnvelope }
   'igdb:search':
     { args: [clientId: string, clientSecret: string, term: string]; result: FetcherHitsEnvelope }
   'tmdb:search':
