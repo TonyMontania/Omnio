@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { GameStatus, MangaStatus, AnimeStatus } from './types'
+import type { GameStatus } from './types'
 
 function Icon({ children, size = 16 }: { children: ReactNode; size?: number }) {
   return (
@@ -176,40 +176,6 @@ export function GameStatusIcon({ value }: { value: GameStatus }) {
   }
 }
 
-export function MangaStatusIcon({ value }: { value: MangaStatus }) {
-  switch (value) {
-    case 'plan_to_read':
-      return <Icon><rect x="5" y="4" width="14" height="17" rx="1.5" /><path d="M8 8h8M8 12h5" /></Icon>
-    case 'reading':
-      return <Icon><path d="M4 5.5c2.2-1 5-1 8 0 3-1 5.8-1 8 0v13c-2.2-1-5-1-8 0-3-1-5.8-1-8 0v-13z" /><path d="M12 5.5v13" /></Icon>
-    case 'completed':
-      return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M8 12.5l2.5 2.5L16 9.5" /></Icon>
-    case 'paused':
-      return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M10 9v6M14 9v6" /></Icon>
-    case 'dropped':
-      return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M9 9l6 6M15 9l-6 6" /></Icon>
-    default:
-      return null
-  }
-}
-
-export function AnimeStatusIcon({ value }: { value: AnimeStatus }) {
-  switch (value) {
-    case 'plan_to_watch':
-      return <Icon><rect x="5" y="4" width="14" height="17" rx="1.5" /><path d="M8 8h8M8 12h5" /></Icon>
-    case 'watching':
-      return <Icon><rect x="2.5" y="6" width="19" height="12" rx="2" /><path d="M9 9.5l6 3-6 3v-6z" /></Icon>
-    case 'completed':
-      return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M8 12.5l2.5 2.5L16 9.5" /></Icon>
-    case 'paused':
-      return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M10 9v6M14 9v6" /></Icon>
-    case 'dropped':
-      return <Icon><circle cx="12" cy="12" r="8.5" /><path d="M9 9l6 6M15 9l-6 6" /></Icon>
-    default:
-      return null
-  }
-}
-
 export function InsightsIcon() {
   return (
     <Icon>
@@ -301,16 +267,6 @@ export function PlusIcon({ size = 16 }: { size?: number }) {
   return (
     <Icon size={size}>
       <path d="M12 5v14M5 12h14" />
-    </Icon>
-  )
-}
-
-export function SaveIcon({ size = 16 }: { size?: number }) {
-  return (
-    <Icon size={size}>
-      <path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
-      <path d="M7 3v5h8V3" />
-      <rect x="7" y="13" width="10" height="6" rx="1" />
     </Icon>
   )
 }

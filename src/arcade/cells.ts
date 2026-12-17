@@ -40,10 +40,6 @@ export function readableOn(hex: string): string {
   return lum > 0.55 ? '#000000' : '#ffffff'
 }
 
-export function isCellOff(game: ArcadeGame, character: string, difficulty: string): boolean {
-  return !!game.grid?.disabledCells?.includes(cellKey(character, difficulty))
-}
-
 export function cellView(game: ArcadeGame, character: string, difficulty: string): CellView {
   const key = cellKey(character, difficulty)
   const runs = game.runs.filter((r) => r.character === character && r.difficulty === difficulty)

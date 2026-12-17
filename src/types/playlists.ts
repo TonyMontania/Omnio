@@ -28,12 +28,6 @@ export interface Playlist {
   updatedAt?: number
 }
 
-// A playlist is empty until the user adds something; UI treats zero
-// entries as a valid state (shows the empty hint, not an error).
-export function playlistIsEmpty(p: Playlist): boolean {
-  return p.entries.length === 0
-}
-
 // Add an item at the end. No-op when the exact (categoryId, itemId)
 // pair is already in the list — playlists don't hold duplicates.
 export function playlistAdd(p: Playlist, categoryId: string, itemId: string, note?: string): Playlist {

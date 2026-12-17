@@ -73,9 +73,6 @@ export function kindsOf(game: GachaGame): GachaUnitKind[] {
   return bangboo ? ['character', 'weapon', 'bangboo'] : ['character', 'weapon']
 }
 
-/** Whether the game has Bangboo. */
-export const hasBangboo = (game: GachaGame) => kindsOf(game).includes('bangboo')
-
 /** Rarities a kind comes in, highest first. */
 export function raritiesOf(game: GachaGame, kind: GachaUnitKind): number[] {
   const own = presetOf(game)?.rarities[kind]

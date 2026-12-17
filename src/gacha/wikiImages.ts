@@ -16,9 +16,6 @@ export function wikisOf(game: Pick<GachaGame, 'wiki' | 'wikis' | 'preset'>): str
   return preset ? [preset] : []
 }
 
-/** The first wiki, if the game has one. */
-export const wikiOf = (game: Pick<GachaGame, 'wiki' | 'wikis' | 'preset'>): string | undefined => wikisOf(game)[0]
-
 /**
  * A pasted address (the wiki's or any of its pages') or name → what the
  * lookup takes: the subdomain for Fandom ("genshin-impact"), the whole

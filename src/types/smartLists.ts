@@ -102,20 +102,3 @@ function pickYear(it: AnyItem): number | null {
   if (isNaN(n) || n < 1000 || n > 3000) return null
   return n
 }
-
-// Human-readable summary of a rule, used by the sidebar chip and the
-// manager modal so users can scan a list without opening its editor.
-export function ruleSummary(rule: SmartListRule): string {
-  switch (rule.kind) {
-    case 'favorite': return rule.value ? 'Favorited' : 'Not favorited'
-    case 'minRating': return `Rating ≥ ${rule.value}`
-    case 'maxRating': return `Rating ≤ ${rule.value}`
-    case 'hasTag': return `Tag: ${rule.value}`
-    case 'status': return rule.values.length === 0 ? 'Any status' : `Status: ${rule.values.join(' / ')}`
-    case 'yearMin': return `Year ≥ ${rule.value}`
-    case 'yearMax': return `Year ≤ ${rule.value}`
-    case 'hasReview': return rule.value ? 'Has review' : 'No review'
-    case 'hasCover': return rule.value ? 'Has cover' : 'No cover'
-    case 'consumed': return rule.value ? 'Finished' : 'Not finished'
-  }
-}

@@ -44,8 +44,6 @@ export type UpdatesDownloadResult =
 export type ItemExportResult =
   | { ok: true; path: string }
   | { ok: false; canceled?: boolean; error?: string }
-
-export interface ImageSaveResult { path: string }
 export type ImageDownloadResult =
   | { ok: true; path: string }
   | { ok: false; error: string }

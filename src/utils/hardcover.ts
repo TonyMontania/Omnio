@@ -5,9 +5,6 @@
 import type { AnyItem, BookStatus } from '../types'
 import { bookFormatOf } from './goodreads'
 
-/** Opens Hardcover's new-token form with read-only scopes already ticked. */
-export const HARDCOVER_TOKEN_URL = 'https://hardcover.app/account/api/keys/new?scope=read:catalog+read:library+read:me'
-
 type Json = Record<string, unknown>
 const obj = (v: unknown): Json => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : {})
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])

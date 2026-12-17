@@ -93,7 +93,3 @@ export const DEFAULT_HOME_LAYOUT: readonly HomeWidgetSlot[] = [
   { id: 'on-this-day',        size: 'medium' },
   { id: 'random-favorites',   size: 'medium' },
 ]
-
-export function _clearHomeRegistryForTests(): void {
-  registry.clear()
-}
