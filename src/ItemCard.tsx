@@ -12,6 +12,7 @@ import { itemPointerDown } from './utils/itemDrag'
 import { airingWeekday, isCurrentlyAiring } from './utils/airing'
 import { formatCountdown } from './utils/anilist'
 import { locale, t } from './i18n'
+import { shortArtists } from './utils/artists'
 
 interface Props {
   item: AnyItem
@@ -116,7 +117,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
     showBookAuthors ? item.authors!.slice(0, 2).join(', ') : '',
     showMangaAuthors ? mangaAuthorsList!.slice(0, 2).join(', ') : '',
     showVnDevs ? item.devs!.slice(0, 2).join(', ') : '',
-    isMusic && mf!.artist ? item.artist ?? '' : '',
+    isMusic && mf!.artist ? shortArtists(item.artist) : '',
     musicYearType,
     !isMusic && showLine ? line : '',
     vnLength ?? '',
@@ -144,7 +145,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
           {item.cover ? <img {...adultCover(item)} src={thumbSrc(item.cover)} alt={item.title} loading="lazy" decoding="async" /> : <div className="cover-placeholder small">{item.title.charAt(0).toUpperCase()}</div>}
         </div>
         {showTitle && <span className="compact-title">{item.title}</span>}
-        {isMusic && mf!.artist && item.artist && <span className="compact-line">{item.artist}</span>}
+        {isMusic && mf!.artist && item.artist && <span className="compact-line" title={item.artist}>{shortArtists(item.artist)}</span>}
         {!isMusic && showLine && line && <span className="compact-line">{line}</span>}
         {showRating && item.rating ? <span className="rating-badge">{rateText(item.rating, item.categoryId)}</span> : null}
         <button className="delete compact-delete" onClick={(e) => { e.stopPropagation(); onDelete(item) }}>✕</button>
@@ -192,7 +193,7 @@ export default function ItemCard({ item, layout, onOpen, onDelete, onToggleFavor
           </div>
         )}
         {(statusLabel || details.length > 0) && (
-          <p className="card-line" title={[statusLabel, ...details].filter(Boolean).join(' · ')}>
+          <p className="card-line" title={[statusLabel, ...details.map((d) => (isMusic && d === shortArtists(item.artist) ? item.artist ?? d : d))].filter(Boolean).join(' · ')}>
             {statusLabel && <span className={`card-status tone-${tone}`}>{statusLabel}</span>}
             {details.length > 0 && <span className="card-details">{details.join(' · ')}</span>}
           </p>

@@ -15,6 +15,7 @@ import DetailNotes from './components/detail/DetailNotes'
 import CoverPlaceholder from './components/CoverPlaceholder'
 import { numColumnWidth } from './utils/numColumn'
 import { plural, t } from './i18n'
+import { shortArtists, splitArtists } from './utils/artists'
 
 
 interface Props {
@@ -61,7 +62,13 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
         coverShape="square"
         chips={[item.musicType ? getMusicTypeLabel(item.musicType) : null, item.consumed ? t('Listened') : t('Not listened'), item.releaseYear || (item.releaseDate ? item.releaseDate.slice(0, 4) : null)]}
         subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
-        meta={[item.artist, albumLike ? item.label : null].filter(Boolean).join(' · ') || undefined}
+        meta={(item.artist || (albumLike && item.label)) ? (
+          <>
+            {item.artist && <span title={splitArtists(item.artist).length > 3 ? item.artist : undefined}>{shortArtists(item.artist)}</span>}
+            {item.artist && albumLike && item.label && ' · '}
+            {albumLike && item.label}
+          </>
+        ) : undefined}
         stats={[
           [t('Rating'), item.rating ? <RatingText value={item.rating} categoryId={item.categoryId} stars /> : null],
           [t('Tracks'), albumLike && item.tracks && item.tracks.length > 0 ? String(item.tracks.length) : null],
@@ -78,7 +85,11 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
             content: (
               <>
                 <DetailFacts facts={[
-                  [t('Artist'), item.artist],
+                  [t('Artist'), item.artist ? (
+                    <span className="track-artist-pills">
+                      {splitArtists(item.artist).map((name) => <span key={name} className="track-artist-pill">{name}</span>)}
+                    </span>
+                  ) : null],
                   [t('Label'), albumLike ? item.label : null],
                   [t('Produced by'), item.producers?.join(', ')],
                   [t('Released'), releaseLabel],
@@ -152,18 +163,8 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
             <td className="col-title">{tr.name}{tr.credits && <span className="track-credits">{tr.credits}</span>}</td>
             {showArtist && <td className="col-artist">
               {(() => {
-                const raw = tr.artist?.trim()
-                if (!raw) return null
-                // Only split on separators that mean "multiple artists"
-                // — commas, ampersands, `feat.` / `ft.`, and ` x `. Do
-                // NOT split on `/` or `:` — those are common inside a
-                // single band name (156/Silence, AC/DC, He Is Legend,
-                // Sunami:Portrayal Of Guilt). Splitting on those was
-                // turning one band into two pills.
-                const parts = raw
-                  .split(/\s*(?:,|&|\bfeat\.?|\bft\.?|\sx\s)\s*/i)
-                  .map((p) => p.trim())
-                  .filter(Boolean)
+                const parts = splitArtists(tr.artist)
+                if (parts.length === 0) return null
                 // Always render as pills — same visual weight whether
                 // there's one artist or many, so a track with a lone
                 // "Architects" doesn'tr sit next to another track with
