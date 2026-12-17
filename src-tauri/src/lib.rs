@@ -170,6 +170,7 @@ pub fn run() {
             // Fetchers — 28 commands across 17 sources
             handlers::fetchers::sgdb_search,
             handlers::fetchers::sgdb_assets,
+            handlers::vgmdb::vgmdb_open,
             handlers::fetchers::kitsu_search,
             handlers::fetchers::bangumi_search,
             handlers::fetchers::shikimori_search,

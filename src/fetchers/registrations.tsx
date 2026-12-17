@@ -35,6 +35,7 @@ const SpeedrunFetcher    = lazy(() => import('./windows/SpeedrunFetcher'))
 const LicensesFetcher    = lazy(() => import('./windows/LicensesFetcher'))
 const LyricsFetcher      = lazy(() => import('./windows/LyricsFetcher'))
 const MusicHoardersFetcher = lazy(() => import('./windows/MusicHoardersFetcher'))
+const VgmdbFetcher = lazy(() => import('./windows/VgmdbFetcher'))
 
 // AniList/Kitsu/Jikan/TMDb split their behavior by "kind". Anything
 // registered on both anime and manga (or peliculas and series) reads
@@ -392,11 +393,20 @@ const registrations: FetcherRegistration[] = [
       }),
     ),
   },
-  // VGMdb intentionally NOT registered — its only public API is the
-  // community proxy vgmdb.info, which has been unreachable (connect
-  // timeout to :443) as of the 0.4.1 window. The fetcher component
-  // remains on disk so re-registering is a one-line change the day
-  // the proxy comes back.
+  {
+    id: 'vgmdb',
+    label: t('VGMdb'),
+    categories: ['musica'],
+    auth: 'none',
+    hint: t('Game and anime soundtracks: catalog, credits, tracklist, cover'),
+    render: (ctx: FetcherContext) => suspense(
+      createElement(VgmdbFetcher, {
+        initialQuery: ctx.initialQuery,
+        onApply: ctx.onApply,
+        onClose: ctx.onClose,
+      }),
+    ),
+  },
   {
     id: 'vndb',
     label: t('VNDB'),

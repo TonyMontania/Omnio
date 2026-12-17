@@ -83,6 +83,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   // -- fetchers -----------------------------------------------------
   'sgdb:search': ['apiKey', 'term'],
   'sgdb:assets': ['apiKey', 'kind', 'gameId'],
+  'vgmdb:open': ['query', 'button'],
   'kitsu:search': ['term', 'kind'],
   'bangumi:search': ['term', 'kind'],
   'shikimori:search': ['term', 'kind'],

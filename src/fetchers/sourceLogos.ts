@@ -46,6 +46,7 @@ export const SOURCE_LOGOS: Record<string, SourceLogo> = {
   speedruncom: { hex: '#E6A11A', initials: 'SR' },
   lrclib: { hex: '#6D5BD0', initials: 'LRC' },
   musichoarders: { hex: '#2F9E8F', initials: 'MH' },
+  vgmdb: { hex: '#B0182A', initials: 'VG' },
   vndb: { hex: '#1E3A6E', initials: 'VN' },
   openlibrary: { hex: '#7A6A4F', initials: 'OL' },
   hardcover: { hex: '#6366F1', initials: 'HC' },

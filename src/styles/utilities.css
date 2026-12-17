@@ -2743,3 +2743,20 @@ main.content:focus,
 .fetch-error-detail { margin-top: 4px; font-size: 11px; color: var(--text-faint); }
 .fetch-error-detail summary { cursor: pointer; }
 .fetch-error-detail code { display: block; margin-top: 4px; font-family: var(--font-mono); white-space: pre-wrap; word-break: break-word; }
+
+/* VGMdb: the album chosen in its window, before Done applies it. */
+.fetch-vgmdb-album {
+  display: flex;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.fetch-vgmdb-album img { width: 120px; height: 120px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.fetch-vgmdb-album > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fetch-vgmdb-album strong { color: var(--text); font-size: 15px; }
+.fetch-vgmdb-album dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 4px; font-size: 13px; }
+.fetch-vgmdb-album dt { color: var(--text-dim); }
+.fetch-vgmdb-album dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }

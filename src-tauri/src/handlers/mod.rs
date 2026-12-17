@@ -28,6 +28,7 @@ pub mod console_achievements;
 pub mod discord;
 pub mod desktop;
 pub mod fetchers;
+pub mod vgmdb;
 pub mod gacha;
 pub mod images;
 pub mod install_scan;

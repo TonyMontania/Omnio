@@ -221,6 +221,8 @@ export type IpcContract = {
     { args: [apiKey: string, term: string]; result: FetcherHitsEnvelope }
   'sgdb:assets':
     { args: [apiKey: string, kind: 'grids' | 'heroes' | 'logos', gameId: number | string]; result: FetcherHitsEnvelope }
+  'vgmdb:open':
+    { args: [query: string, button: string]; result: Envelope<null> }
   'kitsu:search':
     { args: [term: string, kind: 'anime' | 'manga']; result: FetcherHitsEnvelope }
   'bangumi:search':
