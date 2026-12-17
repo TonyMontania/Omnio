@@ -15,7 +15,7 @@ import type { Playlist } from '../types/playlists'
 import { playlistAdd, playlistRemove, playlistReorder } from '../types/playlists'
 import { CATEGORIES } from '../categories'
 import { thumbSrc } from '../types'
-import type { PluginPageMeta } from '../plugins/registry'
+import type { PageMeta } from '../app/pageMeta'
 import PageControls from '../components/PageControls'
 import { t } from '../i18n'
 
@@ -31,7 +31,7 @@ interface Props {
   items: AnyItem[]
   onChange: (playlists: Playlist[]) => void
   onOpenItem: (item: AnyItem) => void
-  setPageMeta: (meta: PluginPageMeta | null) => void
+  setPageMeta: (meta: PageMeta | null) => void
 }
 
 const PlaylistGlyph = () => <MusicNoteIcon />

@@ -1,4 +1,4 @@
-/* Library page controls shared by every library and plugin: segmented
+/* Library page controls shared by every library: segmented
    status filter, search box, icon buttons and the small popovers they
    open. They render inside the top bar (pageMeta.actions / chips). */
 

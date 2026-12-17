@@ -17,7 +17,7 @@ import {
   type HomeWidgetSlot, type WidgetSize, type HomeContext,
 } from './registry'
 import WidgetPreview from './WidgetPreview'
-import type { PluginPageMeta } from '../plugins/registry'
+import type { PageMeta } from '../app/pageMeta'
 import { CheckIcon, HomeIcon, PencilIcon } from '../icons'
 import { greeting, welcomeLine } from './welcome'
 import { locale, t } from '../i18n'
@@ -45,7 +45,7 @@ interface Props {
   /** IsThereAnyDeal key and country, for the deals widget. */
   priceSettings?: { itadApiKey?: string; priceCountry?: string }
   onPatchItem?: (item: Item, patch: Partial<Item>, message: string) => void
-  setPageMeta: (meta: PluginPageMeta | null) => void
+  setPageMeta: (meta: PageMeta | null) => void
   /** The getting started card; null when it's hidden. */
   guide?: { steps: GuideStep[]; actions: Omit<GuideActions, 'editHome'>; onHide: () => void } | null
 }

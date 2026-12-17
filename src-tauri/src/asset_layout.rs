@@ -255,7 +255,7 @@ fn ref_key(rel: &str) -> String {
     if cfg!(windows) { rel.to_lowercase() } else { rel.to_string() }
 }
 
-/// Every file under the assets folder (plugins aside): relative path, size, modified time.
+/// Every file under the assets folder (the old `plugins/` folder aside): relative path, size, modified time.
 async fn all_asset_files() -> Vec<(String, u64, Option<std::time::SystemTime>)> {
     let root = paths::get().assets_root.clone();
     let mut out = Vec::new();
@@ -266,7 +266,7 @@ async fn all_asset_files() -> Vec<(String, u64, Option<std::time::SystemTime>)> 
             let p = e.path();
             let Ok(meta) = e.metadata().await else { continue };
             if meta.is_dir() {
-                // Plugins' files and the offline copies of web files aren't the library's.
+                // The old `plugins/` folder and the offline copies of web files aren't the library's.
                 let offline = p.strip_prefix(&root).is_ok_and(|r| r.to_string_lossy().replace('\\', "/") == crate::handlers::web_mirror::MIRROR_DIR);
                 if !(dir == root && e.file_name() == "plugins") && !offline {
                     stack.push(p);
@@ -290,7 +290,7 @@ fn collect_strings(v: &serde_json::Value, out: &mut std::collections::HashSet<St
 }
 
 /// Every path-like string in a JSON file, or in all JSON files under a
-/// folder, so plugin libraries and items in the trash count as using
+/// folder, so the old `data/plugins/` files and items in the trash count as using
 /// their files.
 async fn strings_in_json(path: &Path, out: &mut std::collections::HashSet<String>) {
     let mut stack = vec![path.to_path_buf()];

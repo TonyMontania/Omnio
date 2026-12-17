@@ -7,14 +7,14 @@ import type { Item } from './types'
 import { thumbSrc } from './types'
 import { CATEGORIES } from './categories'
 import { CalendarIcon, GridIcon, ListIcon } from './icons'
-import type { PluginPageMeta } from './plugins/registry'
+import type { PageMeta } from './app/pageMeta'
 import { locale, t } from './i18n'
 import { leadingBlanks, orderWeek } from './utils/datePrefs'
 
 interface Props {
   items: Item[]
   onNavigate: (item: Item) => void
-  setPageMeta: (meta: PluginPageMeta | null) => void
+  setPageMeta: (meta: PageMeta | null) => void
 }
 
 type Entry = {

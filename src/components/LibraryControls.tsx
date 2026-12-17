@@ -1,7 +1,7 @@
 // One-row controls for a library page, rendered in the top bar next to the
 // status segments: search, filters, a view popover (sort, grouping,
 // layout, smart lists) and a "more" menu (groups, delete mode, export).
-// Same look as the plugin library controls (styles/controls.css).
+// Styles live in styles/controls.css.
 
 import type { ReactNode, RefObject } from 'react'
 import { usePopover } from '../hooks/usePopover'

@@ -70,9 +70,7 @@ const ReleaseCalendar    = lazy(() => import('./ReleaseCalendar'))
 const Home              = lazy(() => import('./home/HomeBoard'))
 const ArcadeView        = lazy(() => import('./arcade/ArcadeView'))
 const GachaView         = lazy(() => import('./gacha/GachaView'))
-import { PLUGINS } from './plugins/registry'
-import type { PluginDef, PluginPageMeta } from './plugins/registry'
-import { subscribePluginCounts } from './plugins/counts'
+import type { PageMeta } from './app/pageMeta'
 const ArtistDetailView  = lazy(() => import('./ArtistDetailView'))
 import { useProgressiveList } from './utils/useProgressiveList'
 const SeasonBrowser = lazy(() => import('./SeasonBrowser'))
@@ -171,10 +169,10 @@ import { useA11y } from './hooks/useA11y'
 import { useGamepad } from './hooks/useGamepad'
 import { useDiscordPresence } from './hooks/useDiscordPresence'
 
-// Views that publish their own top-bar meta (like plugins do).
 // Date#getDay() index → the weekday values used by `airingDay`.
 const TODAY_WEEKDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
+// Views that publish their own top-bar meta.
 const SELF_META_VIEWS = new Set<string>(['home', 'arcade', 'gacha', 'calendar', 'playlists'])
 
 
@@ -277,76 +275,8 @@ function App() {
       setToast(t('Export failed — {error}', { error: (r as { ok: false; error: string }).error }))
     }
   }
-  // Non-null when a locally-installed plugin's <View/> replaces the library grid.
-  const [activePluginSlug, setActivePluginSlug] = useState<string | null>(null)
-  const [pluginCounts, setPluginCounts] = useState<Record<string, number>>({})
-  const [pluginPageMeta, setPluginPageMeta] = useState<PluginPageMeta | null>(null)
-  useEffect(() => subscribePluginCounts(setPluginCounts), [])
-
-  // Preload sidebar counts before the user opens each plugin the first time.
-  useEffect(() => { for (const p of PLUGINS) { void p.preload?.() } }, [])
-
-  // Typing a plugin's slug on Home unlocks or re-locks it. Skip when an
-  // input has focus so we don't swallow search keystrokes.
-  const pluginKeyBufferRef = useRef('')
-  useEffect(() => {
-    if (specialView !== 'home' || activePluginSlug) return
-    const onKey = (e: KeyboardEvent) => {
-      const active = document.activeElement
-      const tag = active?.tagName ?? ''
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || (active as HTMLElement | null)?.isContentEditable) return
-      if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return
-      const ch = e.key.toLowerCase()
-      if (!/[a-z]/.test(ch)) { pluginKeyBufferRef.current = ''; return }
-      const buf = (pluginKeyBufferRef.current + ch).slice(-32)
-      pluginKeyBufferRef.current = buf
-      for (const plug of PLUGINS) {
-        // Trigger word = plugin slug's singular form, matched case-
-        // insensitively at the end of the buffer. Keeps the trigger
-        // discoverable-but-unspoken — same word the user would guess
-        // if a friend mentioned it exists.
-        const triggers = [plug.slug.toLowerCase(), plug.slug.toLowerCase().replace(/s$/, '')]
-          .filter((t) => t.length >= 3)
-        if (!triggers.some((t) => buf.endsWith(t))) continue
-        pluginKeyBufferRef.current = ''
-        setSettings((prev) => {
-          const unlocked = new Set(prev.unlockedPlugins ?? [])
-          if (unlocked.has(plug.slug)) {
-            unlocked.delete(plug.slug)
-            setToast(t('{label} library deactivated', { label: plug.label }))
-          } else {
-            unlocked.add(plug.slug)
-            setToast(t('Activated {label} library', { label: plug.label }))
-          }
-          return { ...prev, unlockedPlugins: Array.from(unlocked) }
-        })
-        break
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [specialView, activePluginSlug])
-  useEffect(() => { if (!activePluginSlug && !SELF_META_VIEWS.has(specialView)) setPluginPageMeta(null) }, [activePluginSlug, specialView])
-  // If the plugin whose view is open gets re-locked or hidden, snap back to Home.
-  useEffect(() => {
-    if (
-      activePluginSlug
-      && (!settings.unlockedPlugins?.includes(activePluginSlug)
-        || settings.hiddenPlugins?.includes(activePluginSlug))
-    ) {
-      setActivePluginSlug(null)
-      setSpecialView('home')
-    }
-  }, [activePluginSlug, settings.unlockedPlugins, settings.hiddenPlugins])
-  const unlockedPluginDefs: PluginDef[] = useMemo(
-    () => PLUGINS.filter((p) => settings.unlockedPlugins?.includes(p.slug)),
-    [settings.unlockedPlugins],
-  )
-  // Settings keeps using unlockedPluginDefs so the checkbox stays reachable.
-  const visiblePlugins: PluginDef[] = useMemo(
-    () => unlockedPluginDefs.filter((p) => !settings.hiddenPlugins?.includes(p.slug)),
-    [unlockedPluginDefs, settings.hiddenPlugins],
-  )
+  const [viewPageMeta, setViewPageMeta] = useState<PageMeta | null>(null)
+  useEffect(() => { if (!SELF_META_VIEWS.has(specialView)) setViewPageMeta(null) }, [specialView])
   const [viewing, setViewing] = useState<AnyItem | null>(null)
   const [comparing, setComparing] = useState<[AnyItem, AnyItem] | null>(null)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance')
@@ -1476,7 +1406,7 @@ function App() {
     closePanel({ afterSave: true })
   }
 
-  // Ctrl/Cmd+S saves whichever editor is open, like the plugin editors.
+  // Ctrl/Cmd+S saves whichever editor is open.
   useEffect(() => {
     if (!panelOpen && !artistPanelOpen) return
     const onKey = (e: KeyboardEvent) => {
@@ -1855,13 +1785,11 @@ function App() {
     ]
   }
   // Settings → Appearance: open titles beside the library instead of over it.
-  const splitOn = !!settings.splitView && !isMobile && specialView === 'none' && !activePluginSlug && !viewingArtist
+  const splitOn = !!settings.splitView && !isMobile && specialView === 'none' && !viewingArtist
   type PageCount = { n: number; unit: string }
   const pageMeta: { icon: React.ReactNode; title: string; count?: PageCount; onBack?: () => void; actions?: React.ReactNode; chips?: PageChip[] } | null = (() => {
-    // These views publish their own meta through setPluginPageMeta, like a plugin.
-    if (SELF_META_VIEWS.has(specialView)) return pluginPageMeta
-    // Active plugin publishes its meta via setPageMeta; mirror it here.
-    if (activePluginSlug) return pluginPageMeta
+    // These views publish their own meta through setViewPageMeta.
+    if (SELF_META_VIEWS.has(specialView)) return viewPageMeta
     // An open item: back arrow + title; its actions live in the page hero.
     if (viewing && !splitOn) {
       const lib = CATEGORIES.find((c) => c.id === viewing.categoryId)
@@ -2038,9 +1966,9 @@ function App() {
   // that hasn't published its meta yet, so the controls have a place.
   const customTitleBar = usesCustomTitleBar()
   const navMeta: typeof pageMeta = pageMeta ?? (customTitleBar ? { icon: null, title: '' } : null)
-  const goHome = () => { setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }
+  const goHome = () => { setSpecialView('home'); closePanel(); closeAllDetailViews() }
   // Phone Libraries tab: every library and section, as a screen.
-  const openLibrariesTab = () => { setActivePluginSlug(null); setSpecialView('libraries'); closePanel(); closeAllDetailViews() }
+  const openLibrariesTab = () => { setSpecialView('libraries'); closePanel(); closeAllDetailViews() }
 
   // Android's back gesture asks window.__omnioBack first (MainActivity.kt):
   // close whatever is on top, then step back a page, then go Home. False
@@ -2241,22 +2169,21 @@ function App() {
             specialView === 'arcade' ? { kind: 'arcade' } :
             specialView === 'gacha' ? { kind: 'gacha' } :
             specialView === 'playlists' ? { kind: 'special', id: 'playlists' } :
-            activePluginSlug ? { kind: 'plugin', slug: activePluginSlug } :
             { kind: 'library', categoryId: activeCategory }
           }
           collapsed={!!settings.sidebarCollapsed}
           onToggleCollapsed={() => setSettings((s) => ({ ...s, sidebarCollapsed: !s.sidebarCollapsed }))}
-          onOpenHome={() => { setActivePluginSlug(null); setSpecialView('home'); closePanel(); closeAllDetailViews() }}
-          onOpenLibrary={(id) => { setActivePluginSlug(null); switchCategory(id); closePanel(); closeAllDetailViews() }}
-          onOpenCalendar={() => { setActivePluginSlug(null); setSpecialView('calendar'); closePanel(); closeAllDetailViews() }}
-          onOpenStats={() => { setActivePluginSlug(null); setSpecialView('stats'); closePanel(); closeAllDetailViews() }}
-          onOpenSettings={() => { setActivePluginSlug(null); setSpecialView('settings'); closePanel(); closeAllDetailViews() }}
+          onOpenHome={() => { setSpecialView('home'); closePanel(); closeAllDetailViews() }}
+          onOpenLibrary={(id) => { switchCategory(id); closePanel(); closeAllDetailViews() }}
+          onOpenCalendar={() => { setSpecialView('calendar'); closePanel(); closeAllDetailViews() }}
+          onOpenStats={() => { setSpecialView('stats'); closePanel(); closeAllDetailViews() }}
+          onOpenSettings={() => { setSpecialView('settings'); closePanel(); closeAllDetailViews() }}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenQuickAdd={() => setQuickAddOpen(true)}
           onOpenRandomizer={() => setRandomizerOpen(true)}
-          onOpenArcade={() => { setSpecialView('arcade'); setActivePluginSlug(null); closePanel(); closeAllDetailViews() }}
-          onOpenGacha={() => { setSpecialView('gacha'); setActivePluginSlug(null); closePanel(); closeAllDetailViews() }}
-          onOpenPlaylists={() => { setSpecialView('playlists'); setActivePluginSlug(null); closePanel(); closeAllDetailViews() }}
+          onOpenArcade={() => { setSpecialView('arcade'); closePanel(); closeAllDetailViews() }}
+          onOpenGacha={() => { setSpecialView('gacha'); closePanel(); closeAllDetailViews() }}
+          onOpenPlaylists={() => { setSpecialView('playlists'); closePanel(); closeAllDetailViews() }}
           onDropItemOnLibrary={(itemId, targetCat) => {
             const it = items.find((x) => x.id === itemId)
             if (!it || it.categoryId === targetCat || !isCategoryId(targetCat)) return
@@ -2264,9 +2191,6 @@ function App() {
             const label = CATEGORIES.find((c) => c.id === targetCat)?.label ?? targetCat
             setToast(t('Moved "{title}" to {label}', { title: it.title, label: label }))
           }}
-          pluginCounts={pluginCounts}
-          visiblePlugins={visiblePlugins}
-          onOpenPlugin={(slug) => { setSpecialView('none'); setActivePluginSlug(slug); closePanel(); closeAllDetailViews() }}
         />
         </div>
         )}
@@ -2391,12 +2315,9 @@ function App() {
               enabledCategories={settings.enabledCategories}
               arcadeEnabled={settings.arcadeEnabled}
               gachaEnabled={settings.gachaEnabled}
-              visiblePlugins={visiblePlugins}
-              pluginCounts={pluginCounts}
-              onOpenLibrary={(id) => { setActivePluginSlug(null); switchCategory(id); closePanel(); closeAllDetailViews() }}
-              onOpenPlugin={(slug) => { setSpecialView('none'); setActivePluginSlug(slug); closePanel(); closeAllDetailViews() }}
-              onOpenArcade={() => { setSpecialView('arcade'); setActivePluginSlug(null) }}
-              onOpenGacha={() => { setSpecialView('gacha'); setActivePluginSlug(null) }}
+              onOpenLibrary={(id) => { switchCategory(id); closePanel(); closeAllDetailViews() }}
+              onOpenArcade={() => { setSpecialView('arcade') }}
+              onOpenGacha={() => { setSpecialView('gacha') }}
               onOpenCalendar={() => setSpecialView('calendar')}
               onOpenPlaylists={() => setSpecialView('playlists')}
               onOpenStats={() => setSpecialView('stats')}
@@ -2409,7 +2330,7 @@ function App() {
           {specialView === 'home' && (
             <Suspense fallback={<div style={{ padding: 32 }} className="hint">{t('Loading…')}</div>}>
               <Home
-                setPageMeta={setPluginPageMeta}
+                setPageMeta={setViewPageMeta}
                 items={items}
                 arcadeGames={arcadeGames}
                 gachaGames={gachaGames}
@@ -2438,7 +2359,7 @@ function App() {
 
           {specialView === 'calendar' && (
             <Suspense fallback={<div style={{ padding: 32 }} className="hint">{t('Loading…')}</div>}>
-              <ReleaseCalendar items={items} onNavigate={navigateToItem} setPageMeta={setPluginPageMeta} />
+              <ReleaseCalendar items={items} onNavigate={navigateToItem} setPageMeta={setViewPageMeta} />
             </Suspense>
           )}
 
@@ -2449,32 +2370,17 @@ function App() {
                 items={items}
                 onChange={setPlaylists}
                 onOpenItem={navigateToItem}
-                setPageMeta={setPluginPageMeta}
+                setPageMeta={setViewPageMeta}
               />
             </Suspense>
           )}
 
-          {activePluginSlug && (() => {
-            const p = PLUGINS.find((x) => x.slug === activePluginSlug)
-            if (!p) return null
-            const View = p.View
-            const overrides = settings.pluginCardFields?.[p.slug] ?? {}
-            const cardFields: Record<string, boolean> = {}
-            for (const f of p.cardFields ?? []) {
-              cardFields[f.value] = overrides[f.value] ?? f.default ?? true
-            }
-            return (
-              <Suspense fallback={<div style={{ padding: 32 }} className="hint">{t('Loading…')}</div>}>
-                <View setPageMeta={setPluginPageMeta} cardFields={cardFields} />
-              </Suspense>
-            )
-          })()}
 
           {specialView === 'arcade' && (
             <Suspense fallback={<div style={{ padding: 32 }} className="hint">{t('Loading…')}</div>}>
               <ArcadeView
                 games={arcadeGames}
-                setPageMeta={setPluginPageMeta}
+                setPageMeta={setViewPageMeta}
                 onCreate={(g) => setArcadeGames((prev) => [...prev, g])}
                 onUpdate={(gid, patch) => setArcadeGames((prev) => prev.map((g) => g.id === gid ? { ...g, ...patch } : g))}
                 onDelete={(gid) => setArcadeGames((prev) => prev.filter((g) => g.id !== gid))}
@@ -2490,7 +2396,7 @@ function App() {
             <Suspense fallback={<div style={{ padding: 32 }} className="hint">{t('Loading…')}</div>}>
               <GachaView
                 games={gachaGames}
-                setPageMeta={setPluginPageMeta}
+                setPageMeta={setViewPageMeta}
                 onCreate={(g) => setGachaGames((prev) => [...prev, g])}
                 onUpdate={(gid, patch) => setGachaGames((prev) => prev.map((g) => g.id === gid ? { ...g, ...(typeof patch === 'function' ? patch(g) : patch) } : g))}
                 onDelete={(gid) => setGachaGames((prev) => prev.filter((g) => g.id !== gid))}
@@ -2507,10 +2413,10 @@ function App() {
 
                 {settingsTab === 'behavior' && <BehaviorSettings settings={settings} setSettings={setSettings} setToast={setToast} />}
 
-                {settingsTab === 'libraries' && <LibrariesSettings settings={settings} setSettings={setSettings} unlockedPluginDefs={unlockedPluginDefs} />}
+                {settingsTab === 'libraries' && <LibrariesSettings settings={settings} setSettings={setSettings} />}
 
                 {settingsTab === 'fields' && <LibraryFieldsSettings settings={settings} setSettings={setSettings} />}
-                {settingsTab === 'cards' && <CardFieldsSettings settings={settings} setSettings={setSettings} visiblePlugins={visiblePlugins} />}
+                {settingsTab === 'cards' && <CardFieldsSettings settings={settings} setSettings={setSettings} />}
 
                 {settingsTab === 'customFields' && <CustomFieldsSettings settings={settings} setSettings={setSettings} />}
 
@@ -2527,7 +2433,7 @@ function App() {
             </>
           )}
 
-          {specialView === 'none' && !activePluginSlug && (splitOn ? (
+          {specialView === 'none' && (splitOn ? (
             <div className="split-view">
               <div className="split-list">{libraryView}</div>
               {viewing && (
@@ -2684,9 +2590,7 @@ function App() {
           if (a.kind === 'open-library') {
             switchCategory(a.categoryId as CategoryId)
             setSpecialView('none')
-            setActivePluginSlug(null)
           } else if (a.kind === 'open-view') {
-            setActivePluginSlug(null)
             if (a.view === 'randomizer') { setRandomizerOpen(true); return }
             setSpecialView(a.view)
           } else if (a.kind === 'franchise') {
@@ -2699,7 +2603,6 @@ function App() {
           } else if (a.kind === 'add-item') {
             if (a.categoryId) switchCategory(a.categoryId as CategoryId)
             setSpecialView('none')
-            setActivePluginSlug(null)
             openAddPanel()
             if (!a.title) return
             // Wait for the panel to mount before prefilling the title.

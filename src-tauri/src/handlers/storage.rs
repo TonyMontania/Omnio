@@ -189,12 +189,9 @@ pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
             Ok(r) => normalize_asset_ref(&r.to_string_lossy()),
             Err(_) => continue,
         };
-        // Skip anything owned by a plugin — plugin JSONs live under
-        // `data/plugins/<slug>.json` and store bare filenames (not the
-        // full `plugins/<slug>/<kind>/<file>` path), so the main
-        // reference set never sees them. Plugins already manage their
-        // own asset lifecycle via `plugin:asset-delete` on remove, so
-        // scoping the sweep to non-plugin assets is safe.
+        // `plugins/` holds files from a removed feature. Nothing in the
+        // library points to them, so leave them alone instead of
+        // deleting them as orphans.
         if rel.starts_with("plugins/") {
             continue;
         }

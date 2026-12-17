@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { CATEGORIES } from '../categories'
 import { plural, t } from '../i18n'
 import { ArcadeIcon, GachaIcon, CalendarIcon, CategoryIcon, ChevronIcon, DiceIcon, InsightsIcon, MusicNoteIcon, SettingsIcon } from '../icons'
-import type { PluginDef } from '../plugins/registry'
 import type { Item } from '../types'
 import type { CategoryId } from '../types/items'
 
@@ -11,10 +10,7 @@ interface Props {
   enabledCategories?: string[]
   arcadeEnabled?: boolean
   gachaEnabled?: boolean
-  visiblePlugins: PluginDef[]
-  pluginCounts: Record<string, number>
   onOpenLibrary: (id: CategoryId) => void
-  onOpenPlugin: (slug: string) => void
   onOpenArcade: () => void
   onOpenGacha: () => void
   onOpenCalendar: () => void
@@ -49,10 +45,6 @@ export default function MobileLibrariesView(p: Props) {
     <div className="mlib">
       <div className="mlib-grid">
         {libraries.map((c) => tile(c.id, <CategoryIcon id={c.id} />, c.label, count(c.id), () => p.onOpenLibrary(c.id)))}
-        {p.visiblePlugins.map((pl) => {
-          const Icon = pl.icon
-          return tile(pl.slug, <Icon />, pl.label, p.pluginCounts[pl.slug] ?? 0, () => p.onOpenPlugin(pl.slug))
-        })}
       </div>
       <div className="mlib-list">
         {p.arcadeEnabled !== false && row('arcade', <ArcadeIcon />, t('Arcade'), p.onOpenArcade)}

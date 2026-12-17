@@ -217,11 +217,6 @@ export interface Settings {
   sidebarCollapsed?: boolean
   arcadeEnabled?: boolean
   gachaEnabled?: boolean
-  // Plugins whose slug the user has unlocked via the Home keyboard listener.
-  unlockedPlugins?: string[]
-  // Subset of unlockedPlugins hidden from the sidebar — reversible from Settings.
-  hiddenPlugins?: string[]
-  pluginCardFields?: Record<string, Record<string, boolean>>
   // Add-panel prefill defaults per category, keyed by CategoryId.
   itemTemplates?: Partial<Record<string, ItemTemplate>>
   // When on, rating an item (or setting finishedAt) auto-transitions

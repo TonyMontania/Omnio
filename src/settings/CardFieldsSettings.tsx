@@ -1,14 +1,12 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { type Settings } from '../app/settings'
 import { t } from '../i18n'
-import { type PluginDef } from '../plugins/registry'
 import { ANIME_FIELD_OPTIONS, BOOK_FIELD_OPTIONS, COLLECTION_FIELD_OPTIONS, GAME_FIELD_OPTIONS, MANGA_FIELD_OPTIONS, MOVIE_FIELD_OPTIONS, MUSIC_FIELD_OPTIONS, SERIES_FIELD_OPTIONS, VN_FIELD_OPTIONS } from '../types'
 import { SettingsGroup, SettingsRow } from './SettingsLayout'
 
 interface Props {
   settings: Settings
   setSettings: Dispatch<SetStateAction<Settings>>
-  visiblePlugins: PluginDef[]
 }
 
 type FieldKey = 'gameFields' | 'musicFields' | 'mangaFields' | 'movieFields' | 'animeFields' | 'seriesFields' | 'bookFields' | 'vnFields' | 'collectionFields'
@@ -36,7 +34,7 @@ function Pills({ options, isOn, toggle }: { options: readonly Option[]; isOn: (v
   )
 }
 
-export default function CardFieldsSettings({ settings, setSettings, visiblePlugins }: Props) {
+export default function CardFieldsSettings({ settings, setSettings }: Props) {
   return (
     <SettingsGroup
       title={t('Card fields')}
@@ -53,25 +51,6 @@ export default function CardFieldsSettings({ settings, setSettings, visiblePlugi
                 const fields = s[key] as unknown as Record<string, boolean>
                 return { ...s, [key]: { ...fields, [v]: !fields[v] } }
               })}
-            />
-          </SettingsRow>
-        )
-      })}
-      {visiblePlugins.filter((p) => p.cardFields && p.cardFields.length > 0).map((plug) => {
-        const overrides = settings.pluginCardFields?.[plug.slug] ?? {}
-        const isOn = (v: string) => overrides[v] ?? plug.cardFields!.find((f) => f.value === v)?.default ?? true
-        return (
-          <SettingsRow key={plug.slug} label={plug.label}>
-            <Pills
-              options={plug.cardFields!}
-              isOn={isOn}
-              toggle={(v) => setSettings((s) => ({
-                ...s,
-                pluginCardFields: {
-                  ...(s.pluginCardFields ?? {}),
-                  [plug.slug]: { ...(s.pluginCardFields?.[plug.slug] ?? {}), [v]: !isOn(v) },
-                },
-              }))}
             />
           </SettingsRow>
         )

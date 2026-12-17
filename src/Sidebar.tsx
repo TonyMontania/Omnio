@@ -10,7 +10,6 @@ import {
 } from './icons'
 import { useEffect } from 'react'
 import { setLibraryDropHandler } from './utils/itemDrag'
-import type { PluginDef } from './plugins/registry'
 import { compareText, plural, t } from './i18n'
 import type { ReactNode } from 'react'
 
@@ -19,7 +18,6 @@ export type SidebarView =
   | { kind: 'library'; categoryId: string }
   | { kind: 'arcade' }
   | { kind: 'gacha' }
-  | { kind: 'plugin'; slug: string }
   | { kind: 'special'; id: 'calendar' | 'stats' | 'settings' | 'playlists' }
 
 interface Props {
@@ -47,9 +45,6 @@ interface Props {
   // A card was dropped onto a library entry. Consumer
   // moves the item to that library (rewrites categoryId).
   onDropItemOnLibrary?: (itemId: string, categoryId: string) => void
-  pluginCounts?: Record<string, number>
-  onOpenPlugin?: (slug: string) => void
-  visiblePlugins?: PluginDef[]
 }
 
 function isActiveLibrary(active: SidebarView, id: string): boolean {
@@ -65,7 +60,6 @@ export default function Sidebar(props: Props) {
     onOpenHome, onOpenLibrary, onOpenCalendar, onOpenStats, onOpenSettings, onOpenSearch, onOpenQuickAdd, onOpenRandomizer, onOpenArcade, onOpenGacha,
     onOpenPlaylists,
     onDropItemOnLibrary,
-    pluginCounts, onOpenPlugin, visiblePlugins,
   } = props
   const arcadeOn = arcadeEnabled !== false
   const gachaOn = gachaEnabled !== false
@@ -77,7 +71,7 @@ export default function Sidebar(props: Props) {
   }, [onDropItemOnLibrary])
 
   // Every library in one alphabetical list: the regular ones, Arcade,
-  // Gacha and any unlocked plugin.
+  // and Gacha.
   const entries: { key: string; label: string; title: string; icon: ReactNode; active: boolean; count: number | null; onClick: () => void; dropId?: string }[] = [
     ...CATEGORIES.filter((c) => !enabledCategories || enabledCategories.includes(c.id)).map((c) => {
       const n = items.filter((i) => i.categoryId === c.id).length
@@ -89,15 +83,6 @@ export default function Sidebar(props: Props) {
     }),
     ...(arcadeOn ? [{ key: 'arcade', label: t('Arcade'), title: t('Arcade — score log, 1cc grid, run tracker'), icon: <ArcadeIcon />, active: active.kind === 'arcade', count: arcadeCount ?? null, onClick: onOpenArcade }] : []),
     ...(gachaOn ? [{ key: 'gacha', label: t('Gacha'), title: t('Gacha — pity on each banner'), icon: <GachaIcon />, active: active.kind === 'gacha', count: gachaCount ?? null, onClick: onOpenGacha }] : []),
-    ...(onOpenPlugin ? visiblePlugins ?? [] : []).map((p) => {
-      const n = pluginCounts?.[p.slug] ?? 0
-      const Icon = p.icon
-      return {
-        key: `plugin:${p.slug}`, label: p.label, icon: <Icon />, active: active.kind === 'plugin' && active.slug === p.slug, count: n,
-        title: t('{label} — {n2}', { label: p.label, n2: plural(n, '{n} item', '{n} items') }),
-        onClick: () => onOpenPlugin?.(p.slug),
-      }
-    }),
   ].sort((x, y) => compareText(x.label, y.label))
 
   const sidebarClass = [

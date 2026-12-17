@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { ArcadeGame, Run } from '../types/arcade'
-import type { PluginPageMeta } from '../plugins/registry'
+import type { PageMeta } from '../app/pageMeta'
 import { ArcadeIcon, DownloadIcon, GridIcon, ListIcon } from '../icons'
 import { thumbSrc } from '../types'
 import ArcadeGameDetail from './ArcadeGameDetail'
@@ -48,7 +48,7 @@ function readChart(): ChartOptions {
 
 interface Props {
   games: ArcadeGame[]
-  setPageMeta: (meta: PluginPageMeta | null) => void
+  setPageMeta: (meta: PageMeta | null) => void
   onCreate: (game: ArcadeGame) => void
   onUpdate: (gameId: string, patch: Partial<ArcadeGame>) => void
   onDelete: (gameId: string) => void

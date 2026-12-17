@@ -169,23 +169,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'artist:images-search': ['name'],
   'music:scan_folder': ['rootPath'],
 
-  // -- plugin sandbox (generic infra for `src/categories/<slug>/`) --
   'install:scan': ['customRoots'],
-  'plugin:data-load': ['slug'],
-  'plugin:data-save': ['slug', 'data'],
-  'plugin:asset-download': ['slug', 'kind', 'url', 'basename', 'referer', 'cookie'],
-  'plugin:asset-save-data-url': ['slug', 'kind', 'dataUrl', 'basename'],
-  'plugin:asset-read-data-url': ['slug', 'kind', 'filename'],
-  'plugin:asset-save-from-file': ['slug', 'kind', 'sourcePath', 'basename'],
-  'plugin:asset-delete': ['slug', 'kind', 'basename'],
-  'plugin:asset-rename': ['slug', 'kind', 'oldBasename', 'newBasename'],
-  'plugin:saves-list': ['slug', 'gameName'],
-  'plugin:saves-add': ['slug', 'gameName'],
-  'plugin:saves-delete': ['slug', 'gameName', 'fileName'],
-  'plugin:saves-open-folder': ['slug', 'gameName'],
-  'plugin:saves-reveal': ['slug', 'gameName', 'fileName'],
-  'plugin:saves-rename-folder': ['slug', 'oldName', 'newName'],
-  'plugin:saves-delete-all': ['slug', 'gameName'],
 }
 
 // 'storage:copy-data-to' → 'storage_copy_data_to' — collapse both `-`

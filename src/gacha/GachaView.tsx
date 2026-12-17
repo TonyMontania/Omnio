@@ -8,7 +8,7 @@
 // playing it on another server is another account.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { PluginPageMeta } from '../plugins/registry'
+import type { PageMeta } from '../app/pageMeta'
 import type { GachaGame, GachaPull } from '../types/gacha'
 import { ArrowLeftIcon, CalendarIcon, DownloadIcon, GachaIcon, GridIcon, InsightsIcon, PencilIcon, PlusIcon, StarIcon, TrashIcon, XIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
@@ -34,7 +34,7 @@ import { shortDate } from '../utils/datePrefs'
 
 interface Props {
   games: GachaGame[]
-  setPageMeta: (meta: PluginPageMeta | null) => void
+  setPageMeta: (meta: PageMeta | null) => void
   onCreate: (game: GachaGame) => void
   /** A patch, or a function of the latest copy of the game that returns one. */
   onUpdate: (gameId: string, patch: Partial<GachaGame> | ((game: GachaGame) => Partial<GachaGame>)) => void

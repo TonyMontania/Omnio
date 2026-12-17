@@ -162,18 +162,6 @@ function browserRoute(channel: string, args: unknown[]): unknown {
       return 'browser://localStorage'
     case 'updates:check':
       return { ok: true, hasUpdate: false }
-    case 'plugin:data-load': {
-      const slug = args[0] as string
-      return (store[`plugin:${slug}`] as unknown) ?? null
-    }
-    case 'plugin:data-save': {
-      const slug = args[0] as string
-      const data = args[1] as unknown
-      const next = { ...store }
-      next[`plugin:${slug}`] = data
-      writeBrowserStore(next)
-      return { ok: true }
-    }
     default:
       // Rust-only commands return a shaped "not available" reply so
       // the UI can render an error instead of crashing on undefined.
