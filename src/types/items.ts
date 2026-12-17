@@ -164,9 +164,9 @@ export interface GameFields {
   // Executable Omnio watches to count time played (never launches it).
   exePath?: string
   originalWorkId?: string
-  // Sprint E — structured playthroughs / runs (see entities.ts).
+  // Structured playthroughs / runs (see entities.ts).
   playthroughs?: import('./entities').Playthrough[]
-  // Sprint F — store links, purchase log, compat flags.
+  // Store links, purchase log, compat flags.
   storeLinks?: import('./entities').StoreLink[]
   purchases?: import('./entities').Purchase[]
   deckCompat?: import('./entities').DeckCompat

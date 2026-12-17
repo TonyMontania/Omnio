@@ -39,7 +39,7 @@ export interface UnitListConfig {
   // Endings / Trailers / Parody / Other blocks when AniDB's dump
   // fills in prefix-tagged episodes.
   numberGroup?: (number: string) => string | undefined
-  // Sprint I — optional AniDB metadata columns. Populated by the
+  // Optional AniDB metadata columns. Populated by the
   // AniDB fetcher; empty when the user added the episode by hand.
   showAirdate?: boolean
   showLength?: boolean

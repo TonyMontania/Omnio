@@ -1,4 +1,4 @@
-/* Sprint D — keyboard-shortcut editor inside Settings. */
+/* Keyboard-shortcut editor inside Settings. */
 
 .shortcuts-editor {
   display: flex;
@@ -79,7 +79,7 @@
   gap: 6px;
 }
 
-/* Sprint D — library-level custom fields editor (Settings pane) */
+/* Library-level custom fields editor (Settings pane) */
 .library-custom-fields {
   display: flex;
   flex-direction: column;

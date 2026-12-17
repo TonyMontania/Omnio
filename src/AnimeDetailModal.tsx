@@ -139,7 +139,7 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
             ) : null
           })()}
           {item.hasEpisodes && item.episodes && item.episodes.length > 0 && (() => {
-            // Sprint I — visually group by AniDB prefix (S / C / T / P
+            // Visually group by AniDB prefix (S / C / T / P
             // / O) in the read-only view so a list with specials and
             // credits doesn't read as a single 40-row wall.
             const groupFor = (number: string): string | undefined => {
@@ -165,7 +165,7 @@ export default function AnimeDetailModal({ item, groups, allAnime, onEdit, onDup
               }
             }
             const hasPrefixes = item.episodes.some((e) => /^[a-z]/i.test(e.number))
-            // Sprint I — only render the AniDB metadata columns when
+            // Only render the AniDB metadata columns when
             // at least one episode has data for them, so a hand-added
             // list without dates doesn't grow two empty columns.
             const hasAirdate = item.episodes.some((e) => e.airdate)

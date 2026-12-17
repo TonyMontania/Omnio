@@ -153,7 +153,7 @@ pub async fn item_export_json(
 
 // -- library:export-text ---------------------------------------------
 //
-// Sprint G — generic "save this string to a file the user picks"
+// Generic "save this string to a file the user picks"
 // handler. Renderer sends the file body verbatim + a suggested
 // filename + a filter label (e.g. "CSV", "HTML"). Powers the CSV
 // and multi-item HTML exports without needing one Tauri command per
@@ -202,7 +202,7 @@ pub async fn library_export_text(
 
 // -- library:save-text-to --------------------------------------------
 //
-// Sprint G polish — write a UTF-8 blob to a specific path the
+// Write a UTF-8 blob to a specific path the
 // renderer already knows (no OS save dialog). Powers the in-app
 // export modal: the modal builds `<exportFolder>/<filename>.<ext>`
 // itself, then hands us the finished path so the write feels like

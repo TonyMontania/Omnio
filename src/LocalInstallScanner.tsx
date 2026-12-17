@@ -105,9 +105,6 @@ export default function LocalInstallScanner({ existingItems, onImport, onClose }
         createdAt: now,
         platforms: plat ? [plat] : undefined,
         gameStatus: 'backlog',
-        // Store the install path as a plain custom-field-style entry
-        // via the `pcgwPage`-neighbour slot for now — surfaces on the
-        // detail view without needing a new field type.
       } as AnyItem)
     }
     if (items.length > 0) onImport(items)

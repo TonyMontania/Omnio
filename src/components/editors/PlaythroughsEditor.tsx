@@ -1,4 +1,4 @@
-// Sprint E — structured playthroughs / runs editor. Sits inside the
+// Structured playthroughs / runs editor. Sits inside the
 // Game item editor as its own section. Renders every playthrough as
 // a collapsible card so a game with a lot of runs (a soulslike NG+
 // grinder, a Roguelite) doesn't blow up the form vertically.

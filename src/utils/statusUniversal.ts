@@ -1,7 +1,7 @@
 // Universal per-item status resolver.
 //
 // Every library has its own status field (`gameStatus`, `watchStatus`,
-// `mangaStatus`, `consumed`, …). The Sprint-B views (Kanban, Diary,
+// `mangaStatus`, `consumed`, …). The board views (Kanban, Diary,
 // Timeline) don't want to know that — they just want "what's this
 // item's status" and "what statuses can I move it to". This module
 // bridges the two.

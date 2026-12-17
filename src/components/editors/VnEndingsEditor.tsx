@@ -1,4 +1,4 @@
-// Sprint E — VN polish: routes / endings tracker.
+// VN polish: routes / endings tracker.
 //
 // A vertical list of endings the user can tick off as they see them.
 // Renders inside the VN item editor. Endings are grouped by their

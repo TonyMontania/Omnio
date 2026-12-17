@@ -70,7 +70,7 @@ function artistToRow(a: MusicArtist): Record<string, unknown> {
 // 'all' (one file per category) or a specific category id (one file).
 // Music always ships an extra artists.csv when in scope, because
 // artists are first-class alongside items.
-// Sprint G — one CSV, all rows. Used by the "Export shown" toolbar
+// One CSV, all rows. Used by the "Export shown" toolbar
 // button so a filtered / smart-listed view can round-trip through
 // a spreadsheet without picking a folder and pulling one file per
 // category. When every row shares a category, the per-category

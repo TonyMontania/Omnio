@@ -1,4 +1,4 @@
-// Sprint E finish — Books. Highlights / quotes list. One entry per
+// Books. Highlights / quotes list. One entry per
 // passage the user wants to remember. Text is a textarea (quotes
 // tend to be paragraph-length); the rest is compact.
 

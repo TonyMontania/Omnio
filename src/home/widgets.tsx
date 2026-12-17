@@ -734,7 +734,7 @@ registerHomeWidget({
     const airingCats = new Set(['anime', 'donghua', 'series'])
     const list = ctx.items
       .filter((i) => airingCats.has(i.categoryId))
-      // Sprint I — accept items whose airingStatus is 'airing' AS WELL
+      // Accept items whose airingStatus is 'airing' AS WELL
       // AS items where the derived airing check passes. That covers
       // shows the user added bare (title + season + seasonYear) without
       // touching the status flag: if season+year matches the current

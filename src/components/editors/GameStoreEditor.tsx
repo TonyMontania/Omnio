@@ -1,4 +1,4 @@
-// Sprint F — Games polish. One editor section that owns three
+// Games polish. One editor section that owns three
 // game-specific slots: store links, purchase log, and platform
 // compatibility (Steam Deck + ProtonDB). Kept together because
 // they all describe "where does this game live and how well does it

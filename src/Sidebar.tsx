@@ -44,7 +44,7 @@ interface Props {
   onOpenArcade: () => void
   onOpenGacha: () => void
   onOpenPlaylists?: () => void
-  // Sprint H — a card was dropped onto a library entry. Consumer
+  // A card was dropped onto a library entry. Consumer
   // moves the item to that library (rewrites categoryId).
   onDropItemOnLibrary?: (itemId: string, categoryId: string) => void
   pluginCounts?: Record<string, number>

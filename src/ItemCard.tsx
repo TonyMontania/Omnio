@@ -35,7 +35,7 @@ interface Props {
   bookFields?: Record<BookField, boolean>
   vnFields?: Record<VnField, boolean>
   collectionFields?: Record<CollectionField, boolean>
-  // Sprint H — library-level custom fields declared in Settings +
+  // Library-level custom fields declared in Settings +
   // per-field on/off flags picked by the user for the card view.
   // Only the flagged fields render on the card, everything else stays
   // in the editor as before.

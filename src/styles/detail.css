@@ -962,7 +962,7 @@
 .organize-available-meta em { font-style: italic; color: var(--accent); }
 
 /* ---------------------------------------------------------------------
-   Franchise graph view (Sprint 2). Free-canvas @xyflow/react editor
+   Franchise graph view. Free-canvas @xyflow/react editor
    for user-drawn diagrams — Zelda-style branching timelines, Yakuza
    parallel arcs with dropouts, MGS release-vs-lore orderings, etc.
    The canvas itself is xyflow's default rendering; we only style the

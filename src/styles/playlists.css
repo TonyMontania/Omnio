@@ -1,4 +1,4 @@
-/* Sprint C — cross-library playlists hub. */
+/* Cross-library playlists hub. */
 
 .playlists-view { display: flex; flex-direction: column; gap: 22px; }
 

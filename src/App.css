@@ -12,7 +12,7 @@
 @import './styles/cards.css';         /* list, item-card, folder-card, empty-state, status-dots */
 @import './styles/panels.css';        /* detail-panel, modal-overlay, modal-box */
 @import './styles/detail.css';        /* game/music/artist detail views, tracks, seasons, episodes, volumes, lyrics */
-@import './styles/detail-polish.css';  /* Sprint I — detail-view visual polish (cover glow, section rules, zebra table, chip contrast) */
+@import './styles/detail-polish.css';  /* Detail-view visual polish (cover glow, section rules, zebra table, chip contrast) */
 @import './styles/insights.css';      /* charts, badges, top-rated */
 @import './styles/settings.css';      /* theme/accent swatches, welcome, about, danger-btn, spoiler */
 @import './styles/views.css';         /* library view modes (kanban, diary, timeline) + group-by wrapper */
@@ -23,7 +23,7 @@
 @import './styles/card-badges.css';   /* Per-library card-level polish (airing chip, etc) */
 @import './styles/vn-endings.css';    /* VN — routes / endings tracker */
 @import './styles/game-store.css';    /* Games — store links, purchases, compat flags */
-@import './styles/e-finish.css';      /* Sprint E finish — movie viewings, book highlights, manga bookmark, music note */
+@import './styles/e-finish.css';      /* Movie viewings, book highlights, manga bookmark, music note */
 @import './styles/buttons.css';       /* Unified button language (primary / secondary / filters / pill / danger / icon) — MUST load AFTER the older per-domain button rules so the normalised values win */
 @import './styles/file-picker.css';   /* In-app file browser (sidebar + list + save bar) */
 @import './styles/api-guide.css';     /* API registration walkthrough modals (AniDB / IGDB / TMDb / SGDB / ComicVine) */

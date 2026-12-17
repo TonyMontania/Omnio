@@ -1,4 +1,4 @@
-// Sprint E finish — Movies. Structured viewing log editor. Every
+// Movies. Structured viewing log editor. Every
 // row is one time the user watched this movie. Kept small and
 // tabular — a movie the user has watched five times reads as five
 // tidy rows, not five collapsible cards.

@@ -251,7 +251,7 @@
 }
 .home-edit-bar .hint { margin: 0; }
 
-/* Placeholder widget (1cc coming-soon tile). */
+/* Empty-board hint widget. */
 .home-empty-hint {
   padding: 28px;
   text-align: center;
@@ -316,7 +316,7 @@
 }
 
 /* -----------------------------------------------------------------
-   Sprint A widgets — big numbers, quick add, cover carousel.
+   Home widgets — big numbers, quick add, cover carousel.
    ----------------------------------------------------------------- */
 
 /* Big numbers — a row of chunky tiles with a hero value + label. Grid
