@@ -23,7 +23,9 @@ listeners.
 | `4d68990` | Removed the blanket `#![allow(dead_code)]` from `net.rs`, `paths.rs` and `util.rs`, which were left over from the port. The one dead helper they hid (`redact_url_for_log_public`) is gone, and the module headers now describe the modules as they are. |
 | `3b50b69` | **Bug/hardening:** the gacha model player's error message was parsed with `innerHTML` on a detached `div`. That still loads `<img>` and runs `onerror` handlers, and the message carries wiki asset URLs. It is now parsed with `DOMParser`, which keeps it inert. |
 | `b65dced` | One shared `usePopover` hook (`src/hooks/usePopover.ts`) replaces four copies of the same "close on outside click or Escape" effect. |
-| (last commit) | Removed the needless `export type { WidgetSize }` from `home/widgets.tsx`, along with its misleading comment. |
+| `53175a8` | Removed the needless `export type { WidgetSize }` from `home/widgets.tsx`, along with its misleading comment. |
+| `6654009` | Removed the plugin system (see item 1 below): registry, unlock shortcut, sidebar/Settings/mobile entries, plugin settings, `plugins.rs` and its 15 commands. The shared top-bar meta type is now `PageMeta` in `src/app/pageMeta.ts`. The asset sweeps still skip old `plugins/` folders on disk, so nothing left there gets deleted. |
+| `a3f3f9d` | Rewrote every comment that described the code as a port of `electron/*` or tagged it with a migration phase (item 15 below). |
 
 All checks pass after each commit: `tsc --noEmit`, `vitest run` (124
 files), `eslint src` (0 errors, the same 7 warnings as before),
@@ -33,23 +35,7 @@ files), `eslint src` (0 errors, the same 7 warnings as before),
 
 ### Dead or half-dead features
 
-1. **Plugin system with no plugins.** `src/plugins/registry.ts:59` has
-   `PLUGINS: PluginDef[] = []`. Several parts still run for it:
-   - the plumbing in `App.tsx` (preload effect at :287, unlock shortcut
-     at :303–321, the `visiblePlugins` memo at :342, the plugin page at
-     :2457);
-   - the `unlockedPlugins` / `hiddenPlugins` / `pluginCardFields`
-     settings;
-   - `plugins/counts.ts`;
-   - the plugin sections in `Sidebar`, `CardFieldsSettings`,
-     `LibrariesSettings` and `MobileLibrariesView`;
-   - all of `src-tauri/src/handlers/plugins.rs` (543 lines, 14 `plugin:*`
-     commands that nothing calls, including one with its own HTTP client
-     that ignores the proxy at :139).
-
-   `PluginPageMeta` is still used by Arcade, Gacha, Home, Playlists and the
-   Release calendar, so it would have to move (e.g. to `types/`) first.
-   Remove everything if no plugin is coming back.
+1. ~~**Plugin system with no plugins.**~~ Done in `6654009`.
 2. **`cache:clear-searches`** (`handlers/system.rs:92`). Its comment says
    "Fires from Settings → Maintenance → Clear cached searches", but no
    screen calls it any more (the Maintenance strings were unused too).
@@ -114,18 +100,7 @@ files), `eslint src` (0 errors, the same 7 warnings as before),
 
 ### Comments that describe a history the code no longer has
 
-15. **Around 70 comments still talk about Electron** (`electron/...ts`,
-    "same as the Electron version", "Original: `electron/handlers/system.ts`
-    line 37"). The `electron/` folder doesn't exist any more. The densest
-    spots are `src/utils/ipc-shim.ts` (whose own header says it works
-    "across both hosts"), `src/main.tsx:10`, `src-tauri/src/lib.rs`,
-    `handlers/system.rs`, `handlers/storage.rs`, `handlers/images.rs`,
-    `handlers/data.rs` and `asset_protocol.rs`. About 15 more mention
-    "Fase B step N", mostly in `data.rs`, `storage.rs`, `lib.rs`,
-    `editor/buildItemFromForm.ts` and `editor/formActions.ts`. I only
-    rewrote the three headers where the comment went with a code change
-    (`net.rs`, `paths.rs`, `util.rs`). The rest is a mechanical but long
-    rewrite, best done in one sitting.
+15. ~~**Around 70 comments still talk about Electron**~~ and the migration-phase tags: done in `a3f3f9d`.
 16. `src/fetchers/registrations.tsx:40,85–87` still says "the
     JikanFetcher component is still on disk", and the header of
     `src-tauri/src/handlers/fetchers.rs:1–5` lists Jikan and VGMdb among
