@@ -11,6 +11,7 @@
 // so a renderer-supplied "../.././etc/passwd" gets rejected before we
 // touch disk (same guarantee the Electron version offers).
 
+use crate::net::get_http_client;
 use crate::paths;
 use crate::state::AppState;
 use crate::util::{
@@ -334,17 +335,26 @@ pub async fn image_download(
     #[allow(non_snake_case)] categoryId: String,
     kind: String,
     basename: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<DownloadResult, ()> {
+    Ok(download_image(&get_http_client(&state), url, categoryId, kind, basename).await)
+}
+
+// Some image hosts (wiki.gg) refuse requests that don't say what's
+// asking, with a 403.
+const IMAGE_USER_AGENT: &str = concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)");
+
+async fn download_image(
+    client: &reqwest::Client,
+    url: String,
+    #[allow(non_snake_case)] categoryId: String,
+    kind: String,
+    basename: Option<String>,
 ) -> DownloadResult {
-    // Some image hosts (wiki.gg) refuse requests that don't say what's
-    // asking, with a 403.
-    let client = match reqwest::Client::builder().user_agent(concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)")).build() {
-        Ok(c) => c,
-        Err(e) => return DownloadResult::Err { ok: false, error: e.to_string() },
-    };
     let mut last_err = "Download failed".to_string();
 
     for i in 0..3 {
-        match client.get(&url).send().await {
+        match client.get(&url).header(reqwest::header::USER_AGENT, IMAGE_USER_AGENT).send().await {
             Ok(resp) => {
                 let status = resp.status();
                 if !status.is_success() {
@@ -840,15 +850,15 @@ mod tests {
 // it here (the web view can't, most hosts block cross-origin reads) and
 // hand it back as a data URL, so it goes through the same path as a file.
 #[command]
-pub async fn image_fetch_url(url: String) -> Option<String> {
+pub async fn image_fetch_url(url: String, state: State<'_, AppState>) -> Result<Option<String>, ()> {
+    Ok(fetch_image_data_url(&get_http_client(&state), &url).await)
+}
+
+async fn fetch_image_data_url(client: &reqwest::Client, url: &str) -> Option<String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return None;
     }
-    let client = reqwest::Client::builder()
-        .user_agent(concat!("Omnio/", env!("CARGO_PKG_VERSION"), " (personal library app)"))
-        .build()
-        .ok()?;
-    let resp = client.get(&url).send().await.ok()?;
+    let resp = client.get(url).header(reqwest::header::USER_AGENT, IMAGE_USER_AGENT).send().await.ok()?;
     if !resp.status().is_success() {
         return None;
     }
@@ -858,7 +868,7 @@ pub async fn image_fetch_url(url: String) -> Option<String> {
         .and_then(|v| v.to_str().ok())
         .map(|v| v.split(';').next().unwrap_or("").trim().to_string())
         .filter(|m| m.starts_with("image/"))
-        .or_else(|| mime_guess::from_path(url.split('?').next().unwrap_or(&url)).first().map(|m| m.essence_str().to_string()).filter(|m| m.starts_with("image/")))?;
+        .or_else(|| mime_guess::from_path(url.split('?').next().unwrap_or(url)).first().map(|m| m.essence_str().to_string()).filter(|m| m.starts_with("image/")))?;
     if resp.content_length().unwrap_or(0) > 25 * 1024 * 1024 {
         return None;
     }
