@@ -41,7 +41,7 @@ export interface FetcherSettings {
 export type FetcherSettingsWithAccounts = FetcherSettings & AchievementAccounts
 
 // The context a registration's `render` receives. `kind` is optional
-// because most sources are single-purpose; TMDb/AniList/Kitsu/Jikan use
+// because most sources are single-purpose; TMDb/AniList/Kitsu use
 // it to switch between anime/manga or movie/series inside one fetcher.
 // Optional side-band hints a fetcher might attach. IGDB uses
 // `parentGameTitle` to seed the franchise field; every other source

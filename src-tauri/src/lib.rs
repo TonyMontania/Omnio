@@ -167,7 +167,7 @@ pub fn run() {
             handlers::updates::updates_download,
             handlers::updates::updates_reveal,
             handlers::updates::updates_apply,
-            // Fetchers — 28 commands across 17 sources
+            // Fetchers
             handlers::fetchers::sgdb_search,
             handlers::fetchers::sgdb_assets,
             handlers::vgmdb::vgmdb_open,

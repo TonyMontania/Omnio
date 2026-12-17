@@ -1,11 +1,8 @@
-// External metadata fetchers — Rust port of
-// `electron/handlers/fetchers.ts`. 17 sources, 28 commands. One region
-// per source (SteamGridDB, Jikan, Kitsu, MangaDex, ComicVine,
-// MusicBrainz, VGMdb, IGDB, TMDb, AniList, Steam, OpenLibrary, VNDB,
-// Discogs, lrclib, AniDB, PCGamingWiki).
-//
-// Structure mirrors the TS 1:1 — same URLs, same headers, same
-// pagination caps, same soft-error detection. Every command returns
+// External metadata fetchers behind Fetch metadata: search and detail
+// commands for each source the editor offers (SteamGridDB, Kitsu,
+// MangaDex, ComicVine, MusicBrainz, IGDB, TMDb, AniList, Steam,
+// OpenLibrary, VNDB, Discogs, LRCLIB, AniDB, PCGamingWiki and more).
+// VGMdb has its own window in `vgmdb.rs`. Every command returns
 // `Result<Value, ()>` where the inner Value is the shared envelope
 // (`{ ok: true, data }` or `{ ok: false, error }`) the renderer
 // already pattern-matches on.

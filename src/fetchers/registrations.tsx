@@ -37,7 +37,7 @@ const LyricsFetcher      = lazy(() => import('./windows/LyricsFetcher'))
 const MusicHoardersFetcher = lazy(() => import('./windows/MusicHoardersFetcher'))
 const VgmdbFetcher = lazy(() => import('./windows/VgmdbFetcher'))
 
-// AniList/Kitsu/Jikan/TMDb split their behavior by "kind". Anything
+// AniList/Kitsu/TMDb split their behavior by "kind". Anything
 // registered on both anime and manga (or peliculas and series) reads
 // `ctx.kind` to pick the right mode. `resolveKind` is a small helper
 // that turns categoryId into the fetcher's kind vocab when the caller
@@ -82,11 +82,6 @@ const registrations: FetcherRegistration[] = [
       }),
     ),
   },
-  // MyAnimeList (via Jikan) intentionally NOT registered — the free
-  // proxy is chronically flaky and repeated failures were hurting the
-  // fetch panel's usefulness. The JikanFetcher component is still on
-  // disk and importing it still works, so re-adding a registration
-  // later is a two-line change.
   {
     id: 'kitsu',
     label: t('Kitsu'),

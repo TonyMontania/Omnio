@@ -1772,7 +1772,7 @@
 }
 .anidb-episodes-options input { cursor: pointer; }
 
-/* Sprint I — title-search mode inside the AniDB fetcher. */
+/* Title-search mode inside the AniDB fetcher. */
 .anidb-mode-toggle {
   display: inline-flex;
   gap: 4px;
