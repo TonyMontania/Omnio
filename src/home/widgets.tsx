@@ -1158,6 +1158,3 @@ registerHomeWidget({
     </div>
   ),
 })
-
-// Ensure `WidgetSize` is imported at type-level even if no runtime use.
-export type { WidgetSize }
