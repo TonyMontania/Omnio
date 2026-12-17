@@ -14,11 +14,12 @@ const PAGE = `
 <tr><td><span class="label"><b>Label</b></span></td><td>Garden Records / Sky Music</td></tr>
 </table>
 <div id="collapse_credits"><table id="album_infobit_large"><tbody>
-<tr class="maincred"><td><span class="label"><b><span class="artistname" lang="en" style="display:inline">Composer</span><span class="artistname" lang="ja" style="display:none">作曲</span></b></span></td><td><a>Ana Ruiz</a>, Ken Mori</td></tr>
+<tr class="maincred"><td><span class="label"><b><span class="artistname" lang="en" style="display:inline">Composer</span><span class="artistname" lang="ja" style="display:none">作曲</span></b></span></td><td><a><span class="artistname" lang="en" style="display:inline">Ana Ruiz</span><span style="display:none"><em> / </em></span><span class="artistname" lang="ja" style="display:none">アナ・ルイス</span></a>, Ken Mori</td></tr>
 <tr class="maincred"><td><span class="label"><b><span class="artistname" lang="en" style="display:inline">Producer</span></b></span></td><td>Lia Chen</td></tr>
 </tbody></table></div>
 <div id="notes">Limited edition.<br /><br />M02 Arranged by Mia Sato<br />Disc 2<br />M01: Vocals: Yui</div>
-<div id="tracklist"><span class="tl" id="tl1">
+<ul id="tlnav"><li><a rel="tl2">Japanese</a></li><li><a rel="tl1">English</a></li></ul>
+<div id="tracklist"><span class="tl" id="tl2"><b>Disc 1</b><table class="role"><tr class="rolebit"><td>01</td><td>オープニング</td><td><span class="time">1:29</span></td></tr></table></span><span class="tl" id="tl1" style="display:none">
 <span style="font-size:8pt"><b>Disc 1</b></span>
 <table class="role">
 <tr class="rolebit"><td><span class="label">01</span></td><td colspan="2"> Opening </td><td><span class="time">1:29</span></td></tr>
@@ -29,7 +30,7 @@ const PAGE = `
 <table class="role">
 <tr class="rolebit"><td><span class="label">01</span></td><td colspan="2">Ending</td><td><span class="time">4:10</span></td></tr>
 </table>
-</span><span class="tl" id="tl2" style="display:none"><b>Disc 1</b><table class="role"><tr class="rolebit"><td>01</td><td>オープニング</td><td><span class="time">1:29</span></td></tr></table></span></div>`
+</span></div>`
 
 function readPage(): VgmdbAlbum {
   document.body.innerHTML = PAGE

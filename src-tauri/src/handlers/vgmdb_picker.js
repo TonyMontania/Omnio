@@ -16,6 +16,16 @@
     return el ? clean(el.textContent).replace(/^\/\s*/, '') : ''
   }
 
+  // Names come in several languages with all but one hidden ("Keiichi
+  // Okabe" shown, "岡部啓一" hidden); keep only what the page shows.
+  var shownText = function (el) {
+    if (!el) return ''
+    var copy = el.cloneNode(true)
+    var hidden = copy.querySelectorAll('[style*="display:none"], [style*="display: none"]')
+    for (var h = 0; h < hidden.length; h++) hidden[h].parentNode.removeChild(hidden[h])
+    return clean(copy.textContent)
+  }
+
   var labelOf = function (row) {
     var en = row.querySelector('span.artistname[lang="en"]')
     var label = row.querySelector('span.label')
@@ -35,16 +45,25 @@
         var row = rows[r]
         if (row.cells.length < 2) continue
         var key = labelOf(row)
-        var value = clean(row.cells[1].textContent)
+        var value = shownText(row.cells[1])
         if (!key || !value) continue
         if (isCredits) credits.push({ role: key, names: value })
         else if (!(key in info)) info[key] = value
       }
     }
 
-    // The first tracklist tab is the album's main language.
+    // Tracklists can come in several languages, one tab each: English
+    // first, then romaji, then whichever tab comes first.
     var discs = []
-    var list = doc.querySelector('#tracklist span.tl')
+    var list = null
+    var tabs = doc.querySelectorAll('#tlnav a[rel]')
+    var prefs = [/english/i, /roman/i]
+    for (var p = 0; p < prefs.length && !list; p++) {
+      for (var a = 0; a < tabs.length && !list; a++) {
+        if (prefs[p].test(tabs[a].textContent)) list = doc.getElementById(tabs[a].getAttribute('rel'))
+      }
+    }
+    if (!list) list = doc.querySelector('#tracklist span.tl')
     if (list) {
       var disc = null
       var nodes = list.querySelectorAll('b, table.role')
