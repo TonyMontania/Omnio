@@ -1,12 +1,12 @@
-// Installs `window.ipcRenderer` mimicking the Electron preload API
-// while routing every call through Tauri's invoke/listen primitives.
-// Lets the ~80 existing IPC call sites work unchanged across both
-// hosts. Tauri commands take named args; the positional-to-named
-// translation table lives in ipc-tauri-map.ts.
+// Installs `window.ipcRenderer`, the app's IPC surface
+// (`invoke(channel, ...args)`, `on`, `off`), and routes every call
+// through Tauri's invoke/listen primitives. Tauri commands take named
+// args; the positional-to-named translation table lives in
+// ipc-tauri-map.ts.
 
 import { CHANNEL_ARG_NAMES, tauriCommandFor } from './ipc-tauri-map'
 
-// `__TAURI_INTERNALS__` is Tauri v2's runtime marker; Electron doesn't set it.
+// `__TAURI_INTERNALS__` is Tauri v2's runtime marker; a plain browser lacks it.
 export function isTauriHost(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 }
@@ -26,7 +26,7 @@ export function convertFileSrc(path: string, protocol?: string): string | null {
   return convertFileSrcFn ? convertFileSrcFn(path, protocol) : null
 }
 
-// Dynamic import so the Electron build never bundles Tauri packages.
+// Dynamic import so the browser fallback never loads Tauri packages.
 async function loadTauri() {
   const [core, eventMod] = await Promise.all([
     import('@tauri-apps/api/core'),
@@ -35,7 +35,7 @@ async function loadTauri() {
   return { invoke: core.invoke, listen: eventMod.listen, convertFileSrc: core.convertFileSrc }
 }
 
-// Tracks handler → unlisten association so Electron-shaped
+// Tracks handler → unlisten association so
 // `.off(channel, handler)` can find its Tauri unlisten fn.
 type UnlistenFn = () => void
 type Listener = (event: unknown, ...args: unknown[]) => void
@@ -53,8 +53,8 @@ function positionalToNamed(channel: string, args: unknown[]): Record<string, unk
   return payload
 }
 
-// Idempotent installer. Under Electron: no-op (preload owns the global).
-// Under Tauri: installs the routing shim. Under a plain browser (vite
+// Idempotent installer. Under Tauri: installs the routing shim. Under
+// a plain browser (vite
 // preview, jsdom): installs the localStorage fallback so boot succeeds.
 export async function installIpcShim(): Promise<void> {
   if (!isTauriHost()) {
@@ -88,7 +88,7 @@ export async function installIpcShim(): Promise<void> {
       return tauri.invoke(command, payload)
     },
     on(channel: string, listener: Listener) {
-      // Electron listeners receive `(event, ...args)`; Tauri emits
+      // Listeners receive `(event, ...args)`; Tauri emits
       // `{ event, payload }`. Bridge: synthetic null event + payload.
       const promise = tauri.listen(channel, (event) => {
         listener(null, event.payload)
@@ -99,7 +99,7 @@ export async function installIpcShim(): Promise<void> {
       void channel
       // Only per-handler cleanup — Tauri's listen returns an unlisten
       // scoped to a single call. `.off(channel)` without a handler
-      // (unbind-all in Electron) has no Tauri equivalent.
+      // (unbind-all) has no Tauri equivalent.
       const listener = args[0] as Listener | undefined
       if (!listener) return
       const promise = listeners.get(listener)
@@ -108,7 +108,7 @@ export async function installIpcShim(): Promise<void> {
       promise.then((unlisten) => unlisten()).catch(() => { /* absent = fine */ })
     },
     send(channel: string, ...args: unknown[]) {
-      // Electron's fire-and-forget IPC has no Tauri equivalent (commands
+      // Fire-and-forget IPC has no Tauri equivalent (commands
       // always return). Only used for dev channels Rust never emits, so
       // dropping is safe.
       void channel; void args
@@ -118,7 +118,7 @@ export async function installIpcShim(): Promise<void> {
   ;(window as Window & { ipcRenderer: Window['ipcRenderer'] }).ipcRenderer = shim
 }
 
-// Browser fallback — reachable outside Tauri/Electron (vite preview,
+// Browser fallback — reachable outside Tauri (vite preview,
 // jsdom). Keeps a minimal library in localStorage so the app boots.
 
 const BROWSER_STORE_KEY = 'omnio-browser-store'

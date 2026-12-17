@@ -1,12 +1,8 @@
 // Custom `omnio-asset://` URI scheme — serves files from
 // `assets_root` to the webview. This is what makes covers, banners,
 // logos and character portraits actually render inside the Tauri
-// window.
-//
-// The Electron side registers the same protocol from `electron/main.ts`:
-// `protocol.registerFileProtocol('omnio-asset', ...)`. The rendered
-// paths in JSON on disk (`videojuegos/cover/xxx.jpg`) are the same for
-// both backends, so no data migration is needed for the switch.
+// window. Items store asset paths relative to `assets_root`
+// (`videojuegos/cover/xxx.jpg`).
 //
 // URI layout: `omnio-asset://<category>/<kind>/<filename>`.
 //   - `<category>` sits in the URI's HOST slot
@@ -55,8 +51,7 @@ pub fn handle(_ctx: UriSchemeContext<'_, Wry>, req: Request<Vec<u8>>) -> Respons
     };
 
     // Path-traversal guard. `safe_relative` refuses anything that
-    // resolves outside ASSETS_ROOT, matching the Electron protocol's
-    // same defense.
+    // resolves outside ASSETS_ROOT.
     let Some(abs) = safe_relative(&rel) else {
         return build_error(StatusCode::FORBIDDEN);
     };
@@ -85,7 +80,7 @@ pub fn handle(_ctx: UriSchemeContext<'_, Wry>, req: Request<Vec<u8>>) -> Respons
     Response::builder()
         .status(StatusCode::OK)
         .header("Content-Type", mime)
-        // Same permissive cache the Electron protocol uses — the on-
+        // Permissive cache — the on-
         // disk rename step gives new URLs when a file's asset renames,
         // and stale covers were never a real user complaint.
         .header("Cache-Control", "public, max-age=86400")

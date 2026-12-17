@@ -1,4 +1,4 @@
-// Image + blob storage — Rust port of `electron/handlers/images.ts`.
+// Image + blob storage.
 //
 //   image:save                  — write a data-URL image (renderer file picker)
 //   image:delete                — unlink one asset by relative path
@@ -9,7 +9,7 @@
 //
 // Every filesystem path resolution goes through `util::safe_relative`
 // so a renderer-supplied "../.././etc/passwd" gets rejected before we
-// touch disk (same guarantee the Electron version offers).
+// touch disk.
 
 use crate::net::get_http_client;
 use crate::paths;

@@ -1,11 +1,7 @@
-// Port of `electron/handlers/storage.ts` — maintenance operations the
-// user triggers from Settings → Maintenance. Six commands on the TS
-// side; five ported here (`storage:rename-all-assets` is deferred to
-// Fase B step 4 because it depends on `renameAllAssets` from data.ts).
+// Maintenance operations the user triggers from Settings → Maintenance.
 //
 // Every command that walks the assets/ tree does so via `tokio::fs`
-// so a large library doesn't block the main thread — Electron's
-// `fs.promises.readdir` gave us the same guarantee for free.
+// so a large library doesn't block the main thread.
 
 use crate::handlers::data::{read_split_data, rename_all_assets, write_split_data, Rewrite};
 use crate::paths;
@@ -20,7 +16,7 @@ use tokio::fs;
 
 // -- Result shapes ---------------------------------------------------
 //
-// Match the Electron IPC contract byte-for-byte. Untagged enums
+// Match `IpcContract` in src/types/ipc-contract.ts. Untagged enums
 // serialize as either the ok variant or the err variant with no
 // discriminator field — same shape the renderer already destructures.
 
@@ -93,8 +89,7 @@ const ARRAY_ASSET_FIELDS: &[(&str, &str)] = &[
 
 // -- storage:root ----------------------------------------------------
 //
-// Original: `electron/handlers/storage.ts` line 40. Exposes the
-// resolved storage dir so the renderer's "Open in explorer" and
+// Exposes the resolved storage dir so the renderer's "Open in explorer" and
 // "Show storage path" affordances can find it.
 #[command]
 pub async fn storage_root() -> String {
@@ -226,15 +221,11 @@ pub async fn storage_clean_orphan_assets() -> CleanOrphanResult {
 
 // -- storage:rename-all-assets --------------------------------------
 //
-// Original: `electron/handlers/storage.ts` line 147. User-triggered
-// "rename every asset now" pass — reads the full library off disk,
+// User-triggered "rename every asset now" pass — reads the full library off disk,
 // runs the same title-based renamer that the auto-save step uses,
 // writes the JSONs back with the new paths, hands the rewrite map to
 // the renderer so it can patch its in-memory state without a reload.
-//
-// Deferred out of Fase B step 3 until data.rs landed — the renamer
-// lives in data.rs and re-exporting it here is the same pattern
-// storage.ts uses on the Electron side.
+// The renamer itself lives in data.rs.
 #[command]
 pub async fn storage_rename_all_assets(state: State<'_, AppState>) -> Result<RenameAllResult, ()> {
     let mut data = match read_split_data(&state).await {

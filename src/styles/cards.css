@@ -55,7 +55,7 @@
 
 /* Modern virtualization: skip layout + paint work for off-screen cards.
    `contain-intrinsic-size` reserves scroll height for the placeholder.
-   Kicks in automatically on Chrome/Electron; harmless where unsupported. */
+   Kicks in automatically on Chromium webviews; harmless where unsupported. */
 .list > .item-card {
   content-visibility: auto;
   contain-intrinsic-size: 260px 320px;

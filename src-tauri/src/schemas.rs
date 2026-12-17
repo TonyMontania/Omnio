@@ -1,5 +1,4 @@
-// Runtime validation of on-disk JSON — Rust port of
-// `electron/schemas.ts` (Fase 3.2). Same "loose object with required
+// Runtime validation of on-disk JSON. A "loose object with required
 // identity keys" contract: every entity requires its id / categoryId /
 // title / createdAt so the renderer can key and render it; every other
 // field passes through untouched via `serde_json::Value`.

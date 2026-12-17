@@ -15,7 +15,7 @@ use uuid::Uuid;
 
 // -- sanitize_asset_name ---------------------------------------------
 //
-// Mirrors `electron/util.ts` sanitizeAssetName. Strips filesystem-
+// Strips filesystem-
 // reserved characters (Windows is the strictest), folds fullwidth
 // CJK punctuation to ASCII, collapses whitespace runs, trims edges,
 // prefixes bare DOS device names (CON, PRN, …) with `_`, and clamps
@@ -65,7 +65,7 @@ pub fn sanitize_asset_name(raw: &str) -> String {
 
 // Same as `sanitizeAssetName` but more permissive — spaces and
 // parentheses are kept so blob-dir names browsing under Explorer stay
-// readable. Mirrors safeAssetFragment in electron/util.ts.
+// readable.
 static FRAGMENT_BAD: Lazy<Regex> =
     Lazy::new(|| Regex::new(r#"[\\/:*?"<>|]+"#).expect("FRAGMENT_BAD regex"));
 
@@ -108,9 +108,8 @@ pub async fn file_exists(p: &Path) -> bool {
 // Resolve a caller-supplied relative asset path to an absolute one,
 // refusing anything that escapes ASSETS_ROOT. Every command that reads
 // or writes an asset by relative path goes through this — a renderer
-// (or the future Rust IPC) that supplies "../.././etc/passwd" gets
-// None back before we touch disk. Mirrors safeRelative in
-// electron/util.ts.
+// that supplies "../.././etc/passwd" gets None back before we touch
+// disk.
 pub fn safe_relative(rel: &str) -> Option<PathBuf> {
     let assets_root = &paths::get().assets_root;
     // Strip any leading path separators the same way the TS code does
@@ -179,8 +178,7 @@ pub async fn write_if_changed(
 
 // -- MIME / extension maps -------------------------------------------
 //
-// Every value is a lossless format — same map as EXT_FROM_MIME in
-// electron/util.ts. Used by the image:save handler (not ported yet)
+// Every value is a lossless format. Used by the image:save handler
 // to turn a data-URL mime into the file extension we write.
 pub fn ext_from_mime(mime: &str) -> Option<&'static str> {
     match mime {
@@ -197,7 +195,7 @@ pub fn ext_from_mime(mime: &str) -> Option<&'static str> {
 
 // Reverse look-up used by image:download when the remote server
 // refuses a Content-Type header. Keys are the extension *without* the
-// leading dot, matching EXT_FROM_URL in electron/util.ts.
+// leading dot.
 pub fn ext_from_url_ext(ext: &str) -> Option<&'static str> {
     match ext.to_ascii_lowercase().as_str() {
         "png" => Some("png"),
@@ -216,8 +214,7 @@ pub fn ext_from_url_ext(ext: &str) -> Option<&'static str> {
 // Compose an on-disk filename for a new asset. When `basename` is
 // present (e.g. "Metro 2033 Redux cover"), uses it with a
 // numeric-suffix collision handler; when absent, falls back to a UUID
-// so callers without the item title still work. Mirrors
-// buildAssetFilename in electron/util.ts.
+// so callers without the item title still work.
 pub async fn build_asset_filename(
     dir: &Path,
     basename: Option<&str>,
@@ -245,8 +242,7 @@ pub async fn build_asset_filename(
 
 // Append " (2)", " (3)"… before the extension until unused. Preserves
 // the original filename when there's no conflict. Used by asset-blob
-// saves where the user picked the source filename. Mirrors
-// nextAvailableAssetName in electron/util.ts.
+// saves where the user picked the source filename.
 pub async fn next_available_asset_name(dir: &Path, original: &str) -> String {
     if !file_exists(&dir.join(original)).await {
         return original.to_string();
@@ -268,9 +264,8 @@ pub async fn next_available_asset_name(dir: &Path, original: &str) -> String {
 // -- Recursive directory copy ---------------------------------------
 //
 // Rust std has no `fs.cp(..., { recursive: true })` — walk it
-// ourselves with tokio::fs so the whole tree stays non-blocking. Same
-// semantics as Electron's `fs.cp(..., { recursive: true, force: true })`:
-// destination files are overwritten. `Box::pin` inside is required by
+// ourselves with tokio::fs so the whole tree stays non-blocking.
+// Destination files are overwritten. `Box::pin` inside is required by
 // async recursion (the returned Future would otherwise be infinitely
 // sized).
 pub async fn copy_dir_recursive(src: &Path, dst: &Path) -> std::io::Result<()> {

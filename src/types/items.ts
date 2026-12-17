@@ -22,14 +22,12 @@
 // compile error. Cross-category code takes `TypedItem` and narrows via
 // the `isGameItem` / `isMusicItem` type guards or a `categoryId` switch.
 //
-// This file introduces the strict shape without touching the legacy
-// `Item`; callers opt in as they migrate. When every consumer has moved
-// over, `Item` is deleted and `TypedItem` renamed to `Item` (Fase 1.1
-// wrap-up).
+// The loose `Item` bag still exists alongside; callers opt in to the
+// strict shape where it helps.
 
 // Alias re-export so `import { Item } from './types'` resolves to the
-// loose bag from `./entities` for now. The strict variants + type
-// guards below stay opt-in until Fase 2 splits App.tsx state.
+// loose bag from `./entities`. The strict variants + type guards below
+// are opt-in.
 export type { AnyItem as Item } from './entities'
 
 import type {

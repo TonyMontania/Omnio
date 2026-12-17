@@ -1,6 +1,5 @@
-// Shared main-process state — the Rust equivalent of the module-scope
-// closures in `electron/net.ts` (proxy dispatcher, cachedSearch map)
-// and `electron/util.ts` (lastHashes). Each field is behind a Mutex
+// Shared app state: proxy, search cache and the last-written hashes.
+// Each field is behind a Mutex
 // (or RwLock) so commands can mutate it safely from any tokio task.
 
 use reqwest::Client;
@@ -45,8 +44,7 @@ pub struct AppState {
 
     /// Last SHA-1 written per absolute file path — powers
     /// `write_if_changed` dedup so a save that only touched one
-    /// category doesn't rewrite every JSON. Mirrors the module-scope
-    /// `lastHashes` object in electron/util.ts. Reset by
+    /// category doesn't rewrite every JSON. Reset by
     /// data:restore-backup once the snapshot is applied.
     pub last_hashes: Mutex<HashMap<PathBuf, String>>,
 }

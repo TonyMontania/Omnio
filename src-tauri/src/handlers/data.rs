@@ -1,4 +1,4 @@
-// Split-file storage — Rust port of `electron/handlers/data.ts`.
+// Split-file storage.
 //
 // Owns:
 //   - read_split_data / migrate_legacy_if_needed (load path)
@@ -9,13 +9,10 @@
 //   - data:save / data:load / data:list-backups / data:restore-backup
 //
 // `read_split_data` and `rename_all_assets` are exposed for
-// `storage::storage_rename_all_assets` to reuse — same relationship
-// data.ts and storage.ts have on the Electron side.
+// `storage::storage_rename_all_assets` to reuse.
 //
-// JSON round-trips go through `serde_json::Value`. A stricter port
-// would define the full `Item` discriminated enum (Fase 2 in the
-// original plan) and let serde do the shape check — deferred until the
-// bag→variant swap in Fase 3 gates it.
+// JSON round-trips go through `serde_json::Value`; the renderer owns
+// the item shape.
 
 use crate::asset_layout::{self, Lang};
 use crate::paths;
@@ -57,7 +54,7 @@ pub struct SaveResult {
 #[derive(Serialize)]
 pub struct BackupEntry {
     pub file: String,
-    pub mtime: f64,  // ms since epoch — matches Electron's stat.mtimeMs
+    pub mtime: f64,  // ms since epoch
     pub size: u64,
 }
 

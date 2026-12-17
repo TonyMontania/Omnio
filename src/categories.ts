@@ -1,9 +1,6 @@
 // Single source of truth for the library taxonomy.
 //
-// Before Fase 3.3 this file exported `CATEGORIES` with `id: string` and
-// a parallel `CategoryId` union lived in types/items.ts — nothing kept
-// the two in sync, so a new category could be added to one without the
-// other. Now `CATEGORY_IDS` is a `const` tuple, `CategoryId` derives
+// `CATEGORY_IDS` is a `const` tuple, `CategoryId` derives
 // from it, and `CATEGORIES` is typed against the derived literal.
 // Adding a category means editing the tuple once and TypeScript flags
 // every switch that doesn't handle it.

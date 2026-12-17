@@ -15,8 +15,7 @@ use tauri::{AppHandle, Manager};
 
 // -- The 16 category ids -------------------------------------------
 //
-// Mirrors CATEGORY_IDS in electron/paths.ts. Kept in the same order
-// the TS side lists them so per-slice save/load loops write files in a
+// Kept in the same order as CATEGORY_IDS in src/categories.ts so per-slice save/load loops write files in a
 // consistent, diff-friendly sequence.
 pub const CATEGORY_IDS: &[&str] = &[
     "videojuegos", "musica", "peliculas", "series",
@@ -29,8 +28,7 @@ pub const CATEGORY_IDS: &[&str] = &[
     "tcg_cards",
 ];
 
-// Category id → on-disk filename stem. Mirrors CATEGORY_FILENAME in
-// electron/paths.ts. Not every id has an English alias (donghua,
+// Category id → on-disk filename stem. Not every id has an English alias (donghua,
 // manga, manhua stay as-is); the fallback in `file_for_category`
 // returns the id verbatim for those.
 pub fn category_filename(cat: &str) -> &'static str {
@@ -80,7 +78,7 @@ pub fn asset_folder_for_category(cat: &str) -> &str {
 }
 
 // Top-level slices persisted at `data/<name>.json` alongside the
-// per-category shards. Mirrors TOP_SLICES in electron/paths.ts.
+// per-category shards.
 pub const TOP_SLICES: &[&str] = &[
     "collections", "artists", "settings", "customOrders", "arcadeGames", "gachaGames", "smartLists", "playlists", "tierLists",
     // Tombstones of deleted records, used to merge two copies of a library.
@@ -88,9 +86,8 @@ pub const TOP_SLICES: &[&str] = &[
 ];
 
 // Kinds of asset blobs that live under
-// `assets/<category>/<kind>/<title>/<filename>` — mirrors
-// ASSET_BLOB_KINDS in electron/paths.ts. Used by images.ts / storage.ts
-// (not ported yet) to distinguish opaque uploads from re-encoded covers.
+// `assets/<category>/<kind>/<title>/<filename>`: opaque uploads, as
+// opposed to re-encoded covers.
 pub fn is_blob_kind(kind: &str) -> bool {
     matches!(kind, "saves" | "screenshots")
 }
@@ -100,11 +97,10 @@ pub const BACKUP_COUNT: usize = 5;
 // -- Resolved paths ------------------------------------------------
 
 pub struct Paths {
-    /// Root the user's data lives under. Mirrors STORAGE_ROOT in
-    /// electron/paths.ts.
+    /// Root the user's data lives under.
     pub storage_root: PathBuf,
     /// Legacy pre-0.1.7 monolithic data file. Kept so the split-file
-    /// migrator (data.ts port) can spot and rename it once.
+    /// migrator in data.rs can spot and rename it once.
     pub legacy_data_file: PathBuf,
     /// Where downloaded / uploaded assets live. Served to the renderer
     /// via the `omnio-asset://` protocol (Tauri side will register the

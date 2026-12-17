@@ -1,17 +1,11 @@
 // Pure function that takes the editor form's current field values and
-// assembles the `AnyItem` payload that gets persisted. Extracted from
-// App.tsx (Fase 2.1) so the ~250 LoC of per-category branches don't
-// bloat the main component.
+// assembles the `AnyItem` payload that gets persisted. Kept out of
+// App.tsx so the per-category branches don't bloat the main component.
 //
 // Every field is passed in explicitly through `FormSnapshot` — no
 // closures over state, no hidden inputs. That makes the function easy
-// to test in isolation, easy to port to Rust (a `From<&FormState>` for
-// `Item` gets you the same shape), and easy to reason about when the
-// output-shape rules per category change.
-//
-// The category-specific branch structure is preserved as-is from the
-// pre-extract App.tsx code so the resulting `AnyItem` shape stays
-// identical to what pre-Fase-2.1 saves wrote to disk.
+// to test in isolation and easy to reason about when the output-shape
+// rules per category change.
 
 import { seasonsDerivedCounts, isAlbumLikeMusic, isMangaLike } from '../types'
 import { isAnimeLikeCategory } from '../categories'

@@ -1,16 +1,11 @@
 // Omnio Tauri POC — app setup, shared by the desktop binary (main.rs)
 // and the Android build (mobile_entry_point).
 //
-// This is the equivalent of `electron/main.ts` (post-Fase-1.2 slim
-// version, 132 LoC): app lifecycle + register every ported handler.
-// The bulk of the work lives in `handlers/*.rs`, mirroring
-// `electron/handlers/*.ts` one-to-one so future ports can be diffed
-// side by side.
+// App lifecycle + registration of every command. The bulk of the work
+// lives in `handlers/*.rs`.
 //
-// State that Electron kept in module-scope closures (proxy URL, search
-// cache) lives in `state::AppState`, threaded through every command via
-// `tauri::State<AppState>`. Rust makes the shared mutability explicit;
-// Electron just captured it.
+// Shared state (proxy URL, search cache) lives in `state::AppState`,
+// threaded through commands via `tauri::State<AppState>`.
 
 mod asset_protocol;
 mod thumbs;
@@ -33,9 +28,7 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .manage(AppState::default())
         // `omnio-asset://<category>/<kind>/<file>` serves files out of
-        // `assets_root` — same protocol the Electron main registers.
-        // Renderer `<img src="omnio-asset://...">` tags Just Work under
-        // Tauri after this line lands.
+        // `assets_root` for the renderer's `<img src="omnio-asset://...">`.
         .register_uri_scheme_protocol("omnio-asset", asset_protocol::handle)
         // Scaling a big picture takes a moment: off the webview's thread.
         .register_asynchronous_uri_scheme_protocol("omnio-thumb", |_ctx, req, responder| {
@@ -76,11 +69,6 @@ pub fn run() {
             });
             Ok(())
         })
-        // Every command listed here mirrors one `typedHandle(...)` in
-        // `electron/handlers/system.ts`. Command names use snake_case
-        // because Tauri command routing splits on `_`, not on `:` —
-        // the renderer-side `invoke()` will translate
-        // `'proxy:apply'` → `'proxy_apply'` in Fase C.
         // With the tray icon on, closing the window keeps Omnio in the tray.
         .on_window_event(|window, event| {
             #[cfg(desktop)]

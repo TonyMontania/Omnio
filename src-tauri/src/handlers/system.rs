@@ -1,12 +1,6 @@
-// Port of `electron/handlers/system.ts` — 6 misc host-integration
-// commands. Each Rust command corresponds to exactly one
-// `typedHandle('name', …)` on the Electron side; the docs above each fn
-// point at the original for side-by-side diffing during the migration.
+// Misc host-integration commands: dialogs, exports, proxy, caches.
 //
-// Return shapes match `IpcContract` in `electron/contract.ts` byte for
-// byte, so the renderer's `invoke()` helper doesn't care which backend
-// answered — an { ok: true, path: '/x' } stays { ok: true, path: '/x' }
-// whether it came from `dialog.showSaveDialog` or `dialog().save_file`.
+// Return shapes match `IpcContract` in src/types/ipc-contract.ts.
 
 use crate::net;
 use crate::paths;
@@ -21,7 +15,7 @@ use tokio::sync::oneshot;
 
 // -- Shared result shapes --------------------------------------------
 //
-// Same envelope the Electron handlers use: { ok } + payload or
+// Shared envelope: { ok } + payload or
 // { ok: false, error/canceled }. Kept per-handler because each
 // carries slightly different data on success and inventing one
 // generic Envelope<T> only hides that.
@@ -62,11 +56,8 @@ pub enum CsvResult {
 
 // -- proxy:apply -----------------------------------------------------
 //
-// Original: `electron/handlers/system.ts` line 18. Electron used
-// `session.defaultSession.setProxy` to install the URL on every
-// subsequent net request; here we just stash it in AppState. The
-// reqwest client that will replace `electron/net.ts` (Fase B step 6)
-// reads this on each call, so the effect stays the same as today.
+// Stashes the proxy URL in AppState; the shared reqwest client in
+// net.rs is rebuilt with it.
 // Sync (not `async fn`) because rebuilding the reqwest Client is a
 // synchronous config operation and Tauri requires async commands with
 // reference args to return Result. Delegates the actual work to net.rs
@@ -81,7 +72,7 @@ pub fn proxy_apply(url: Option<String>, state: State<'_, AppState>) -> SimpleRes
 
 // -- cache:clear-searches --------------------------------------------
 //
-// Original: `electron/handlers/system.ts` line 26. Drops every entry
+// Drops every entry
 // from the (source, query) → hits map fetchers share. Fires from
 // Settings → Maintenance → Clear cached searches.
 // Async because net::clear_search_cache also unlinks the on-disk
@@ -96,11 +87,11 @@ pub async fn cache_clear_searches(state: State<'_, AppState>) -> Result<SimpleRe
 
 // -- item:export-json ------------------------------------------------
 //
-// Original: `electron/handlers/system.ts` line 37. Opens a Save
+// Opens a Save
 // dialog with `<safeName>.json` pre-filled, writes the caller-supplied
 // object as pretty-printed JSON. `item` arrives as
 // `serde_json::Value` so we don't need a schema — the renderer
-// controls exactly what lands on disk, same as the Electron version.
+// controls exactly what lands on disk.
 #[tauri::command]
 pub async fn item_export_json(
     app: AppHandle,
@@ -394,9 +385,8 @@ pub async fn fs_path_info(path: String) -> PathInfoOut {
 
 // -- dialog:pick-directory -------------------------------------------
 //
-// Original: `electron/handlers/system.ts` line 56. Returns the picked
-// folder path as a string, or null when the user cancels — same as
-// the Electron version, so the renderer's null-check works unchanged.
+// Returns the picked folder path as a string, or null when the user
+// cancels.
 #[tauri::command]
 pub async fn dialog_pick_directory(app: AppHandle, title: Option<String>) -> Option<String> {
     // Phones have no folder picker; the renderer treats None as a cancel.
@@ -448,14 +438,13 @@ pub async fn dialog_pick_files(app: AppHandle, title: Option<String>) -> Vec<Str
 
 // -- export:site -----------------------------------------------------
 //
-// Original: `electron/handlers/system.ts` line 68. Writes
+// Writes
 // `index.html` into `target_dir` and mirrors the assets folder
 // alongside so the exported page keeps its covers when zipped and
 // handed off.
 //
-// The assets source lives at the app data root — same location the
-// Electron main resolves through `ASSETS_ROOT`. In Tauri v2 that's
-// `app_data_dir()/assets`.
+// The assets source lives at the app data root
+// (`app_data_dir()/assets`).
 #[tauri::command]
 pub async fn export_site(target_dir: String, html_content: String, feed: Option<String>) -> PathResult {
     let target = PathBuf::from(&target_dir);
@@ -474,9 +463,8 @@ pub async fn export_site(target_dir: String, html_content: String, feed: Option<
         }
     }
 
-    // Best-effort copy of the assets/ tree. The Electron version
-    // swallows failures here ("nothing to copy is fine"); we do the
-    // same — a fresh install has no assets yet and that's not an
+    // Best-effort copy of the assets/ tree. Failures are swallowed
+    // ("nothing to copy is fine") — a fresh install has no assets yet and that's not an
     // export error. Source path comes from the paths singleton so
     // portable / packaged / dev all resolve identically.
     let src_assets = &paths::get().assets_root;
@@ -490,7 +478,7 @@ pub async fn export_site(target_dir: String, html_content: String, feed: Option<
 
 // -- export:csv ------------------------------------------------------
 //
-// Original: `electron/handlers/system.ts` line 87. Writes every
+// Writes every
 // entry of the (filename → contents) map into `target_dir`, skipping
 // names that don't end in `.csv` and stripping any path components
 // (renderer-supplied names are not trusted).

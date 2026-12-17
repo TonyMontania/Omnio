@@ -1,4 +1,4 @@
-// Channel → ordered arg-name list, mapping Electron's positional
+// Channel → ordered arg-name list, mapping the shim's positional
 // `invoke(channel, a, b)` to Tauri's `{ name: value }` object shape.
 // A missing entry silently sends an empty payload, so every new
 // command needs both a Rust registration AND a row here.

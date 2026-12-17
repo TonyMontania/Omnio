@@ -1,6 +1,4 @@
-// Handler modules — one per grouping in `electron/handlers/`.
-// Currently only `system` is ported (Fase B step 1); the rest arrive
-// one module per step in the order defined in the Rust-migration plan.
+// Tauri command handlers, one module per IPC channel group.
 
 pub mod data;
 pub mod animethemes;

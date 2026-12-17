@@ -7,8 +7,7 @@ import { loadLanguage } from './i18n'
 
 // Install the Tauri IPC shim BEFORE React mounts so any
 // `window.ipcRenderer.*` call from a child component finds a working
-// router (under Tauri) or the untouched Electron preload API (under
-// Electron; the shim is a no-op there).
+// router.
 async function boot() {
   installClientHardening()
   // The language's dictionary comes first: the app's modules translate

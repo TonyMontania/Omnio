@@ -1,5 +1,4 @@
-// Auto-update polling + assisted download — Rust port of
-// `electron/handlers/updates.ts`.
+// Auto-update polling + assisted download.
 //
 // The three `Shell::open` calls below flag as deprecated — Tauri v2's
 // current guidance is to use `tauri-plugin-opener` instead, which also
