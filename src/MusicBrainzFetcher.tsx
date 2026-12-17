@@ -8,6 +8,7 @@ import type { Item, MusicType, MusicSource, Track } from './types'
 import { FetcherModal, type FetcherResult } from './components/FetcherModal'
 import { assetBasename, downloadImageAsset } from './utils/files'
 import { t } from './i18n'
+import FetchErrorNote from './components/FetchErrorNote'
 
 interface Props {
   initialQuery: string
@@ -312,7 +313,7 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
               <p className="hint" style={{ marginTop: 0 }}>
                 {t('MusicBrainz has {editions} different releases of this album — different countries, formats (CD / vinyl / digital) and named editions (Deluxe, Limited, Reissue, Anniversary…), each with its own tracklist and cover. Pick the one that matches what you\'re tracking.', { editions: editions.length })}
               </p>
-              {editionError && <p className="hint" style={{ color: 'var(--danger)' }}>{editionError}</p>}
+              {editionError && <FetchErrorNote error={editionError} source="MusicBrainz" />}
               <div className="mb-editions-grid">
                 {editions.map((ed) => {
                   const formats = Array.from(new Set((ed.media ?? []).map((m) => m.format).filter(Boolean))).join(' + ')

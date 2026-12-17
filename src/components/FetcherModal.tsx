@@ -6,6 +6,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
 import { isExactMatch, parseRankQuery, rankHits } from '../utils/searchRank'
+import FetchErrorNote from './FetchErrorNote'
 
 export interface FetcherHit {
   key: string | number
@@ -40,12 +41,14 @@ interface Props<T> {
   onApply: (hit: T) => Promise<void>
   renderHit: (hit: T) => FetcherHit
   thumbShape?: ThumbShape
+  /** The service's name for error messages; defaults to the title's first part. */
+  source?: string
   onClose: () => void
 }
 
 export function FetcherModal<T>({
   title, hint, placeholder, initialQuery, disabled, disabledMessage,
-  autoSearch = true, onSearch, onApply, renderHit, thumbShape = 'poster', onClose,
+  autoSearch = true, onSearch, onApply, renderHit, thumbShape = 'poster', source, onClose,
 }: Props<T>) {
   const [query, setQuery] = useState(initialQuery ?? '')
   const [results, setResults] = useState<T[]>([])
@@ -120,7 +123,7 @@ export function FetcherModal<T>({
               {loading ? t('Searching…') : t('Search')}
             </button>
           </div>
-          {error && <p className="hint" style={{ color: 'var(--danger)' }}>{error}</p>}
+          {error && <FetchErrorNote error={error} source={source ?? title.split(' · ')[0]} />}
           {!loading && !error && results.length === 0 && query && !disabled && (
             <p className="hint">{t('No matches. Try a different spelling.')}</p>
           )}

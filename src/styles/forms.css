@@ -212,9 +212,8 @@ select:-webkit-autofill {
 }
 .metadata-source-btn {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 10px;
   padding: 9px 12px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -228,6 +227,21 @@ select:-webkit-autofill {
   border-color: var(--accent);
   background: var(--surface-hover);
 }
+.metadata-source-btn .ms-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.metadata-source-btn .ms-logo {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.metadata-source-btn .ms-logo-app { background: var(--accent-soft); color: var(--accent); }
+.metadata-source-btn .ms-initials { font-size: 11px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.metadata-source-btn .ms-initials.small { font-size: 9px; }
+.metadata-source-btn.needs-key .ms-logo { opacity: 0.55; }
 .metadata-source-btn .ms-name {
   font-size: 13px;
   font-weight: 600;

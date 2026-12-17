@@ -8,6 +8,7 @@ import { formatDay } from '../../utils/format'
 import { isTauriHost } from '../../utils/ipc-shim'
 import { fetchPersonalBests, formatRunTime, groupByGame, mergeRuns, type SpeedrunGame } from '../../utils/speedruns'
 import FetchWindow from './FetchWindow'
+import FetchErrorNote from '../../components/FetchErrorNote'
 
 interface Props {
   gameTitle: string
@@ -23,6 +24,7 @@ export default function SpeedrunFetcher({ gameTitle, runs, onRuns, user, onClose
   const [games, setGames] = useState<SpeedrunGame[] | null>(null)
   const [gameId, setGameId] = useState('')
   const [error, setError] = useState('')
+  const [unknownUser, setUnknownUser] = useState(false)
   const [ticked, setTicked] = useState<Set<string>>(new Set())
 
   const have = new Set(runs.map((r) => r.id))
@@ -45,9 +47,9 @@ export default function SpeedrunFetcher({ gameTitle, runs, onRuns, user, onClose
       .catch((e) => {
         if (!alive) return
         const msg = e instanceof Error ? e.message : String(e)
-        setError(msg === 'no-user'
-          ? t('speedrun.com has no user called {user}.', { user: account })
-          : t("Couldn't reach speedrun.com: {error}", { error: msg }))
+        // A missing user gets its own line; anything else is explained below.
+        setError(msg === 'no-user' ? t('speedrun.com has no user called {user}.', { user: account }) : msg)
+        setUnknownUser(msg === 'no-user')
       })
     return () => { alive = false }
     // Looked up once, when the window opens.
@@ -71,7 +73,7 @@ export default function SpeedrunFetcher({ gameTitle, runs, onRuns, user, onClose
     <FetchWindow title={gameTitle.trim() ? `speedrun.com · ${gameTitle.trim()}` : 'speedrun.com'} onClose={onClose} onDone={done}>
       {!desktop ? <p className="hint">{t('Your personal bests come from speedrun.com in the desktop app.')}</p>
         : !account ? <p className="hint">{t('Add your speedrun.com username in Settings → Integrations to bring over your personal bests.')}</p>
-        : error ? <p className="hint" style={{ color: 'var(--danger)' }}>{error}</p>
+        : error ? (unknownUser ? <p className="hint" style={{ color: 'var(--danger)' }}>{error}</p> : <FetchErrorNote error={error} source="speedrun.com" />)
         : !games ? <p className="hint">{t('Looking up…')}</p>
         : games.length === 0 ? <p className="hint">{t('{user} has no runs on speedrun.com yet.', { user: account })}</p>
         : (

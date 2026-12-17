@@ -2725,3 +2725,21 @@ main.content:focus,
 .trophy-gold { color: #e0b54a; }
 .trophy-silver { color: #b8bcc4; }
 .trophy-bronze { color: #c7875a; }
+
+/* A metadata source's error, explained */
+.fetch-error {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--danger-soft);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.fetch-error p { margin: 0; font-size: 12.5px; line-height: 1.45; }
+.fetch-error-title { font-weight: 600; color: var(--danger); font-size: 13px !important; }
+.fetch-error-why { color: var(--text-dim); }
+.fetch-error-fix { color: var(--text); }
+.fetch-error-detail { margin-top: 4px; font-size: 11px; color: var(--text-faint); }
+.fetch-error-detail summary { cursor: pointer; }
+.fetch-error-detail code { display: block; margin-top: 4px; font-family: var(--font-mono); white-space: pre-wrap; word-break: break-word; }

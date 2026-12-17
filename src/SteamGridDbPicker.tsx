@@ -10,6 +10,7 @@ import { assetBasename, downloadImageAsset } from './utils/files'
 import { t, tk } from './i18n'
 import { CheckIcon } from './icons'
 import { isExactMatch, parseRankQuery, rankHits } from './utils/searchRank'
+import FetchErrorNote from './components/FetchErrorNote'
 
 export type SgdbKind = 'grids' | 'heroes' | 'logos'
 type Kind = SgdbKind
@@ -181,7 +182,7 @@ export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick,
             </button>
           </div>
 
-          {gameSearchError && <p className="hint" style={{ color: 'var(--danger)' }}>{gameSearchError}</p>}
+          {gameSearchError && <FetchErrorNote error={gameSearchError} source="SteamGridDB" />}
 
           {!game && games.length > 0 && (
             <ul className="fetch-game-list">
@@ -220,7 +221,7 @@ export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick,
                 </div>
               )}
               {assetsLoading && <p className="hint">{t('Loading artwork…')}</p>}
-              {assetsError && <p className="hint" style={{ color: 'var(--danger)' }}>{assetsError}</p>}
+              {assetsError && <FetchErrorNote error={assetsError} source="SteamGridDB" />}
               {!assetsLoading && !assetsError && assets.length === 0 && (
                 <p className="hint">{t('No {kinds} uploaded for this game yet.', { kinds: t(KIND_PLURAL[kind]) })}</p>
               )}

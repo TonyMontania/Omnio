@@ -10,6 +10,7 @@ import { convertFileSrc, isTauriHost } from '../../utils/ipc-shim'
 import { parseSteamAppId, steamAppIdFromLinks } from '../../utils/steamAchievements'
 import { importSteamShots, listSteamShots, newShots, type SteamShot } from '../../utils/steamScreenshots'
 import FetchWindow from './FetchWindow'
+import FetchErrorNote from '../../components/FetchErrorNote'
 
 interface Props {
   gameTitle: string
@@ -68,7 +69,7 @@ export default function SteamFetcher(props: Props) {
     setCompat(null); setCompatError(''); setShots(null); setShotsError('')
     window.ipcRenderer.invoke('compat:lookup', Number(appId))
       .then((r) => { if (alive) setCompat(r as { deck: DeckCompat | null; proton: ProtonRating | null }) })
-      .catch((e) => { if (alive) setCompatError(t("Couldn't look it up: {error}", { error: String(e) })) })
+      .catch((e) => { if (alive) setCompatError(e instanceof Error ? e.message : String(e)) })
     listSteamShots(appId)
       .then((files) => {
         if (!alive) return
@@ -80,7 +81,7 @@ export default function SteamFetcher(props: Props) {
       .catch((e) => {
         if (!alive) return
         const msg = e instanceof Error ? e.message : String(e)
-        setShotsError(msg === 'no-steam' ? t("Steam wasn't found on this computer.") : msg)
+        setShotsError(msg)
       })
     return () => { alive = false }
     // Screenshots only matter for the first look; Done re-reads nothing.
@@ -158,7 +159,7 @@ export default function SteamFetcher(props: Props) {
               </div>
 
               {tab === 'compat' && (
-                compatError ? <p className="hint" style={{ color: 'var(--danger)' }}>{compatError}</p>
+                compatError ? <FetchErrorNote error={compatError} source="Steam · ProtonDB" />
                   : !compat ? <p className="hint">{t('Looking up…')}</p>
                   : (
                     <>
@@ -180,7 +181,7 @@ export default function SteamFetcher(props: Props) {
               )}
 
               {tab === 'shots' && (
-                shotsError ? <p className="hint" style={{ color: 'var(--danger)' }}>{shotsError}</p>
+                shotsError ? <FetchErrorNote error={shotsError} source="Steam" />
                   : !shots ? <p className="hint">{t('Looking up…')}</p>
                   : shots.length === 0 ? <p className="hint">{t('No new Steam screenshots for this game.')}</p>
                   : (

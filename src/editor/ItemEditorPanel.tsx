@@ -24,6 +24,7 @@ import TagEditor from '../components/editors/TagEditor'
 import VisualNovelEditorSection from '../components/editors/VisualNovelEditorSection'
 import VnEndingsEditor from '../components/editors/VnEndingsEditor'
 import { type FetcherRegistration, authReady, getFetchersFor, resolveHint } from '../fetchers/registry'
+import SourceLogo from '../fetchers/SourceLogo'
 import { plural, t } from '../i18n'
 import { AGE_RATING_OPTIONS, AIRING_STATUS_OPTIONS, ANIME_FORMAT_OPTIONS, ANIME_SEASON_OPTIONS, ANIME_SOURCE_OPTIONS, ANIME_STATUS_OPTIONS, type AnyItem, type Collection, DEMOGRAPHIC_OPTIONS, GAME_SOURCE_OPTIONS, GAME_STATUS_OPTIONS, type Item, MANGA_SOURCE_OPTIONS, MANGA_STATUS_OPTIONS, NOVEL_FORMAT_OPTIONS, MOVIE_SOURCE_OPTIONS, MUSIC_SOURCE_OPTIONS, OWNERSHIP_OPTIONS, PUBLICATION_STATUS_OPTIONS, SERIES_FORMAT_OPTIONS, SERIES_STATUS_OPTIONS, assetSrc, isMangaLike, renderMiniMarkdown } from '../types'
 import { type CategoryId } from '../types/items'
@@ -581,8 +582,11 @@ export default function ItemEditorPanel({ form, ...ctx }: Props) {
                           className={`metadata-source-btn${ready ? '' : ' needs-key'}`}
                           onClick={() => setActiveFetcher(reg.id)}
                         >
-                          <span className="ms-name">↗ {reg.label}</span>
-                          <span className="ms-desc">{ready ? resolveHint(reg, activeCategory) : t('Add its key in Settings → Integrations')}</span>
+                          <SourceLogo id={reg.id} />
+                          <span className="ms-text">
+                            <span className="ms-name">{reg.label}</span>
+                            <span className="ms-desc">{ready ? resolveHint(reg, activeCategory) : t('Add its key in Settings → Integrations')}</span>
+                          </span>
                         </button>
                       )
                     })}

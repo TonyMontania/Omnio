@@ -10,10 +10,11 @@ import { CheckIcon } from '../../icons'
 import { fetchSteamAchievements, mergeSteamAchievements, parseSteamAppId, steamAppIdFromLinks } from '../../utils/steamAchievements'
 import {
   consoleGames, hasPsnAccount, hasRaAccount, hasSteamAccount, hasXboxAccount, importFromConsole, importFromRetroAchievements,
-  parseRaGameId, psnGameFrom, raGameIdFrom, rankConsoleGames, syncAchievementUnlocks, syncErrorText, xboxGameFrom,
+  AchievementSyncError, parseRaGameId, psnGameFrom, raGameIdFrom, rankConsoleGames, syncAchievementUnlocks, syncErrorText, xboxGameFrom,
   type AchievementAccounts, type ConsoleGame, type ConsoleKind,
 } from '../../utils/achievementSync'
 import FetchWindow from './FetchWindow'
+import FetchErrorNote from '../../components/FetchErrorNote'
 
 interface Props {
   gameTitle: string
@@ -28,10 +29,16 @@ type Tab = 'steam' | ConsoleKind | 'ra'
 
 const TAB_LABEL: Record<Tab, string> = { steam: 'Steam', xbox: 'Xbox', psn: 'PlayStation', ra: 'RetroAchievements' }
 
+/** Errors the achievement sync names get its own words; the rest are explained. */
+function errorStatus(e: unknown): { error: true; text: string; raw?: unknown } {
+  return e instanceof AchievementSyncError ? { error: true, text: syncErrorText(e, t) } : { error: true, text: '', raw: e }
+}
+
 export default function AchievementsFetcher({ gameTitle, storeLinks, achievements, onAchievements, accounts, onClose }: Props) {
   const [list, setList] = useState<Achievement[]>(achievements)
   const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState<{ error: boolean; text: string } | null>(null)
+  // `raw` is set for errors Omnio has no own words for; they get explained.
+  const [status, setStatus] = useState<{ error: boolean; text: string; raw?: unknown } | null>(null)
   // Which platforms changed the list in this window, for the tab ticks.
   const [touched, setTouched] = useState<Set<Tab>>(new Set())
 
@@ -55,7 +62,7 @@ export default function AchievementsFetcher({ gameTitle, storeLinks, achievement
       setTouched((prev) => new Set(prev).add(source))
       setStatus({ error: false, text: message(next) })
     } catch (e) {
-      setStatus({ error: true, text: syncErrorText(e, t) })
+      setStatus(errorStatus(e))
     } finally {
       setBusy(false)
     }
@@ -94,7 +101,7 @@ export default function AchievementsFetcher({ gameTitle, storeLinks, achievement
       if (games.length === 0) setStatus({ error: true, text: t('No games with achievements on this account.') })
       else setPick({ kind, games, chosen: games[0].id })
     } catch (e) {
-      setStatus({ error: true, text: syncErrorText(e, t) })
+      setStatus(errorStatus(e))
     } finally {
       setBusy(false)
     }
@@ -235,7 +242,9 @@ export default function AchievementsFetcher({ gameTitle, storeLinks, achievement
       )}
 
       {busy && !pick && <p className="hint">{t('Importing…')}</p>}
-      {status && <p className={status.error ? 'hint sync-error' : 'hint'}>{status.text}</p>}
+      {status && (status.raw !== undefined
+        ? <FetchErrorNote error={status.raw} source={TAB_LABEL[tab]} />
+        : <p className={status.error ? 'hint sync-error' : 'hint'}>{status.text}</p>)}
     </FetchWindow>
   )
 }

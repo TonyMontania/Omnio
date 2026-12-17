@@ -10,6 +10,7 @@ import { t } from '../../i18n'
 import { lookupLicenses } from '../../utils/licenses'
 import { isTauriHost } from '../../utils/ipc-shim'
 import FetchWindow from './FetchWindow'
+import FetchErrorNote from '../../components/FetchErrorNote'
 
 interface Props {
   item: Pick<AnyItem, 'title' | 'categoryId' | 'alternativeTitles' | 'mangaupdatesId' | 'releaseYear'>
@@ -56,7 +57,7 @@ export default function LicensesFetcher({ item, value, onChange, onClose }: Prop
       <p className="hint">{t('Who publishes it in English (from MangaUpdates) and in Spanish, country by country (from Wikipedia in Spanish).')}</p>
       {!isTauriHost() ? <p className="hint">{t('Looking up publishers needs the desktop app.')}</p>
         : !item.title.trim() ? <p className="hint">{t('Give it a title first')}</p>
-        : error ? <p className="hint" style={{ color: 'var(--danger)' }}>{error}</p>
+        : error ? <FetchErrorNote error={error} source="MangaUpdates" />
         : found === null ? <p className="hint">{t('Looking up…')}</p>
         : found.length === 0 ? <p className="hint">{t('No English or Spanish edition found. You can add it by hand.')}</p>
         : (

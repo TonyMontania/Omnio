@@ -3,6 +3,7 @@ import type { ArtistImageHit } from './types/ipc-contract'
 import { assetBasename, downloadImageAsset } from './utils/files'
 import { t } from './i18n'
 import { rankHits } from './utils/searchRank'
+import FetchErrorNote from './components/FetchErrorNote'
 
 type Target = 'photo' | 'banner'
 
@@ -70,7 +71,7 @@ export default function ArtistImagePicker({ artistName, target, onPick, onClose 
               </button>
             ))}
           </div>
-          {error && <p className="hint" style={{ color: 'var(--danger)' }}>{error}</p>}
+          {error && <FetchErrorNote error={error} source="Deezer · TheAudioDB" />}
           {hits === null ? (
             <p className="hint">{t('Searching Deezer and TheAudioDB…')}</p>
           ) : shown.length === 0 ? (
