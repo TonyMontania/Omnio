@@ -42,9 +42,7 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'export:site': ['targetDir', 'htmlContent', 'feed'],
   'export:csv': ['targetDir', 'files'],
   'export:vault': ['targetDir', 'files'],
-  'library:export-text': ['body', 'suggestedName', 'filterLabel', 'extension'],
   'library:save-text-to': ['targetPath', 'body', 'overwrite'],
-  'system:reveal': ['path'],
   'fs:list-dir': ['path', 'includeHidden'],
   'fs:common-locations': [],
   'fs:path-info': ['path'],
@@ -73,8 +71,6 @@ export const CHANNEL_ARG_NAMES: Record<string, string[]> = {
   'asset-blob:delete': ['rel'],
   'asset-blob:reveal': ['rel'],
   'storage:audit-broken-assets': [],
-  'storage:clear-asset-ref': ['itemId', 'field', 'source'],
-  'storage:clear-asset-refs': ['refs'],
 
   // -- updates -------------------------------------------------------
   'updates:check': ['currentVersion'],

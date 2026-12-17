@@ -16,12 +16,12 @@ use crate::paths;
 use crate::state::AppState;
 use crate::util::{
     build_asset_filename, ext_from_mime, ext_from_url_ext, file_exists,
-    next_available_asset_name, safe_asset_fragment, safe_relative, sha1_hex,
+    next_available_asset_name, safe_asset_fragment, safe_relative,
 };
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use regex::Regex;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::LazyLock as Lazy;
@@ -70,28 +70,6 @@ pub struct BrokenRef {
 pub struct AuditResult {
     pub ok: bool,
     pub broken: Vec<BrokenRef>,
-}
-
-#[derive(Serialize)]
-#[serde(untagged)]
-pub enum ClearRefResult {
-    Ok { ok: bool },
-    Err { ok: bool, error: String },
-}
-
-#[derive(Serialize)]
-pub struct ClearRefsResult {
-    pub ok: bool,
-    pub cleared: usize,
-    pub errors: Vec<String>,
-}
-
-#[derive(Deserialize)]
-pub struct ClearRefInput {
-    #[serde(rename = "itemId")]
-    pub item_id: String,
-    pub field: String,
-    pub source: String,
 }
 
 // -- Data-URL regex (compiled once) ---------------------------------
@@ -423,8 +401,6 @@ async fn download_image(
 //
 // Original: line 219. Walk every asset reference across items /
 // artists / groups and return the ones whose file is missing on disk.
-// Same field vocabulary as `clear_ref_on_item` so the UI can wire
-// audit → clear in one round trip.
 #[command]
 pub async fn storage_audit_broken_assets() -> AuditResult {
     let mut broken: Vec<BrokenRef> = Vec::new();
@@ -550,196 +526,6 @@ async fn push_if_broken(
     });
 }
 
-// -- storage:clear-asset-ref -----------------------------------------
-//
-// Original: line 266. Blank one field on one item. The UI's Clear
-// button calls this per-row. `source` maps back to the JSON filename
-// via the same table `data.rs` uses on the load path.
-#[command]
-pub async fn storage_clear_asset_ref(
-    #[allow(non_snake_case)] itemId: String,
-    field: String,
-    source: String,
-    state: State<'_, AppState>,
-) -> Result<ClearRefResult, ()> {
-    let filename = source_to_filename(&source);
-    let p = paths::get().data_dir.join(&filename);
-    let raw = match fs::read_to_string(&p).await {
-        Ok(s) => s,
-        Err(_) => return Ok(ClearRefResult::Err { ok: false, error: format!("Cannot read {filename}") }),
-    };
-    let mut parsed: Value = match serde_json::from_str(&raw) {
-        Ok(v) => v,
-        Err(_) => return Ok(ClearRefResult::Err { ok: false, error: format!("Cannot parse {filename}") }),
-    };
-    let Some(arr) = parsed.as_array_mut() else {
-        return Ok(ClearRefResult::Err { ok: false, error: format!("{filename} is not an array") });
-    };
-    let mut found = false;
-    for it in arr.iter_mut() {
-        if it.get("id").and_then(|v| v.as_str()) == Some(&itemId) {
-            if let Some(obj) = it.as_object_mut() {
-                clear_ref_on_item(obj, &field);
-                found = true;
-            }
-            break;
-        }
-    }
-    if !found {
-        return Ok(ClearRefResult::Err { ok: false, error: "Item not found".into() });
-    }
-    let content = serde_json::to_string_pretty(&parsed).unwrap_or_default();
-    if let Err(e) = fs::write(&p, &content).await {
-        return Ok(ClearRefResult::Err { ok: false, error: e.to_string() });
-    }
-    state
-        .last_hashes
-        .lock()
-        .expect("last_hashes poisoned")
-        .insert(p, sha1_hex(&content));
-    Ok(ClearRefResult::Ok { ok: true })
-}
-
-// -- storage:clear-asset-refs ----------------------------------------
-//
-// Original: line 292. Bulk clear — groups by source file first so each
-// JSON is read → mutated with every hit → written exactly once. Fixes
-// the race the parallel per-ref UI used to have.
-#[command]
-pub async fn storage_clear_asset_refs(
-    refs: Vec<ClearRefInput>,
-    state: State<'_, AppState>,
-) -> Result<ClearRefsResult, ()> {
-    let mut by_source: std::collections::HashMap<String, Vec<(String, String)>> =
-        std::collections::HashMap::new();
-    for r in refs {
-        by_source
-            .entry(r.source)
-            .or_default()
-            .push((r.item_id, r.field));
-    }
-
-    let mut cleared = 0usize;
-    let mut errors: Vec<String> = Vec::new();
-
-    for (source, entries) in by_source {
-        let filename = source_to_filename(&source);
-        let p = paths::get().data_dir.join(&filename);
-        let raw = match fs::read_to_string(&p).await {
-            Ok(s) => s,
-            Err(_) => {
-                errors.push(format!("Cannot read {filename}"));
-                continue;
-            }
-        };
-        let mut parsed: Value = match serde_json::from_str(&raw) {
-            Ok(v) => v,
-            Err(_) => {
-                errors.push(format!("Cannot parse {filename}"));
-                continue;
-            }
-        };
-        let Some(arr) = parsed.as_array_mut() else {
-            errors.push(format!("{filename} is not an array"));
-            continue;
-        };
-        let mut touched = 0usize;
-        // Build an index once so N field-clears on one file do N lookups
-        // instead of N × arr.len().
-        let mut idx: std::collections::HashMap<String, usize> =
-            std::collections::HashMap::with_capacity(arr.len());
-        for (i, it) in arr.iter().enumerate() {
-            if let Some(id) = it.get("id").and_then(|v| v.as_str()) {
-                idx.insert(id.to_string(), i);
-            }
-        }
-        for (item_id, field) in entries {
-            let Some(i) = idx.get(&item_id).copied() else { continue };
-            if let Some(obj) = arr.get_mut(i).and_then(|v| v.as_object_mut()) {
-                clear_ref_on_item(obj, &field);
-                touched += 1;
-            }
-        }
-        if touched == 0 {
-            continue;
-        }
-        let content = serde_json::to_string_pretty(&parsed).unwrap_or_default();
-        match fs::write(&p, &content).await {
-            Ok(()) => {
-                state
-                    .last_hashes
-                    .lock()
-                    .expect("last_hashes poisoned")
-                    .insert(p, sha1_hex(&content));
-                cleared += touched;
-            }
-            Err(e) => {
-                errors.push(format!("{filename}: {e}"));
-            }
-        }
-    }
-
-    Ok(ClearRefsResult { ok: errors.is_empty(), cleared, errors })
-}
-
-// -- Shared field-clear logic ---------------------------------------
-//
-// Same vocabulary as the TS `clearRefOnItem`. The prefix parse ("volume
-// 3", "single Track 4", …) uses `split_once` for the divider so a
-// label containing spaces (like "single This Is An OST") stays intact.
-fn clear_ref_on_item(obj: &mut serde_json::Map<String, Value>, field: &str) {
-    match field {
-        "cover" => { obj.remove("cover"); return }
-        "banner" => { obj.remove("bannerImage"); return }
-        "banner 2" => { obj.remove("bannerImage2"); return }
-        "logo" => { obj.remove("logoImage"); return }
-        "photo" => { obj.remove("photo"); return }
-        _ => {}
-    }
-    // A broken extra cover is just dropped from the list.
-    if let Some(id) = field.strip_prefix("altcover ") {
-        if let Some(arr) = obj.get_mut("altCovers").and_then(|v| v.as_array_mut()) {
-            arr.retain(|e| e.get("id").and_then(|v| v.as_str()) != Some(id));
-        }
-        return;
-    }
-    if let Some((prefix, label)) = field.split_once(' ') {
-        let (array_key, match_field): (&str, &str) = match prefix {
-            "volume" => ("volumeCovers", "number"),
-            "single" => ("singleCovers", "name"),
-            "edition" => ("editions", "name"),
-            "bundle" => ("bundleContents", "name"),
-            "dlc" => ("dlcList", "name"),
-            _ => return,
-        };
-        if let Some(arr) = obj.get_mut(array_key).and_then(|v| v.as_array_mut()) {
-            for entry in arr {
-                if let Some(entry_obj) = entry.as_object_mut() {
-                    let current = entry_obj
-                        .get(match_field)
-                        .and_then(|v| match v {
-                            Value::String(s) => Some(s.clone()),
-                            Value::Number(n) => Some(n.to_string()),
-                            _ => None,
-                        })
-                        .unwrap_or_else(|| "?".to_string());
-                    if current == label {
-                        entry_obj.remove("cover");
-                    }
-                }
-            }
-        }
-    }
-}
-
-fn source_to_filename(source: &str) -> String {
-    match source {
-        "collections" => "collections.json".to_string(),
-        "artists" => "artists.json".to_string(),
-        other => paths::file_for_category(other),
-    }
-}
-
 // -- Helpers --------------------------------------------------------
 
 fn pick_extension(content_type: &str, url: &str) -> &'static str {
@@ -824,14 +610,6 @@ mod tests {
         assert_eq!(pick_extension("image/webp; charset=utf-8", "https://x/y.png"), "webp");
         assert_eq!(pick_extension("", "https://x/y.png?v=1"), "png");
         assert_eq!(pick_extension("", "https://x/nope"), "bin");
-    }
-
-    #[test]
-    fn source_maps_to_filename() {
-        assert_eq!(source_to_filename("collections"), "collections.json");
-        assert_eq!(source_to_filename("artists"), "artists.json");
-        assert_eq!(source_to_filename("videojuegos"), "games.json");
-        assert_eq!(source_to_filename("visual_novels"), "visual_novels.json");
     }
 
     #[test]

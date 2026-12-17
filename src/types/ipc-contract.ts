@@ -80,12 +80,6 @@ export interface AuditBrokenAssetsResult {
   ok: true
   broken: BrokenAssetRow[]
 }
-export interface ClearAssetRefsResult {
-  ok: boolean
-  cleared: number
-  errors: string[]
-}
-
 export type StorageCopyDataToResult =
   | { ok: true; path: string; files: number }
   | { ok: false; error: string }
@@ -155,12 +149,8 @@ export type IpcContract = {
     { args: [targetDir: string, files: Record<string, string>]; result: { ok: true; path: string; count: number } | { ok: false; error: string } }
   'export:vault':
     { args: [targetDir: string, files: Record<string, string>]; result: { ok: true; path: string; count: number } | { ok: false; error: string } }
-  'library:export-text':
-    { args: [body: string, suggestedName: string, filterLabel: string, extension: string]; result: ItemExportResult }
   'library:save-text-to':
     { args: [targetPath: string, body: string, overwrite: boolean]; result: ItemExportResult }
-  'system:reveal':
-    { args: [path: string]; result: SimpleResult }
   'fs:list-dir':
     { args: [path: string, includeHidden: boolean]; result: { ok: true; entries: { name: string; isDir: boolean; size: number }[] } | { ok: false; error: string } }
   'fs:common-locations':
@@ -201,10 +191,6 @@ export type IpcContract = {
     { args: [rel: string]; result: BoolResult }
   'storage:audit-broken-assets':
     { args: []; result: AuditBrokenAssetsResult }
-  'storage:clear-asset-ref':
-    { args: [itemId: string, field: string, source: string]; result: SimpleResult }
-  'storage:clear-asset-refs':
-    { args: [refs: { itemId: string; field: string; source: string }[]]; result: ClearAssetRefsResult }
 
   // -- handlers/data.ts --
   'data:save':

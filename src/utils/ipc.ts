@@ -35,7 +35,7 @@ export type {
   UpdatesCheckResult, UpdatesInstallKind, UpdatesDownloadResult,
   ItemExportResult, ImageDownloadResult, AssetBlobEntry, AssetBlobSaveResult,
   DataSaveResult, DataLoadResult, BackupRow,
-  BrokenAssetRow, AuditBrokenAssetsResult, ClearAssetRefsResult,
+  BrokenAssetRow, AuditBrokenAssetsResult,
   StorageCopyDataToResult, StorageCleanOrphanResult, StorageRenameAllResult,
   StorageImportAssetsResult, StorageCleanupArtifactsResult,
   SteamLibraryResult, FetcherHitsEnvelope, FetcherObjectEnvelope,

@@ -151,55 +151,6 @@ pub async fn item_export_json(
     PathResult::Ok { ok: true, path: target.display().to_string() }
 }
 
-// -- library:export-text ---------------------------------------------
-//
-// Generic "save this string to a file the user picks"
-// handler. Renderer sends the file body verbatim + a suggested
-// filename + a filter label (e.g. "CSV", "HTML"). Powers the CSV
-// and multi-item HTML exports without needing one Tauri command per
-// format. Mirrors the item_export_json shape (same PathResult),
-// same sanitize + fallback rules.
-#[tauri::command]
-pub async fn library_export_text(
-    app: AppHandle,
-    body: String,
-    suggested_name: String,
-    filter_label: String,
-    extension: String,
-) -> PathResult {
-    let safe = {
-        let s = sanitize_asset_name(&suggested_name);
-        if s.is_empty() { "omnio-export".to_string() } else { s }
-    };
-    let default_name = format!("{safe}.{extension}");
-
-    let (tx, rx) = oneshot::channel::<Option<FilePath>>();
-    app.dialog()
-        .file()
-        .set_title(&format!("Export as {filter_label}"))
-        .set_file_name(&default_name)
-        .add_filter(&filter_label, &[extension.as_str()])
-        .save_file(move |picked| {
-            let _ = tx.send(picked);
-        });
-
-    let picked = match rx.await {
-        Ok(v) => v,
-        Err(_) => return PathResult::Err { ok: false, error: "dialog dropped".into() },
-    };
-    let Some(file_path) = picked else {
-        return PathResult::Canceled { ok: false, canceled: true };
-    };
-    let Some(target) = file_path_to_pathbuf(&file_path) else {
-        return PathResult::Err { ok: false, error: "unsupported destination path".into() };
-    };
-
-    if let Err(e) = tokio::fs::write(&target, body.as_bytes()).await {
-        return PathResult::Err { ok: false, error: e.to_string() };
-    }
-    PathResult::Ok { ok: true, path: target.display().to_string() }
-}
-
 // -- library:save-text-to --------------------------------------------
 //
 // Write a UTF-8 blob to a specific path the
@@ -237,22 +188,6 @@ pub async fn library_save_text_to(
         return PathResult::Err { ok: false, error: e.to_string() };
     }
     PathResult::Ok { ok: true, path: target.display().to_string() }
-}
-
-// -- system:reveal ---------------------------------------------------
-//
-// Open the OS file explorer at the given path so a "Reveal in
-// Explorer" affordance can follow a successful export. Folders open
-// directly; files open their folder with the file selected.
-#[tauri::command]
-pub async fn system_reveal(path: String) -> SimpleResult {
-    let target = std::path::PathBuf::from(&path);
-    if target.is_dir() {
-        crate::reveal::open_folder(&target);
-    } else {
-        crate::reveal::reveal_file(&target);
-    }
-    SimpleResult::ok()
 }
 
 // -- fs:list-dir -----------------------------------------------------
