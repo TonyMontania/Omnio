@@ -53,6 +53,7 @@ export default function HardcoverFetcher({ token = '', initialQuery, onApply, on
         title: hit.title,
         sub: [hit.authors.join(', '), hit.year ? String(hit.year) : null, hit.series, hit.pages ? `${hit.pages} p` : null].filter(Boolean).join(' · '),
         thumbUrl: hit.cover,
+        year: hit.year,
       })}
     />
   )

@@ -39,7 +39,7 @@ async fn get(state: &State<'_, AppState>, url: &str, key: &Option<String>) -> Re
 
 #[command]
 pub async fn googlebooks_search(query: String, key: Option<String>, lang: Option<String>, state: State<'_, AppState>) -> Result<Value, String> {
-    let mut url = format!("{BASE}?maxResults=25&printType=books&q={}", encode(query.trim()));
+    let mut url = format!("{BASE}?maxResults=40&printType=books&q={}", encode(query.trim()));
     if let Some(l) = lang.filter(|l| l.len() == 2 && l.chars().all(|c| c.is_ascii_alphabetic())) {
         url.push_str(&format!("&langRestrict={l}"));
     }

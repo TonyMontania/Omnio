@@ -49,7 +49,7 @@ export default function BangumiFetcher({ initialQuery, kind, categoryId, onApply
           count ? (kind === 'anime' ? t('{n} eps', { n: count }) : t('{n} vols', { n: count })) : null,
           s.rating?.score ? `★ ${s.rating.score.toFixed(1)}` : null,
         ].filter(Boolean).join(' · ')
-        return { key: String(s.id), title: s.name || s.name_cn || '', sub, thumbUrl: s.images?.small || s.images?.grid, desc: cleanSummary(s.summary) }
+        return { key: String(s.id), title: s.name || s.name_cn || '', sub, thumbUrl: s.images?.small || s.images?.grid, desc: cleanSummary(s.summary), alt: [s.name_cn], year: s.date }
       }}
     />
   )

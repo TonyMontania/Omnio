@@ -91,8 +91,10 @@ export default function IgdbFetcher({ clientId, clientSecret, initialQuery, onAp
           key: g.id,
           title: g.name,
           sub,
-          thumbUrl: g.cover?.image_id ? IMG(g.cover.image_id, 't_cover_small') : undefined,
+          thumbUrl: g.cover?.image_id ? IMG(g.cover.image_id, 't_cover_big') : undefined,
           desc: g.summary,
+          alt: (g.alternative_names ?? []).map((a) => a.name),
+          year: y,
         }
       }}
     />

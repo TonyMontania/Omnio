@@ -113,18 +113,32 @@ pub async fn sgdb_assets(
         return Ok(err("Missing API key or game id"));
     }
     let client = get_http_client(&state);
-    let url = format!("{SGDB_BASE}/{kind}/game/{game_id}");
     let auth = format!("Bearer {apiKey}");
-    let opts = ProxyJsonOptions {
-        method: Method::GET,
-        headers: vec![("Authorization", &auth)],
-        body: None,
-        http_error_prefix: "HTTP",
-    };
-    match proxy_json(&client, &url, opts).await {
-        Ok(v) => Ok(ok(v.get("data").cloned().unwrap_or(json!([])))),
-        Err(e) => Ok(err(e)),
+    // SteamGridDB hands out 50 per page; up to four pages gives a wide pick
+    // without a long wait on games with thousands of uploads.
+    const PAGE: usize = 50;
+    let mut all: Vec<Value> = Vec::new();
+    for page in 0..4 {
+        let url = format!("{SGDB_BASE}/{kind}/game/{game_id}?limit={PAGE}&page={page}");
+        let opts = ProxyJsonOptions {
+            method: Method::GET,
+            headers: vec![("Authorization", &auth)],
+            body: None,
+            http_error_prefix: "HTTP",
+        };
+        match proxy_json(&client, &url, opts).await {
+            Ok(v) => {
+                let items = v.get("data").and_then(|d| d.as_array()).cloned().unwrap_or_default();
+                let n = items.len();
+                all.extend(items);
+                if n < PAGE { break; }
+            }
+            // A later page failing still leaves the first ones to show.
+            Err(e) if all.is_empty() => return Ok(err(e)),
+            Err(_) => break,
+        }
     }
+    Ok(ok(Value::Array(all)))
 }
 
 // ===================================================================
@@ -198,7 +212,7 @@ pub async fn kitsu_search(term: String, kind: String, state: State<'_, AppState>
     let result = cached_search(&state, &source, &key, || async {
         let query = qs(&[
             ("filter[text]", term.trim()),
-            ("page[limit]", "15"),
+            ("page[limit]", "20"),
         ]);
         let url = format!("{KITSU_BASE}/{kind}?{query}");
         let client = get_http_client(&state);
@@ -253,7 +267,7 @@ pub async fn bangumi_search(term: String, kind: String, state: State<'_, AppStat
             body: Some(body.to_string()),
             http_error_prefix: "Bangumi",
         };
-        match proxy_json(&client, &format!("{BANGUMI_BASE}/search/subjects?limit=15"), opts).await {
+        match proxy_json(&client, &format!("{BANGUMI_BASE}/search/subjects?limit=40"), opts).await {
             Ok(v) => ok(v.get("data").cloned().unwrap_or(json!([]))),
             Err(e) => err(e),
         }
@@ -278,9 +292,9 @@ pub async fn shikimori_search(term: String, kind: String, state: State<'_, AppSt
     let result = cached_search(&state, source, &key, || async {
         let client = get_http_client(&state);
         let query = if anime {
-            "query($s:String){animes(search:$s,limit:15){id name russian english japanese synonyms kind episodes status duration airedOn{date} releasedOn{date} genres{name} studios{name} poster{originalUrl} url}}"
+            "query($s:String){animes(search:$s,limit:40){id name russian english japanese synonyms kind episodes status duration airedOn{date} releasedOn{date} genres{name} studios{name} poster{originalUrl} url}}"
         } else {
-            "query($s:String){mangas(search:$s,limit:15){id name russian english japanese synonyms kind volumes chapters status airedOn{date} releasedOn{date} genres{name} publishers{name} poster{originalUrl} url personRoles{rolesEn person{name}}}}"
+            "query($s:String){mangas(search:$s,limit:40){id name russian english japanese synonyms kind volumes chapters status airedOn{date} releasedOn{date} genres{name} publishers{name} poster{originalUrl} url personRoles{rolesEn person{name}}}}"
         };
         let body = json!({ "query": query, "variables": { "s": term } });
         let opts = ProxyJsonOptions {
@@ -327,7 +341,7 @@ pub async fn mangadex_search(term: String, state: State<'_, AppState>) -> Result
     let result = cached_search(&state, "mangadex", &key, || async {
         // The query needs multiple `includes[]=X` — qs() can't help because
         // its keys are unique. Build the tail manually.
-        let mut query = qs(&[("title", term.trim()), ("limit", "15")]);
+        let mut query = qs(&[("title", term.trim()), ("limit", "40"), ("order[relevance]", "desc")]);
         for inc in ["cover_art", "author", "artist"] {
             query.push_str("&includes%5B%5D=");
             query.push_str(&url_encode(inc));
@@ -393,7 +407,7 @@ pub async fn comicvine_search(apiKey: String, term: String, state: State<'_, App
     let key = term.clone();
     let result = cached_search(&state, "comicvine", &key, || async {
         let url = format!(
-            "{CV_BASE}/search/?api_key={}&format=json&resources=volume&query={}&limit=15&field_list=id,name,deck,start_year,count_of_issues,publisher,image,api_detail_url",
+            "{CV_BASE}/search/?api_key={}&format=json&resources=volume&query={}&limit=40&field_list=id,name,deck,start_year,count_of_issues,publisher,image,api_detail_url",
             url_encode(&apiKey), url_encode(term.trim())
         );
         let client = get_http_client(&state);
@@ -463,7 +477,7 @@ pub async fn mb_search(term: String, state: State<'_, AppState>) -> Result<Value
     let result = cached_search(&state, "mb", &key, || async {
         mb_throttle().await;
         let url = format!(
-            "{MB_BASE}/release-group?query={}&limit=15&fmt=json",
+            "{MB_BASE}/release-group?query={}&limit=40&fmt=json",
             url_encode(term.trim())
         );
         let client = get_http_client(&state);
@@ -939,7 +953,7 @@ pub async fn igdb_search(
             Err(e) => return err(e),
         };
         let safe_term = term.trim().replace('"', "\\\"");
-        let body = format!("search \"{safe_term}\"; fields {IGDB_FIELDS}; limit 12;");
+        let body = format!("search \"{safe_term}\"; fields {IGDB_FIELDS}; limit 40;");
         let auth = format!("Bearer {token}");
         let opts = ProxyJsonOptions {
             method: Method::POST,
@@ -1044,7 +1058,7 @@ const ANILIST_MEDIA_FIELDS: &str = r#"
 
 fn anilist_query() -> String {
     format!(
-        "query ($search: String, $type: MediaType, $format: MediaFormat) {{ Page(page: 1, perPage: 12) {{ media(search: $search, type: $type, format: $format) {{ {ANILIST_MEDIA_FIELDS} }} }} }}"
+        "query ($search: String, $type: MediaType, $format: MediaFormat) {{ Page(page: 1, perPage: 40) {{ media(search: $search, type: $type, format: $format) {{ {ANILIST_MEDIA_FIELDS} }} }} }}"
     )
 }
 
@@ -1254,7 +1268,7 @@ pub async fn openlibrary_search(term: String, state: State<'_, AppState>) -> Res
     let result = cached_search(&state, "openlibrary", &key, || async {
         let fields = "key,title,author_name,first_publish_year,publisher,isbn,number_of_pages_median,cover_i,subject,language";
         let url = format!(
-            "{OL_BASE}/search.json?q={}&limit=15&fields={fields}",
+            "{OL_BASE}/search.json?q={}&limit=40&fields={fields}",
             url_encode(term.trim())
         );
         let client = get_http_client(&state);
@@ -1523,7 +1537,7 @@ pub async fn vndb_search(term: String, state: State<'_, AppState>) -> Result<Val
         let body = json!({
             "filters": ["search", "=", term.trim()],
             "fields": VNDB_VN_FIELDS,
-            "results": 15,
+            "results": 40,
             "sort": "searchrank",
         }).to_string();
         let client = get_http_client(&state);
@@ -2358,7 +2372,7 @@ pub async fn artist_images_search(name: String, state: State<'_, AppState>) -> R
     if term.is_empty() { return Ok(err("Missing artist name")); }
     let result = cached_search(&state, "artist-images", &term, || async {
         let client = get_http_client(&state);
-        let deezer_url = format!("{DEEZER_BASE}/search/artist?q={}&limit=6", url_encode(&term));
+        let deezer_url = format!("{DEEZER_BASE}/search/artist?q={}&limit=20", url_encode(&term));
         let audiodb_url = format!("{AUDIODB_BASE}/search.php?s={}", url_encode(&term));
         let opts = || ProxyJsonOptions { method: Method::GET, headers: json_headers(), body: None, http_error_prefix: "HTTP" };
         let (deezer, audiodb) = tokio::join!(

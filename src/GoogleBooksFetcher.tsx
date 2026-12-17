@@ -66,6 +66,8 @@ export default function GoogleBooksFetcher({ apiKey, initialQuery, onApply, onCl
           title: [i.title, i.subtitle].filter(Boolean).join(': '),
           sub: [i.authors?.slice(0, 2).join(', '), i.publisher, i.publishedDate?.slice(0, 4), i.pageCount ? `${i.pageCount} p` : null, i.language?.toUpperCase()].filter(Boolean).join(' · '),
           thumbUrl: thumbOf(v),
+          alt: [i.title],
+          year: i.publishedDate,
         }
       }}
     />

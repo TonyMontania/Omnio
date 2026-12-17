@@ -81,6 +81,8 @@ export default function TmdbFetcher({ apiKey, initialQuery, kind, categoryId, on
           sub,
           thumbUrl: THUMB_URL(h.poster_path) ?? undefined,
           desc: h.overview,
+          alt: [h.original_title, h.original_name],
+          year: y,
         }
       }}
     />

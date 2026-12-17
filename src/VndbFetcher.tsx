@@ -448,6 +448,8 @@ export default function VndbFetcher({ initialQuery, onApply, onClose }: Props) {
           title: h.title,
           sub,
           thumbUrl: h.image?.url ?? undefined,
+          alt: [h.alttitle, ...(h.aliases ?? [])],
+          year: yr,
         }
       }}
     />

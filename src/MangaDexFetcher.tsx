@@ -211,6 +211,8 @@ export default function MangaDexFetcher({ initialQuery, categoryId, onApply, onC
           sub,
           thumbUrl: coverUrlFor(m, 256) ?? undefined,
           desc: pickLocalized(a.description),
+          alt: [...Object.values(a.title ?? {}), ...(a.altTitles ?? []).flatMap((x) => Object.values(x))],
+          year: a.year,
         }
       }}
     />

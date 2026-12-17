@@ -55,6 +55,7 @@ export default function CardFetcher({ game, initialQuery, onApply, onClose }: Pr
         title: hit.name,
         sub: [hit.set, hit.number ? `#${hit.number}` : null, hit.rarity, hit.released?.slice(0, 4), formatPrice(hit.price, hit.currency)].filter(Boolean).join(' · '),
         thumbUrl: hit.image,
+        year: hit.released,
       })}
     />
   )

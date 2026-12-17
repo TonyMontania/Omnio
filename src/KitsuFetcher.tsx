@@ -183,6 +183,8 @@ export default function KitsuFetcher({ initialQuery, kind, categoryId, onApply, 
           sub,
           thumbUrl: a.posterImage?.small || a.posterImage?.tiny,
           desc: a.synopsis || a.description,
+          alt: [a.canonicalTitle, ...Object.values(a.titles ?? {}), ...(a.abbreviatedTitles ?? [])],
+          year: y,
         }
       }}
     />

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ArtistImageHit } from './types/ipc-contract'
 import { assetBasename, downloadImageAsset } from './utils/files'
 import { t } from './i18n'
+import { rankHits } from './utils/searchRank'
 
 type Target = 'photo' | 'banner'
 
@@ -29,7 +30,8 @@ export default function ArtistImagePicker({ artistName, target, onPick, onClose 
     if (!term.trim()) return
     setHits(null); setError('')
     const r = await window.ipcRenderer.invoke('artist:images-search', term.trim())
-    if (r?.ok) setHits(r.data)
+    // Artists named as typed first; similar names stay further down.
+    if (r?.ok) setHits(rankHits(r.data as ArtistImageHit[], term.trim(), (h) => ({ titles: [h.artist] })))
     else { setHits([]); setError(r?.error ?? t('Search failed')) }
   }
 
@@ -51,7 +53,7 @@ export default function ArtistImagePicker({ artistName, target, onPick, onClose 
 
   return (
     <div className="modal-overlay" style={{ zIndex: 1100 }} onClick={onClose}>
-      <div className="modal-panel fetch-modal artist-img-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel fetch-modal wide artist-img-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{target === 'photo' ? t('Find a photo') : t('Find a banner')}</h2>
           <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>

@@ -62,7 +62,7 @@ export default function AniListFetcher({ initialQuery, kind, categoryId, onApply
           kind === 'ANIME' ? (m.episodes ? `${m.episodes} eps` : null) : (m.chapters ? `${m.chapters} ch` : null),
           m.averageScore ? `★ ${(m.averageScore / 10).toFixed(1)}` : null,
         ].filter(Boolean).join(' · ')
-        return { key: m.id, title: t, sub, thumbUrl: m.coverImage?.large, desc: stripAniListHtml(m.description) }
+        return { key: m.id, title: t, sub, thumbUrl: m.coverImage?.large, desc: stripAniListHtml(m.description), alt: [m.title.romaji, m.title.english, m.title.native, ...(m.synonyms ?? [])], year: y }
       }}
     />
   )

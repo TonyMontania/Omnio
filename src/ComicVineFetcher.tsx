@@ -140,8 +140,9 @@ export default function ComicVineFetcher({ apiKey, initialQuery, onApply, onClos
           key: hit.id,
           title: hit.name || t('(untitled)'),
           sub,
-          thumbUrl: hit.image?.small_url || hit.image?.medium_url,
+          thumbUrl: hit.image?.medium_url || hit.image?.small_url,
           desc: hit.deck,
+          year: hit.start_year,
         }
       }}
     />

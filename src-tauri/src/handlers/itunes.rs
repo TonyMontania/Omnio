@@ -24,7 +24,7 @@ pub async fn itunes_albums(term: String, country: Option<String>, state: State<'
         return Ok(Value::Array(vec![]));
     }
     let cc = country.filter(|c| c.len() == 2 && c.chars().all(|x| x.is_ascii_alphabetic())).unwrap_or_else(|| "US".into());
-    let url = format!("https://itunes.apple.com/search?entity=album&limit=25&country={cc}&term={}", encode(term));
+    let url = format!("https://itunes.apple.com/search?entity=album&limit=50&country={cc}&term={}", encode(term));
     let opts = ProxyJsonOptions { method: Method::GET, headers: vec![("Accept", "application/json")], body: None, http_error_prefix: "iTunes" };
     let v = proxy_json(&get_http_client(&state), &url, opts).await?;
     Ok(v.get("results").cloned().unwrap_or(Value::Array(vec![])))

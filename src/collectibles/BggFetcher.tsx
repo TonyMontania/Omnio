@@ -51,6 +51,7 @@ export default function BggFetcher({ token = '', initialQuery, onApply, onClose 
         key: hit.id,
         title: hit.name,
         sub: hit.year ?? '',
+        year: hit.year,
       })}
     />
   )

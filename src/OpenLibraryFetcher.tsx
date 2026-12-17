@@ -47,6 +47,7 @@ export default function OpenLibraryFetcher({ initialQuery, onApply, onClose }: P
           title: h.title,
           sub,
           thumbUrl: COVER_URL(h.cover_i) ?? undefined,
+          year: h.first_publish_year,
         }
       }}
     />

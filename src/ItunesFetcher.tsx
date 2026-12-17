@@ -46,8 +46,12 @@ export default function ItunesFetcher({ initialQuery, country, onApply, onClose 
         key: a.collectionId,
         title: a.collectionName || t('(untitled)'),
         sub: [a.artistName, a.releaseDate?.slice(0, 4), a.trackCount ? t('{n} tracks', { n: a.trackCount }) : null].filter(Boolean).join(' · '),
-        thumbUrl: a.artworkUrl100,
+        thumbUrl: a.artworkUrl100 ? artworkAt(a.artworkUrl100, 300) : undefined,
+        // Searches often name the artist too: "radiohead in rainbows".
+        alt: [`${a.artistName ?? ''} ${a.collectionName ?? ''}`, `${a.collectionName ?? ''} ${a.artistName ?? ''}`],
+        year: a.releaseDate,
       })}
+      thumbShape="square"
     />
   )
 }

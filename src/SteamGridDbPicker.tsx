@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { assetBasename, downloadImageAsset } from './utils/files'
 import { t, tk } from './i18n'
 import { CheckIcon } from './icons'
+import { isExactMatch, parseRankQuery, rankHits } from './utils/searchRank'
 
 export type SgdbKind = 'grids' | 'heroes' | 'logos'
 type Kind = SgdbKind
@@ -88,10 +89,20 @@ export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick,
     setGameSearchError(null)
     setGame(null)
     setAssets([])
-    const r = await window.ipcRenderer.invoke('sgdb:search', apiKey, query.trim())
+    const q = query.trim()
+    const parsed = parseRankQuery(q)
+    const r = await window.ipcRenderer.invoke('sgdb:search', apiKey, parsed.yearExplicit ? parsed.text : q)
     setGameSearchLoading(false)
-    if (r?.ok) setGames((r.data as Game[]) ?? [])
-    else setGameSearchError(r?.error ?? t('Search failed'))
+    if (!r?.ok) { setGameSearchError(r?.error ?? t('Search failed')); return }
+    const ranked = rankHits((r.data as Game[]) ?? [], q, (g) => ({
+      titles: [g.name],
+      year: g.release_date ? new Date(g.release_date * 1000).getFullYear() : undefined,
+    }))
+    setGames(ranked)
+    // One game named exactly as typed: open its artwork straight away.
+    // "← different game" goes back to the list.
+    const exact = ranked.filter((g) => isExactMatch(q, [g.name]))
+    if (exact.length === 1) pickGame(exact[0])
   }
 
   // Auto-run first search if we have both key and query on mount.
@@ -110,7 +121,7 @@ export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick,
     else setAssetsError(r?.error ?? t('Failed to load assets'))
   }
 
-  const pickGame = (g: Game) => {
+  function pickGame(g: Game) {
     setGame(g)
     setPicked({})
     loadAssets(g, kind)
@@ -145,7 +156,7 @@ export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick,
 
   return (
     <div className="modal-overlay">
-      <div className="modal-panel fetch-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel fetch-modal wide" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{multi ? t('SteamGridDB') : t('SteamGridDB · {KIND_LABEL}', { KIND_LABEL: t(KIND_LABEL[kind]) })}</h2>
           <button type="button" className="panel-close" onClick={onClose} aria-label={t('Close')}>✕</button>
@@ -213,6 +224,7 @@ export default function SteamGridDbPicker({ apiKey, initialQuery, kinds, onPick,
               {!assetsLoading && !assetsError && assets.length === 0 && (
                 <p className="hint">{t('No {kinds} uploaded for this game yet.', { kinds: t(KIND_PLURAL[kind]) })}</p>
               )}
+              {assets.length > 0 && <p className="hint fetch-hit-count">{t('{n} to choose from', { n: assets.length })}</p>}
               {assets.length > 0 && (
                 <div className={`fetch-asset-grid ${kind}`}>
                   {assets.map((a) => (

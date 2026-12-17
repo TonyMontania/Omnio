@@ -283,6 +283,7 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
         onSearch={search}
         onApply={chooseReleaseGroup}
         onClose={onClose}
+        thumbShape="square"
         renderHit={(rg) => {
           const y = (rg['first-release-date'] ?? '').slice(0, 4)
           const artist = joinArtists(rg['artist-credit'])
@@ -294,13 +295,15 @@ export default function MusicBrainzFetcher({ initialQuery, onApply, onClose }: P
             sub: [artist, rg['primary-type'], secondaries, y, scoreBadge].filter(Boolean).join(' · '),
             desc: rg.disambiguation || undefined,
             thumbUrl: `https://coverartarchive.org/release-group/${rg.id}/front-250`,
+            alt: [`${artist} ${rg.title}`, `${rg.title} ${artist}`],
+            year: y,
           }
         }}
       />
 
       {pendingRg && editions && (
         <div className="modal-overlay" style={{ zIndex: 1100 }} onClick={closeEditionPicker}>
-          <div className="modal-panel fetch-modal mb-editions-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-panel fetch-modal wide mb-editions-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{t('Choose an edition — {title}', { title: pendingRg.title })}</h2>
               <button type="button" className="panel-close" onClick={closeEditionPicker} aria-label={t('Close')}>✕</button>

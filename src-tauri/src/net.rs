@@ -372,7 +372,9 @@ where
     Fut: Future<Output = Value>,
 {
     load_search_cache_if_needed(state).await;
-    let cache_key = format!("{source}::{}", key.trim().to_ascii_lowercase());
+    // The "v2" marks results fetched with the larger page sizes; older
+    // cached pages held fewer hits and are left to expire.
+    let cache_key = format!("v2:{source}::{}", key.trim().to_ascii_lowercase());
     let now = now_ms();
 
     // Fast path: locked read only.

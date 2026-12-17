@@ -47,7 +47,7 @@ export default function ShikimoriFetcher({ initialQuery, kind, categoryId, onApp
           (e.airedOn?.date ?? '').slice(0, 4) || null,
           count ? (kind === 'anime' ? t('{n} eps', { n: count }) : e.volumes ? t('{n} vols', { n: count }) : t('{n} ch.', { n: count })) : null,
         ].filter(Boolean).join(' · ')
-        return { key: e.id, title: shikimoriTitle(e), sub, thumbUrl: shikimoriPoster(e) }
+        return { key: e.id, title: shikimoriTitle(e), sub, thumbUrl: shikimoriPoster(e), alt: [e.name, e.english, e.japanese, e.russian, ...(e.synonyms ?? [])], year: e.airedOn?.date }
       }}
     />
   )

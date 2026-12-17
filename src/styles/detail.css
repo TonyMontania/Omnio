@@ -544,10 +544,10 @@
    dozen-plus releases (countries, formats, Deluxe/Reissue/Anniversary
    editions), each with its own tracklist and cover. A grid keeps them
    scannable without the long vertical scroll a plain list would need. */
-.mb-editions-modal { max-width: 760px; }
+.mb-editions-modal { max-width: 1040px; }
 .mb-editions-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   gap: 14px;
   max-height: 60vh;
   overflow-y: auto;
@@ -1336,13 +1336,13 @@
   border-radius: 2px !important;
 }
 
-.artist-img-modal { max-width: 860px; width: 94vw; }
+.artist-img-modal { max-width: 1040px; width: 94vw; }
 .artist-img-search { display: flex; gap: 8px; margin-bottom: 12px; }
 .artist-img-search .search-input { flex: 1; }
 .artist-img-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
 .artist-img-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   gap: 14px;
   max-height: 60vh;
   overflow-y: auto;
