@@ -379,6 +379,8 @@ export interface Track {
   listened?: boolean
   lyrics?: string
   disc?: string
+  /** Who did what on this track, e.g. "Composer: A · Arranger: B" (from VGMdb). */
+  credits?: string
 }
 
 // Distinct release edition of an album (Deluxe, Japan, 10th Anniversary…).

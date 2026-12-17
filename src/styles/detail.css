@@ -721,6 +721,9 @@
    back to the full available column. */
 /* The table keeps a minimum width; narrower windows scroll it sideways. */
 .track-disc-group { width: 100%; overflow-x: auto; }
+/* The other columns have fixed widths; in a narrow window the title would
+   shrink to nothing, so the table scrolls sideways instead. */
+.track-disc-group > .track-table:not(.editable) { min-width: 860px; }
 
 /* Based-on / adapted-as edges — cross-library adaptation links. */
 .based-on-display {
@@ -1508,3 +1511,14 @@ button.watch-order-main:hover .watch-order-title { color: var(--accent); }
 .watch-order-state { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
 .watch-order-seen { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--bg); flex: 0 0 auto; }
 .watch-order-add { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+
+/* Per-track credits (composer, arranger, vocals…) under the track name. */
+.track-credits {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-dim);
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: normal;
+}
+.col-title .track-name-cell + .track-credits { padding: 0 6px 4px; }

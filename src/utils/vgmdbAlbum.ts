@@ -2,6 +2,7 @@
 // src-tauri/src/handlers/vgmdb_picker.js) into fields of a Music item.
 
 import type { Item, MusicSource, MusicType, Track } from '../types'
+import { creditLine, vgmdbTrackCredits } from './vgmdbTrackCredits'
 
 export interface VgmdbTrack { number: string; title: string; time: string }
 export interface VgmdbDisc { name: string; tracks: VgmdbTrack[] }
@@ -13,6 +14,8 @@ export interface VgmdbAlbum {
   info: Record<string, string>
   credits: { role: string; names: string }[]
   discs: VgmdbDisc[]
+  /** The Notes block, one line per line break. */
+  notes?: string
   cover: string
 }
 
@@ -81,20 +84,31 @@ export function vgmdbToPatch(album: VgmdbAlbum, newId: () => string = () => cryp
   const producers = namesFor(album, /producer/i)
 
   const multiDisc = album.discs.length > 1
+  const discNo = (disc: VgmdbDisc, i: number) => Number(disc.name.match(/\d+/)?.[0] ?? i + 1)
+  const perTrack = vgmdbTrackCredits(
+    album.notes ?? '',
+    album.credits,
+    album.discs.flatMap((d, i) => d.tracks.map((tr) => ({ disc: discNo(d, i), number: Number(tr.number) || 0, title: tr.title }))),
+  )
   const tracks: Track[] = []
-  for (const disc of album.discs) {
-    const discNo = disc.name.match(/\d+/)?.[0]
+  album.discs.forEach((disc, i) => {
+    const dn = discNo(disc, i)
     for (const tr of disc.tracks) {
       if (!tr.title) continue
+      const credits = perTrack.get(`${dn}:${Number(tr.number) || 0}`) ?? []
+      // Singers first, then the composer; only kept when it isn't the album's artist.
+      const lead = (credits.find((c) => c.role === 'Vocals') ?? credits.find((c) => c.role.startsWith('Composer')))?.names.join(', ')
       tracks.push({
         id: newId(),
         number: tr.number.replace(/^0+(?=\d)/, '') || String(tracks.length + 1),
         name: tr.title,
+        artist: lead && lead !== artist ? lead : undefined,
         duration: seconds(tr.time) > 0 ? tr.time : '',
-        disc: multiDisc && discNo ? discNo : undefined,
+        disc: multiDisc ? String(dn) : undefined,
+        credits: credits.length > 0 ? creditLine(credits) : undefined,
       })
     }
-  }
+  })
 
   const patch: Partial<Item> = {
     title: title || undefined,
@@ -126,6 +140,7 @@ export function asVgmdbAlbum(value: unknown): VgmdbAlbum | null {
     info: v.info && typeof v.info === 'object' ? v.info : {},
     credits: Array.isArray(v.credits) ? v.credits : [],
     discs: v.discs,
+    notes: typeof v.notes === 'string' ? v.notes : '',
     cover: String(v.cover ?? ''),
   }
 }

@@ -77,6 +77,16 @@
       if (m) cover = m[1].replace('//medium-media.vgm.io/', '//media.vgm.io/')
     }
 
+    // Notes keep their line breaks: per-track credits live there.
+    var notes = ''
+    var notesEl = doc.getElementById('notes')
+    if (notesEl) {
+      var copy = notesEl.cloneNode(true)
+      var brs = copy.querySelectorAll('br')
+      for (var k = 0; k < brs.length; k++) brs[k].parentNode.replaceChild(doc.createTextNode('\n'), brs[k])
+      notes = copy.textContent.split('\n').map(function (l) { return l.replace(/[ \t\u00a0]+/g, ' ').trim() }).join('\n').trim()
+    }
+
     var id = (href.match(/\/album\/(\d+)/) || [])[1] || ''
     return {
       id: id,
@@ -85,6 +95,7 @@
       info: info,
       credits: credits,
       discs: discs,
+      notes: notes,
       cover: cover,
     }
   }

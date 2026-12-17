@@ -101,6 +101,7 @@ export default function TrackListEditor({ tracks, mainArtist, albumTitle, discCo
         {onNameChange
           ? <input className="track-name-cell" value={tr.name} onChange={(e) => onNameChange(tr.id, e.target.value)} placeholder={t('Track name')} />
           : tr.name}
+        {tr.credits && <span className="track-credits" title={tr.credits}>{tr.credits}</span>}
       </td>
       <td className="col-artist"><input className="track-artist-cell" value={tr.artist ?? ''} onChange={(e) => onArtistChange(tr.id, e.target.value)} placeholder="—" /></td>
       <td className="col-duration">

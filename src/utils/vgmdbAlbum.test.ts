@@ -17,6 +17,7 @@ const PAGE = `
 <tr class="maincred"><td><span class="label"><b><span class="artistname" lang="en" style="display:inline">Composer</span><span class="artistname" lang="ja" style="display:none">作曲</span></b></span></td><td><a>Ana Ruiz</a>, Ken Mori</td></tr>
 <tr class="maincred"><td><span class="label"><b><span class="artistname" lang="en" style="display:inline">Producer</span></b></span></td><td>Lia Chen</td></tr>
 </tbody></table></div>
+<div id="notes">Limited edition.<br /><br />M02 Arranged by Mia Sato<br />Disc 2<br />M01: Vocals: Yui</div>
 <div id="tracklist"><span class="tl" id="tl1">
 <span style="font-size:8pt"><b>Disc 1</b></span>
 <table class="role">
@@ -70,10 +71,21 @@ describe('VGMdb album page', () => {
     })
     expect(patch.tracks).toEqual([
       { id: 't1', number: '1', name: 'Opening', duration: '1:29', disc: '1' },
-      { id: 't2', number: '2', name: 'Town', duration: '2:05', disc: '1' },
-      { id: 't3', number: '1', name: 'Ending', duration: '4:10', disc: '2' },
+      { id: 't2', number: '2', name: 'Town', duration: '2:05', disc: '1', credits: 'Arranger: Mia Sato' },
+      { id: 't3', number: '1', name: 'Ending', artist: 'Yui', duration: '4:10', disc: '2', credits: 'Vocals: Yui' },
     ])
     expect(coverUrl).toBe('https://media.vgm.io/albums/12/345/345-1.jpg')
+  })
+
+  it('gives each track the credits written in the notes', () => {
+    const album = readPage()
+    expect(album.notes).toBe('Limited edition.\n\nM02 Arranged by Mia Sato\nDisc 2\nM01: Vocals: Yui')
+    const tracks = vgmdbToPatch(album, () => 'id').patch.tracks ?? []
+    expect(tracks.map((tr) => [tr.disc, tr.number, tr.artist, tr.credits])).toEqual([
+      ['1', '1', undefined, undefined],
+      ['1', '2', undefined, 'Arranger: Mia Sato'],
+      ['2', '1', 'Yui', 'Vocals: Yui'],
+    ])
   })
 })
 

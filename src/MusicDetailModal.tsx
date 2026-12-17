@@ -149,7 +149,7 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
           <tr key={tr.id}>
             <td className="col-fav">{tr.favorite && <span className="track-fav-star" aria-label={t('Favourite')}>★</span>}</td>
             <td className="col-num">{tr.number}</td>
-            <td className="col-title">{tr.name}</td>
+            <td className="col-title">{tr.name}{tr.credits && <span className="track-credits">{tr.credits}</span>}</td>
             {showArtist && <td className="col-artist">
               {(() => {
                 const raw = tr.artist?.trim()
