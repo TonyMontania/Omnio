@@ -80,7 +80,8 @@ export function vgmdbToPatch(album: VgmdbAlbum, newId: () => string = () => cryp
   const composers = namesFor(album, /^(composer|music|composition)/i)
   const performers = namesFor(album, /^(performer|vocals?|arranger|arrangement)/i)
   const artist = (composers.length > 0 ? composers : performers).join(', ')
-  const label = splitNames(album.info.Label ?? album.info.Publisher ?? album.info.Organizations ?? '')[0]
+  // Company names carry commas ("SQUARE ENIX CO., LTD."), so only " / " separates them.
+  const label = (album.info.Label ?? album.info.Publisher ?? album.info.Organizations ?? '').split(/\s+\/\s+/)[0].trim()
   const producers = namesFor(album, /producer/i)
 
   const multiDisc = album.discs.length > 1
