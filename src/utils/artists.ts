@@ -14,9 +14,17 @@ export function splitArtists(raw: string | undefined): string[] {
     .filter(Boolean)
 }
 
+/**
+ * An album's artists, as the editor keeps them: one per comma. Band names
+ * with "&" ("Simon & Garfunkel") stay whole.
+ */
+export function albumArtists(raw: string | undefined): string[] {
+  return (raw ?? '').split(/\s*[,、]\s*/).map((p) => p.trim()).filter(Boolean)
+}
+
 /** "A, B, C, D" → "A, B +2"; up to `keep` names as they are. */
 export function shortArtists(raw: string | undefined, keep = 2): string {
-  const parts = splitArtists(raw)
+  const parts = albumArtists(raw)
   if (parts.length <= keep + 1) return (raw ?? '').trim()
   return `${parts.slice(0, keep).join(', ')} +${parts.length - keep}`
 }

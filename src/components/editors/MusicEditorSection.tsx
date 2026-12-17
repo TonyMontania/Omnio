@@ -15,6 +15,7 @@ import { withMainArtist } from '../../utils/trackArtist'
 import type { AlbumEdition, Item, RelatedItem, MediaOwnership, MusicSource, MusicType, RewatchEntry, SingleCover, Track, VinylCondition } from '../../types'
 import { isAlbumLikeMusic, MUSIC_TYPE_OPTIONS, MUSIC_SOURCE_OPTIONS, VINYL_CONDITION_OPTIONS, MEDIA_OWNERSHIP_OPTIONS } from '../../types'
 import TagEditor from './TagEditor'
+import { albumArtists } from '../../utils/artists'
 import TrackListEditor from './TrackListEditor'
 import RatingPicker from './RatingPicker'
 import SingleCoverEditor from './SingleCoverEditor'
@@ -101,10 +102,15 @@ export default function MusicEditorSection(props: MusicEditorSectionProps) {
         <span className="form-section-title">{t('Music details')}</span>
         <span className="form-section-hint">{t('Artist, tracklist, editions, singles')}</span>
       </div>
-      <div className="field-group">
-        <label>{t('Artist')}</label>
-        <input value={artist} onChange={(e) => setArtist(e.target.value)} />
-      </div>
+      {/* One chip per artist, saved as "A, B, C" like before. Only commas
+          separate, so "Simon & Garfunkel" stays one artist. */}
+      <TagEditor
+        label={t('Artist')}
+        placeholder={t('Add artist (several with commas)')}
+        tags={albumArtists(artist)}
+        onAdd={(v) => setArtist([...new Set([...albumArtists(artist), ...albumArtists(v)])].join(', '))}
+        onRemove={(i) => setArtist(albumArtists(artist).filter((_, idx) => idx !== i).join(', '))}
+      />
       <TagEditor
         label={t('Alternative titles')}
         placeholder={t('Add title (romaji, English…)')}

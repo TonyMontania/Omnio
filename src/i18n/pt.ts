@@ -2157,6 +2157,7 @@ const pt: Record<string, string> = {
   'Deep catalog incl. obscure titles': 'Catálogo profundo, inclusive títulos obscuros',
   'Marvel, DC, Image, indies + creator credits': 'Marvel, DC, Image, independentes + créditos dos criadores',
   'Full metadata — devs, publishers, platforms, genres': 'Metadados completos — desenvolvedoras, publicadoras, plataformas, gêneros',
+  'Add artist (several with commas)': 'Adicionar artista (vários com vírgulas)',
   'Game and anime soundtracks: catalog, credits, tracklist, cover': 'Trilhas sonoras de jogos e anime: catálogo, créditos, faixas, capa',
   'Use this album in Omnio': 'Usar este álbum no Omnio',
   'VGMdb opens in a window of its own, already searching for this album. Open the album you want and press "Use this album in Omnio".': 'O VGMdb abre em uma janela própria, já buscando este álbum. Abra o álbum que quiser e clique em "Usar este álbum no Omnio".',

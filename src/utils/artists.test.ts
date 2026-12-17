@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shortArtists, splitArtists } from './artists'
+import { albumArtists, shortArtists, splitArtists } from './artists'
 
 const SEVEN = 'Keiichi Okabe, Keigo Hoashi, Kuniyuki Takahashi, Kakeru Ishihama, Denji Sano, Akitaka Tohyama, Chihiro Onitsuka'
 
@@ -8,6 +8,10 @@ describe('artists', () => {
     expect(splitArtists('Architects feat. Jon Green & Sam')).toEqual(['Architects', 'Jon Green', 'Sam'])
     expect(splitArtists('AC/DC')).toEqual(['AC/DC'])
     expect(splitArtists(undefined)).toEqual([])
+  })
+
+  it('keeps band names with "&" whole at album level', () => {
+    expect(albumArtists('Simon & Garfunkel, Emi Evans')).toEqual(['Simon & Garfunkel', 'Emi Evans'])
   })
 
   it('shortens long lists to two names and a count', () => {

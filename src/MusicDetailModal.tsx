@@ -15,7 +15,7 @@ import DetailNotes from './components/detail/DetailNotes'
 import CoverPlaceholder from './components/CoverPlaceholder'
 import { numColumnWidth } from './utils/numColumn'
 import { plural, t } from './i18n'
-import { shortArtists, splitArtists } from './utils/artists'
+import { albumArtists, shortArtists, splitArtists } from './utils/artists'
 
 
 interface Props {
@@ -64,7 +64,7 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
         subtitle={item.alternativeTitles && item.alternativeTitles.length > 0 ? item.alternativeTitles.join(' · ') : undefined}
         meta={(item.artist || (albumLike && item.label)) ? (
           <>
-            {item.artist && <span title={splitArtists(item.artist).length > 3 ? item.artist : undefined}>{shortArtists(item.artist)}</span>}
+            {item.artist && <span title={albumArtists(item.artist).length > 3 ? item.artist : undefined}>{shortArtists(item.artist)}</span>}
             {item.artist && albumLike && item.label && ' · '}
             {albumLike && item.label}
           </>
@@ -87,7 +87,7 @@ export default function MusicDetailModal({ item, groups, allMusic, onEdit, onDup
                 <DetailFacts facts={[
                   [t('Artist'), item.artist ? (
                     <span className="track-artist-pills">
-                      {splitArtists(item.artist).map((name) => <span key={name} className="track-artist-pill">{name}</span>)}
+                      {albumArtists(item.artist).map((name) => <span key={name} className="track-artist-pill">{name}</span>)}
                     </span>
                   ) : null],
                   [t('Label'), albumLike ? item.label : null],
