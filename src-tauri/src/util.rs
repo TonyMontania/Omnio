@@ -1,17 +1,7 @@
-// One-to-one ports of the shared helpers in `electron/util.ts`. Kept
-// alone so `handlers/*.rs` stays focused on business logic. Every
-// helper here is pure or takes its side-effect surface (a mutex, a
-// path) explicitly through a parameter — no module-scope singletons
-// beyond the SHA-1 dedup map that lives in `AppState`.
-//
-// The `dead_code` allow is deliberate: several helpers here
-// (`sha1_hex`, `safe_relative`, `write_if_changed`, `build_asset_filename`,
-// `next_available_asset_name`, the ext-maps)
-// have no callers YET — they land alongside data.ts (Fase B step 4)
-// and images.ts (step 5). Porting them now avoids doubling back into
-// this file per step and lets each future handler port stay under
-// 250 LoC.
-#![allow(dead_code)]
+// Shared helpers for the handlers: asset file naming, path checks,
+// extension maps and the SHA-1 write dedup. Every helper is pure or
+// takes its side-effect surface (a mutex, a path) explicitly through a
+// parameter; the only shared state is the SHA-1 map in `AppState`.
 
 use crate::paths;
 use crate::state::AppState;

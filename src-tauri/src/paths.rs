@@ -1,25 +1,13 @@
-// Same reason as util.rs: several exports here (`TOP_SLICES`,
-// `is_blob_kind`, `BACKUP_COUNT`, `asset_folder_for_category`, the
-// `legacy_data_file` / `backups_dir` fields) land ahead of the
-// handlers that need them — data.ts port (Fase B step 4) is the
-// first caller for most of them. Silence until then.
-#![allow(dead_code)]
-
-// Filesystem layout — Rust port of `electron/paths.ts`.
+// Filesystem layout.
 //
-// The Electron file evaluates `getStorageRoot()` at module load, when
-// `electron.app` already knows the userData / packaged dir. Rust can't
-// do that: nothing about `AppHandle` is ready until Tauri's setup
-// callback runs. We solve it with a global `OnceLock<Paths>` set from
-// `main()`'s `.setup(|app| paths::init(app.handle()))`, then every
-// downstream call reads `paths::get()` — the same "single source of
-// truth, initialized once" contract the TS version offers, just made
-// explicit by Rust's lifetime rules.
+// Nothing about `AppHandle` is ready until Tauri's setup callback runs,
+// so the layout lives in a global `OnceLock<Paths>` set from
+// `.setup(|app| paths::init(app.handle()))`; every downstream call
+// reads `paths::get()`.
 //
 // The category-id table and per-category filename map are `const`
-// tuples of `&'static str` — the closest analog to the TS
-// `as const` tuples. Anywhere we iterate categories (data.ts today,
-// storage.ts next) reads them from here.
+// tuples of `&'static str`; anything that iterates categories reads
+// them from here.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;

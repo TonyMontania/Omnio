@@ -1,10 +1,4 @@
-// Same reason as util.rs / paths.rs: `cached_search`, `proxy_json`,
-// `mb_throttle`, `anidb_throttle` and `get_http_client` land here as
-// primitives — their only callers arrive with the fetchers.rs port
-// (Fase B step 8). Silence unused-warnings until then.
-#![allow(dead_code)]
-
-// Networking primitives — Rust port of `electron/net.ts`.
+// Networking primitives.
 //
 //   apply_proxy_setting / get_http_client  — rebuild the shared reqwest
 //                                            Client when the user
@@ -15,9 +9,8 @@
 //                                            data/cache/searches.json
 //   mb_throttle / anidb_throttle            — hard rate-limit gates
 //
-// Nothing here talks to a specific API; the fetchers (Fase B step 8)
-// build on this file. One-way dependency: net.rs → paths.rs. Nothing
-// in this file imports from a handler.
+// Nothing here talks to a specific API. One-way dependency:
+// net.rs → paths.rs. Nothing in this file imports from a handler.
 
 use crate::paths;
 use crate::state::{AppState, SearchCacheEntry};
@@ -104,8 +97,6 @@ impl<'a> Default for ProxyJsonOptions<'a> {
 // authorization…) from a URL before it hits a log line. Anything the
 // user or a fetcher writes into a secret slot never appears verbatim in
 // stderr / a crash report / a support paste.
-pub fn redact_url_for_log_public(url: &str) -> String { redact_url_for_log(url) }
-
 fn redact_url_for_log(url: &str) -> String {
     const SECRET_KEYS: &[&str] = &[
         "api_key", "apikey", "key",
