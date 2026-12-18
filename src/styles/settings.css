@@ -424,3 +424,5 @@
 .accent-custom input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .accent-custom input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
 .custom-css-input { width: 100%; max-width: none !important; min-height: 180px; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; tab-size: 2; resize: vertical; }
+.library-toggle-text { display: inline-flex; flex-direction: column; line-height: 1.2; }
+.library-toggle-text small { font-size: 11px; color: var(--text-faint); }

@@ -10,12 +10,12 @@ interface Props {
   setSettings: Dispatch<SetStateAction<Settings>>
 }
 
-function Toggle({ checked, onChange, icon, label }: { checked: boolean; onChange: () => void; icon: ReactNode; label: string }) {
+function Toggle({ checked, onChange, icon, label, hint }: { checked: boolean; onChange: () => void; icon: ReactNode; label: string; hint?: string }) {
   return (
-    <label className="library-toggle-row">
+    <label className="library-toggle-row" title={hint}>
       <input type="checkbox" checked={checked} onChange={onChange} />
       <span className="library-toggle-icon">{icon}</span>
-      <span>{label}</span>
+      <span className="library-toggle-text">{label}{hint && <small>{hint}</small>}</span>
     </label>
   )
 }
@@ -28,7 +28,7 @@ export default function LibrariesSettings({ settings, setSettings }: Props) {
           ...CATEGORIES.map((cat) => {
             const enabled = !settings.enabledCategories || settings.enabledCategories.includes(cat.id)
             return {
-              key: cat.id, label: cat.label, checked: enabled, icon: <CategoryIcon id={cat.id} />,
+              key: cat.id, label: cat.label, hint: cat.id === 'light_novels' ? t('Web novels too') : undefined, checked: enabled, icon: <CategoryIcon id={cat.id} />,
               onChange: () => setSettings((s) => {
                 const current = s.enabledCategories ?? CATEGORIES.map((c) => c.id)
                 const next = enabled ? current.filter((id) => id !== cat.id) : [...current, cat.id]
@@ -39,7 +39,7 @@ export default function LibrariesSettings({ settings, setSettings }: Props) {
           { key: 'arcade', label: t('Arcade'), checked: settings.arcadeEnabled !== false, icon: <ArcadeIcon />, onChange: () => setSettings((s) => ({ ...s, arcadeEnabled: s.arcadeEnabled === false })) },
           { key: 'gacha', label: t('Gacha'), checked: settings.gachaEnabled !== false, icon: <GachaIcon />, onChange: () => setSettings((s) => ({ ...s, gachaEnabled: s.gachaEnabled === false })) },
         ].sort((x, y) => compareText(x.label, y.label)).map((row) => (
-          <Toggle key={row.key} checked={row.checked} icon={row.icon} label={row.label} onChange={row.onChange} />
+          <Toggle key={row.key} checked={row.checked} icon={row.icon} label={row.label} hint={'hint' in row ? row.hint : undefined} onChange={row.onChange} />
         ))}
       </div>
     </SettingsGroup>

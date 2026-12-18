@@ -66,6 +66,7 @@ export default function EmptyLibrary({ categoryId, label, singular, onAdd, onOpe
       <div className="empty-state-icon"><CategoryIcon id={categoryId} /></div>
       <h3>{t('Your {label} library is empty', { label: label.toLowerCase() })}</h3>
       <p>{t('Add your first {singular}, or bring your list from where you kept it.', { singular })}</p>
+      {categoryId === 'light_novels' && <p className="hint">{t('Web novels go here too: set Format to Web Novel when you add one.')}</p>}
       <button type="button" className="add-btn" onClick={onAdd}>{t('+ Add {singular}', { singular })}</button>
       <div className="empty-state-imports">
         <span className="empty-state-imports-label">{t('Import from')}</span>

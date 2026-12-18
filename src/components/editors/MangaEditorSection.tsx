@@ -191,6 +191,7 @@ export default function MangaEditorSection(props: MangaEditorSectionProps) {
               <option value="">{t('Unspecified')}</option>
               {NOVEL_FORMAT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
+            <span className="hint">{t('Light novel or web novel: both live in this library.')}</span>
           </div>
         )}
         <div className="field-group">
