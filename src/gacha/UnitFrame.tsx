@@ -1,24 +1,18 @@
 import type { CSSProperties } from 'react'
 import { t } from '../i18n'
 import type { GachaGame } from '../types/gacha'
-import { AK_ARTS, AK_CLASS_ICON, frameOf, rarityColor } from './frames'
+import { akClass, akElite, akPotential, EF_ELEMENT_COLOR, efClass, efElement, efPotential, frameOf, rarityColor } from './frames'
+import { GameIcon } from './UnitArt'
+import { levelCap, phaseOf, progressOf } from './progress'
 import { presetOf } from './presets'
 import { rarityLabel, type DupeLevel, type RosterEntry } from './roster'
 
-function Stars({ n, of }: { n: number; of?: number }) {
+export function Stars({ n, of }: { n: number; of?: number }) {
   return (
     <span className="unit-frame-stars" aria-hidden>
       {Array.from({ length: Math.max(n, of ?? 0) }, (_, i) => (
         <svg key={i} viewBox="0 0 24 24" className={i < n ? 'on' : ''}><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>
       ))}
-    </span>
-  )
-}
-
-function Pips({ value, max }: { value: number; max: number }) {
-  return (
-    <span className="unit-frame-pips" aria-hidden>
-      {Array.from({ length: max }, (_, i) => <i key={i} className={i < value ? 'on' : ''} />)}
     </span>
   )
 }
@@ -41,6 +35,15 @@ export default function UnitFrame({ game, entry, level }: Props) {
   const rank = rarityLabel(game, entry.rarity)
   const klass = entry.unit?.info?.attributes.find((a) => a.kind === 'class')?.value
   const lv = entry.unit?.level
+  const element = entry.unit?.info?.attributes.find((a) => a.kind === 'element')?.value
+  const progress = progressOf(game, entry.rarity)
+  const phase = progress ? phaseOf(progress, entry.unit) : 0
+  const cap = progress ? levelCap(progress, phase) : 0
+  const ring = (
+    <span className="unit-frame-level" title={t('Level')} style={{ '--pct': cap ? Math.min(100, ((lv ?? 1) / cap) * 100) : 0 } as CSSProperties}>
+      <small>LV</small>{lv ?? 1}
+    </span>
+  )
 
   if (!frame) {
     return (
@@ -61,27 +64,28 @@ export default function UnitFrame({ game, entry, level }: Props) {
     arknights: (
       <>
         <span className="unit-frame-head">
-          {klass && (AK_CLASS_ICON[klass.toLowerCase()]
-            ? <img className="unit-frame-class" src={`${AK_ARTS}profession_no_shadow_hub/icon_profession_${AK_CLASS_ICON[klass.toLowerCase()]}.png`} alt={klass} title={klass} />
-            : <span className="unit-frame-class" title={klass}>{klass.slice(0, 2)}</span>)}
+          {klass && <GameIcon className="unit-frame-class" src={akClass(klass)} alt={klass} title={klass} fallback={<span className="unit-frame-class" title={klass}>{klass.slice(0, 2)}</span>} />}
           <Stars n={entry.rarity} />
         </span>
-        {wanted ? dupe : owned && level.value > 1 && <img className="unit-frame-potential-icon" src={`${AK_ARTS}potential_hub/potential_${level.value - 1}.png`} alt={`${title} ${level.value}`} title={`${title} ${level.value}`} />}
+        {owned && <GameIcon className="unit-frame-elite" src={akElite(phase)} alt={`${t(progress?.phase ?? 'Elite')} ${phase}`} title={`${t(progress?.phase ?? 'Elite')} ${phase}`} />}
+        {wanted ? dupe : owned && level.value >= 1 && <GameIcon className="unit-frame-potential-icon" src={akPotential(Math.min(5, level.value - 1))} alt={`${title} ${level.value}`} title={`${title} ${level.value}`} />}
         <span className="unit-frame-plate">
-          {owned && <span className="unit-frame-level" title={t('Level')}><small>LV</small>{lv ?? 1}</span>}
+          {owned && ring}
           <span className="unit-frame-name">{entry.name}</span>
         </span>
       </>
     ),
     endfield: (
       <>
-        <span className="unit-frame-head"><Stars n={entry.rarity} /></span>
-        {wanted && dupe}
-        <span className="unit-frame-plate">
-          {owned && <span className="unit-frame-level" title={t('Level')}><small>LV</small>{lv ?? 1}</span>}
-          <span className="unit-frame-name">{entry.name}</span>
-          {owned && <span className="unit-frame-pipbox" title={`${title} ${level.value}`}><Pips value={level.value} max={level.max} /></span>}
+        <span className="unit-frame-head">
+          {klass && <GameIcon className="unit-frame-class" src={efClass(klass)} alt={klass} title={klass} fallback={<span className="unit-frame-class" title={klass}>{klass.slice(0, 2)}</span>} />}
         </span>
+        {wanted && dupe}
+        <span className="unit-frame-side">
+          {owned && <GameIcon className="unit-frame-potential-icon" src={efPotential(Math.min(5, Math.max(0, level.value)))} alt={`${title} ${level.value}`} title={`${title} ${level.value}`} />}
+          {element && <span className="unit-frame-element" style={{ background: EF_ELEMENT_COLOR[element.toLowerCase()] }}><GameIcon src={efElement(element)} alt={element} title={element} /></span>}
+        </span>
+        {owned && <span className="unit-frame-lv" title={t('Level')}><small>Lv.</small>{lv ?? 1}</span>}
       </>
     ),
     nikke: (

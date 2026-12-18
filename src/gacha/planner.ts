@@ -9,14 +9,36 @@ export interface PullCurrency {
 }
 
 export const PULL_CURRENCY: Record<string, PullCurrency> = {
-  genshin: { cost: 160, currency: 'Primogems', tickets: 'Fates' },
-  hsr: { cost: 160, currency: 'Stellar Jade', tickets: 'Passes' },
-  zzz: { cost: 160, currency: 'Polychromes', tickets: 'Master Tapes' },
-  wuwa: { cost: 160, currency: 'Astrite', tickets: 'Tides' },
+  genshin: { cost: 160, currency: 'Primogems', tickets: 'Intertwined Fates' },
+  hsr: { cost: 160, currency: 'Stellar Jade', tickets: 'Star Rail Special Passes' },
+  zzz: { cost: 160, currency: 'Polychromes', tickets: 'Encrypted Master Tapes' },
+  wuwa: { cost: 160, currency: 'Astrite', tickets: 'Radiant Tides' },
   arknights: { cost: 600, currency: 'Orundum', tickets: 'Headhunting Permits' },
   endfield: { cost: 500, currency: 'Oroberyl', tickets: 'Headhunting Permits' },
   nikke: { cost: 300, currency: 'Gems', tickets: 'Advanced Recruit Vouchers' },
   makedrama: { cost: 120, currency: 'Gems', tickets: 'Summon Tickets' },
+}
+
+export interface TicketKind { id: string; name: string; pulls: number; general?: boolean }
+
+export const EXTRA_TICKETS: Record<string, TicketKind[]> = {
+  genshin: [{ id: 'acquaint', name: 'Acquaint Fates', pulls: 1 }],
+  hsr: [{ id: 'pass', name: 'Star Rail Passes', pulls: 1 }],
+  zzz: [{ id: 'tape', name: 'Master Tapes', pulls: 1 }, { id: 'boopon', name: 'Boopons', pulls: 1 }],
+  wuwa: [{ id: 'forging', name: 'Forging Tides', pulls: 1 }, { id: 'lustrous', name: 'Lustrous Tides', pulls: 1 }],
+  arknights: [{ id: 'ten', name: 'Ten-roll Headhunting Permits', pulls: 10, general: true }, { id: 'kernel', name: 'Kernel Headhunting Permits', pulls: 1 }],
+}
+
+export function ticketKinds(game: Pick<GachaGame, 'preset' | 'plan'>): TicketKind[] {
+  return [...(EXTRA_TICKETS[game.preset ?? ''] ?? []), ...(game.plan?.custom ?? []).map((c) => ({ id: c.id, name: c.name, pulls: c.pulls, general: c.general }))]
+}
+
+export function ticketPulls(game: Pick<GachaGame, 'preset' | 'plan'>, general: boolean): number {
+  const plan = game.plan
+  if (!plan) return 0
+  return ticketKinds(game)
+    .filter((k) => !!k.general === general)
+    .reduce((n, k) => n + Math.max(0, Math.floor(plan.extra?.[k.id] ?? 0)) * Math.max(1, k.pulls), 0)
 }
 
 const GENERIC: PullCurrency = { cost: 160, currency: 'Currency', tickets: 'Tickets' }
@@ -37,10 +59,10 @@ export interface Available {
   days: number
 }
 
-export function availablePulls(plan: GachaPlan, now = new Date()): Available {
+export function availablePulls(plan: GachaPlan, now = new Date(), bonus = 0): Available {
   const per = plan.perPull > 0 ? plan.perPull : 1
   const days = daysUntil(plan.until, now)
-  const pulls = (currency: number) => Math.floor(Math.max(0, currency) / per) + Math.max(0, Math.floor(plan.tickets))
+  const pulls = (currency: number) => Math.floor(Math.max(0, currency) / per) + Math.max(0, Math.floor(plan.tickets)) + bonus
   return { now: pulls(plan.currency), later: pulls(plan.currency + Math.max(0, plan.daily) * days), days }
 }
 

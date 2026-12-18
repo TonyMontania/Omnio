@@ -279,7 +279,8 @@ async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo>
 const AK_CLASS: Record<string, string> = { PIONEER: 'Vanguard', WARRIOR: 'Guard', TANK: 'Defender', SNIPER: 'Sniper', CASTER: 'Caster', MEDIC: 'Medic', SUPPORT: 'Supporter', SPECIAL: 'Specialist' }
 const akImg = (path: string) => `https://raw.githubusercontent.com/ArknightsAssets/ArknightsAssets2/cn/assets/dyn/arts/${path}`
 export const infoOutdated = (preset: string | undefined, info: GachaUnitInfo) =>
-  preset === 'arknights' && (info.modules === undefined || JSON.stringify(info).includes('Aceship/Arknight-Images'))
+  (preset === 'arknights' && (info.modules === undefined || JSON.stringify(info).includes('Aceship/Arknight-Images')))
+  || (preset === 'endfield' && !!info.materials?.length && !info.materials.some((m) => m.icon))
 
 const akPotential = (rank: number) => `https://arknights.wiki.gg/wiki/Special:FilePath/Potential_${rank}.png`
 
@@ -533,10 +534,16 @@ async function endfield(name: string): Promise<GachaUnitInfo> {
       if (body) lore.push({ title: box[`${prefix}${i}`] || `${prefix} ${i}`, text: body })
     }
   }
+  const combat = templates(text, 'Combat skill')
+  const talentList = templates(text, 'Operator talent')
+  const materials = costs.list() ?? []
+  const files = [...combat, ...talentList].map((c) => (c.icon ?? '').trim()).filter(Boolean).map((f) => `${f}.png`)
+  const urls = await fileUrls('endfield.wiki.gg', [...files, ...materials.map((m) => `${m.name}.png`)])
+  const icon = (file: string) => (file.trim() ? urls.get(`${file.trim()}.png`) ?? efIcon(file) : undefined)
   return {
     source: 'endfield.wiki.gg', fetchedAt: Date.now(),
     birthday: birthdayOf(box.birthdate),
-    materials: costs.list(),
+    materials: materials.map((m) => ({ ...m, icon: urls.get(`${m.name}.png`) })),
     intro: box.quote ?? '',
     attributes: [
       { kind: 'class', label: 'Class', value: box.class ?? '' },
@@ -549,13 +556,13 @@ async function endfield(name: string): Promise<GachaUnitInfo> {
       { kind: 'other', label: 'Race', value: box.race ?? '' },
     ].filter((a) => a.value) as GachaInfoAttr[],
     skills: [
-      ...templates(text, 'Combat skill').map((c) => ({
+      ...combat.map((c) => ({
         kind: EF_SKILL[Number(/\d/.exec(c.type ?? '')?.[0])] || 'Skill',
-        name: cleanWiki(c.name ?? ''), description: cleanWiki(c.desc ?? ''), icon: efIcon(c.icon ?? ''),
+        name: cleanWiki(c.name ?? ''), description: cleanWiki(c.desc ?? ''), icon: icon(c.icon ?? ''),
       })),
-      ...templates(text, 'Operator talent').map((c) => {
+      ...talentList.map((c) => {
         const last = [4, 3, 2, 1].find((n) => (c[`desc${n}`] ?? '').trim())
-        return { kind: 'Talent', name: cleanWiki(c.name ?? ''), description: last ? cleanWiki(c[`desc${last}`]) : '', icon: efIcon(c.icon ?? '') }
+        return { kind: 'Talent', name: cleanWiki(c.name ?? ''), description: last ? cleanWiki(c[`desc${last}`]) : '', icon: icon(c.icon ?? '') }
       }),
     ].filter((x) => x.name),
     dupes: [1, 2, 3, 4, 5].filter((n) => data[`pot${n}`]).map((n) => ({

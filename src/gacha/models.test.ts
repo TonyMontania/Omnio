@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readArkModels, readNikkeModels } from './models'
+import { readArkModels, readArkSkins, readNikkeModels } from './models'
 import { restingAnimation, touchAnimation, withModels } from './gallery'
 import { atlasIsPremultiplied, atlasTextureUrls, spineRuntimeOf } from './spineRuntime'
 
@@ -98,5 +98,21 @@ describe('Spine versions', () => {
       'https://x/m/a%234/skin_boc#4.png': 'https://x/m/a%234/skin_boc%234.png',
       'https://x/m/a%234/skin_boc#4_2.png': 'https://x/m/a%234/skin_boc%234_2.png',
     })
+  })
+})
+
+describe('readArkSkins', () => {
+  it('lists the base art, the elite 2 art and the outfits of one operator', () => {
+    const skins = {
+      'char_010_chen#1': { charId: 'char_010_chen', portraitId: 'char_010_chen_1', displaySkin: { skinName: null } },
+      'char_010_chen#2': { charId: 'char_010_chen', portraitId: 'char_010_chen_2', displaySkin: { skinName: null } },
+      'char_010_chen@nian#2': { charId: 'char_010_chen', portraitId: 'char_010_chen_nian#2', displaySkin: { skinName: 'Ageless Afterglow' } },
+      'char_002_amiya#1': { charId: 'char_002_amiya', portraitId: 'char_002_amiya_1', displaySkin: {} },
+    }
+    expect(readArkSkins(skins, 'char_010_chen')).toEqual([
+      { id: 'char_010_chen_1', name: 'Default' },
+      { id: 'char_010_chen_2', name: 'Elite 2' },
+      { id: 'char_010_chen_nian#2', name: 'Ageless Afterglow' },
+    ])
   })
 })

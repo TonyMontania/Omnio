@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { availablePulls, bannerNeed, daysUntil } from './planner'
+import { availablePulls, bannerNeed, daysUntil, ticketKinds, ticketPulls } from './planner'
 import { mergeCalendar, phaseOf, readCalendar, sortEvents } from './calendar'
 import { newGachaGame } from './presets'
 import { pityOf } from './pity'
@@ -61,5 +61,14 @@ describe('calendar', () => {
     const at = 1797000000 * 1000
     expect(phaseOf(merged.find((e) => e.kind === 'banner')!, at)).toBe('soon')
     expect(sortEvents(merged, at).map((e) => e.title)).toEqual(['Deadly Assault', 'Lost in a Theatrical Dream', 'Mine', 'Exclusive channel'])
+  })
+})
+
+describe('tickets', () => {
+  it('counts ten-roll permits as ten pulls and keeps banner-bound tickets apart', () => {
+    const game = { preset: 'arknights', plan: { currency: 0, tickets: 0, perPull: 600, daily: 0, extra: { ten: 2, kernel: 5, mine: 3 }, custom: [{ id: 'mine', name: 'Event permits', pulls: 1 }] } }
+    expect(ticketKinds(game).map((k) => k.id)).toEqual(['ten', 'kernel', 'mine'])
+    expect(ticketPulls(game, true)).toBe(20)
+    expect(ticketPulls(game, false)).toBe(8)
   })
 })

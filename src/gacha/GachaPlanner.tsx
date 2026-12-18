@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { GachaEvent, GachaGame, GachaPlan } from '../types/gacha'
 import { rarityLabel } from './roster'
 import { StarIcon } from '../icons'
 import { locale, plural, t } from '../i18n'
-import { availablePulls, bannerNeed, currencyOf, emptyPlan } from './planner'
+import { availablePulls, bannerNeed, currencyOf, emptyPlan, EXTRA_TICKETS, ticketPulls } from './planner'
+import { XIcon } from '../icons'
 import { pityOf } from './pity'
 import { phaseOf } from './calendar'
 
@@ -37,7 +38,23 @@ export default function GachaPlanner({ game, onUpdate }: Props) {
   const plan: GachaPlan = game.plan ?? emptyPlan(game)
   const cur = currencyOf(game)
   const set = (p: Partial<GachaPlan>) => onUpdate({ plan: { ...plan, ...p } })
-  const avail = availablePulls(plan)
+  const general = ticketPulls(game, true)
+  const bound = ticketPulls(game, false)
+  const avail = availablePulls(plan, new Date(), general)
+  const presetTickets = EXTRA_TICKETS[game.preset ?? ''] ?? []
+  const setExtra = (id: string, n: number) => set({ extra: { ...plan.extra, [id]: n } })
+  const [newTicket, setNewTicket] = useState({ name: '', pulls: '1' })
+  const addTicket = () => {
+    const name = newTicket.name.trim()
+    if (!name) return
+    set({ custom: [...(plan.custom ?? []), { id: crypto.randomUUID(), name, pulls: Math.max(1, num(newTicket.pulls)) }] })
+    setNewTicket({ name: '', pulls: '1' })
+  }
+  const removeTicket = (id: string) => {
+    const extra = { ...plan.extra }
+    delete extra[id]
+    set({ custom: (plan.custom ?? []).filter((c) => c.id !== id), extra })
+  }
   const have = plan.until && avail.days > 0 ? avail.later : avail.now
   const states = useMemo(() => game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })), [game])
   const wanted = new Set((game.units ?? []).filter((u) => u.wanted).map((u) => u.name.trim().toLowerCase()))
@@ -61,6 +78,21 @@ export default function GachaPlanner({ game, onUpdate }: Props) {
             <span>{t(cur.tickets)}</span>
             <input type="number" min={0} value={plan.tickets || ''} placeholder="0" onChange={(e) => set({ tickets: num(e.target.value) })} />
           </label>
+          {presetTickets.map((k) => (
+            <label key={k.id} className="field-group">
+              <span>{t(k.name)}{k.pulls > 1 && <small className="gacha-ticket-pulls"> ×{k.pulls}</small>}</span>
+              <input type="number" min={0} value={plan.extra?.[k.id] || ''} placeholder="0" onChange={(e) => setExtra(k.id, num(e.target.value))} />
+            </label>
+          ))}
+          {(plan.custom ?? []).map((k) => (
+            <label key={k.id} className="field-group gacha-ticket-custom">
+              <span>
+                {k.name}{k.pulls > 1 && <small className="gacha-ticket-pulls"> ×{k.pulls}</small>}
+                <button type="button" className="icon-btn" onClick={() => removeTicket(k.id)} aria-label={t('Remove')} title={t('Remove')}><XIcon size={11} /></button>
+              </span>
+              <input type="number" min={0} value={plan.extra?.[k.id] || ''} placeholder="0" onChange={(e) => setExtra(k.id, num(e.target.value))} />
+            </label>
+          ))}
           <label className="field-group">
             <span>{t('{currency} per pull', { currency: t(cur.currency) })}</span>
             <input type="number" min={1} value={plan.perPull} onChange={(e) => set({ perPull: Math.max(1, num(e.target.value)) })} />
@@ -73,6 +105,15 @@ export default function GachaPlanner({ game, onUpdate }: Props) {
             <span>{t('Count up to (optional)')}</span>
             <input type="date" value={plan.until ?? ''} onChange={(e) => set({ until: e.target.value || undefined })} />
           </label>
+        </div>
+        <div className="gacha-ticket-add">
+          <span className="gacha-attr-filter-label">{t('Other tickets')}</span>
+          <input value={newTicket.name} onChange={(e) => setNewTicket({ ...newTicket, name: e.target.value })} placeholder={t('e.g. Event ticket')} aria-label={t('Ticket name')} onKeyDown={(e) => { if (e.key === 'Enter') addTicket() }} />
+          <label className="gacha-ticket-each">
+            {t('Pulls each')}
+            <input type="number" min={1} value={newTicket.pulls} onChange={(e) => setNewTicket({ ...newTicket, pulls: e.target.value })} />
+          </label>
+          <button type="button" className="secondary-btn compact" disabled={!newTicket.name.trim()} onClick={addTicket}>{t('+ Add ticket')}</button>
         </div>
         {ends.length > 0 && (
           <div className="gacha-plan-quick">
@@ -99,6 +140,12 @@ export default function GachaPlanner({ game, onUpdate }: Props) {
           <div className="gacha-stat big">
             <strong>{avail.later}</strong>
             <span>{t('pulls by {date}', { date: new Date(plan.until + 'T00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) })}</span>
+          </div>
+        )}
+        {bound > 0 && (
+          <div className="gacha-stat big">
+            <strong>+{bound}</strong>
+            <span>{t('with tickets for other banners')}</span>
           </div>
         )}
         {plan.until && avail.days > 0 && plan.daily === 0 && <p className="hint">{t('Add what you earn a day to count it up to that date.')}</p>}

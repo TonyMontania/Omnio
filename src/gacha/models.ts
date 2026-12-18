@@ -90,3 +90,27 @@ export async function loadArkModels(name: string): Promise<GallerySection[]> {
   const { models, skins } = await arkData
   return readArkModels(models, name, (id) => str(obj(obj(skins[id]).displaySkin).skinName) || undefined)
 }
+
+export interface ArkSkin { id: string; name: string }
+
+export function readArkSkins(skins: Json, charId: string): ArkSkin[] {
+  return Object.values(skins).map(obj)
+    .filter((s) => str(s.charId) === charId && str(s.portraitId))
+    .map((s) => {
+      const id = str(s.portraitId)
+      const name = str(obj(s.displaySkin).skinName)
+      const elite = /_(\d)$/.exec(id)?.[1]
+      return { id, name: name || (elite === '2' ? 'Elite 2' : 'Default') }
+    })
+    .filter((s, i, list) => list.findIndex((x) => x.id === s.id) === i)
+}
+
+let arkSkinTable: Promise<Json> | null = null
+
+export async function loadArkSkins(charId: string): Promise<ArkSkin[]> {
+  if (!arkSkinTable) {
+    arkSkinTable = getJson(ARK_SKINS).then((d) => obj(obj(d).charSkins))
+    arkSkinTable.catch(() => { arkSkinTable = null })
+  }
+  return readArkSkins(await arkSkinTable, charId)
+}

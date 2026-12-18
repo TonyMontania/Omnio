@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GachaGame, GachaPull } from '../types/gacha'
-import { buildRoster, dupeLevel } from './roster'
+import { buildRoster, dupeLevel, matchCatalog } from './roster'
 
 let n = 0
 const pull = (p: Partial<GachaPull>): GachaPull => ({ id: String(++n), bannerId: 'c', date: '2026-11-0' + (n % 9 + 1), count: 1, rarity: 0, createdAt: n, ...p })
@@ -45,5 +45,25 @@ describe('duplicate scale', () => {
     const e = buildRoster(g)[0]
     expect(dupeLevel(g, e).label).toBe('P1')
     expect(dupeLevel(g, { ...e, copies: 7 })).toEqual({ label: 'P6', extra: 1, maxed: true, value: 6, max: 6 })
+  })
+})
+
+describe('matchCatalog', () => {
+  const catalog = [
+    { id: 'char_174_slbell', name: 'Pramanix', kind: 'character' as const, rarity: 5 },
+    { id: 'char_1046_sbell2', name: 'Pramanix the Prerita', kind: 'character' as const, rarity: 6 },
+  ]
+  const base = { id: 'g', title: 'Arknights', preset: 'arknights', banners: [], pulls: [], createdAt: 0 }
+
+  it('fixes the rarity and the linked unit of an alter saved as the base one', () => {
+    const game = { ...base, units: [{ id: 'u', name: 'Pramanix the Prerita', kind: 'character' as const, rarity: 5, baseCopies: 1, sourceId: 'char_174_slbell', info: { source: 'x', fetchedAt: 0, attributes: [], skills: [], dupes: [], lore: [], portrait: 'p.png' }, portrait: 'p.png', createdAt: 0 }] }
+    const units = matchCatalog(game, catalog)!
+    expect(units[0]).toMatchObject({ rarity: 6, sourceId: 'char_1046_sbell2', info: undefined, portrait: undefined })
+  })
+
+  it('leaves a matching roster alone', () => {
+    const game = { ...base, units: [{ id: 'u', name: 'Pramanix', kind: 'character' as const, rarity: 5, baseCopies: 1, sourceId: 'char_174_slbell', createdAt: 0 }] }
+    expect(matchCatalog(game, catalog)).toBeNull()
+    expect(matchCatalog({ ...game, units: [{ ...game.units[0], sourceId: undefined }] }, catalog)![0].sourceId).toBe('char_174_slbell')
   })
 })

@@ -157,3 +157,31 @@ export function sortRoster(list: RosterEntry[], by: RosterSort = 'rarity'): Rost
   }
   return [...list].sort((a, b) => first[by](a, b) || base(a, b))
 }
+
+export interface KnownUnit { id: string; name: string; kind: GachaUnitKind; rarity: number }
+
+export function matchCatalog(game: GachaGame, catalog: KnownUnit[]): GachaUnit[] | null {
+  if (catalog.length === 0) return null
+  const byName = new Map(catalog.map((c) => [unitKey(c.name), c]))
+  const units = [...(game.units ?? [])]
+  let changed = false
+  for (const e of buildRoster(game)) {
+    const hit = byName.get(e.key)
+    if (!hit || hit.kind !== e.kind) continue
+    const u = e.unit
+    const wrongSource = !!u?.sourceId && u.sourceId !== hit.id
+    if (hit.rarity === e.rarity && u?.sourceId === hit.id) continue
+    changed = true
+    if (!u) {
+      units.push({ id: crypto.randomUUID(), name: e.name, kind: e.kind, rarity: hit.rarity, baseCopies: 0, sourceId: hit.id, createdAt: Date.now() })
+      continue
+    }
+    const fixed: GachaUnit = { ...u, rarity: hit.rarity, sourceId: hit.id }
+    if (wrongSource) {
+      fixed.info = undefined
+      if (u.portrait && u.portrait === u.info?.portrait) fixed.portrait = undefined
+    }
+    units[units.indexOf(u)] = fixed
+  }
+  return changed ? units : null
+}

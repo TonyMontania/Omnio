@@ -12,11 +12,13 @@ interface Props {
   game: GachaGame
   name: string
   id?: string
+  current?: string
+  onUse?: (url: string) => void
 }
 
 const OPEN_FIRST = 3
 
-export default function GachaGallery({ game, name, id }: Props) {
+export default function GachaGallery({ game, name, id, current, onUse }: Props) {
   const [gallery, setGallery] = useState<Gallery | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -109,7 +111,7 @@ export default function GachaGallery({ game, name, id }: Props) {
           {open.has(i) && (
             <ul className="gacha-gallery-grid">
               {s.items.map((item, j) => (
-                <li key={`${item.spine?.key ?? item.url}-${j}`}>
+                <li key={`${item.spine?.key ?? item.url}-${j}`} className="gacha-gallery-item-wrap">
                   <button type="button" className="gacha-gallery-item" onClick={() => (item.spine ? setModel({ item, title: item.caption ? `${t(s.title)} · ${t(item.caption)}` : t(s.title) }) : setViewing({ section: i, index: j }))} title={item.caption}>
                     {item.video && !item.thumb
                       ? <video src={item.url} muted preload="metadata" playsInline />
@@ -120,6 +122,11 @@ export default function GachaGallery({ game, name, id }: Props) {
                     {item.spine && <span className="gacha-gallery-clip">{item.spine.versions.length > 1 ? t('Animated · {n} versions', { n: item.spine.versions.length }) : t('Animated')}</span>}
                     {item.caption && <span className="gacha-gallery-caption">{t(item.caption)}</span>}
                   </button>
+                  {onUse && !item.spine && !item.video && item.url && (
+                    <button type="button" className={current === item.url ? 'secondary-btn compact gacha-gallery-use on' : 'secondary-btn compact gacha-gallery-use'} aria-pressed={current === item.url} onClick={() => onUse(item.url)}>
+                      {current === item.url ? t('Card image') : t('Use as card image')}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

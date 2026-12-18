@@ -41,6 +41,8 @@ export interface GachaUnit {
   wanted?: boolean
   sourceId?: string
   level?: number
+  elite?: number
+  skin?: string
   modules?: Record<string, number>
   stars?: number
   shards?: number
@@ -102,6 +104,8 @@ export interface GachaPlan {
   perPull: number
   daily: number
   until?: string
+  extra?: Record<string, number>
+  custom?: { id: string; name: string; pulls: number; general?: boolean }[]
 }
 
 export interface GachaEvent {

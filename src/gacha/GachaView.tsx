@@ -11,7 +11,9 @@ import GachaPlanner from './GachaPlanner'
 import GachaCalendar from './GachaCalendar'
 import GachaStats from './GachaStats'
 import { fiftyFifty } from './stats'
-import { buildRoster, rarityClass, rarityLabel, unitKey } from './roster'
+import { buildRoster, raritiesOf, rarityClass, rarityLabel, ROSTER_SORTS, unitKey, type RosterSort } from './roster'
+import GachaControls from './GachaControls'
+import { loadHidden, NO_FILTERS, saveHidden, walletOf, type GachaField, type RosterFilters } from './fields'
 import { fetchPortraits, hasPortraitSource, withPortraits } from './wikiImages'
 import GachaImportModal from './GachaImportModal'
 import { HISTORY_SOURCES } from './historyImport'
@@ -36,6 +38,8 @@ const TAB_KEY = 'omnio.gachaTab'
 type Tab = 'banners' | 'roster' | 'planner' | 'calendar' | 'stats'
 const TABS: Tab[] = ['banners', 'roster', 'planner', 'calendar', 'stats']
 const TOPS_SHOWN = 12
+const SORT_KEY = 'omnio.gachaRosterSort'
+const sortLabel = (s: RosterSort) => t(({ rarity: 'Rarity', copies: 'Copies', recent: 'Most recent', name: 'Name', element: 'Element' } as const)[s])
 
 function NewGameModal({ taken, onCreate, onClose }: { taken: Set<string>; onCreate: (g: GachaGame) => void; onClose: () => void }) {
   const free = GACHA_PRESETS.filter((p) => !taken.has(p.id))
@@ -138,6 +142,24 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const [allTops, setAllTops] = useState(false)
   const [tab, setTab] = useState<Tab>(() => { try { const v = localStorage.getItem(TAB_KEY) as Tab; return TABS.includes(v) ? v : 'banners' } catch { return 'banners' } })
   const chooseTab = (v: Tab) => { setTab(v); try { localStorage.setItem(TAB_KEY, v) } catch {} }
+  const [search, setSearch] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
+  const [hidden, setHidden] = useState<Set<GachaField>>(() => loadHidden())
+  const toggleField = (f: GachaField) => setHidden((h) => { const n = new Set(h); if (n.has(f)) n.delete(f); else n.add(f); saveHidden(n); return n })
+  const [filters, setFilters] = useState<RosterFilters>(NO_FILTERS)
+  const [sort, setSort] = useState<RosterSort>(() => { try { const v = localStorage.getItem(SORT_KEY) as RosterSort; return ROSTER_SORTS.includes(v) ? v : 'rarity' } catch { return 'rarity' } })
+  const chooseSort = (v: RosterSort) => { setSort(v); try { localStorage.setItem(SORT_KEY, v) } catch {} }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f' && searchRef.current) {
+        e.preventDefault()
+        searchRef.current.focus()
+        searchRef.current.select()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const game = games.find((g) => g.id === selectedId) ?? games[0] ?? null
   const groups = useMemo(() => groupGames(games), [games])
   const group = game ? groups.find((g) => g.key === groupKey(game)) : undefined
@@ -158,23 +180,66 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
     }
   }, [games, onUpdate])
 
-  useEffect(() => {
-    setPageMeta({
-      icon: <GachaIcon />,
-      title: t('Gacha'),
-      count: { n: groups.length, unit: groups.length === 1 ? 'game' : 'games' },
-      actions: (
-        <div className="ctl">
-          <button type="button" className="add-btn" onClick={() => setNewOpen(true)}>{t('+ Add game')}</button>
-        </div>
-      ),
-      chips: undefined,
-    })
-  }, [groups.length, setPageMeta])
 
   const states = useMemo(() => (game ? game.banners.map((b) => ({ banner: b, state: pityOf(game, b) })) : []), [game])
   const roster = useMemo(() => (game ? buildRoster(game) : []), [game])
   const names = useMemo(() => roster.map((e) => e.name).sort((a, b) => a.localeCompare(b)), [roster])
+  const attrValues = (kind: 'element' | 'class') => Array.from(new Set(roster.map((e) => e.unit?.info?.attributes.find((a) => a.kind === kind)?.value).filter((v): v is string => !!v))).sort()
+  const elements = attrValues('element').join('|')
+  const classes = attrValues('class').join('|')
+  const accountsOf = group?.accounts ?? (game ? [game] : [])
+  const deleteCurrent = () => {
+    if (!game) return
+    if (accountsOf.length > 1) {
+      if (window.confirm(t('Delete the account "{account}" of {title} and everything logged in it?', { account: accountLabel(game), title: game.title }))) {
+        onDelete(game.id)
+        choose(accountsOf.find((a) => a.id !== game.id)!.id)
+      }
+    } else if (window.confirm(t('Delete "{title}" and everything logged in it?', { title: game.title }))) onDelete(game.id)
+  }
+  useEffect(() => {
+    const inside = !!game && inGame
+    const rosterTab = inside && tab === 'roster'
+    setPageMeta({
+      icon: <GachaIcon />,
+      title: inside ? game!.title : t('Gacha'),
+      count: inside ? undefined : { n: groups.length, unit: groups.length === 1 ? 'game' : 'games' },
+      onBack: inside ? () => setInGame(false) : undefined,
+      actions: (
+        <GachaControls
+          search={search}
+          onSearch={(v) => { setSearch(v); if (v && inside && tab !== 'roster') chooseTab('roster') }}
+          searchRef={searchRef}
+          placeholder={inside ? t('Search the roster') : t('Search games')}
+          filters={rosterTab ? {
+            value: filters,
+            onChange: setFilters,
+            rarities: raritiesOf(game!, 'character').map((r) => ({ value: r, label: rarityLabel(game!, r) })),
+            elements: elements ? elements.split('|') : [],
+            classes: classes ? classes.split('|') : [],
+          } : undefined}
+          sort={rosterTab ? { value: sort, onChange: chooseSort, label: sortLabel } : undefined}
+          hidden={hidden}
+          onToggleField={toggleField}
+          fieldsFor={inside ? 'hero' : 'card'}
+          menu={inside ? [
+            ...(HISTORY_SOURCES[game!.preset ?? ''] ? [{ label: t('Import history'), icon: <DownloadIcon size={14} />, onClick: () => setImportOpen(true) }] : []),
+            { label: t('Edit game'), icon: <PencilIcon size={14} />, onClick: () => setEditOpen(true) },
+            { label: t('Edit this account'), icon: <PencilIcon size={14} />, onClick: () => setAccountOpen('edit') },
+            { label: t('Add an account'), icon: <PlusIcon size={14} />, onClick: () => setAccountOpen('add') },
+            { label: t('All games'), icon: <GridIcon size={14} />, onClick: () => setInGame(false) },
+            { label: accountsOf.length > 1 ? t('Delete this account') : t('Delete game'), icon: <TrashIcon size={14} />, onClick: deleteCurrent, danger: true },
+          ] : [
+            { label: t('New gacha game'), icon: <PlusIcon size={14} />, onClick: () => setNewOpen(true) },
+          ]}
+          addLabel={t('+ Add game')}
+          onAdd={() => setNewOpen(true)}
+        />
+      ),
+      chips: undefined,
+    })
+  }, [groups.length, setPageMeta, game?.id, game?.title, game?.preset, inGame, tab, search, filters, sort, hidden, elements, classes, accountsOf.length]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const bannerName = (id: string) => t(game?.banners.find((b) => b.id === id)?.name ?? '?')
   const topOf = (id: string) => game?.banners.find((b) => b.id === id)?.topRarity ?? 5
 
@@ -208,7 +273,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   if (!inGame) {
     return (
       <div className="content-scroll gacha-view">
-        <GachaGameGrid groups={groups} onOpen={(g) => choose((g.accounts.find((a) => a.id === selectedId) ?? g.accounts[0]).id)} />
+        <GachaGameGrid groups={groups.filter((g) => !search.trim() || g.main.title.toLowerCase().includes(search.trim().toLowerCase()))} hidden={hidden} onOpen={(g) => choose((g.accounts.find((a) => a.id === selectedId) ?? g.accounts[0]).id)} />
         {newOpen && <NewGameModal taken={taken} onCreate={(g) => { onCreate(g); choose(g.id) }} onClose={() => setNewOpen(false)} />}
       </div>
     )
@@ -246,6 +311,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
   const portraitOf = new Map(roster.map((e) => [e.key, e.unit?.portrait ? assetSrc(e.unit.portrait) : e.unit?.info?.portrait ? assetSrc(e.unit.info.portrait) : undefined]))
   const shownTops = allTops ? tops : tops.slice(0, TOPS_SHOWN)
   const presetTitle = presetOf(game)?.title
+  const wallet = walletOf(game)
   const tabLabel: Record<Tab, string> = { banners: t('Banners'), roster: t('Roster'), planner: t('Planner'), calendar: t('Calendar'), stats: t('Stats') }
   const tabIcon: Record<Tab, ReactNode> = { banners: <GachaIcon />, roster: <GridIcon size={15} />, planner: <StarIcon size={15} />, calendar: <CalendarIcon size={15} />, stats: <InsightsIcon /> }
 
@@ -273,14 +339,20 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
               <button type="button" className="gacha-link" onClick={() => setAccountOpen('add')}><PlusIcon size={12} />{t('Add an account')}</button>
             </div>
             <div className="gacha-hero-stats">
-              <button type="button" className="gacha-stat gacha-stat-btn" onClick={() => setAccountOpen('edit')} title={t('Edit this account')}>
-                <strong>{game.playerLevel ?? '–'}{game.playerLevel && game.playerLevelMax ? <small>/{game.playerLevelMax}</small> : null}</strong><span>{t(playerLevelLabel(game))}</span>
-              </button>
-              <span className="gacha-stat"><strong>{totalPulls}</strong><span>{t('pulls')}</span></span>
-              <span className="gacha-stat"><strong>{tops.length}</strong><span>{t('top pulls')}</span></span>
-              {avgTop != null && <span className="gacha-stat"><strong>{avgTop}</strong><span>{t('average pity')}</span></span>}
-              {fifty.total > 0 && <span className="gacha-stat"><strong>{fifty.won}/{fifty.total}</strong><span>{t('50/50 won')}</span></span>}
-              <span className="gacha-stat"><strong>{roster.length}</strong><span>{t('on the roster')}</span></span>
+              {!hidden.has('level') && (
+                <button type="button" className="gacha-stat gacha-stat-btn" onClick={() => setAccountOpen('edit')} title={t('Edit this account')}>
+                  <strong>{game.playerLevel ?? '–'}{game.playerLevel && game.playerLevelMax ? <small>/{game.playerLevelMax}</small> : null}</strong><span>{t(playerLevelLabel(game))}</span>
+                </button>
+              )}
+              {!hidden.has('pulls') && <span className="gacha-stat"><strong>{totalPulls}</strong><span>{t('pulls')}</span></span>}
+              {!hidden.has('tops') && <span className="gacha-stat"><strong>{tops.length}</strong><span>{t('top pulls')}</span></span>}
+              {!hidden.has('avgPity') && avgTop != null && <span className="gacha-stat"><strong>{avgTop}</strong><span>{t('average pity')}</span></span>}
+              {!hidden.has('fifty') && fifty.total > 0 && <span className="gacha-stat"><strong>{fifty.won}/{fifty.total}</strong><span>{t('50/50 won')}</span></span>}
+              {!hidden.has('roster') && <span className="gacha-stat"><strong>{roster.length}</strong><span>{t('on the roster')}</span></span>}
+              {wallet && !hidden.has('currency') && <button type="button" className="gacha-stat gacha-stat-btn" onClick={() => chooseTab('planner')} title={t('Planner')}><strong>{wallet.currency.toLocaleString(locale())}</strong><span>{t(wallet.currencyName)}</span></button>}
+              {wallet && !hidden.has('tickets') && <button type="button" className="gacha-stat gacha-stat-btn" onClick={() => chooseTab('planner')} title={t('Planner')}><strong>{wallet.tickets.toLocaleString(locale())}</strong><span>{t('tickets')}</span></button>}
+              {wallet && !hidden.has('available') && <button type="button" className="gacha-stat gacha-stat-btn" onClick={() => chooseTab('planner')} title={t('Planner')}><strong>{wallet.available.toLocaleString(locale())}</strong><span>{t('pulls you have')}</span></button>}
+              {!wallet && !hidden.has('currency') && <button type="button" className="gacha-stat gacha-stat-btn muted" onClick={() => chooseTab('planner')}><strong>–</strong><span>{t('Add what you have in the planner')}</span></button>}
             </div>
           </div>
           <div className="gacha-head-actions">
@@ -288,18 +360,6 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
               <button type="button" className="secondary-btn compact" onClick={() => setImportOpen(true)}><DownloadIcon size={13} />{t('Import history')}</button>
             )}
             <button type="button" className="secondary-btn compact" onClick={() => setEditOpen(true)}><PencilIcon size={13} />{t('Edit game')}</button>
-            {accounts.length > 1 ? (
-              <button type="button" className="icon-btn" aria-label={t('Delete this account')} title={t('Delete this account')} onClick={() => {
-                if (window.confirm(t('Delete the account "{account}" of {title} and everything logged in it?', { account: accountLabel(game), title: game.title }))) {
-                  onDelete(game.id)
-                  choose(accounts.find((a) => a.id !== game.id)!.id)
-                }
-              }}><TrashIcon /></button>
-            ) : (
-              <button type="button" className="icon-btn" aria-label={t('Delete game')} title={t('Delete game')} onClick={() => {
-                if (window.confirm(t('Delete "{title}" and everything logged in it?', { title: game.title }))) onDelete(game.id)
-              }}><TrashIcon /></button>
-            )}
           </div>
         </div>
         <nav className="gacha-hero-tabs" role="tablist">
@@ -311,7 +371,7 @@ export default function GachaView({ games, setPageMeta, onCreate, onUpdate, onDe
         </nav>
       </header>
 
-      {tab === 'roster' && <GachaRoster game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
+      {tab === 'roster' && <GachaRoster game={game} search={search} filters={filters} sort={sort} onUpdate={(patch) => onUpdate(game.id, patch)} />}
       {tab === 'planner' && <GachaPlanner game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
       {tab === 'calendar' && <GachaCalendar game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}
       {tab === 'stats' && <GachaStats game={game} onUpdate={(patch) => onUpdate(game.id, patch)} />}

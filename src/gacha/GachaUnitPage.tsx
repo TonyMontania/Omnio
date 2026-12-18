@@ -11,6 +11,12 @@ import { bannersOf } from './calendar'
 import { topsOf } from './stats'
 import { ArrowLeftIcon, PencilIcon, StarIcon, SyncIcon } from '../icons'
 import { assetSrc } from '../types'
+import type { CSSProperties } from 'react'
+import { akClass, cardArts, efClass, efElement, frameOf, heroArts, rarityColor } from './frames'
+import UnitArt, { GameIcon } from './UnitArt'
+import UnitProgress from './UnitProgress'
+import UnitLook from './UnitLook'
+import { Stars } from './UnitFrame'
 import { locale, plural, t } from '../i18n'
 import { shortDate } from '../utils/datePrefs'
 
@@ -158,8 +164,13 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
   const active = tabs.some((x) => x.id === tab) ? tab : 'summary'
   const [openLore, setOpenLore] = useState(0)
 
-  const art = info?.portrait ? assetSrc(info.portrait) : entry.unit?.portrait ? assetSrc(entry.unit.portrait) : undefined
-  const avatar = entry.unit?.portrait ? assetSrc(entry.unit.portrait) : art
+  const frame = frameOf(game)
+  const arts = heroArts(game, entry.unit)
+  const tagIcon = (kind: string, value: string) => {
+    if (game.preset === 'arknights' && kind === 'class') return akClass(value)
+    if (game.preset === 'endfield') return kind === 'class' ? efClass(value) : efElement(value)
+    return undefined
+  }
   const wanted = !!entry.unit?.wanted
 
   const pulls = useMemo(() => {
@@ -185,26 +196,34 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
         {info && <button type="button" className="secondary-btn compact" disabled={loading} onClick={onLoad}><SyncIcon size={13} />{loading ? t('Loading…') : t('Update')}</button>}
       </div>
 
-      <header className="gacha-unit-hero">
-        {art && <img className="gacha-unit-hero-bg" src={art} alt="" aria-hidden />}
-        <span className="gacha-unit-avatar big" aria-hidden>
-          {avatar ? <img src={avatar} alt="" /> : entry.name.slice(0, 2).toUpperCase()}
-        </span>
+      <header className={frame ? `gacha-unit-hero styled game-${frame}` : 'gacha-unit-hero'} style={{ '--rc': rarityColor(game, entry.rarity) } as CSSProperties}>
+        <UnitArt className={frame ? 'gacha-unit-hero-art' : 'gacha-unit-hero-bg'} srcs={arts} lazy={false} />
+        {!frame && (
+          <span className="gacha-unit-avatar big" aria-hidden>
+            <UnitArt srcs={cardArts(game, entry.unit)} lazy={false} fallback={entry.name.slice(0, 2).toUpperCase()} />
+          </span>
+        )}
         <div className="gacha-unit-hero-text">
+          {frame && <Stars n={entry.rarity} />}
           <h2>{entry.name}</h2>
           <div className="gacha-unit-hero-line">
-            <span className="gacha-unit-stars">{rarityLabel(game, entry.rarity)}</span>
+            {!frame && <span className="gacha-unit-stars">{rarityLabel(game, entry.rarity)}</span>}
             <span>{kindLabel(entry.kind, game)}</span>
-            {entry.unit?.level != null && <span>{t('Lv. {n}', { n: entry.unit.level })}</span>}
-            {lv.label && <span className={lv.maxed ? 'gacha-unit-level maxed' : 'gacha-unit-level'}>{lv.label}</span>}
+            {entry.unit?.level != null && !frame && <span>{t('Lv. {n}', { n: entry.unit.level })}</span>}
+            {lv.label && !frame && <span className={lv.maxed ? 'gacha-unit-level maxed' : 'gacha-unit-level'}>{lv.label}</span>}
             <span className="gacha-unit-copies-n">{plural(entry.copies, '{n} copy', '{n} copies')}</span>
           </div>
           {info?.attributes.some((a) => a.kind === 'element' || a.kind === 'class') && (
             <div className="gacha-unit-hero-tags">
-              {info.attributes.filter((a) => a.kind === 'element' || a.kind === 'class').map((a) => <span key={a.label} className={`gacha-attr-tag ${a.kind}`}>{a.value}</span>)}
+              {info.attributes.filter((a) => a.kind === 'element' || a.kind === 'class').map((a) => (
+                <span key={a.label} className={`gacha-attr-tag ${a.kind}`}>
+                  <GameIcon src={tagIcon(a.kind, a.value)} alt="" className="gacha-attr-icon" />{a.value}
+                </span>
+              ))}
             </div>
           )}
         </div>
+        <UnitProgress game={game} entry={entry} onPatch={onUnitPatch} />
       </header>
 
       <nav className="gacha-hero-tabs gacha-unit-tabs" role="tablist" aria-label={entry.name}>
@@ -301,6 +320,9 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
                 </ul>
               ) : <p className="hint">{t('No pulls of it in the log yet.')}</p>}
             </section>
+            {(entry.unit?.sourceId?.startsWith('char_') && game.preset === 'arknights') || hasGallery(game, entry.kind) || entry.unit?.portrait || entry.unit?.skin
+              ? <UnitLook game={game} unit={entry.unit} onPatch={onUnitPatch} onGallery={hasGallery(game, entry.kind) ? () => setTab('gallery') : undefined} />
+              : null}
             {(past.length > 0 || next) && (
               <section className="gacha-card">
                 <h3 className="gacha-card-title">{t('Banners')}</h3>
@@ -349,7 +371,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
           </ul>
         )}
 
-        {active === 'gallery' && <GachaGallery game={game} name={entry.name} id={entry.unit?.sourceId} />}
+        {active === 'gallery' && <GachaGallery game={game} name={entry.name} id={entry.unit?.sourceId} current={entry.unit?.portrait} onUse={(url) => onUnitPatch({ portrait: url, skin: undefined })} />}
 
         {active === 'lore' && info && (
           <div className="gacha-lore">
