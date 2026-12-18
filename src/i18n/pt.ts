@@ -4530,6 +4530,11 @@ const pt: Record<string, string> = {
   '{earned} / {total} points': '{earned} / {total} pontos',
   '{n} RetroPoints': '{n} RetroPoints',
   '{unlocked} of {total} achievements earned': '{unlocked} de {total} conquistas obtidas',
+  'Skills and masteries': 'Habilidades e maestrias',
+  'Skills and talents': 'Habilidades e talentos',
+  'Skills and forte': 'Habilidades e forte',
+  'Elite promotion': 'Promoção de elite',
+  'Level up': 'Subir de nível',
 }
 
 export default pt

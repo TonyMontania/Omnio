@@ -1,4 +1,4 @@
-import type { GachaInfoAttr, GachaInfoEntry, GachaMaterial, GachaModule, GachaUnitInfo, GachaUnitKind } from '../types/gacha'
+import type { GachaInfoAttr, GachaInfoEntry, GachaMaterial, GachaMaterialGroup, GachaModule, GachaUnitInfo, GachaUnitKind } from '../types/gacha'
 import { loadMadCharacter } from './makeDrama'
 import { loadNikke } from './nikke'
 
@@ -83,11 +83,12 @@ export function birthdayOf(v: unknown): string | undefined {
 
 class Tally {
   private m = new Map<string, GachaMaterial>()
+  constructor(private group?: GachaMaterialGroup) {}
   add(name: string, count: number, icon?: string) {
     if (!name || !(count > 0)) return
     const cur = this.m.get(name)
     if (cur) cur.count += count
-    else this.m.set(name, { name, count, icon })
+    else this.m.set(name, { name, count, icon, ...(this.group ? { group: this.group } : {}) })
   }
   list(): GachaMaterial[] | undefined {
     return this.m.size ? [...this.m.values()] : undefined
@@ -100,7 +101,12 @@ export function parseCosts(text: string, tally: Tally): void {
     if (m) tally.add(m[1], Number(m[2].replace(/,/g, '')))
   }
 }
-export const tally = () => new Tally()
+export const tally = (group?: GachaMaterialGroup) => new Tally(group)
+
+const joinMaterials = (...lists: (GachaMaterial[] | undefined)[]): GachaMaterial[] | undefined => {
+  const all = lists.flatMap((l) => l ?? [])
+  return all.length ? all : undefined
+}
 
 const lists = new Map<string, Promise<Json[]>>()
 function cachedList(key: string, load: () => Promise<Json[]>): Promise<Json[]> {
@@ -118,9 +124,9 @@ const GI_ELEMENT: Record<string, string> = { Fire: 'Pyro', Water: 'Hydro', Wind:
 const GI_WEAPON: Record<string, string> = { WEAPON_SWORD_ONE_HAND: 'Sword', WEAPON_CLAYMORE: 'Claymore', WEAPON_POLE: 'Polearm', WEAPON_BOW: 'Bow', WEAPON_CATALYST: 'Catalyst' }
 const giIcon = (icon: unknown) => (str(icon) ? `https://gi.yatta.moe/assets/UI/${str(icon)}.png` : undefined)
 
-function giMaterials(d: Json): GachaMaterial[] | undefined {
+function giMaterials(d: Json, group?: GachaMaterialGroup): GachaMaterial[] | undefined {
   const items = obj(d.items)
-  const t = tally()
+  const t = tally(group)
   for (const p of arr(obj(d.upgrade).promote).map(obj)) {
     for (const [id, n] of Object.entries(obj(p.costItems))) {
       const it = obj(items[id])
@@ -129,6 +135,27 @@ function giMaterials(d: Json): GachaMaterial[] | undefined {
     t.add(str(obj(items['202']).name) || 'Mora', Number(p.coinCost), giIcon(obj(items['202']).icon) ?? giIcon('UI_ItemIcon_202'))
   }
   return t.list()
+}
+
+const GI_LEVEL: [string, string, number][] = [['104003', "Hero's Wit", 415], ['104002', "Adventurer's Experience", 11], ['104001', "Wanderer's Advice", 12], ['202', 'Mora', 1_673_400]]
+
+/** Talent costs for the three combat talents, levels 2 to 10, plus what levelling to 90 takes. */
+function giCharacterMaterials(d: Json): GachaMaterial[] | undefined {
+  const items = obj(d.items)
+  const named = (id: string, fallback: string) => str(obj(items[id]).name) || fallback
+  const skills = tally('skills')
+  const combat = Object.values(obj(d.talent)).map(obj)
+    .filter((tl) => Object.values(obj(tl.promote)).some((p) => Object.keys(obj(obj(p).costItems)).length))
+    .slice(0, 3)
+  for (const tl of combat) {
+    for (const p of Object.values(obj(tl.promote)).map(obj)) {
+      for (const [id, n] of Object.entries(obj(p.costItems))) skills.add(named(id, id), Number(n), giIcon(obj(items[id]).icon))
+      skills.add(named('202', 'Mora'), Number(p.coinCost), giIcon('UI_ItemIcon_202'))
+    }
+  }
+  const level = tally('level')
+  for (const [id, name, n] of GI_LEVEL) level.add(named(id, name), n, giIcon(`UI_ItemIcon_${id}`))
+  return joinMaterials(giMaterials(d, 'ascension'), level.list(), skills.list())
 }
 
 async function genshin(name: string, sourceId?: string): Promise<GachaUnitInfo> {
@@ -156,7 +183,7 @@ async function genshin(name: string, sourceId?: string): Promise<GachaUnitInfo> 
   return {
     source: 'gi.yatta.moe', fetchedAt: Date.now(),
     birthday: birthdayOf(d.birthday),
-    materials: giMaterials(d),
+    materials: giCharacterMaterials(d),
     intro: [str(f.title), cleanText(str(f.detail))].filter(Boolean).join(' — '),
     attributes: [
       { kind: 'element', label: 'Element', value: element },
@@ -174,20 +201,42 @@ async function genshin(name: string, sourceId?: string): Promise<GachaUnitInfo> 
 const srIcon = (icon: unknown) => (str(icon) ? `https://sr.yatta.moe/hsr/assets/UI/skill/${str(icon)}.png` : undefined)
 const trailblazer = (s: string) => s.replace(/\{NICKNAME\}/g, 'Trailblazer')
 
-async function srMaterials(upgrade: unknown): Promise<GachaMaterial[] | undefined> {
-  let items: Json = {}
+async function srItems(): Promise<Json> {
   try {
     const list = await cachedList('sr-items', async () => [obj(obj((await fetchJson('https://sr.yatta.moe/api/v2/en/item')).data).items)])
-    items = list[0] ?? {}
-  } catch {}
-  const t = tally()
-  for (const lv of arr(upgrade).map(obj)) {
-    for (const [id, n] of Object.entries(obj(lv.costItems))) {
-      const it = obj(items[id])
-      t.add(str(it.name) || (id === '2' ? 'Credit' : id), Number(n), `https://sr.yatta.moe/hsr/assets/UI/item/${str(it.icon) || id}.png`)
-    }
+    return list[0] ?? {}
+  } catch {
+    return {}
   }
+}
+
+function srAdd(t: Tally, items: Json, costs: unknown) {
+  for (const [id, n] of Object.entries(obj(costs))) {
+    const it = obj(items[id])
+    t.add(str(it.name) || (id === '2' ? 'Credit' : id), Number(n), `https://sr.yatta.moe/hsr/assets/UI/item/${str(it.icon) || id}.png`)
+  }
+}
+
+async function srMaterials(upgrade: unknown, group?: GachaMaterialGroup): Promise<GachaMaterial[] | undefined> {
+  const items = await srItems()
+  const t = tally(group)
+  for (const lv of arr(upgrade).map(obj)) srAdd(t, items, lv.costItems)
   return t.list()
+}
+
+const SR_LEVEL: [string, string, number][] = [['213', "Traveler's Guide", 287], ['212', 'Adventure Log', 9], ['211', 'Travel Encounters', 16], ['2', 'Credit', 580_400]]
+
+/** Ascension, levelling to 80 and every trace (skills and the bonus nodes). */
+async function srCharacterMaterials(d: Json): Promise<GachaMaterial[] | undefined> {
+  const items = await srItems()
+  const traces = obj(d.traces)
+  const skills = tally('skills')
+  for (const node of [...Object.values(obj(traces.mainSkills)), ...Object.values(obj(traces.servantSkills)), ...Object.values(obj(traces.subSkills))].map(obj)) {
+    for (const lv of Object.values(obj(node.promote)).map(obj)) srAdd(skills, items, lv.costItems)
+  }
+  const level = tally('level')
+  for (const [id, name, n] of SR_LEVEL) srAdd(level, { [id]: { name: str(obj(items[id]).name) || name, icon: str(obj(items[id]).icon) || id } }, { [id]: n })
+  return joinMaterials(await srMaterials(d.upgrade, 'ascension'), level.list(), skills.list())
 }
 
 async function starRail(name: string, id?: string): Promise<GachaUnitInfo> {
@@ -211,7 +260,7 @@ async function starRail(name: string, id?: string): Promise<GachaUnitInfo> {
   const f = obj(d.fetter)
   return {
     source: 'sr.yatta.moe', fetchedAt: Date.now(),
-    materials: await srMaterials(d.upgrade),
+    materials: await srCharacterMaterials(d),
     intro: trailblazer(cleanText(str(f.description))),
     attributes: [
       { kind: 'element', label: 'Type', value: str(obj(types.combatType).name) },
@@ -230,22 +279,46 @@ const wwAsset = (path: unknown) => {
   return p.startsWith('http') ? p : `https://api-v2.encore.moe/resource/Data${p.endsWith('.webp') || p.endsWith('.png') ? p : `${p}.webp`}`
 }
 
-async function wwMaterials(breaches: unknown): Promise<GachaMaterial[] | undefined> {
-  const counts = new Map<string, { n: number; icon?: string }>()
-  for (const b of arr(breaches).map(obj)) {
-    const icons = new Map(arr(b.Items).map(obj).map((x) => [str(x.Key), wwAsset(x.Icon)]))
-    for (const c of arr(b.BreachConsume).map(obj)) {
-      const id = str(c.Key)
-      const cur = counts.get(id) ?? { n: 0, icon: icons.get(id) }
-      cur.n += Number(c.Value) || 0
-      counts.set(id, cur)
-    }
+type WwCost = { Key?: unknown; Value?: unknown; Icon?: unknown }
+
+async function wwItems(): Promise<Map<string, { name: string; icon?: string }>> {
+  try {
+    const list = await cachedList('ww-items', async () => arr((await fetchJson('https://api.encore.moe/en/item')).itemList).map(obj))
+    return new Map(list.map((x) => [str(x.Id), { name: str(x.Name), icon: str(x.Icon) || undefined }]))
+  } catch {
+    return new Map()
   }
-  const t = tally()
-  const names = await Promise.all([...counts.keys()].map((id) => cachedList(`ww-item-${id}`, async () => [await fetchJson(`https://api.encore.moe/en/item/${id}`)])
-    .then((l) => str(obj(l[0]).Name)).catch(() => (id === '2' ? 'Shell Credit' : id))))
-  ;[...counts.entries()].forEach(([, v], i) => t.add(names[i], v.n, v.icon))
+}
+
+async function wwTally(costs: WwCost[], group?: GachaMaterialGroup): Promise<GachaMaterial[] | undefined> {
+  const items = await wwItems()
+  const t = tally(group)
+  for (const c of costs) {
+    const id = str(c.Key)
+    const known = items.get(id)
+    t.add(known?.name || (id === '2' ? 'Shell Credit' : id), Number(c.Value) || 0, known?.icon ?? wwAsset(c.Icon))
+  }
   return t.list()
+}
+
+async function wwMaterials(breaches: unknown, group?: GachaMaterialGroup): Promise<GachaMaterial[] | undefined> {
+  return wwTally(arr(breaches).map(obj).flatMap((b) => arr(b.BreachConsume).map(obj)), group)
+}
+
+const WW_LEVEL: [string, number][] = [['43010004', 118], ['43010003', 6], ['43010002', 7], ['43010001', 12], ['2', 853_300]]
+
+/** Ascension, levelling to 90, every skill level and the forte nodes. */
+async function wwCharacterMaterials(d: Json): Promise<GachaMaterial[] | undefined> {
+  const skillCosts = [
+    ...arr(d.Skills).map(obj).flatMap((s) => arr(s.Consumes).map(obj).flatMap((lv) => arr(lv.Consume).map(obj))),
+    ...arr(d.SkillTree).map(obj).flatMap((n) => arr(n.Consume).map(obj)),
+  ]
+  const [ascension, level, skills] = await Promise.all([
+    wwMaterials(d.Breaches, 'ascension'),
+    wwTally(WW_LEVEL.map(([Key, Value]) => ({ Key, Value })), 'level'),
+    wwTally(skillCosts, 'skills'),
+  ])
+  return joinMaterials(ascension, level, skills)
 }
 
 async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo> {
@@ -260,7 +333,7 @@ async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo>
     level: Number(c.GroupIndex), name: str(c.NodeName), description: cleanText(fillIndexed(str(c.AttributesDescription), c.AttributesDescriptionParams)), icon: wwAsset(c.NodeIcon),
   }))
   const [materials, birthday] = await Promise.all([
-    wwMaterials(d.Breaches),
+    wwCharacterMaterials(d),
     wikiPage('wutheringwaves.fandom.com', name).then((p) => birthdayOf(infobox(p.text).birthday)).catch(() => undefined),
   ])
   return {
@@ -278,8 +351,13 @@ async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo>
 
 const AK_CLASS: Record<string, string> = { PIONEER: 'Vanguard', WARRIOR: 'Guard', TANK: 'Defender', SNIPER: 'Sniper', CASTER: 'Caster', MEDIC: 'Medic', SUPPORT: 'Supporter', SPECIAL: 'Specialist' }
 const akImg = (path: string) => `https://raw.githubusercontent.com/ArknightsAssets/ArknightsAssets2/cn/assets/dyn/arts/${path}`
+/** 2: materials split into ascension, level and skills. */
+export const INFO_VERSION = 2
+const GROUPED_MATERIALS = new Set(['genshin', 'hsr', 'wuwa', 'zzz', 'arknights', 'endfield'])
+
 export const infoOutdated = (preset: string | undefined, info: GachaUnitInfo) =>
-  (preset === 'arknights' && (info.modules === undefined || JSON.stringify(info).includes('Aceship/Arknight-Images')))
+  (GROUPED_MATERIALS.has(preset ?? '') && (info.version ?? 1) < INFO_VERSION)
+  || (preset === 'arknights' && (info.modules === undefined || JSON.stringify(info).includes('Aceship/Arknight-Images')))
   || (preset === 'endfield' && !!info.materials?.length && !info.materials.some((m) => m.icon))
 
 const akPotential = (rank: number) => `https://arknights.wiki.gg/wiki/Special:FilePath/Potential_${rank}.png`
@@ -318,6 +396,28 @@ export function readArknightsModules(list: unknown): GachaModule[] {
   })).filter((m) => m.id && m.levels.length)
 }
 
+const AK_ELITE_LMD: Record<string, number[]> = { TIER_6: [30_000, 180_000], TIER_5: [20_000, 120_000], TIER_4: [15_000, 60_000], TIER_3: [10_000] }
+
+/** Elite promotions, skill levels 2–7 and every mastery, from the operator's character table entry. */
+export function arknightsMaterials(ch: Json, items: Json): GachaMaterial[] | undefined {
+  const add = (t: Tally, costs: unknown) => {
+    for (const c of arr(costs).map(obj)) {
+      const it = obj(items[str(c.id)])
+      const iconId = str(it.iconId)
+      t.add(str(it.name) || str(c.id), Number(c.count), iconId ? akImg(`items/icons/${iconId.toLowerCase()}.png`) : undefined)
+    }
+  }
+  const lmd = obj(items['4001'])
+  const lmdIcon = akImg('items/icons/gold.png')
+  const ascension = tally('ascension')
+  for (const p of arr(ch.phases).map(obj)) add(ascension, p.evolveCost)
+  for (const n of AK_ELITE_LMD[str(ch.rarity)] ?? []) ascension.add(str(lmd.name) || 'LMD', n, lmdIcon)
+  const skills = tally('skills')
+  for (const lv of arr(ch.allSkillLvlup).map(obj)) add(skills, lv.lvlUpCost)
+  for (const sk of arr(ch.skills).map(obj)) for (const m of arr(sk.levelUpCostCond).map(obj)) add(skills, m.levelUpCost)
+  return joinMaterials(ascension.list(), skills.list())
+}
+
 async function arknights(name: string, id?: string): Promise<GachaUnitInfo> {
   const r = await window.ipcRenderer.invoke('arknights:operator', id ?? name) as { ok: boolean; data?: Json; error?: string }
   if (!r?.ok || !r.data) throw new Error(r?.error ?? 'No answer')
@@ -352,6 +452,7 @@ async function arknights(name: string, id?: string): Promise<GachaUnitInfo> {
     skills, dupes, lore,
     portrait: akImg(`charavatars/${str(r.data.id)}.png`),
     modules: readArknightsModules(r.data.modules),
+    materials: arknightsMaterials(ch, obj(r.data.items)),
   }
 }
 
@@ -489,18 +590,54 @@ async function zenlessLore(title: string): Promise<{ title: string; text: string
   return out
 }
 
+const ZZZ_SKILL_TYPES = 5
+const ZZZ_ITEM = /\[\[File:(Item [^|\]]+?\.png)[^\]]*\]\]\s*\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\s*([\d,]+)/g
+
+/** Reads the cost cells of an expanded wiki table: icon file, item name and count. When the table ends in a total row, only that row counts. */
+export function zzzCosts(wikitext: string, t: Tally, times = 1, files?: Map<string, string>): void {
+  const flat = wikitext.replace(/<[^>]+>/g, ' ').replace(/'''/g, '')
+  const total = flat.lastIndexOf('Total')
+  for (const m of (total >= 0 ? flat.slice(total) : flat).matchAll(ZZZ_ITEM)) {
+    t.add(m[2].trim(), Number(m[3].replace(/,/g, '')) * times)
+    files?.set(m[2].trim(), m[1])
+  }
+}
+
+/** Promotion, skill and core skill costs from the agent's expanded wiki tables. */
+async function zenlessMaterials(title: string, text: string): Promise<GachaMaterial[] | undefined> {
+  const raw = (name: string) => new RegExp(`\\{\\{${name}\\s*\\|[^{}]*\\}\\}`, 'i').exec(text)?.[0] ?? ''
+  const source = [`{{Agent Promotions and Stats|${title}}}`, raw('Skill Enhancement'), raw('Core Skill Enhancement')].join('\n@@OMNIO@@\n')
+  const q = new URLSearchParams({ action: 'expandtemplates', prop: 'wikitext', format: 'json', formatversion: '2', origin: '*', text: source })
+  const html = str(obj((await fetchJson(`https://${ZZZ}/api.php?${q}`)).expandtemplates).wikitext)
+  const [promo = '', skill = '', core = ''] = html.split('@@OMNIO@@')
+  const files = new Map<string, string>()
+  const ascension = tally('ascension')
+  const level = tally('level')
+  const skills = tally('skills')
+  zzzCosts(promo, ascension, 1, files)
+  zzzCosts(skill, skills, ZZZ_SKILL_TYPES, files)
+  zzzCosts(core, skills, 1, files)
+  level.add('Senior Investigator Log', 300)
+  files.set('Senior Investigator Log', 'Item Senior Investigator Log.png')
+  const all = joinMaterials(ascension.list(), level.list(), skills.list())
+  if (!all) return undefined
+  const urls = await fileUrls(ZZZ, [...new Set(files.values())]).catch(() => new Map<string, string>())
+  return all.map((m) => ({ ...m, icon: urls.get(files.get(m.name) ?? '') }))
+}
+
 async function zenless(name: string): Promise<GachaUnitInfo> {
   const { title, text, categories } = await wikiPage(ZZZ, name)
-  const [skills, lore] = await Promise.all([
+  const [skills, lore, materials] = await Promise.all([
     zenlessSkills(title).catch(() => [] as GachaInfoEntry[]),
     zenlessLore(title).catch(() => []),
+    zenlessMaterials(title, text).catch(() => undefined),
   ])
   const box = infobox(text)
   const inCat = (words: string[]) => words.find((w) => categories.some((c) => c === `${w} Agents` || c.startsWith(`${w} `) && c.endsWith('Agents')))
   const quote = /\{\{Description\|([^}]*)\}\}/.exec(text)?.[1]
   return {
     source: 'zenless-zone-zero.fandom.com', fetchedAt: Date.now(),
-    birthday: birthdayOf(box.birthday),
+    birthday: birthdayOf(box.birthday), materials,
     intro: quote ? cleanWiki(quote) : '',
     attributes: [
       { kind: 'element', label: 'Attribute', value: inCat(ZZZ_ATTRIBUTES) ?? '' },
@@ -525,7 +662,7 @@ async function endfield(name: string): Promise<GachaUnitInfo> {
   const { text } = await wikiPage('endfield.wiki.gg', name)
   const box = infobox(text)
   const data = templates(text, 'Operator data')[0] ?? {}
-  const costs = tally()
+  const costs = tally('ascension')
   for (const k of ['e1', 'e2', 'e3', 'e4']) if (data[k]) parseCosts(data[k], costs)
   const lore: { title: string; text: string }[] = []
   for (const prefix of ['exp', 'hb']) {
@@ -536,7 +673,19 @@ async function endfield(name: string): Promise<GachaUnitInfo> {
   }
   const combat = templates(text, 'Combat skill')
   const talentList = templates(text, 'Operator talent')
-  const materials = costs.list() ?? []
+  const skillCosts = tally('skills')
+  const perSkill = Math.max(1, combat.length)
+  for (const row of templates(text, 'Skill upgrade cell')) {
+    for (const [k, v] of Object.entries(row)) {
+      const m = /^m(\d)(\d)?$/.exec(k)
+      const [item, n] = v.split(',')
+      if (m && item && n) skillCosts.add(cleanWiki(item).trim(), Number(n.replace(/\D/g, '')) * (m[2] ? 1 : perSkill))
+    }
+  }
+  for (const row of templates(text, 'Operator talent cost')) {
+    for (const [k, v] of Object.entries(row)) if (/cost/i.test(k)) parseCosts(v, skillCosts)
+  }
+  const materials = joinMaterials(costs.list(), skillCosts.list()) ?? []
   const files = [...combat, ...talentList].map((c) => (c.icon ?? '').trim()).filter(Boolean).map((f) => `${f}.png`)
   const urls = await fileUrls('endfield.wiki.gg', [...files, ...materials.map((m) => `${m.name}.png`)])
   const icon = (file: string) => (file.trim() ? urls.get(`${file.trim()}.png`) ?? efIcon(file) : undefined)
@@ -603,7 +752,7 @@ async function genshinWeapon(name: string, id?: string): Promise<GachaUnitInfo> 
     skills: str(affix.name) ? [{ kind: 'Passive', name: str(affix.name), description: levels[0] ?? '' }] : [],
     dupes: refinements(str(affix.name), levels),
     lore: story ? [{ title: 'Story', text: story }] : [],
-    materials: giMaterials(d),
+    materials: giMaterials(d, 'ascension'),
     portrait: giIcon(d.icon),
   }
 }
@@ -620,7 +769,7 @@ async function starRailWeapon(name: string, id?: string): Promise<GachaUnitInfo>
     attributes: [{ kind: 'class', label: 'Path', value: str(obj(obj(d.types).pathType).name) }].filter((a) => a.value) as GachaInfoAttr[],
     skills: str(sk.name) ? [{ kind: 'Passive', name: str(sk.name), description: levels[4] }] : [],
     dupes: refinements(str(sk.name), levels),
-    materials: await srMaterials(d.upgrade),
+    materials: await srMaterials(d.upgrade, 'ascension'),
     lore: str(d.description) ? [{ title: 'Story', text: trailblazer(cleanText(str(d.description))) }] : [],
     portrait: str(d.icon) ? `https://sr.yatta.moe/hsr/assets/UI/equipment/medium/${str(d.icon)}.png` : undefined,
   }
@@ -639,7 +788,7 @@ async function wutheringWavesWeapon(name: string, id?: string): Promise<GachaUni
     attributes: [{ kind: 'class', label: 'Type', value: str(hit.TypeName) }].filter((a) => a.value) as GachaInfoAttr[],
     skills: desc ? [{ kind: 'Passive', name: passive || str(hit.Name), description: desc }] : [],
     dupes: refinements(passive, levels),
-    materials: await wwMaterials(d.Breaches),
+    materials: await wwMaterials(d.Breaches, 'ascension'),
     lore: str(d.BgDescription) ? [{ title: 'Story', text: cleanText(str(d.BgDescription)) }] : [],
     portrait: wwAsset(hit.Icon),
   }
@@ -709,6 +858,6 @@ export const hasUnitInfo = (preset: string | undefined, kind: GachaUnitKind = 'c
 export async function loadUnitInfo(preset: string | undefined, name: string, kind: GachaUnitKind = 'character', id?: string): Promise<GachaUnitInfo> {
   const load = SOURCES[kind][preset ?? '']
   if (!load) throw new Error('This game has no data source yet')
-  if (preset === 'zzz' || preset === 'endfield' || preset === 'nikke') return load(id ?? name)
-  return load(name, id)
+  const info = await (preset === 'zzz' || preset === 'endfield' || preset === 'nikke' ? load(id ?? name) : load(name, id))
+  return { ...info, version: INFO_VERSION }
 }

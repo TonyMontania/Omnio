@@ -135,6 +135,8 @@ export interface GachaInfoEntry {
 export interface GachaUnitInfo {
   source: string
   fetchedAt: number
+  /** Bumped when the loaders start reading more; older saved info gets fetched again. */
+  version?: number
   intro?: string
   attributes: GachaInfoAttr[]
   skills: GachaInfoEntry[]
@@ -155,8 +157,11 @@ export interface GachaModule {
   levels: { level: number; stats: { label: string; value: string }[]; changes: string[] }[]
 }
 
+export type GachaMaterialGroup = 'ascension' | 'level' | 'skills'
+
 export interface GachaMaterial {
   name: string
   count: number
   icon?: string
+  group?: GachaMaterialGroup
 }

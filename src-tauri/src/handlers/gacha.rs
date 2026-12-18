@@ -545,7 +545,7 @@ pub async fn gacha_fetch_json(url: String, state: State<'_, AppState>) -> Result
 }
 
 const AK_BASE: &str = "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/en/gamedata/excel/";
-const AK_TABLES: &[&str] = &["character_table", "skill_table", "handbook_info_table", "uniequip_table", "handbook_team_table", "battle_equip_table"];
+const AK_TABLES: &[&str] = &["character_table", "skill_table", "handbook_info_table", "uniequip_table", "handbook_team_table", "battle_equip_table", "item_table"];
 const AK_MAX_AGE: std::time::Duration = std::time::Duration::from_secs(7 * 24 * 3600);
 
 struct AkTables {
@@ -555,6 +555,7 @@ struct AkTables {
     equip: Value,
     teams: Value,
     battle_equip: Value,
+    items: Value,
 }
 
 static AK: tokio::sync::Mutex<Option<std::sync::Arc<AkTables>>> = tokio::sync::Mutex::const_new(None);
@@ -593,8 +594,8 @@ async fn ak_tables(state: &State<'_, AppState>) -> Result<std::sync::Arc<AkTable
         }
         let mut it = loaded.into_iter();
         let mut next = || it.next().unwrap_or(Value::Null);
-        let (chars, skills, handbook, equip, teams, battle_equip) = (next(), next(), next(), next(), next(), next());
-        *guard = Some(std::sync::Arc::new(AkTables { chars, skills, handbook, equip, teams, battle_equip }));
+        let (chars, skills, handbook, equip, teams, battle_equip, items) = (next(), next(), next(), next(), next(), next(), next());
+        *guard = Some(std::sync::Arc::new(AkTables { chars, skills, handbook, equip, teams, battle_equip, items }));
     }
     Ok(guard.clone().expect("loaded above"))
 }
@@ -649,7 +650,26 @@ pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Res
         .find_map(|tid| tables.teams.pointer(&format!("/{tid}/powerName")).cloned())
         .unwrap_or(Value::Null);
     let modules = ak_modules(&tables, id);
-    Ok(serde_json::json!({ "ok": true, "data": { "id": id, "char": ch, "skills": skills, "handbook": handbook, "branch": branch, "faction": faction, "modules": modules } }))
+    let mut ids = std::collections::BTreeSet::new();
+    ak_cost_ids(ch, &mut ids);
+    let items: serde_json::Map<String, Value> = ids.into_iter()
+        .filter_map(|iid| tables.items.pointer(&format!("/items/{iid}")).map(|it| (iid.clone(), serde_json::json!({ "name": it.get("name"), "iconId": it.get("iconId") }))))
+        .collect();
+    Ok(serde_json::json!({ "ok": true, "data": { "id": id, "char": ch, "skills": skills, "handbook": handbook, "branch": branch, "faction": faction, "modules": modules, "items": items } }))
+}
+
+/// Every item id the operator's promotion and skill costs use (`{ id, count, type }` entries).
+fn ak_cost_ids(v: &Value, out: &mut std::collections::BTreeSet<String>) {
+    match v {
+        Value::Object(m) => {
+            if let (Some(Value::String(id)), Some(Value::Number(_))) = (m.get("id"), m.get("count")) {
+                out.insert(id.clone());
+            }
+            m.values().for_each(|x| ak_cost_ids(x, out));
+        }
+        Value::Array(a) => a.iter().for_each(|x| ak_cost_ids(x, out)),
+        _ => {}
+    }
 }
 
 fn ak_modules(tables: &AkTables, id: &str) -> Vec<Value> {

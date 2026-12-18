@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atRank, cleanText, cleanWiki, infobox, infoOutdated, readArknightsModules, templates, zzzClean, zzzSkillTable } from './unitInfo'
+import { arknightsMaterials, atRank, cleanText, cleanWiki, infobox, infoOutdated, readArknightsModules, tally, templates, zzzClean, zzzCosts, zzzSkillTable } from './unitInfo'
 
 const page = `{{Operator infobox
 |name = Perlica
@@ -77,8 +77,48 @@ describe('Arknights modules', () => {
   it('reloads pages saved before modules or with the old pictures', () => {
     const base = { source: 's', fetchedAt: 0, attributes: [], skills: [], dupes: [], lore: [] }
     expect(infoOutdated('arknights', base)).toBe(true)
-    expect(infoOutdated('arknights', { ...base, modules: [] })).toBe(false)
+    expect(infoOutdated('arknights', { ...base, modules: [], version: 2 })).toBe(false)
     expect(infoOutdated('arknights', { ...base, modules: [], portrait: 'https://raw.githubusercontent.com/Aceship/Arknight-Images/main/avatars/x.png' })).toBe(true)
-    expect(infoOutdated('genshin', base)).toBe(false)
+    expect(infoOutdated('genshin', base)).toBe(true)
+    expect(infoOutdated('genshin', { ...base, version: 2 })).toBe(false)
+    expect(infoOutdated('nikke', base)).toBe(false)
+  })
+})
+
+describe('material costs', () => {
+  it('adds up Arknights promotions, skill levels and masteries apart', () => {
+    const ch = {
+      rarity: 'TIER_6',
+      phases: [{ evolveCost: null }, { evolveCost: [{ id: '3221', count: 5 }] }, { evolveCost: [{ id: '3223', count: 4 }] }],
+      allSkillLvlup: [{ lvlUpCost: [{ id: '3301', count: 5 }] }, { lvlUpCost: [{ id: '3301', count: 5 }] }],
+      skills: [{ levelUpCostCond: [{ levelUpCost: [{ id: '3303', count: 8 }] }] }],
+    }
+    const items = { 3221: { name: 'Caster Chip', iconId: 'MTL_ASC_CST1' }, 4001: { name: 'LMD' }, 3301: { name: 'Skill Summary - 1', iconId: 'MTL_SKILL1' } }
+    const list = arknightsMaterials(ch, items) ?? []
+    expect(list.find((m) => m.name === 'Caster Chip')).toMatchObject({ count: 5, group: 'ascension' })
+    expect(list.find((m) => m.name === 'LMD')).toMatchObject({ count: 210_000, group: 'ascension' })
+    expect(list.find((m) => m.name === 'Skill Summary - 1')).toMatchObject({ count: 10, group: 'skills' })
+    expect(list.find((m) => m.name === '3303')).toMatchObject({ count: 8, group: 'skills' })
+    expect(list.find((m) => m.name === 'Caster Chip')?.icon).toMatch(/items\/icons\/mtl_asc_cst1\.png$/)
+  })
+
+  it('reads the cost cells of an expanded ZZZ table', () => {
+    const html = `| [[File:Item Denny.png|48px|alt=Denny|link=Denny]] [[Denny]] 24,000 [[File:Item Basic Attack Certification Seal.png|48px]] [[Basic Attack Certification Seal]] 4
+    |- | [[File:Item Denny.png|48px]] [[Denny]] 56,000`
+    const t = tally('skills')
+    const files = new Map<string, string>()
+    zzzCosts(html, t, 2, files)
+    expect(t.list()).toEqual([
+      { name: 'Denny', count: 160_000, group: 'skills', icon: undefined },
+      { name: 'Basic Attack Certification Seal', count: 8, group: 'skills', icon: undefined },
+    ])
+    expect(files.get('Denny')).toBe('Item Denny.png')
+  })
+
+  it('only counts the total row when the wiki table has one', () => {
+    const html = `[[File:Item Denny.png|48px]] [[Denny]] 24,000 [[File:Item Denny.png|48px]] [[Denny]] 56,000 Total Promotion Cost (1 → 5) [[File:Item Denny.png|70px]] [[Denny]] 80,000`
+    const t = tally('ascension')
+    zzzCosts(html, t)
+    expect(t.list()?.[0].count).toBe(80_000)
   })
 })

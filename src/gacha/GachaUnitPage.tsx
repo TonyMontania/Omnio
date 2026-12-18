@@ -16,6 +16,7 @@ import { akClass, cardArts, efClass, efElement, frameOf, heroArts, rarityColor }
 import UnitArt, { GameIcon } from './UnitArt'
 import UnitProgress from './UnitProgress'
 import UnitLook from './UnitLook'
+import MaterialList from './MaterialList'
 import { Stars } from './UnitFrame'
 import { locale, plural, t } from '../i18n'
 import { shortDate } from '../utils/datePrefs'
@@ -358,18 +359,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
 
         {active === 'modules' && info?.modules && <ModuleList list={info.modules} owned={entry.unit?.modules ?? {}} onLevel={onModuleLevel} />}
 
-        {active === 'materials' && info?.materials && (
-          <ul className="gacha-materials">
-            {info.materials.map((m) => (
-              <li key={m.name}>
-                <span className="gacha-skill-icon">{m.icon ? <img src={assetSrc(m.icon)} alt="" loading="lazy" /> : <b>{m.name.slice(0, 1)}</b>}</span>
-                <span className="gacha-material-name">{m.name}</span>
-                <strong>{m.count.toLocaleString(locale())}</strong>
-              </li>
-            ))}
-            <li className="hint gacha-materials-note">{t('All levels added up, from the first to the last.')}</li>
-          </ul>
-        )}
+        {active === 'materials' && info?.materials && <MaterialList list={info.materials} preset={game.preset} />}
 
         {active === 'gallery' && <GachaGallery game={game} name={entry.name} id={entry.unit?.sourceId} current={entry.unit?.portrait} onUse={(url) => onUnitPatch({ portrait: url, skin: undefined })} />}
 

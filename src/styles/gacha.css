@@ -453,7 +453,9 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 .gacha-materials .gacha-skill-icon { width: 36px; height: 36px; }
 .gacha-material-name { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text); }
 .gacha-materials strong { font-family: var(--font-mono); font-size: 12.5px; color: var(--text); font-variant-numeric: tabular-nums; }
-.gacha-materials li.gacha-materials-note { grid-column: 1 / -1; background: none; border: 0; padding: 2px 0; }
+.gacha-material-groups { display: flex; flex-direction: column; gap: 16px; }
+.gacha-material-group h4 { margin: 0 0 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.gacha-materials-note { margin: 0; }
 .gacha-birthdays { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .gacha-birthday { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border-soft); }
 .gacha-birthday .gacha-unit-avatar { width: 38px; height: 38px; flex: none; }

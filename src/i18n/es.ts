@@ -4531,6 +4531,11 @@ const es: Record<string, string> = {
   '{earned} / {total} points': '{earned} / {total} puntos',
   '{n} RetroPoints': '{n} RetroPoints',
   '{unlocked} of {total} achievements earned': '{unlocked} de {total} logros obtenidos',
+  'Skills and masteries': 'Habilidades y maestrías',
+  'Skills and talents': 'Habilidades y talentos',
+  'Skills and forte': 'Habilidades y forte',
+  'Elite promotion': 'Promoción de élite',
+  'Level up': 'Subir de nivel',
 }
 
 export default es
