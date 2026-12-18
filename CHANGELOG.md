@@ -27,7 +27,7 @@ Fetch metadata grows into one place for every source of a library, with VGMdb an
 - **Change the card picture.** Pick any official outfit of an Arknights operator, or any picture of the gallery with Use as card image, and go back to the default whenever you like.
 - **Materials for everything.** The Materials tab adds up what a character needs, split into ascension, level up and skills: talents in Genshin Impact, traces in Honkai: Star Rail, skills and forte in Wuthering Waves, promotion, skills and core skill in Zenless Zone Zero, elite promotions, skill levels and masteries in Arknights, and skills, talents and base skills in Endfield. Characters you already loaded refresh once to pick these up.
 - **A top bar like the other libraries.** Search (Ctrl+F), Filters (owned or missing, rarity, element and class), a gear with the sort order and what each card and the game's header show, and a menu with the game's actions.
-- **More fields for each game.** Choose what the game card and its header show: pulls, player level, currency, tickets, pulls available, top pulls, average pity, 50/50 record, roster size, accounts and the last pull.
+- **More fields for each game.** Choose what the game card and its header show: pulls, player level, currency, tickets, pulls available, top pulls, average pity, 50/50 record, roster size, accounts and the last pull. The same choices are in Settings, Library fields.
 - **Special tickets in the planner.** Each game's extra tickets (Acquaint Fates, Star Rail Passes, Boopons, Lustrous Tides, Arknights' ten-pull and Kernel permits, and more) can be counted, and you can add your own, such as event tickets, with how many pulls each is worth.
 
 #### Achievements
