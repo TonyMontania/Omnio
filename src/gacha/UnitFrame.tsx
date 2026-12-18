@@ -71,7 +71,7 @@ export default function UnitFrame({ game, entry, level }: Props) {
         {wanted ? dupe : owned && level.value >= 1 && <GameIcon className="unit-frame-potential-icon" src={akPotential(Math.min(5, level.value - 1))} alt={`${title} ${level.value}`} title={`${title} ${level.value}`} />}
         <span className="unit-frame-plate">
           {owned && ring}
-          <span className="unit-frame-name">{entry.name}</span>
+          <span className={entry.name.length > 18 ? 'unit-frame-name long' : 'unit-frame-name'} title={entry.name}>{entry.name}</span>
         </span>
       </>
     ),

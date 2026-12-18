@@ -774,3 +774,26 @@ img.unit-frame-class { padding: 2px; object-fit: contain; }
 .gacha-ticket-add > input { flex: 1 1 180px; max-width: 260px; }
 .gacha-ticket-each { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim); }
 .gacha-ticket-each input { width: 64px; }
+
+.gacha-unit.framed { position: relative; }
+@media (hover: hover) {
+  .gacha-unit.framed .gacha-unit-actions {
+    position: absolute; z-index: 3; top: 34px; right: 5px; flex-direction: column; gap: 2px; padding: 3px;
+    background: rgba(12, 13, 17, .86); border: 1px solid rgba(255, 255, 255, .12); border-radius: 8px;
+    opacity: 0; transform: translateX(4px); pointer-events: none; transition: opacity .12s, transform .12s;
+  }
+  .gacha-unit.framed:hover .gacha-unit-actions, .gacha-unit.framed:focus-within .gacha-unit-actions { opacity: 1; transform: none; pointer-events: auto; }
+  .gacha-unit.framed .gacha-unit-actions .gacha-unit-spacer { display: none; }
+  .gacha-unit.framed .gacha-unit-actions .icon-btn { min-width: 26px; width: 26px; height: 24px; padding: 0; color: #f2f2f4; }
+  .gacha-unit.frame-arknights .gacha-unit-actions, .gacha-unit.frame-endfield .gacha-unit-actions { padding: 3px; }
+  .gacha-unit.framed .gacha-unit-actions .gacha-wanted.on { color: var(--accent); }
+}
+.unit-frame-name {
+  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  font-size: 11.5px; line-height: 1.15; overflow-wrap: anywhere; text-overflow: clip;
+}
+.gacha-unit.frame-arknights .unit-frame-plate { gap: 4px; padding-left: 5px; }
+.gacha-unit.frame-arknights .unit-frame-name { padding: 4px 7px; min-height: 22px; display: -webkit-box; }
+.gacha-unit.frame-arknights .gacha-unit-art { border-bottom-width: 4px; }
+.gacha-unit.frame-arknights .gacha-unit-meta:empty + .gacha-unit-notes:empty { display: none; }
+.unit-frame-name.long { font-size: 10.5px; }
