@@ -615,6 +615,26 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 .gacha-unit.frame-makedrama .gacha-unit-art { border-radius: 10px 10px 0 0; }
 .frame-genshin .unit-frame-stars svg.on, .frame-hsr .unit-frame-stars svg.on { fill: #ffcc33; }
 
+/* Element / path icons and the level band, as in each game's character list */
+.unit-frame-icons { top: 6px; left: 6px; display: flex; flex-direction: column; gap: 3px; }
+.unit-frame-type { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.unit-frame-type.path { width: 20px; height: 20px; margin-left: 2px; }
+.unit-frame-band {
+  left: 0; right: 0; bottom: 0; height: 19px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+}
+.has-band .unit-frame-foot { bottom: 19px; padding-bottom: 3px; }
+.frame-genshin .unit-frame-band { background: #ebe3d6; color: #4a4038; }
+.frame-genshin .unit-frame-type { width: 26px; height: 26px; }
+.frame-hsr .unit-frame-band { background: rgba(10, 10, 14, .86); color: #fff; border-top: 2px solid var(--rc); justify-content: flex-start; padding-left: 8px; }
+.frame-hsr .unit-frame-dupe { top: 7px; }
+.frame-wuwa .unit-frame-band { background: linear-gradient(90deg, rgba(10, 10, 14, .9), color-mix(in srgb, var(--rc) 35%, rgba(10, 10, 14, .9))); color: #f2efe6; }
+.frame-wuwa .unit-frame-type { width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 10, 14, .55); padding: 2px; }
+.frame-zzz .unit-frame-rank { top: auto; bottom: 25px; left: 6px; }
+.frame-zzz .unit-frame-band { background: #15161b; color: #fff; border-top: 2px solid var(--rc); justify-content: flex-end; padding-right: 8px; font-style: italic; }
+.frame-zzz .unit-frame-type { width: 22px; height: 22px; background: #15161b; border-radius: 50%; padding: 2px; }
+.frame-zzz .unit-frame-type.path { margin-left: 0; }
+
 .gacha-unit.frame-arknights .gacha-unit-art, .gacha-unit.frame-endfield .gacha-unit-art { aspect-ratio: 5 / 8; }
 .gacha-unit.frame-arknights .gacha-unit-id, .gacha-unit.frame-endfield .gacha-unit-id { display: none; }
 .gacha-unit.frame-arknights .gacha-unit-meta, .gacha-unit.frame-endfield .gacha-unit-meta { padding-top: 6px; }

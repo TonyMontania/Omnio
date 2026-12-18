@@ -186,7 +186,7 @@ async function genshin(name: string, sourceId?: string): Promise<GachaUnitInfo> 
     materials: giCharacterMaterials(d),
     intro: [str(f.title), cleanText(str(f.detail))].filter(Boolean).join(' — '),
     attributes: [
-      { kind: 'element', label: 'Element', value: element },
+      { kind: 'element', label: 'Element', value: element, icon: str(d.element) ? giIcon(`UI_Buff_Element_${str(d.element)}`) : undefined },
       { kind: 'weapon', label: 'Weapon', value: GI_WEAPON[str(d.weaponType)] ?? titleCase(str(d.weaponType).replace(/^WEAPON_/, '')) },
       { kind: 'faction', label: 'Region', value: titleCase(str(d.region)) },
       ...(str(f.native) ? [{ kind: 'other' as const, label: 'Affiliation', value: str(f.native) }] : []),
@@ -199,6 +199,7 @@ async function genshin(name: string, sourceId?: string): Promise<GachaUnitInfo> 
 }
 
 const srIcon = (icon: unknown) => (str(icon) ? `https://sr.yatta.moe/hsr/assets/UI/skill/${str(icon)}.png` : undefined)
+const srTypeIcon = (path: string, id: unknown, suffix = '') => (str(id) ? `https://sr.yatta.moe/hsr/assets/UI/${path}${str(id)}${suffix}.png` : undefined)
 const trailblazer = (s: string) => s.replace(/\{NICKNAME\}/g, 'Trailblazer')
 
 async function srItems(): Promise<Json> {
@@ -263,8 +264,8 @@ async function starRail(name: string, id?: string): Promise<GachaUnitInfo> {
     materials: await srCharacterMaterials(d),
     intro: trailblazer(cleanText(str(f.description))),
     attributes: [
-      { kind: 'element', label: 'Type', value: str(obj(types.combatType).name) },
-      { kind: 'class', label: 'Path', value: str(obj(types.pathType).name) },
+      { kind: 'element', label: 'Type', value: str(obj(types.combatType).name), icon: srTypeIcon('attribute/IconAttribute', obj(types.combatType).id) },
+      { kind: 'class', label: 'Path', value: str(obj(types.pathType).name), icon: srTypeIcon('profession/IconProfession', obj(types.pathType).id, 'Small') },
       ...(str(f.faction) ? [{ kind: 'faction' as const, label: 'Faction', value: str(f.faction) }] : []),
       ...releaseDate(d.release),
     ],
@@ -341,7 +342,7 @@ async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo>
     birthday, materials,
     intro: cleanText(str(obj(d.Introduction).Content)),
     attributes: [
-      { kind: 'element', label: 'Attribute', value: str(obj(hit.Element).Name) },
+      { kind: 'element', label: 'Attribute', value: str(obj(hit.Element).Name), icon: wwAsset(d.ElementIcon) },
       { kind: 'weapon', label: 'Weapon', value: str(obj(hit.WeaponType).Name) },
     ].filter((a) => a.value) as GachaInfoAttr[],
     skills, dupes,
@@ -627,21 +628,24 @@ async function zenlessMaterials(title: string, text: string): Promise<GachaMater
 
 async function zenless(name: string): Promise<GachaUnitInfo> {
   const { title, text, categories } = await wikiPage(ZZZ, name)
-  const [skills, lore, materials] = await Promise.all([
+  const inCat = (words: string[]) => words.find((w) => categories.some((c) => c === `${w} Agents` || c.startsWith(`${w} `) && c.endsWith('Agents')))
+  const attribute = inCat(ZZZ_ATTRIBUTES)
+  const specialty = inCat(ZZZ_SPECIALTIES)
+  const [skills, lore, materials, icons] = await Promise.all([
     zenlessSkills(title).catch(() => [] as GachaInfoEntry[]),
     zenlessLore(title).catch(() => []),
     zenlessMaterials(title, text).catch(() => undefined),
+    fileUrls(ZZZ, [attribute, specialty].filter(Boolean).map((w) => `Icon ${w}.png`)).catch(() => new Map<string, string>()),
   ])
   const box = infobox(text)
-  const inCat = (words: string[]) => words.find((w) => categories.some((c) => c === `${w} Agents` || c.startsWith(`${w} `) && c.endsWith('Agents')))
   const quote = /\{\{Description\|([^}]*)\}\}/.exec(text)?.[1]
   return {
     source: 'zenless-zone-zero.fandom.com', fetchedAt: Date.now(),
     birthday: birthdayOf(box.birthday), materials,
     intro: quote ? cleanWiki(quote) : '',
     attributes: [
-      { kind: 'element', label: 'Attribute', value: inCat(ZZZ_ATTRIBUTES) ?? '' },
-      { kind: 'class', label: 'Specialty', value: inCat(ZZZ_SPECIALTIES) ?? '' },
+      { kind: 'element', label: 'Attribute', value: attribute ?? '', icon: icons.get(`Icon ${attribute}.png`) },
+      { kind: 'class', label: 'Specialty', value: specialty ?? '', icon: icons.get(`Icon ${specialty}.png`) },
       { kind: 'faction', label: 'Faction', value: box.faction ?? '' },
       { kind: 'other', label: 'Species', value: box.species ?? '' },
       { kind: 'other', label: 'Signature W-Engine', value: box['w-engine'] ?? '' },

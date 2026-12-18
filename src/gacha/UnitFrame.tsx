@@ -33,9 +33,12 @@ export default function UnitFrame({ game, entry, level }: Props) {
     : <span className={level.maxed ? 'unit-frame-dupe maxed' : 'unit-frame-dupe'} title={title}>{level.label || '–'}</span>
   const style = { '--rc': rarityColor(game, entry.rarity) } as CSSProperties
   const rank = rarityLabel(game, entry.rarity)
-  const klass = entry.unit?.info?.attributes.find((a) => a.kind === 'class')?.value
+  const attrs = entry.unit?.info?.attributes ?? []
+  const classAttr = attrs.find((a) => a.kind === 'class')
+  const elementAttr = attrs.find((a) => a.kind === 'element')
+  const klass = classAttr?.value
   const lv = entry.unit?.level
-  const element = entry.unit?.info?.attributes.find((a) => a.kind === 'element')?.value
+  const element = elementAttr?.value
   const progress = progressOf(game, entry.rarity)
   const phase = progress ? phaseOf(progress, entry.unit) : 0
   const cap = progress ? levelCap(progress, phase) : 0
@@ -43,6 +46,22 @@ export default function UnitFrame({ game, entry, level }: Props) {
     <span className="unit-frame-level" title={t('Level')} style={{ '--pct': cap ? Math.min(100, ((lv ?? 1) / cap) * 100) : 0 } as CSSProperties}>
       <small>LV</small>{lv ?? 1}
     </span>
+  )
+
+  const icons = (withClass: boolean) => (
+    <span className="unit-frame-icons">
+      {elementAttr?.icon && <GameIcon className="unit-frame-type" src={elementAttr.icon} alt={elementAttr.value} title={elementAttr.value} />}
+      {withClass && classAttr?.icon && <GameIcon className="unit-frame-type path" src={classAttr.icon} alt={classAttr.value} title={classAttr.value} />}
+    </span>
+  )
+  const band = owned && <span className="unit-frame-band" title={t('Level')}>Lv. {lv ?? 1}</span>
+  const banded = (top: JSX.Element) => (
+    <>
+      {top}
+      {dupe}
+      <span className="unit-frame-foot"><Stars n={entry.rarity} /></span>
+      {band}
+    </>
   )
 
   if (!frame) {
@@ -57,10 +76,10 @@ export default function UnitFrame({ game, entry, level }: Props) {
   }
 
   const pieces: Record<string, JSX.Element> = {
-    genshin: <><span className="unit-frame-foot"><Stars n={entry.rarity} /></span>{dupe}</>,
-    hsr: <><span className="unit-frame-foot"><Stars n={entry.rarity} /></span>{dupe}</>,
-    wuwa: <><span className="unit-frame-foot"><Stars n={entry.rarity} /></span>{dupe}</>,
-    zzz: <><span className="unit-frame-rank">{rank}</span>{dupe}</>,
+    genshin: banded(icons(false)),
+    hsr: banded(icons(true)),
+    wuwa: banded(icons(false)),
+    zzz: <>{icons(true)}<span className="unit-frame-rank">{rank}</span>{dupe}{band}</>,
     arknights: (
       <>
         <span className="unit-frame-head">
@@ -107,5 +126,5 @@ export default function UnitFrame({ game, entry, level }: Props) {
     ),
   }
 
-  return <span className={`unit-frame frame-${frame}`} style={style}>{pieces[frame]}</span>
+  return <span className={`unit-frame frame-${frame}${band ? ' has-band' : ''}`} style={style}>{pieces[frame]}</span>
 }

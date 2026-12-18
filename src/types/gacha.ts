@@ -123,6 +123,7 @@ export interface GachaInfoAttr {
   kind: 'element' | 'class' | 'weapon' | 'faction' | 'other'
   label: string
   value: string
+  icon?: string
 }
 
 export interface GachaInfoEntry {
