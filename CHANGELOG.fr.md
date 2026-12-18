@@ -2,6 +2,55 @@
 
 Version française des notes de chaque version, celle qu'Omnio affiche quand l'interface est en français. La référence est le [CHANGELOG.md](CHANGELOG.md), qui est aussi le texte de chaque [version sur GitHub](https://github.com/TonyMontania/Omnio/releases).
 
+## v0.6.2 — 2026-12-18
+
+Récupérer les métadonnées réunit en un seul endroit toutes les sources de chaque bibliothèque, avec VGMdb et les crédits de chaque piste pour la musique. Les personnages du Gacha et leurs fiches ressemblent maintenant à ceux de chaque jeu, avec les matériaux pour faire progresser chaque personnage, et les succès ressemblent à ceux de la plateforme d'où ils viennent.
+
+### Ajouts
+
+#### Récupérer les métadonnées
+
+- **Toutes les sources dans un seul panneau.** SteamGridDB et PCGamingWiki se trouvent maintenant à côté d'IGDB dans Récupérer les métadonnées pour les jeux, et chacun ouvre une fenêtre pour remplir sa partie : jaquettes, bannières et logos depuis SteamGridDB, dossiers de sauvegardes et de paramètres depuis PCGamingWiki. Ils restent aussi dans les onglets Images et Jeu et succès.
+- **Steam, succès et speedrun.com pour les jeux.** La fenêtre Steam apporte les notes Steam Deck et ProtonDB et liste vos nouvelles captures Steam à importer. La fenêtre des succès les importe ou les synchronise depuis Steam, Xbox, PlayStation ou RetroAchievements. La fenêtre speedrun.com ajoute vos records personnels et signale ceux que vous avez déjà.
+- **VGMdb pour la musique.** VGMdb s'ouvre dans sa propre fenêtre, en cherchant déjà l'album. Ouvrez l'album et cliquez sur Utiliser cet album dans Omnio : le titre, le titre japonais, les compositeurs, la date de sortie, le label, les disques, la liste des pistes en anglais et la pochette en pleine taille arrivent. Les crédits que VGMdb indique par piste (compositeur, arrangeur, paroles, chant, instruments) s'affichent sous chaque morceau, et l'interprète ou le compositeur devient l'artiste de ce morceau.
+- **Plus de sources pour les mangas et la musique.** Éditeurs en anglais et en espagnol (MangaUpdates et Wikipédia) pour les mangas, paroles de chaque piste (LRCLIB) et recherche de pochettes sur Apple Music, Deezer, Bandcamp et d'autres boutiques (Music Hoarders) pour la musique.
+- **Des résultats en grille de jaquettes, le plus proche en premier.** Les sources qui renvoient des images affichent leurs résultats en grille, classés selon leur correspondance avec ce que vous avez tapé, avec un badge de correspondance exacte. Chaque source renvoie maintenant jusqu'à 40 résultats, et ajouter l'année entre parenthèses, comme dans « Berserk (2016) », choisit le bon.
+- **Un logo sur chaque source,** pour parcourir vite une longue liste de sources.
+- **Des erreurs qui s'expliquent.** Quand une source échoue, Omnio dit ce qui s'est passé, pourquoi et quoi faire, dans votre langue : pas de connexion, la source a mis trop de temps, une clé refusée ou manquante, trop de requêtes, la source en difficulté, et plus encore. Le message d'origine reste dans Détails.
+
+#### Gacha
+
+- **Des cartes comme dans le jeu.** Chaque carte de personnage suit son jeu : Arknights affiche la classe, la rareté, la phase d'élite, le potentiel et l'anneau de niveau ; Endfield sa classe, son potentiel, son élément et son niveau ; Genshin Impact, Honkai: Star Rail, Wuthering Waves et Zenless Zone Zero l'élément (avec la voie ou la spécialité), la constellation, l'eidolon, la séquence ou le mindscape et la bande de niveau de chaque jeu. Les noms longs passent sur deux lignes, et les boutons de la carte apparaissent au survol.
+- **Des fiches de personnage dans le style du jeu.** Le haut de la fiche affiche l'illustration officielle, la rareté, les icônes de classe et d'élément, ainsi que le niveau, la phase d'élite ou d'ascension et les doublons, modifiables directement.
+- **Changez l'image de la carte.** Choisissez n'importe quelle tenue officielle d'un opérateur d'Arknights, ou n'importe quelle image de la galerie avec Utiliser comme image, et revenez à l'originale quand vous voulez.
+- **Des matériaux pour tout.** L'onglet Matériaux additionne ce dont un personnage a besoin, réparti entre ascension, montée de niveau et compétences : talents dans Genshin Impact, traces dans Honkai: Star Rail, compétences et forte dans Wuthering Waves, promotion, compétences et compétence principale dans Zenless Zone Zero, promotions d'élite, niveaux de compétence et maîtrises dans Arknights, et compétences, talents et compétences de base dans Endfield. Les personnages déjà chargés se mettent à jour une fois pour les inclure.
+- **Une barre du haut comme dans les autres bibliothèques.** Recherche (Ctrl+F), Filtres (possédés ou manquants, rareté, élément et classe), un engrenage avec le tri et ce qu'affichent chaque carte et l'en-tête du jeu, et un menu avec les actions du jeu.
+- **Plus de champs pour chaque jeu.** Choisissez ce qu'affichent la carte du jeu et son en-tête : tirages, niveau du joueur, monnaie, tickets, tirages disponibles, meilleurs tirages, pity moyen, bilan du 50/50, nombre de personnages, comptes et dernier tirage.
+- **Des tickets spéciaux dans le planificateur.** Les tickets supplémentaires de chaque jeu (Destins de la rencontre, Passes de Star Rail, Boopons, Marées lumineuses, les permis de dix tirages et Kernel d'Arknights, et d'autres) peuvent être comptés, et vous pouvez ajouter les vôtres, comme des tickets d'événement, avec le nombre de tirages que vaut chacun.
+
+#### Succès
+
+- **Les succès ressemblent à leur plateforme.** Les trophées PlayStation sont en bronze, argent, or et platine, avec le nombre de chacun et la progression des trophées du jeu ; Xbox affiche le gamerscore avec son G ; Steam affiche les succès obtenus sur le total, avec une barre de rareté pour chacun et un éclat sur les plus rares ; RetroAchievements affiche les points, les RetroPoints et le type de succès.
+
+#### Bibliothèque et fiche
+
+- **Supprimer depuis la fiche.** Le menu Plus d'actions de la fiche de toutes les bibliothèques propose maintenant Supprimer, avec la confirmation habituelle.
+- **Les web novels ont leur place.** Paramètres, Bibliothèques et la bibliothèque Light novels vide indiquent que les web novels y vont aussi, et l'éditeur explique le choix du Format.
+- **Les artistes de l'album en puces.** Le champ Artiste d'un album prend un artiste par puce. Les albums avec beaucoup d'artistes affichent les deux premiers et le nombre restant sur les cartes et dans l'en-tête de la fiche (« Keiichi Okabe, Keigo Hoashi +5 »), avec tous les noms au survol et en puces dans l'Aperçu.
+
+### Corrections
+
+- **Les bandes originales gardent leur liste de pistes.** Les albums de type OST masquaient la liste des pistes et le label dans l'éditeur, et perdaient les pistes, le label et les genres à l'enregistrement.
+- **Les albums gardent leur nombre de disques.** Il n'était enregistré qu'avec le format Physique ou Les deux, donc la liste des pistes d'un album numérique de plusieurs disques restait d'un seul bloc. Le nombre de disques de MusicBrainz ou de VGMdb est maintenant importé aussi.
+- **La liste des pistes garde ses titres dans une fenêtre étroite.** La colonne du titre pouvait rétrécir jusqu'à disparaître ; le tableau défile maintenant sur le côté.
+- **Les téléchargements de pochettes suivent le réglage du proxy,** comme toutes les autres requêtes.
+- **Les opérateurs d'Arknights ont la bonne rareté,** comme Pramanix the Prerita en 6 étoiles, et les bonnes données quand deux opérateurs partagent une partie de leur nom.
+- **Les images du Gacha se chargent toujours.** Les icônes de compétences, de talents et de matériaux d'Endfield qui manquaient s'affichent maintenant, et le tableau des bannières ne coupe plus les colonnes de rareté max et de spark.
+
+### Aide et retours
+
+- **Un bug ou une idée ?** Signalez les bugs avec un [rapport de bug](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) et envoyez vos suggestions avec une [demande de fonctionnalité](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), toutes deux sur GitHub.
+
 ## v0.6.1 — 2026-12-13
 
 Une petite version avec deux corrections.

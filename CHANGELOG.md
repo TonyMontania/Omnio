@@ -4,6 +4,55 @@ All notable changes to Omnio are documented here. Format loosely follows [Keep a
 
 Each `## v<version>` section is the body of that tag's [GitHub Release](https://github.com/TonyMontania/Omnio/releases). Only user-visible changes land here — new features, fixes and behavior changes you'll actually notice while using the app.
 
+## v0.6.2 — 2026-12-18
+
+Fetch metadata grows into one place for every source of a library, with VGMdb and per-track credits for music. Gacha rosters and character pages now look like each game's own, with the materials to level every character, and achievements look like the platform they come from.
+
+### Added
+
+#### Fetch metadata
+
+- **Every source in one panel.** SteamGridDB and PCGamingWiki now sit next to IGDB in Fetch metadata for games, and each opens a window to fill its part: covers, banners and logos from SteamGridDB, the save and settings folders from PCGamingWiki. They are still in the Images and Play & achievements tabs too.
+- **Steam, achievements and speedrun.com for games.** The Steam window brings the Steam Deck and ProtonDB ratings and lists your new Steam screenshots to import. The achievements window imports or syncs them from Steam, Xbox, PlayStation or RetroAchievements. The speedrun.com window adds your personal bests and marks the ones you already have.
+- **VGMdb for music.** VGMdb opens in a window of its own, already searching for the album. Open the album and press Use this album in Omnio: title, Japanese title, composers, release date, label, discs, the tracklist in English and the full-size cover come in. The credits VGMdb lists per track (composer, arranger, lyrics, vocals, instruments) show under each song, and the singer or composer becomes that song's artist.
+- **More sources for manga and music.** Publishers in English and Spanish (MangaUpdates and Wikipedia) for manga, lyrics for every track (LRCLIB) and cover search across Apple Music, Deezer, Bandcamp and more stores (Music Hoarders) for music.
+- **Results as a cover grid, best match first.** Sources that return pictures show their results as a grid, ranked by how well they match what you typed, with an Exact match badge. Each source now returns up to 40 results, and adding the year in parentheses, as in "Berserk (2016)", picks the right one.
+- **Logos on every source,** so a long list of sources is quick to scan.
+- **Errors that explain themselves.** When a source fails, Omnio says what happened, why and what to do, in your language: no connection, the source took too long, a key that was rejected or is missing, too many requests, the source having trouble, and more. The original message stays under Details.
+
+#### Gacha
+
+- **Cards that look like the game.** Every roster card follows its game: Arknights shows the class, rarity, elite phase, potential and level ring; Endfield its class, potential, element and level; Genshin Impact, Honkai: Star Rail, Wuthering Waves and Zenless Zone Zero the element (with the path or specialty), the constellation, eidolon, sequence or mindscape and the level band of each game. Long names wrap to two lines, and the card buttons appear when you hover over a card.
+- **Character pages styled after the game.** The top of a character's page shows the official art, rarity, class and element icons, and the level, elite or ascension phase and duplicates, which you can change right there.
+- **Change the card picture.** Pick any official outfit of an Arknights operator, or any picture of the gallery with Use as card image, and go back to the default whenever you like.
+- **Materials for everything.** The Materials tab adds up what a character needs, split into ascension, level up and skills: talents in Genshin Impact, traces in Honkai: Star Rail, skills and forte in Wuthering Waves, promotion, skills and core skill in Zenless Zone Zero, elite promotions, skill levels and masteries in Arknights, and skills, talents and base skills in Endfield. Characters you already loaded refresh once to pick these up.
+- **A top bar like the other libraries.** Search (Ctrl+F), Filters (owned or missing, rarity, element and class), a gear with the sort order and what each card and the game's header show, and a menu with the game's actions.
+- **More fields for each game.** Choose what the game card and its header show: pulls, player level, currency, tickets, pulls available, top pulls, average pity, 50/50 record, roster size, accounts and the last pull.
+- **Special tickets in the planner.** Each game's extra tickets (Acquaint Fates, Star Rail Passes, Boopons, Lustrous Tides, Arknights' ten-pull and Kernel permits, and more) can be counted, and you can add your own, such as event tickets, with how many pulls each is worth.
+
+#### Achievements
+
+- **Achievements look like their platform.** PlayStation trophies come in bronze, silver, gold and platinum with the per-grade counts and the game's trophy progress; Xbox shows gamerscore with its G; Steam shows earned out of total with a rarity bar per achievement and a glow on the rare ones; RetroAchievements shows points, RetroPoints and the achievement type.
+
+#### Library and detail
+
+- **Delete from the detail view.** The More actions menu of every library's detail view now has Delete, with the usual confirmation.
+- **Web novels have a home.** Settings, Libraries and the empty Light Novels library say that web novels go there too, and the editor explains the Format choice.
+- **Album artists as chips.** The Artist field of an album takes one artist per chip. Albums with many artists show the first two and a count on cards and in the detail header ("Keiichi Okabe, Keigo Hoashi +5"), with all of them on hover and as chips in the Overview.
+
+### Fixed
+
+- **Soundtracks keep their tracklist.** Albums of type OST hid the tracklist and label in the editor and lost the tracks, label and genres when saved.
+- **Albums keep their number of discs.** It was only saved when the format was Physical or Both, so the tracklist of a digital multi-disc album stayed in one piece. The number of discs from MusicBrainz or VGMdb now comes in too.
+- **The tracklist keeps its titles in a narrow window.** The title column could shrink to nothing; the table now scrolls sideways instead.
+- **Cover downloads follow the proxy setting,** like every other request.
+- **Arknights operators get the right rarity,** such as Pramanix the Prerita as a 6-star, and the right data when two operators share part of a name.
+- **Gacha pictures always load.** Endfield skill, talent and material icons that were missing now show, and the banner table no longer cuts off the top rarity and spark columns.
+
+### Help and feedback
+
+- **Found a bug or have an idea?** Report bugs with a [bug report](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) and send suggestions with a [feature request](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), both on GitHub.
+
 ## v0.6.1 — 2026-12-13
 
 A small patch release with two fixes.

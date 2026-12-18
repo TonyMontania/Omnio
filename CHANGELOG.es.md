@@ -2,6 +2,55 @@
 
 Versión en español de las notas de cada versión, la que muestra Omnio cuando la interfaz está en español. La referencia es [CHANGELOG.md](CHANGELOG.md), que también es el texto de cada [versión en GitHub](https://github.com/TonyMontania/Omnio/releases).
 
+## v0.6.2 — 2026-12-18
+
+Obtener metadatos reúne en un solo lugar todas las fuentes de cada biblioteca, con VGMdb y los créditos de cada canción para la música. Los personajes de Gacha y sus fichas ahora se ven como en cada juego, con los materiales para subir a cada personaje, y los logros se ven como en la plataforma de la que vienen.
+
+### Novedades
+
+#### Obtener metadatos
+
+- **Todas las fuentes en un solo panel.** SteamGridDB y PCGamingWiki ahora están junto a IGDB en Obtener metadatos para juegos, y cada una abre una ventana para completar su parte: portadas, banners y logos desde SteamGridDB, y las carpetas de partidas guardadas y de configuración desde PCGamingWiki. También siguen en las pestañas Imágenes y Juego y logros.
+- **Steam, logros y speedrun.com para juegos.** La ventana de Steam trae las calificaciones de Steam Deck y ProtonDB y lista tus capturas nuevas de Steam para importarlas. La ventana de logros los importa o sincroniza desde Steam, Xbox, PlayStation o RetroAchievements. La ventana de speedrun.com agrega tus mejores marcas personales y marca las que ya tienes.
+- **VGMdb para música.** VGMdb se abre en una ventana propia, ya buscando el álbum. Abre el álbum y pulsa Usar este álbum en Omnio: llegan el título, el título en japonés, los compositores, la fecha de lanzamiento, el sello, los discos, la lista de canciones en inglés y la portada en tamaño completo. Los créditos que VGMdb muestra por canción (compositor, arreglista, letra, voz, instrumentos) aparecen debajo de cada canción, y quien canta o compone pasa a ser el artista de esa canción.
+- **Más fuentes para manga y música.** Editoriales en inglés y en español (MangaUpdates y Wikipedia) para manga, letras de cada canción (LRCLIB) y búsqueda de portadas en Apple Music, Deezer, Bandcamp y más tiendas (Music Hoarders) para música.
+- **Resultados en una grilla de portadas, el más parecido primero.** Las fuentes que devuelven imágenes muestran los resultados en una grilla, ordenados según cuánto coinciden con lo que escribiste, con una insignia de coincidencia exacta. Cada fuente ahora devuelve hasta 40 resultados, y agregar el año entre paréntesis, como en "Berserk (2016)", elige el correcto.
+- **Logos en cada fuente,** para recorrer rápido una lista larga de fuentes.
+- **Errores que se explican solos.** Cuando una fuente falla, Omnio dice qué pasó, por qué y qué hacer, en tu idioma: sin conexión, la fuente tardó demasiado, una clave rechazada o que falta, demasiadas solicitudes, la fuente con problemas, y más. El mensaje original queda en Detalles.
+
+#### Gacha
+
+- **Tarjetas que se ven como en el juego.** Cada tarjeta de personaje sigue a su juego: Arknights muestra la clase, la rareza, la fase de élite, el potencial y el anillo de nivel; Endfield su clase, potencial, elemento y nivel; Genshin Impact, Honkai: Star Rail, Wuthering Waves y Zenless Zone Zero el elemento (con la senda o la especialidad), la constelación, eidolon, secuencia o mindscape y la franja de nivel de cada juego. Los nombres largos ocupan dos líneas, y los botones de la tarjeta aparecen al pasar el mouse por encima.
+- **Fichas de personaje con el estilo del juego.** La parte de arriba de la ficha muestra el arte oficial, la rareza, los íconos de clase y elemento, y el nivel, la fase de élite o de ascensión y los duplicados, que puedes cambiar ahí mismo.
+- **Cambia la imagen de la tarjeta.** Elige cualquier atuendo oficial de un operador de Arknights, o cualquier imagen de la galería con Usar como imagen, y vuelve a la original cuando quieras.
+- **Materiales para todo.** La pestaña Materiales suma lo que necesita un personaje, separado en ascensión, subir de nivel y habilidades: talentos en Genshin Impact, trazas en Honkai: Star Rail, habilidades y forte en Wuthering Waves, promoción, habilidades y habilidad principal en Zenless Zone Zero, promociones de élite, niveles de habilidad y maestrías en Arknights, y habilidades, talentos y habilidades de base en Endfield. Los personajes que ya cargaste se actualizan una vez para sumarlos.
+- **Una barra de arriba como en las demás bibliotecas.** Búsqueda (Ctrl+F), Filtros (los que tienes o te faltan, rareza, elemento y clase), una tuerca con el orden y lo que muestran cada tarjeta y el encabezado del juego, y un menú con las acciones del juego.
+- **Más campos para cada juego.** Elige qué muestran la tarjeta del juego y su encabezado: tiradas, nivel del jugador, moneda, tickets, tiradas disponibles, tiradas top, pity promedio, historial del 50/50, cantidad de personajes, cuentas y la última tirada.
+- **Tickets especiales en el planificador.** Puedes contar los tickets extra de cada juego (Destinos Conocidos, Pases de Star Rail, Boopons, Mareas Brillantes, los permisos de diez tiradas y Kernel de Arknights, y más), y agregar los tuyos, como los tickets de eventos, con cuántas tiradas vale cada uno.
+
+#### Logros
+
+- **Los logros se ven como en su plataforma.** Los trofeos de PlayStation vienen en bronce, plata, oro y platino, con la cantidad de cada uno y el progreso de trofeos del juego; Xbox muestra el gamerscore con su G; Steam muestra los obtenidos sobre el total, con una barra de rareza por logro y un brillo en los raros; RetroAchievements muestra los puntos, los RetroPoints y el tipo de logro.
+
+#### Biblioteca y ficha
+
+- **Eliminar desde la ficha.** El menú Más acciones de la ficha de todas las bibliotecas ahora tiene Eliminar, con la confirmación de siempre.
+- **Las web novels tienen su lugar.** Configuración, Bibliotecas y la biblioteca de Novelas Ligeras vacía avisan que las web novels también van ahí, y el editor explica la opción de Formato.
+- **Artistas del álbum como chips.** El campo Artista de un álbum lleva un artista por chip. Los álbumes con muchos artistas muestran los dos primeros y la cantidad restante en las tarjetas y en el encabezado de la ficha ("Keiichi Okabe, Keigo Hoashi +5"), con todos al pasar el mouse y como chips en el Resumen.
+
+### Correcciones
+
+- **Las bandas sonoras conservan su lista de canciones.** Los álbumes de tipo OST ocultaban la lista de canciones y el sello en el editor, y perdían las canciones, el sello y los géneros al guardar.
+- **Los álbumes conservan su cantidad de discos.** Solo se guardaba si el formato era Físico o Ambos, así que la lista de canciones de un álbum digital de varios discos quedaba en un solo bloque. La cantidad de discos de MusicBrainz o VGMdb ahora también se carga.
+- **La lista de canciones conserva sus títulos en una ventana angosta.** La columna del título podía achicarse hasta desaparecer; ahora la tabla se desplaza hacia los costados.
+- **Las descargas de portadas respetan la configuración del proxy,** como cualquier otra solicitud.
+- **Los operadores de Arknights tienen la rareza correcta,** como Pramanix the Prerita con 6 estrellas, y los datos correctos cuando dos operadores comparten parte del nombre.
+- **Las imágenes de Gacha siempre cargan.** Ahora aparecen los íconos de habilidades, talentos y materiales de Endfield que faltaban, y la tabla de banners ya no corta las columnas de rareza top y spark.
+
+### Ayuda y comentarios
+
+- **¿Encontraste un error o tienes una idea?** Reporta los errores con un [reporte de error](https://github.com/TonyMontania/Omnio/issues/new?template=bug_report.md) y envía tus sugerencias con una [solicitud de función](https://github.com/TonyMontania/Omnio/issues/new?template=feature_request.md), las dos en GitHub.
+
 ## v0.6.1 — 2026-12-13
 
 Una versión pequeña con dos correcciones.
