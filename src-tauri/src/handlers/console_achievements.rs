@@ -227,6 +227,8 @@ pub async fn xbox_achievements(key: String, id: String, language: String, state:
             "icon": icon,
             "hidden": a["isSecret"].as_bool().unwrap_or(false),
             "percent": a["rarity"]["currentPercentage"].as_f64(),
+            "points": a["rewards"].as_array().and_then(|r| r.iter().find(|x| x["type"].as_str() == Some("Gamerscore")))
+                .and_then(|x| x["value"].as_str().and_then(|v| v.parse::<i64>().ok()).or_else(|| x["value"].as_i64())),
             "unlockedAt": if achieved { json!(when) } else { Value::Null },
         })
     }).collect();

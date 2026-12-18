@@ -228,6 +228,9 @@ export interface Achievement {
   percent?: number
   group?: string
   grade?: TrophyGrade
+  points?: number
+  retroPoints?: number
+  kind?: string
 }
 
 export interface AltCover {

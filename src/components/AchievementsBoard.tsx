@@ -3,7 +3,8 @@ import { locale, t } from '../i18n'
 import { CheckIcon, CompactIcon, GridIcon, ListIcon, SyncIcon } from '../icons'
 import type { Achievement } from '../types'
 import { groupAchievements, isSpoiler } from '../utils/steamAchievements'
-import { AchievementDescription, AchievementIcon, AchievementRarity } from './AchievementParts'
+import { AchievementDescription, AchievementIcon, AchievementRarity, AchievementSummary } from './AchievementParts'
+import { platformOf } from '../utils/achievementPlatform'
 
 type View = 'list' | 'grid' | 'compact'
 
@@ -37,6 +38,7 @@ export default function AchievementsBoard({ achievements, onSync }: { achievemen
   }
   const unlocked = achievements.filter((a) => a.unlockedAt).length
   const sections = groupAchievements(achievements)
+  const platform = platformOf(achievements)
   const views: { id: View; label: string; icon: JSX.Element }[] = [
     { id: 'list', label: t('List'), icon: <ListIcon size={14} /> },
     { id: 'grid', label: t('Grid'), icon: <GridIcon size={14} /> },
@@ -44,7 +46,7 @@ export default function AchievementsBoard({ achievements, onSync }: { achievemen
   ]
 
   return (
-    <div className="field-group">
+    <div className={`field-group achievement-board ach-${platform}`}>
       <div className="achievement-board-head">
         <label>{t('Achievements ({unlocked} / {achievements} unlocked)', { unlocked, achievements: achievements.length })}</label>
         {onSync && (
@@ -60,6 +62,7 @@ export default function AchievementsBoard({ achievements, onSync }: { achievemen
           ))}
         </div>
       </div>
+      <AchievementSummary list={achievements} platform={platform} />
       {sections.map((sec) => (
         <div key={sec.group ?? ''} className="achievement-section">
           {(sections.length > 1 || sec.group) && (
@@ -72,13 +75,13 @@ export default function AchievementsBoard({ achievements, onSync }: { achievemen
             <ul className="achievement-list detail">
               {sec.items.map((a) => (
                 <li key={a.id} className={a.unlockedAt ? 'achievement-row unlocked' : 'achievement-row'}>
-                  <AchievementIcon achievement={a} />
+                  <AchievementIcon achievement={a} platform={platform} />
                   <div className="achievement-body">
                     <div className="achievement-name-static">{a.name}</div>
                     <AchievementDescription achievement={a} />
                     <div className="achievement-meta">
                       {a.unlockedAt && <div className="achievement-date-static">{t('Unlocked {unlockedAt}', { unlockedAt: formatUnlock(a.unlockedAt) })}</div>}
-                      <AchievementRarity achievement={a} />
+                      <AchievementRarity achievement={a} platform={platform} />
                     </div>
                   </div>
                 </li>
@@ -89,10 +92,10 @@ export default function AchievementsBoard({ achievements, onSync }: { achievemen
             <ul className="achievement-grid">
               {sec.items.map((a) => (
                 <li key={a.id} className={a.unlockedAt ? 'achievement-tile unlocked' : 'achievement-tile'} title={isSpoiler(a) ? undefined : a.description}>
-                  <AchievementIcon achievement={a} />
+                  <AchievementIcon achievement={a} platform={platform} />
                   {a.unlockedAt && <span className="achievement-tile-check" aria-label={t('Unlocked')}><CheckIcon size={12} /></span>}
                   <span className="achievement-tile-name">{a.name}</span>
-                  <AchievementRarity achievement={a} />
+                  <AchievementRarity achievement={a} platform={platform} />
                 </li>
               ))}
             </ul>
@@ -101,9 +104,9 @@ export default function AchievementsBoard({ achievements, onSync }: { achievemen
             <ul className="achievement-compact">
               {sec.items.map((a) => (
                 <li key={a.id} className={a.unlockedAt ? 'unlocked' : ''} title={isSpoiler(a) ? undefined : a.description}>
-                  <AchievementIcon achievement={a} />
+                  <AchievementIcon achievement={a} platform={platform} />
                   <span className="achievement-compact-name">{a.name}</span>
-                  <AchievementRarity achievement={a} />
+                  <AchievementRarity achievement={a} platform={platform} />
                   <span className="achievement-compact-check">{a.unlockedAt && <CheckIcon size={14} />}</span>
                 </li>
               ))}

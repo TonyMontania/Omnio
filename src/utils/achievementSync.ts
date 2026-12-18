@@ -183,7 +183,7 @@ export async function syncAchievementUnlocks(
 
 export function achievementsChanged(a: Achievement[], b: Achievement[]): boolean {
   if (a.length !== b.length) return true
-  return a.some((x, i) => x.id !== b[i].id || x.unlockedAt !== b[i].unlockedAt || x.name !== b[i].name)
+  return a.some((x, i) => x.id !== b[i].id || x.unlockedAt !== b[i].unlockedAt || x.name !== b[i].name || x.points !== b[i].points || x.grade !== b[i].grade || x.percent !== b[i].percent)
 }
 
 export function syncErrorText(e: unknown, t: (s: string, v?: Record<string, unknown>) => string): string {

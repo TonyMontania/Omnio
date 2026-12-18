@@ -4515,6 +4515,21 @@ const pt: Record<string, string> = {
   'Show at the top': 'Mostrar no topo',
   'Search the roster': 'Buscar no elenco',
   'Nothing matches the search or the filters.': 'Nada corresponde à busca ou aos filtros.',
+  'Rare achievement': 'Conquista rara',
+  'Win condition': 'Condição de vitória',
+  'Missable': 'Perdível',
+  'Ultra Rare': 'Ultrarraro',
+  'Very Rare': 'Muito raro',
+  'Rare': 'Raro',
+  'Common': 'Comum',
+  '{pct}% of gamers': '{pct}% dos jogadores',
+  '{n} points': '{n} pontos',
+  'Unlocked by {pct}% of players': 'Desbloqueada por {pct}% dos jogadores',
+  '{unlocked} of {total} trophies': '{unlocked} de {total} troféus',
+  '{unlocked} of {total} achievements': '{unlocked} de {total} conquistas',
+  '{earned} / {total} points': '{earned} / {total} pontos',
+  '{n} RetroPoints': '{n} RetroPoints',
+  '{unlocked} of {total} achievements earned': '{unlocked} de {total} conquistas obtidas',
 }
 
 export default pt

@@ -2218,6 +2218,9 @@ pub async fn ra_game_progress(user: String, key: String, game: u32, state: State
                 "icon": if badge.is_empty() { Value::Null } else { json!(format!("https://media.retroachievements.org/Badge/{badge}.png")) },
                 "iconLocked": if badge.is_empty() { Value::Null } else { json!(format!("https://media.retroachievements.org/Badge/{badge}_lock.png")) },
                 "percent": match (awarded, players) { (Some(a), Some(p)) => json!(a / p * 100.0), _ => Value::Null },
+                "points": a.get("Points").and_then(Value::as_i64),
+                "retroPoints": a.get("TrueRatio").and_then(Value::as_i64),
+                "kind": a.get("type").and_then(Value::as_str).filter(|s| !s.is_empty()),
                 "unlockedAt": earned,
             }))
         }).collect();

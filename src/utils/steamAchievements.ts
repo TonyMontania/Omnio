@@ -12,6 +12,9 @@ export interface SteamAchievement {
   percent?: number
   group?: string | null
   grade?: TrophyGrade | null
+  points?: number | null
+  retroPoints?: number | null
+  kind?: string | null
 }
 
 export function isSpoiler(achievement: Achievement): boolean {
@@ -62,6 +65,9 @@ export function mergeSteamAchievements(existing: Achievement[], fetched: SteamAc
       percent: s.percent,
       group: s.group ?? prev?.group,
       grade: s.grade ?? prev?.grade,
+      points: s.points ?? prev?.points,
+      retroPoints: s.retroPoints ?? prev?.retroPoints,
+      kind: s.kind ?? prev?.kind,
     }
   })
   return [...merged, ...existing.filter((a) => !used.has(a.id))]

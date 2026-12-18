@@ -4515,6 +4515,21 @@ const fr: Record<string, string> = {
   'Show at the top': 'Afficher en haut',
   'Search the roster': 'Rechercher dans l\'effectif',
   'Nothing matches the search or the filters.': 'Rien ne correspond à la recherche ou aux filtres.',
+  'Rare achievement': 'Succès rare',
+  'Win condition': 'Condition de victoire',
+  'Missable': 'Manquable',
+  'Ultra Rare': 'Ultra rare',
+  'Very Rare': 'Très rare',
+  'Rare': 'Rare',
+  'Common': 'Commun',
+  '{pct}% of gamers': '{pct} % des joueurs',
+  '{n} points': '{n} points',
+  'Unlocked by {pct}% of players': 'Débloqué par {pct} % des joueurs',
+  '{unlocked} of {total} trophies': '{unlocked} trophées sur {total}',
+  '{unlocked} of {total} achievements': '{unlocked} succès sur {total}',
+  '{earned} / {total} points': '{earned} / {total} points',
+  '{n} RetroPoints': '{n} RetroPoints',
+  '{unlocked} of {total} achievements earned': '{unlocked} succès obtenus sur {total}',
 }
 
 export default fr

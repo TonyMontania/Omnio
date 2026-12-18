@@ -2637,3 +2637,69 @@ main.content:focus,
 .fetch-vgmdb-album dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 4px; font-size: 13px; }
 .fetch-vgmdb-album dt { color: var(--text-dim); }
 .fetch-vgmdb-album dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+
+.trophy-glyph { display: inline-flex; align-items: center; }
+.trophy-glyph svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+.trophy-glyph.trophy-platinum { color: #9fc4e8; }
+.trophy-glyph.trophy-gold { color: #e3b23c; }
+.trophy-glyph.trophy-silver { color: #c3c7cf; }
+.trophy-glyph.trophy-bronze { color: #c47a45; }
+
+.ach-summary {
+  display: flex; align-items: center; gap: 14px; margin: 2px 0 12px; padding: 12px 14px;
+  border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface-2);
+}
+.ach-summary-logo { display: inline-flex; width: 26px; height: 26px; flex: none; align-items: center; justify-content: center; }
+.ach-summary-logo svg, .ach-summary-logo img { width: 24px; height: 24px; }
+.ach-summary-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.ach-summary-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; color: var(--text-dim); }
+.ach-summary-line strong { font-family: var(--font-display); font-size: 18px; color: var(--text); }
+.ach-summary-sub { font-size: 12px; color: var(--text-faint); }
+.ach-summary-bar { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.ach-summary-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.ach-psn .ach-summary-bar span { background: linear-gradient(90deg, #0070d1, #3a9bff); }
+.ach-xbox .ach-summary-bar span { background: #107c10; }
+.ach-steam .ach-summary-bar span { background: linear-gradient(90deg, #1a9fff, #66c0f4); }
+.ach-ra .ach-summary-bar span { background: linear-gradient(90deg, #cc9900, #f5c542); }
+.ach-trophy-counts { display: flex; gap: 12px; flex-wrap: wrap; }
+.ach-trophy-count { display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--font-display); }
+.ach-trophy-count b { font-size: 16px; color: var(--text); }
+.ach-trophy-count small { font-size: 11.5px; color: var(--text-faint); }
+.ach-trophy-count .trophy-glyph { align-self: center; margin-right: 2px; }
+
+.xbox-score { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 600; color: var(--text); }
+.xbox-score b {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid currentColor; font-family: var(--font-body, inherit); font-size: 9.5px; font-weight: 800; line-height: 1;
+}
+.ach-xbox .ach-summary-line .xbox-score { font-size: 18px; }
+.ach-xbox .ach-summary-line .xbox-score b { width: 20px; height: 20px; font-size: 11.5px; }
+.ach-xbox .achievement-row.unlocked .xbox-score { color: #5dc21e; }
+
+.ra-mark {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 6px;
+  background: #cc9900; color: #1a1300; font-family: var(--font-display); font-size: 11px; font-weight: 800; letter-spacing: -.02em;
+}
+.ra-points { font-family: var(--font-display); font-size: 12.5px; font-weight: 600; color: #d9a72a; }
+.ra-points small { font-weight: 500; color: var(--text-faint); }
+.ra-kind { font-family: var(--font-mono); font-size: 10px; letter-spacing: .03em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text-dim); }
+.ra-kind.ra-win_condition { color: #e3b23c; }
+.ra-kind.ra-missable { color: #e0675a; }
+
+.steam-rarity { display: inline-flex; align-items: center; gap: 8px; min-width: 150px; }
+.steam-rarity-bar { flex: 1; min-width: 70px; height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.steam-rarity-bar span { display: block; height: 100%; background: #66c0f4; }
+.steam-rarity.rare .steam-rarity-bar span { background: linear-gradient(90deg, #e9b73f, #ffe48a); }
+.steam-rarity-text { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-faint); white-space: nowrap; }
+.steam-rarity.rare .steam-rarity-text { color: #e9b73f; }
+.achievement-icon-rare { position: relative; display: inline-flex; flex: none; border-radius: 6px; }
+.achievement-icon-rare::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 8px; pointer-events: none;
+  background: linear-gradient(135deg, #fff6c8, #e9b73f 45%, #ffe48a); z-index: -1; filter: blur(1.5px);
+}
+.achievement-icon-rare { isolation: isolate; }
+.ach-psn .achievement-row .achievement-meta, .ach-xbox .achievement-row .achievement-meta { gap: 4px 12px; }
+.ach-psn .achievement-row.unlocked { border-left-color: #2f86e6; }
+.ach-xbox .achievement-row.unlocked { border-left-color: #107c10; }
+.ach-steam .achievement-row.unlocked { border-left-color: #66c0f4; }
+.ach-ra .achievement-row.unlocked { border-left-color: #cc9900; }

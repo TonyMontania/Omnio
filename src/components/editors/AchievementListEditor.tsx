@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Achievement, StoreLink } from '../../types'
 import { getLanguage, plural, t } from '../../i18n'
 import { AchievementIcon, AchievementRarity } from '../AchievementParts'
+import { platformOf } from '../../utils/achievementPlatform'
 import { CheckIcon, TrashIcon } from '../../icons'
 import { fetchSteamAchievements, groupAchievements, isSpoiler, mergeSteamAchievements, parseSteamAppId } from '../../utils/steamAchievements'
 import { consoleGames, hasPsnAccount, hasXboxAccount, importFromConsole, psnGameFrom, rankConsoleGames, xboxGameFrom, type ConsoleGame, type ConsoleKind } from '../../utils/achievementSync'
@@ -18,6 +19,7 @@ type Props = {
 }
 
 export default function AchievementListEditor({ entries, onChange, steamAppId, onTotalChange, accounts, storeLinks, gameTitle }: Props) {
+  const platform = platformOf(entries)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [manualAppId, setManualAppId] = useState('')
@@ -251,7 +253,7 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
                 onClick={selecting ? (e) => { if (!(e.target as HTMLElement).closest('input, button')) toggleSelected(a.id) } : undefined}
               >
                 {selecting && <input type="checkbox" className="achievement-select" checked={selected.has(a.id)} onChange={() => toggleSelected(a.id)} aria-label={t('Select {name}', { name: a.name })} />}
-                <AchievementIcon achievement={a} />
+                <AchievementIcon achievement={a} platform={platform} />
                 <div className="achievement-body">
                   <input className="achievement-name" value={a.name} onChange={(e) => updateField(a.id, 'name', e.target.value)} />
                   {a.description !== undefined && (
@@ -269,7 +271,7 @@ export default function AchievementListEditor({ entries, onChange, steamAppId, o
                     {a.unlockedAt && (
                       <input className="achievement-date" type="date" value={a.unlockedAt.slice(0, 10)} onChange={(e) => updateField(a.id, 'unlockedAt', e.target.value || undefined)} />
                     )}
-                    <AchievementRarity achievement={a} />
+                    <AchievementRarity achievement={a} platform={platform} />
                   </div>
                 </div>
                 <button
