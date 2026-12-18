@@ -316,7 +316,7 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 }
 .gacha-unit.r5 .gacha-unit-art, .gacha-unit.r6 .gacha-unit-art { background: linear-gradient(160deg, rgba(217, 164, 65, .32), rgba(217, 164, 65, .04) 70%); border-bottom-color: var(--top); }
 .gacha-unit.r4 .gacha-unit-art { background: linear-gradient(160deg, rgba(154, 122, 214, .3), rgba(154, 122, 214, .04) 70%); border-bottom-color: var(--mid); }
-.gacha-unit-art img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.gacha-unit-art > img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .gacha-unit-initials { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 34px; font-weight: 600; color: var(--text-faint); }
 .gacha-unit-art .gacha-unit-stars, .gacha-unit-art .gacha-unit-level {
   position: absolute; top: 8px; padding: 2px 7px; border-radius: 999px;
@@ -440,7 +440,7 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 .gacha-sort { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim); }
 .gacha-wanted.on { color: var(--g-text); }
 .gacha-wanted.on svg { fill: currentColor; }
-.gacha-unit.none .gacha-unit-art img { filter: grayscale(.85); opacity: .6; }
+.gacha-unit.none .gacha-unit-art > img { filter: grayscale(.85); opacity: .6; }
 .gacha-unit-level.wanted { color: var(--g-text); border-color: var(--g-line, currentColor); }
 .gacha-event-unit.wanted { background: var(--g-soft, var(--surface-2)); box-shadow: inset 0 0 0 1px var(--g-line, var(--border)); }
 .gacha-event-unit.wanted svg, .pill.wanted svg { fill: currentColor; color: var(--g-text); }
@@ -559,3 +559,104 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 .gacha-module-steps b { font-size: 12px; margin-right: 8px; }
 .gacha-module-stats { font-size: 12px; color: var(--g-text, var(--accent)); }
 .gacha-module-steps p { margin: 4px 0 0; }
+
+.gacha-unit.framed .gacha-unit-art { background: linear-gradient(160deg, color-mix(in srgb, var(--rc) 55%, transparent), color-mix(in srgb, var(--rc) 8%, transparent) 75%); border-bottom: 3px solid var(--rc); }
+.unit-frame { position: absolute; inset: 0; pointer-events: none; }
+.unit-frame > * { position: absolute; }
+.unit-frame-stars { display: inline-flex; gap: 1px; }
+.unit-frame-stars svg { width: 14px; height: 14px; fill: rgba(255, 255, 255, .28); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+.unit-frame-stars svg.on { fill: var(--rc); }
+.unit-frame-head { top: 7px; left: 8px; }
+.unit-frame-foot { left: 0; right: 0; bottom: 0; padding: 18px 8px 6px; display: flex; justify-content: center; background: linear-gradient(transparent, rgba(0, 0, 0, .62)); }
+.unit-frame-foot.right { left: auto; justify-content: flex-end; align-items: center; gap: 4px; padding-left: 26px; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .55) 40%); }
+.unit-frame-dupe {
+  top: 7px; right: 7px; padding: 1px 7px; border-radius: 4px;
+  background: rgba(10, 10, 14, .72); border: 1px solid color-mix(in srgb, var(--rc) 70%, transparent);
+  font-family: var(--font-display); font-size: 13px; font-weight: 700; color: #fff; line-height: 1.5;
+}
+.unit-frame-dupe.maxed { background: var(--rc); color: #15161b; }
+.unit-frame-dupe.wanted { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; }
+
+.frame-genshin .unit-frame-dupe { border-radius: 999px; }
+.gacha-unit.frame-genshin .gacha-unit-art { border-top-right-radius: 22px; }
+.frame-genshin .unit-frame-stars svg { width: 15px; height: 15px; }
+
+.gacha-unit.frame-hsr .gacha-unit-art { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
+.frame-hsr .unit-frame-foot { justify-content: flex-start; }
+.frame-hsr .unit-frame-dupe { top: 26px; border-radius: 0; transform: skewX(-12deg); }
+
+.frame-wuwa .unit-frame-foot { border-top: 1px solid color-mix(in srgb, var(--rc) 60%, transparent); background: linear-gradient(transparent, color-mix(in srgb, var(--rc) 30%, rgba(0, 0, 0, .6))); }
+.frame-wuwa .unit-frame-dupe { border-radius: 2px; transform: rotate(0); }
+
+.frame-zzz .unit-frame-rank, .frame-nikke .unit-frame-rank {
+  top: 6px; left: 7px; padding: 0 7px; font-family: var(--font-display); font-weight: 800; font-style: italic; line-height: 1.35;
+  color: #15161b; background: var(--rc); box-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+.frame-zzz .unit-frame-rank { font-size: 20px; transform: skewX(-10deg); border: 2px solid #15161b; outline: 1px solid var(--rc); }
+.frame-zzz .unit-frame-dupe { border-radius: 0; transform: skewX(-10deg); border-color: #15161b; outline: 1px solid var(--rc); }
+.gacha-unit.frame-zzz { border-width: 2px; }
+
+.gacha-unit.frame-arknights .gacha-unit-art, .gacha-unit.frame-endfield .gacha-unit-art { border-bottom-width: 5px; }
+.frame-arknights .unit-frame-stars svg, .frame-endfield .unit-frame-stars svg { width: 12px; height: 12px; }
+.frame-arknights .unit-frame-stars svg.on { fill: #ffe066; }
+.unit-frame-potential {
+  right: 7px; bottom: 7px; width: 26px; height: 26px; display: grid; place-items: center;
+  transform: rotate(45deg); background: rgba(10, 10, 14, .8); border: 1px solid var(--rc);
+}
+.unit-frame-potential span { transform: rotate(-45deg); font-family: var(--font-display); font-size: 13px; font-weight: 700; color: #fff; }
+
+.frame-endfield .unit-frame-head::before { content: ''; position: absolute; left: -8px; top: -7px; width: 0; height: 0; border-top: 14px solid var(--rc); border-right: 14px solid transparent; }
+.frame-endfield .unit-frame-head { left: 12px; }
+.unit-frame-pips { display: inline-flex; gap: 3px; }
+.unit-frame-pips i { width: 4px; height: 11px; background: rgba(255, 255, 255, .25); transform: skewX(-15deg); }
+.unit-frame-pips i.on { background: var(--rc); }
+
+.frame-nikke .unit-frame-rank { font-size: 13px; letter-spacing: .02em; background: linear-gradient(135deg, #fff 0%, var(--rc) 45%); border-radius: 2px; }
+.frame-nikke .unit-frame-stars svg.on { fill: #ffd84d; }
+.unit-frame-core { font-family: var(--font-display); font-size: 12px; color: #ffd84d; }
+
+.frame-makedrama .unit-frame-stars svg { width: 14px; height: 14px; }
+.gacha-unit.frame-makedrama .gacha-unit-art { border-radius: 10px 10px 0 0; }
+.frame-genshin .unit-frame-stars svg.on, .frame-hsr .unit-frame-stars svg.on { fill: #ffcc33; }
+
+.gacha-unit.frame-arknights .gacha-unit-art, .gacha-unit.frame-endfield .gacha-unit-art { aspect-ratio: 5 / 8; }
+.gacha-unit.frame-arknights .gacha-unit-id, .gacha-unit.frame-endfield .gacha-unit-id { display: none; }
+.gacha-unit.frame-arknights .gacha-unit-meta, .gacha-unit.frame-endfield .gacha-unit-meta { padding-top: 6px; }
+.gacha-unit.frame-arknights .gacha-unit-meta:empty, .gacha-unit.frame-endfield .gacha-unit-meta:empty { display: none; }
+.unit-frame-plate {
+  left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; gap: 6px;
+  padding: 34px 8px 0; background: linear-gradient(transparent, rgba(0, 0, 0, .55) 45%);
+}
+.unit-frame-name {
+  flex: 1; min-width: 0; margin: 0 -8px 0 0; padding: 5px 8px; text-align: right;
+  background: #0c0c0f; color: #fff; font-size: 12.5px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.unit-frame-level {
+  position: relative; width: 34px; height: 34px; margin-bottom: 4px; flex: none; border-radius: 50%;
+  display: grid; place-items: center; align-content: center;
+  background: rgba(10, 10, 14, .82); border: 2px solid rgba(255, 255, 255, .85);
+  font-family: var(--font-display); font-size: 14px; font-weight: 700; color: #fff; line-height: 1;
+}
+.unit-frame-level small { font-family: var(--font-mono); font-size: 7px; font-weight: 500; opacity: .75; letter-spacing: .05em; }
+.unit-frame-class {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 5px;
+  background: rgba(10, 10, 14, .85); border: 1px solid rgba(255, 255, 255, .4);
+  font-family: var(--font-display); font-size: 10.5px; font-weight: 700; color: #fff; text-transform: uppercase;
+}
+.frame-arknights .unit-frame-head { display: flex; align-items: center; left: 6px; top: 6px; }
+.frame-arknights .unit-frame-potential { top: 9px; bottom: auto; right: 9px; width: 22px; height: 22px; }
+.gacha-unit.frame-arknights .gacha-unit-art { border-bottom-width: 4px; }
+
+.frame-endfield .unit-frame-name { background: #111; border-top: 2px solid var(--rc); text-align: left; }
+.frame-endfield .unit-frame-level { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 0 100%); border-color: var(--rc); }
+.unit-frame-pipbox { position: absolute; right: 8px; bottom: 32px; padding: 3px 5px; background: rgba(10, 10, 14, .78); }
+.gacha-units:has(.frame-arknights), .gacha-units:has(.frame-endfield) { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.gacha-unit.frame-arknights .gacha-unit-art, .gacha-unit.frame-endfield .gacha-unit-art { aspect-ratio: 9 / 17; }
+.frame-arknights .unit-frame-stars svg { width: 11px; height: 11px; }
+.frame-arknights .unit-frame-potential { top: auto; bottom: 40px; right: 10px; }
+.gacha-unit.frame-arknights .gacha-unit-actions, .gacha-unit.frame-endfield .gacha-unit-actions { gap: 2px; padding: 5px 5px 6px; }
+.gacha-unit.frame-arknights .gacha-unit-actions .icon-btn, .gacha-unit.frame-endfield .gacha-unit-actions .icon-btn { min-width: 22px; padding: 0 3px; }
+img.unit-frame-class { padding: 2px; object-fit: contain; }
+.unit-frame-potential-icon { right: 6px; bottom: 38px; width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); }
+.unit-frame-potential-icon { padding: 3px; background: rgba(10, 10, 14, .82); border: 1px solid rgba(255, 255, 255, .35); }

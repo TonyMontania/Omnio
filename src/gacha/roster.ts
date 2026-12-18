@@ -94,17 +94,19 @@ export interface DupeLevel {
   label: string
   extra: number
   maxed: boolean
+  value: number
+  max: number
 }
 
 export function dupeLevel(game: GachaGame, e: RosterEntry): DupeLevel {
-  if (e.copies <= 0) return { label: '', extra: 0, maxed: false }
-  const st = starState(game, e)
-  if (st) return { label: `★${st.stars}`, extra: 0, maxed: st.maxed }
   const scale = dupeScaleOf(game)[e.kind]
+  if (e.copies <= 0) return { label: '', extra: 0, maxed: false, value: -1, max: scale.max }
+  const st = starState(game, e)
+  if (st) return { label: `★${st.stars}`, extra: 0, maxed: st.maxed, value: st.stars, max: st.max }
   const max = scale.max
   const level = e.copies - 1 + scale.from
   const shown = Math.min(level, max)
-  return { label: dupeText(game, e.kind, shown), extra: Math.max(0, level - max), maxed: level >= max }
+  return { label: dupeText(game, e.kind, shown), extra: Math.max(0, level - max), maxed: level >= max, value: shown, max }
 }
 
 export interface StarState {

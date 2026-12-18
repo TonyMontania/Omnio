@@ -30,7 +30,7 @@ describe('roster', () => {
     const g = base([pull({ rarity: 4, name: 'Xiangling' })], [{ id: 'u', name: 'Xiangling', kind: 'character', rarity: 4, baseCopies: 7, createdAt: 0 }])
     const e = buildRoster(g)[0]
     expect(e.copies).toBe(8)
-    expect(dupeLevel(g, e)).toEqual({ label: 'C6', extra: 1, maxed: true })
+    expect(dupeLevel(g, e)).toEqual({ label: 'C6', extra: 1, maxed: true, value: 6, max: 6 })
   })
 
   it('keeps stored units with no pulls, and drops nothing that has copies', () => {
@@ -44,6 +44,6 @@ describe('duplicate scale', () => {
     const g = { ...base([pull({ rarity: 6, name: 'Exusiai' })]), dupeNames: { character: 'P', weapon: 'R' }, dupeScale: { character: { from: 1, max: 6 }, weapon: { from: 1, max: 5 } } }
     const e = buildRoster(g)[0]
     expect(dupeLevel(g, e).label).toBe('P1')
-    expect(dupeLevel(g, { ...e, copies: 7 })).toEqual({ label: 'P6', extra: 1, maxed: true })
+    expect(dupeLevel(g, { ...e, copies: 7 })).toEqual({ label: 'P6', extra: 1, maxed: true, value: 6, max: 6 })
   })
 })

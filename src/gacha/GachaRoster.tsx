@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { PencilIcon, StarIcon, TrashIcon } from '../icons'
 import { plural, t } from '../i18n'
+import UnitFrame from './UnitFrame'
+import { framedArt, frameOf, rarityColor } from './frames'
 import { buildRoster, dupeLevel, dupeNamesOf, starState, kindLabel, kindsLabel, kindsOf, raritiesOf, rarityClass, rarityLabel, ROSTER_SORTS, sortRoster, unitKey, type RosterEntry, type RosterSort } from './roster'
 import GachaNameInput from './GachaNameInput'
 import GachaImagePicker from './GachaImagePicker'
@@ -366,7 +368,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
           {shown.map((e) => {
             const lv = dupeLevel(game, e)
             const base = e.unit?.baseCopies ?? 0
-            const art = e.unit?.portrait ? thumbSrc(e.unit.portrait) : e.unit?.info?.portrait ? thumbSrc(e.unit.info.portrait) : undefined
+            const art = e.unit?.portrait ? thumbSrc(framedArt(game, e.unit.portrait) ?? e.unit.portrait) : e.unit?.info?.portrait ? thumbSrc(framedArt(game, e.unit.info.portrait) ?? e.unit.info.portrait) : undefined
             if (editing === e.key) {
               return (
                 <div key={e.key} className="gacha-card gacha-unit editing">
@@ -380,14 +382,11 @@ export default function GachaRoster({ game, onUpdate }: Props) {
               )
             }
             return (
-              <div key={e.key} className={`gacha-card gacha-unit ${rarityClass(game, e.rarity)}${e.copies === 0 ? ' none' : ''}`}>
+              <div key={e.key} className={`gacha-card gacha-unit ${rarityClass(game, e.rarity)}${frameOf(game) ? ` framed frame-${frameOf(game)}` : ''}${e.copies === 0 ? ' none' : ''}`} style={{ '--rc': rarityColor(game, e.rarity) } as CSSProperties}>
                 <button type="button" className="gacha-unit-top" onClick={() => open(e)} title={t('Open')}>
                   <span className="gacha-unit-art" aria-hidden>
                     {art ? <img src={art} alt="" loading="lazy" /> : <span className="gacha-unit-initials">{initials(e.name)}</span>}
-                    <span className="gacha-unit-stars">{rarityLabel(game, e.rarity)}</span>
-                    {e.copies === 0 && e.unit?.wanted
-                      ? <span className="gacha-unit-level wanted">{t('Wanted')}</span>
-                      : <span className={lv.maxed ? 'gacha-unit-level maxed' : 'gacha-unit-level'} title={t('Duplicate level')}>{lv.label || `${names[e.kind]}–`}</span>}
+                    <UnitFrame game={game} entry={e} level={lv.label ? lv : { ...lv, label: `${names[e.kind]}–` }} />
                   </span>
                   <span className="gacha-unit-id">
                     <strong title={e.name}>{e.name}</strong>
@@ -395,7 +394,7 @@ export default function GachaRoster({ game, onUpdate }: Props) {
                   </span>
                 </button>
                 <div className="gacha-unit-meta">
-                  <span>{plural(e.copies, '{n} copy', '{n} copies')}{lv.extra > 0 && ` · ${t('+{n} past the top', { n: lv.extra })}`}</span>
+                  {lv.extra > 0 && <span>{t('+{n} past the top', { n: lv.extra })}</span>}
                   {(() => {
                     const st = e.copies > 0 ? starState(game, e) : null
                     if (!st) return null
