@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { GachaGame, GachaUnit } from '../types/gacha'
 import { t } from '../i18n'
-import { akPortrait } from './frames'
+import { akPortraits, ownPortrait } from './frames'
 import { loadArkSkins, type ArkSkin } from './models'
 import UnitArt from './UnitArt'
 
@@ -25,9 +25,9 @@ export default function UnitLook({ game, unit, onPatch, onGallery }: Props) {
     return () => { live = false }
   }, [charId])
 
-  const custom = !!unit?.portrait && unit.portrait !== unit.info?.portrait
+  const custom = !!ownPortrait(game, unit)
   const changed = custom || !!unit?.skin
-  const reset = () => onPatch({ skin: undefined, portrait: custom ? undefined : unit?.portrait })
+  const reset = () => onPatch({ skin: undefined, portraitPicked: undefined, portrait: custom ? undefined : unit?.portrait })
   const current = unit?.skin ?? (charId ? `${charId}_${(unit?.elite ?? 0) >= 2 ? 2 : 1}` : undefined)
 
   return (
@@ -47,8 +47,8 @@ export default function UnitLook({ game, unit, onPatch, onGallery }: Props) {
                   const label = s.name === 'Default' || s.name === 'Elite 2' ? t(s.name) : s.name
                   return (
                   <li key={s.id}>
-                    <button type="button" className={!custom && s.id === current ? 'unit-look-item on' : 'unit-look-item'} aria-pressed={!custom && s.id === current} onClick={() => onPatch({ skin: s.id === `${charId}_1` ? undefined : s.id, portrait: custom ? undefined : unit?.portrait })} title={label}>
-                      <UnitArt srcs={[akPortrait(s.id)]} fallback={<span className="unit-look-missing">{label}</span>} />
+                    <button type="button" className={!custom && s.id === current ? 'unit-look-item on' : 'unit-look-item'} aria-pressed={!custom && s.id === current} onClick={() => onPatch({ skin: s.id === `${charId}_1` ? undefined : s.id, portraitPicked: undefined, portrait: custom ? undefined : unit?.portrait })} title={label}>
+                      <UnitArt srcs={akPortraits(charId!, s.id)} fallback={<span className="unit-look-missing">{label}</span>} />
                       <span className="unit-look-caption">{label}</span>
                     </button>
                   </li>

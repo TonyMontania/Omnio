@@ -653,7 +653,7 @@ pub async fn arknights_operator(name: String, state: State<'_, AppState>) -> Res
     let mut ids = std::collections::BTreeSet::new();
     ak_cost_ids(ch, &mut ids);
     let items: serde_json::Map<String, Value> = ids.into_iter()
-        .filter_map(|iid| tables.items.pointer(&format!("/items/{iid}")).map(|it| (iid.clone(), serde_json::json!({ "name": it.get("name"), "iconId": it.get("iconId") }))))
+        .filter_map(|iid| tables.items.pointer(&format!("/items/{iid}")).map(|it| (iid.clone(), serde_json::json!({ "name": it.get("name"), "iconId": it.get("iconId"), "sortId": it.get("sortId"), "rarity": it.get("rarity") }))))
         .collect();
     Ok(serde_json::json!({ "ok": true, "data": { "id": id, "char": ch, "skills": skills, "handbook": handbook, "branch": branch, "faction": faction, "modules": modules, "items": items } }))
 }

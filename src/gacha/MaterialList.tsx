@@ -2,7 +2,21 @@ import { locale, t, tk } from '../i18n'
 import type { GachaMaterial, GachaMaterialGroup } from '../types/gacha'
 import { assetSrc } from '../types'
 
-const GROUPS: GachaMaterialGroup[] = ['ascension', 'level', 'skills']
+const GROUPS: GachaMaterialGroup[] = ['ascension', 'level', 'skills', 'mastery']
+
+const CURRENCY = new Set(['mora', 'credit', 'shell credit', 'denny', 't-creds', 'lmd'])
+
+/** Currency first, then the game's own inventory order when it has one, else the rarest first. */
+export function sortMaterials(list: GachaMaterial[]): GachaMaterial[] {
+  const rank = (m: GachaMaterial) => (CURRENCY.has(m.name.toLowerCase()) ? 0 : 1)
+  return list
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => rank(a.m) - rank(b.m)
+      || (a.m.order ?? Infinity) - (b.m.order ?? Infinity) || 0
+      || (b.m.rarity ?? 0) - (a.m.rarity ?? 0)
+      || a.i - b.i)
+    .map((x) => x.m)
+}
 
 const SKILLS_LABEL: Record<string, string> = {
   genshin: tk('Talents'), hsr: tk('Traces'), arknights: tk('Skills and masteries'), endfield: tk('Skills and talents'), wuwa: tk('Skills and forte'),
@@ -11,6 +25,8 @@ const ASCENSION_LABEL: Record<string, string> = { arknights: tk('Elite promotion
 
 function groupLabel(group: GachaMaterialGroup, preset?: string): string {
   if (group === 'level') return t('Level up')
+  if (group === 'mastery') return t('Masteries')
+  if (group === 'skills' && preset === 'arknights') return t('Skill levels')
   if (group === 'skills') return t(SKILLS_LABEL[preset ?? ''] ?? tk('Skills'))
   return t(ASCENSION_LABEL[preset ?? ''] ?? tk('Ascension'))
 }
@@ -18,8 +34,8 @@ function groupLabel(group: GachaMaterialGroup, preset?: string): string {
 function Items({ list }: { list: GachaMaterial[] }) {
   return (
     <ul className="gacha-materials">
-      {list.map((m) => (
-        <li key={m.name}>
+      {sortMaterials(list).map((m) => (
+        <li key={m.name} className={m.rarity ? `tier-${Math.min(6, m.rarity)}` : undefined}>
           <span className="gacha-skill-icon">{m.icon ? <img src={assetSrc(m.icon)} alt="" loading="lazy" /> : <b>{m.name.slice(0, 1)}</b>}</span>
           <span className="gacha-material-name">{m.name}</span>
           <strong>{m.count.toLocaleString(locale())}</strong>

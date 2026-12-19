@@ -451,6 +451,13 @@ button.gacha-unit-top:hover strong { color: var(--g-text); }
 .gacha-materials { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .gacha-materials li { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border-soft); }
 .gacha-materials .gacha-skill-icon { width: 36px; height: 36px; }
+.gacha-materials li[class^='tier-'] .gacha-skill-icon { border-radius: 8px; background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 45%, #15161b), #15161b 85%); box-shadow: inset 0 -3px 0 var(--tier); }
+.gacha-materials li.tier-1 { --tier: #9a9ca3; }
+.gacha-materials li.tier-2 { --tier: #8fbf4a; }
+.gacha-materials li.tier-3 { --tier: #3f9fd8; }
+.gacha-materials li.tier-4 { --tier: #b07ce6; }
+.gacha-materials li.tier-5 { --tier: #e8b53c; }
+.gacha-materials li.tier-6 { --tier: #f07a3a; }
 .gacha-material-name { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text); }
 .gacha-materials strong { font-family: var(--font-mono); font-size: 12.5px; color: var(--text); font-variant-numeric: tabular-nums; }
 .gacha-material-groups { display: flex; flex-direction: column; gap: 16px; }
@@ -755,7 +762,14 @@ img.unit-frame-class { padding: 2px; object-fit: contain; }
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
 }
-.game-arknights .gacha-unit-hero-art { object-fit: contain; object-position: 50% 0; transform: scale(1.35); transform-origin: 50% 8%; }
+.game-arknights .gacha-unit-hero-art, .game-endfield .gacha-unit-hero-art {
+  left: 26%; width: 56%; object-fit: contain; object-position: 50% 40%; transform: scale(1.25); transform-origin: 50% 35%;
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+.game-endfield .gacha-unit-hero-art { left: 24%; width: 62%; object-fit: cover; object-position: 50% 30%; transform: scale(1.15); }
+/* A full illustration standing in for a missing portrait: crop it to the upper body like the game's cards. */
+.gacha-unit-art img[src*='/dyn/arts/characters/'], .unit-look-item img[src*='/dyn/arts/characters/'] { object-fit: cover; object-position: 50% 18%; transform: scale(1.7); transform-origin: 50% 22%; }
 .gacha-unit-hero.styled::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 11, 14, .82), transparent 45%, transparent 70%, rgba(10, 11, 14, .55)); pointer-events: none; }
 .gacha-unit-hero.styled .gacha-unit-hero-text { flex: 0 1 auto; max-width: 46%; gap: 8px; color: #f2f2f4; }
 .gacha-unit-hero.styled h2 { font-size: 34px; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); }

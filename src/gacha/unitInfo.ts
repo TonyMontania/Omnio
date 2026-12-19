@@ -84,11 +84,11 @@ export function birthdayOf(v: unknown): string | undefined {
 class Tally {
   private m = new Map<string, GachaMaterial>()
   constructor(private group?: GachaMaterialGroup) {}
-  add(name: string, count: number, icon?: string) {
+  add(name: string, count: number, icon?: string, extra?: { rarity?: number; order?: number }) {
     if (!name || !(count > 0)) return
     const cur = this.m.get(name)
     if (cur) cur.count += count
-    else this.m.set(name, { name, count, icon, ...(this.group ? { group: this.group } : {}) })
+    else this.m.set(name, { name, count, icon, ...(this.group ? { group: this.group } : {}), ...(extra?.rarity ? { rarity: extra.rarity } : {}), ...(extra?.order !== undefined ? { order: extra.order } : {}) })
   }
   list(): GachaMaterial[] | undefined {
     return this.m.size ? [...this.m.values()] : undefined
@@ -130,7 +130,7 @@ function giMaterials(d: Json, group?: GachaMaterialGroup): GachaMaterial[] | und
   for (const p of arr(obj(d.upgrade).promote).map(obj)) {
     for (const [id, n] of Object.entries(obj(p.costItems))) {
       const it = obj(items[id])
-      t.add(str(it.name) || id, Number(n), giIcon(it.icon))
+      t.add(str(it.name) || id, Number(n), giIcon(it.icon), { rarity: Number(it.rank) || undefined })
     }
     t.add(str(obj(items['202']).name) || 'Mora', Number(p.coinCost), giIcon(obj(items['202']).icon) ?? giIcon('UI_ItemIcon_202'))
   }
@@ -149,7 +149,7 @@ function giCharacterMaterials(d: Json): GachaMaterial[] | undefined {
     .slice(0, 3)
   for (const tl of combat) {
     for (const p of Object.values(obj(tl.promote)).map(obj)) {
-      for (const [id, n] of Object.entries(obj(p.costItems))) skills.add(named(id, id), Number(n), giIcon(obj(items[id]).icon))
+      for (const [id, n] of Object.entries(obj(p.costItems))) skills.add(named(id, id), Number(n), giIcon(obj(items[id]).icon), { rarity: Number(obj(items[id]).rank) || undefined })
       skills.add(named('202', 'Mora'), Number(p.coinCost), giIcon('UI_ItemIcon_202'))
     }
   }
@@ -214,7 +214,7 @@ async function srItems(): Promise<Json> {
 function srAdd(t: Tally, items: Json, costs: unknown) {
   for (const [id, n] of Object.entries(obj(costs))) {
     const it = obj(items[id])
-    t.add(str(it.name) || (id === '2' ? 'Credit' : id), Number(n), `https://sr.yatta.moe/hsr/assets/UI/item/${str(it.icon) || id}.png`)
+    t.add(str(it.name) || (id === '2' ? 'Credit' : id), Number(n), `https://sr.yatta.moe/hsr/assets/UI/item/${str(it.icon) || id}.png`, { rarity: Number(it.rank) || undefined })
   }
 }
 
@@ -280,12 +280,12 @@ const wwAsset = (path: unknown) => {
   return p.startsWith('http') ? p : `https://api-v2.encore.moe/resource/Data${p.endsWith('.webp') || p.endsWith('.png') ? p : `${p}.webp`}`
 }
 
-type WwCost = { Key?: unknown; Value?: unknown; Icon?: unknown }
+type WwCost = { Key?: unknown; Value?: unknown; Icon?: unknown; QualityId?: unknown }
 
-async function wwItems(): Promise<Map<string, { name: string; icon?: string }>> {
+async function wwItems(): Promise<Map<string, { name: string; icon?: string; rarity?: number }>> {
   try {
     const list = await cachedList('ww-items', async () => arr((await fetchJson('https://api.encore.moe/en/item')).itemList).map(obj))
-    return new Map(list.map((x) => [str(x.Id), { name: str(x.Name), icon: str(x.Icon) || undefined }]))
+    return new Map(list.map((x) => [str(x.Id), { name: str(x.Name), icon: str(x.Icon) || undefined, rarity: Number(x.QualityId) || undefined }]))
   } catch {
     return new Map()
   }
@@ -297,7 +297,7 @@ async function wwTally(costs: WwCost[], group?: GachaMaterialGroup): Promise<Gac
   for (const c of costs) {
     const id = str(c.Key)
     const known = items.get(id)
-    t.add(known?.name || (id === '2' ? 'Shell Credit' : id), Number(c.Value) || 0, known?.icon ?? wwAsset(c.Icon))
+    t.add(known?.name || (id === '2' ? 'Shell Credit' : id), Number(c.Value) || 0, known?.icon ?? wwAsset(c.Icon), { rarity: known?.rarity ?? (Number(c.QualityId) || undefined) })
   }
   return t.list()
 }
@@ -352,8 +352,8 @@ async function wutheringWaves(name: string, id?: string): Promise<GachaUnitInfo>
 
 const AK_CLASS: Record<string, string> = { PIONEER: 'Vanguard', WARRIOR: 'Guard', TANK: 'Defender', SNIPER: 'Sniper', CASTER: 'Caster', MEDIC: 'Medic', SUPPORT: 'Supporter', SPECIAL: 'Specialist' }
 const akImg = (path: string) => `https://raw.githubusercontent.com/ArknightsAssets/ArknightsAssets2/cn/assets/dyn/arts/${path}`
-/** 2: materials split into ascension, level and skills. */
-export const INFO_VERSION = 2
+/** 2: materials split into ascension, level and skills. 3: their rarity and order, element icons. */
+export const INFO_VERSION = 3
 const GROUPED_MATERIALS = new Set(['genshin', 'hsr', 'wuwa', 'zzz', 'arknights', 'endfield'])
 
 export const infoOutdated = (preset: string | undefined, info: GachaUnitInfo) =>
@@ -405,18 +405,20 @@ export function arknightsMaterials(ch: Json, items: Json): GachaMaterial[] | und
     for (const c of arr(costs).map(obj)) {
       const it = obj(items[str(c.id)])
       const iconId = str(it.iconId)
-      t.add(str(it.name) || str(c.id), Number(c.count), iconId ? akImg(`items/icons/${iconId.toLowerCase()}.png`) : undefined)
+      const tier = Number(/(\d)$/.exec(str(it.rarity))?.[1]) || undefined
+      t.add(str(it.name) || str(c.id), Number(c.count), iconId ? akImg(`items/icons/${iconId.toLowerCase()}.png`) : undefined, { rarity: tier, order: Number(it.sortId) || undefined })
     }
   }
   const lmd = obj(items['4001'])
   const lmdIcon = akImg('items/icons/gold.png')
   const ascension = tally('ascension')
   for (const p of arr(ch.phases).map(obj)) add(ascension, p.evolveCost)
-  for (const n of AK_ELITE_LMD[str(ch.rarity)] ?? []) ascension.add(str(lmd.name) || 'LMD', n, lmdIcon)
+  for (const n of AK_ELITE_LMD[str(ch.rarity)] ?? []) ascension.add(str(lmd.name) || 'LMD', n, lmdIcon, { rarity: 4, order: 0 })
   const skills = tally('skills')
   for (const lv of arr(ch.allSkillLvlup).map(obj)) add(skills, lv.lvlUpCost)
-  for (const sk of arr(ch.skills).map(obj)) for (const m of arr(sk.levelUpCostCond).map(obj)) add(skills, m.levelUpCost)
-  return joinMaterials(ascension.list(), skills.list())
+  const mastery = tally('mastery')
+  for (const sk of arr(ch.skills).map(obj)) for (const m of arr(sk.levelUpCostCond).map(obj)) add(mastery, m.levelUpCost)
+  return joinMaterials(ascension.list(), skills.list(), mastery.list())
 }
 
 async function arknights(name: string, id?: string): Promise<GachaUnitInfo> {

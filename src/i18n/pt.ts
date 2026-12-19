@@ -4535,6 +4535,7 @@ const pt: Record<string, string> = {
   'Skills and forte': 'Habilidades e forte',
   'Elite promotion': 'Promoção de elite',
   'Level up': 'Subir de nível',
+  'Masteries': 'Maestrias',
 }
 
 export default pt

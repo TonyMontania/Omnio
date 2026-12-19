@@ -33,7 +33,7 @@ interface Props {
 
 type Filter = 'all' | 'wanted' | GachaUnitKind
 
-interface Draft { name: string; kind: GachaUnitKind; rarity: number; copies: string; notes: string; portrait?: string; wanted?: boolean; sourceId?: string; stars?: number; shards?: string }
+interface Draft { name: string; kind: GachaUnitKind; rarity: number; copies: string; notes: string; portrait?: string; portraitPicked?: boolean; wanted?: boolean; sourceId?: string; stars?: number; shards?: string }
 const emptyDraft = (rarity = 5): Draft => ({ name: '', kind: 'character', rarity, copies: '1', notes: '' })
 
 function initials(name: string): string {
@@ -196,7 +196,7 @@ export default function GachaRoster({ game, search, filters, sort, onUpdate }: P
   const startEdit = (e: RosterEntry) => {
     setAdding(false)
     setEditing(e.key)
-    setDraft({ name: e.name, kind: e.kind, rarity: e.rarity, copies: String(e.unit?.baseCopies ?? 0), notes: e.unit?.notes ?? '', portrait: e.unit?.portrait, wanted: e.unit?.wanted, sourceId: e.unit?.sourceId, stars: e.unit?.stars, shards: e.unit?.shards ? String(e.unit.shards) : '' })
+    setDraft({ name: e.name, kind: e.kind, rarity: e.rarity, copies: String(e.unit?.baseCopies ?? 0), notes: e.unit?.notes ?? '', portrait: e.unit?.portrait, portraitPicked: e.unit?.portraitPicked, wanted: e.unit?.wanted, sourceId: e.unit?.sourceId, stars: e.unit?.stars, shards: e.unit?.shards ? String(e.unit.shards) : '' })
   }
   const starFields = (d: Draft): Pick<GachaUnit, 'stars' | 'shards'> => {
     if (!game.starScale || d.kind !== 'character') return { stars: undefined, shards: undefined }
@@ -207,7 +207,7 @@ export default function GachaRoster({ game, search, filters, sort, onUpdate }: P
   const commitEdit = (e: RosterEntry) => {
     const name = draft.name.trim() || e.name
     const u = unitFor(e)
-    const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined, portrait: draft.portrait, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft) }
+    const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined, portrait: draft.portrait, portraitPicked: (draft.portrait && draft.portraitPicked) || undefined, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft) }
     const renamed = unitKey(name) !== e.key
     const pulls = renamed ? game.pulls.map((p) => (p.name && unitKey(p.name) === e.key ? { ...p, name } : p)) : game.pulls
     const list = units.some((x) => x.id === next.id) ? units.map((x) => (x.id === next.id ? next : x)) : [...units, next]
@@ -223,7 +223,7 @@ export default function GachaRoster({ game, search, filters, sort, onUpdate }: P
       const u = unitFor(existing)
       saveUnit({ ...u, baseCopies: u.baseCopies + copies, portrait: draft.portrait ?? u.portrait, wanted: draft.wanted || u.wanted, sourceId: u.sourceId ?? draft.sourceId })
     } else {
-      saveUnit({ id: crypto.randomUUID(), name, kind: draft.kind, rarity: draft.rarity, baseCopies: copies, notes: draft.notes.trim() || undefined, portrait: draft.portrait, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft), createdAt: Date.now() })
+      saveUnit({ id: crypto.randomUUID(), name, kind: draft.kind, rarity: draft.rarity, baseCopies: copies, notes: draft.notes.trim() || undefined, portrait: draft.portrait, portraitPicked: (draft.portrait && draft.portraitPicked) || undefined, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft), createdAt: Date.now() })
     }
     setAdding(false)
     setDraft(emptyDraft(topRarity))
@@ -232,7 +232,7 @@ export default function GachaRoster({ game, search, filters, sort, onUpdate }: P
   const fields = (withName: boolean) => (
     <div className="gacha-unit-form">
       <div className="gacha-unit-image-row">
-        <GachaImagePicker value={draft.portrait} kind="portrait" round hint={draft.name || 'portrait'} onChange={(portrait) => setDraft((d) => ({ ...d, portrait }))} />
+        <GachaImagePicker value={draft.portrait} kind="portrait" round hint={draft.name || 'portrait'} onChange={(portrait) => setDraft((d) => ({ ...d, portrait, portraitPicked: true }))} />
         {wiki && <button type="button" className="secondary-btn compact" disabled={!draft.name.trim()} onClick={() => void findOne(draft.name)}>{t('Look up on the wiki')}</button>}
       </div>
       <GachaNameInput

@@ -37,6 +37,8 @@ export interface GachaUnit {
   baseCopies: number
   notes?: string
   portrait?: string
+  /** The portrait was chosen by hand (gallery or the pencil), so it wins over the game's own card art. */
+  portraitPicked?: boolean
   info?: GachaUnitInfo
   wanted?: boolean
   sourceId?: string
@@ -158,11 +160,15 @@ export interface GachaModule {
   levels: { level: number; stats: { label: string; value: string }[]; changes: string[] }[]
 }
 
-export type GachaMaterialGroup = 'ascension' | 'level' | 'skills'
+export type GachaMaterialGroup = 'ascension' | 'level' | 'skills' | 'mastery'
 
 export interface GachaMaterial {
   name: string
   count: number
   icon?: string
   group?: GachaMaterialGroup
+  /** 1 (common) to 6, as the game colours the item. */
+  rarity?: number
+  /** The game's own inventory order, lowest first. */
+  order?: number
 }

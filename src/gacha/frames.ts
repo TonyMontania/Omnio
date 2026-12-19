@@ -37,31 +37,54 @@ export const EF_ELEMENT_COLOR: Record<string, string> = { heat: '#e8622a', cryo:
 export const efPotential = (n: number) => efFile(`Potential ${n}`)
 export const efElite = (n: number) => efFile(`Elite ${n}`)
 
-type ArtUnit = Pick<GachaUnit, 'portrait' | 'info' | 'sourceId' | 'skin' | 'elite'>
+type ArtUnit = Pick<GachaUnit, 'portrait' | 'portraitPicked' | 'info' | 'sourceId' | 'skin' | 'elite' | 'name'>
 const akId = (game: Pick<GachaGame, 'preset'>, unit: ArtUnit | undefined) =>
   game.preset === 'arknights' && unit?.sourceId?.startsWith('char_') ? unit.sourceId : undefined
-const ownPortrait = (unit: ArtUnit | undefined) => (unit?.portrait && unit.portrait !== unit.info?.portrait ? unit.portrait : undefined)
+/** Games whose card art comes from the game itself; a portrait found on a wiki only fills in when that art is missing. */
+const hasGameArt = (game: Pick<GachaGame, 'preset'>, unit: ArtUnit | undefined) => !!akId(game, unit) || (game.preset === 'endfield' && !!unit?.name)
+
+/** The picture the player chose for the card, if any. */
+export function ownPortrait(game: Pick<GachaGame, 'preset'>, unit: ArtUnit | undefined): string | undefined {
+  if (!unit?.portrait || unit.portrait === unit.info?.portrait) return undefined
+  if (hasGameArt(game, unit) && !unit.portraitPicked) return undefined
+  return unit.portrait
+}
+
+const AK_PORTRAITS_ALT = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/portrait/'
+/** The portrait from the main asset mirror, then a second mirror that has newer outfits, then lower-cased, then the full illustration. */
+export const akPortraits = (charId: string, id: string) => [
+  akPortrait(id), `${AK_PORTRAITS_ALT}${encodeURIComponent(id)}.png`, akPortrait(id.toLowerCase()), akIllust(charId, id.toLowerCase()),
+]
+const efName = (unit: ArtUnit | undefined) => unit?.name?.replace(/\s*\(.*\)$/, '').trim()
 
 export function cardArts(game: Pick<GachaGame, 'preset'>, unit: ArtUnit | undefined): string[] {
   const id = akId(game, unit)
+  const ef = game.preset === 'endfield' ? efName(unit) : undefined
   const list = [
-    ownPortrait(unit),
-    id && unit?.skin ? akPortrait(unit.skin) : undefined,
-    id ? akPortrait(`${id}_${(unit?.elite ?? 0) >= 2 ? 2 : 1}`) : undefined,
-    id ? akPortrait(`${id}_1`) : undefined,
+    ownPortrait(game, unit),
+    ...(id && unit?.skin ? akPortraits(id, unit.skin) : []),
+    ...(id ? akPortraits(id, `${id}_${(unit?.elite ?? 0) >= 2 ? 2 : 1}`).slice(0, 2) : []),
+    ...(id ? akPortraits(id, `${id}_1`).slice(0, 2) : []),
+    ef ? efFile(`${ef} tooltip`) : undefined,
+    ef && unit?.portrait ? unit.portrait : undefined,
     framedArt(game, unit?.info?.portrait),
     unit?.info?.portrait,
+    unit?.portrait,
   ]
   return [...new Set(list.filter((x): x is string => !!x))]
 }
 
 export function heroArts(game: Pick<GachaGame, 'preset'>, unit: ArtUnit | undefined): string[] {
   const id = akId(game, unit)
+  const ef = game.preset === 'endfield' ? efName(unit) : undefined
   const list = [
-    ownPortrait(unit),
+    ownPortrait(game, unit),
     id && unit?.skin ? akIllust(id, unit.skin) : undefined,
+    id && unit?.skin ? akIllust(id, unit.skin.toLowerCase()) : undefined,
     id ? akIllust(id, `${id}_${(unit?.elite ?? 0) >= 2 ? 2 : 1}`) : undefined,
+    ef ? efFile(`${ef} Splash Art`) : undefined,
     unit?.info?.portrait,
+    unit?.portrait,
   ]
   return [...new Set(list.filter((x): x is string => !!x))]
 }

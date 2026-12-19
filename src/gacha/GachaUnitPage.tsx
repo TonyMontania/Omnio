@@ -361,7 +361,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
 
         {active === 'materials' && info?.materials && <MaterialList list={info.materials} preset={game.preset} />}
 
-        {active === 'gallery' && <GachaGallery game={game} name={entry.name} id={entry.unit?.sourceId} current={entry.unit?.portrait} onUse={(url) => onUnitPatch({ portrait: url, skin: undefined })} />}
+        {active === 'gallery' && <GachaGallery game={game} name={entry.name} id={entry.unit?.sourceId} current={entry.unit?.portrait} onUse={(url) => onUnitPatch({ portrait: url, portraitPicked: true, skin: undefined })} />}
 
         {active === 'lore' && info && (
           <div className="gacha-lore">

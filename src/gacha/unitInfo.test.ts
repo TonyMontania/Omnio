@@ -77,10 +77,10 @@ describe('Arknights modules', () => {
   it('reloads pages saved before modules or with the old pictures', () => {
     const base = { source: 's', fetchedAt: 0, attributes: [], skills: [], dupes: [], lore: [] }
     expect(infoOutdated('arknights', base)).toBe(true)
-    expect(infoOutdated('arknights', { ...base, modules: [], version: 2 })).toBe(false)
+    expect(infoOutdated('arknights', { ...base, modules: [], version: 3 })).toBe(false)
     expect(infoOutdated('arknights', { ...base, modules: [], portrait: 'https://raw.githubusercontent.com/Aceship/Arknight-Images/main/avatars/x.png' })).toBe(true)
     expect(infoOutdated('genshin', base)).toBe(true)
-    expect(infoOutdated('genshin', { ...base, version: 2 })).toBe(false)
+    expect(infoOutdated('genshin', { ...base, version: 3 })).toBe(false)
     expect(infoOutdated('nikke', base)).toBe(false)
   })
 })
@@ -98,7 +98,7 @@ describe('material costs', () => {
     expect(list.find((m) => m.name === 'Caster Chip')).toMatchObject({ count: 5, group: 'ascension' })
     expect(list.find((m) => m.name === 'LMD')).toMatchObject({ count: 210_000, group: 'ascension' })
     expect(list.find((m) => m.name === 'Skill Summary - 1')).toMatchObject({ count: 10, group: 'skills' })
-    expect(list.find((m) => m.name === '3303')).toMatchObject({ count: 8, group: 'skills' })
+    expect(list.find((m) => m.name === '3303')).toMatchObject({ count: 8, group: 'mastery' })
     expect(list.find((m) => m.name === 'Caster Chip')?.icon).toMatch(/items\/icons\/mtl_asc_cst1\.png$/)
   })
 
