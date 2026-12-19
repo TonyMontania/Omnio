@@ -3,7 +3,7 @@ import type { GachaGame, GachaUnit, GachaUnitKind } from '../types/gacha'
 import { PencilIcon, StarIcon, TrashIcon } from '../icons'
 import { plural, t } from '../i18n'
 import UnitFrame from './UnitFrame'
-import { cardArts, frameOf, rarityColor } from './frames'
+import { artFocus, cardArts, frameOf, rarityColor } from './frames'
 import UnitArt from './UnitArt'
 import type { RosterFilters } from './fields'
 import { buildRoster, dupeLevel, dupeNamesOf, starState, kindLabel, kindsLabel, kindsOf, raritiesOf, rarityClass, rarityLabel, matchCatalog, sortRoster, unitKey, type RosterEntry, type RosterSort } from './roster'
@@ -207,7 +207,7 @@ export default function GachaRoster({ game, search, filters, sort, onUpdate }: P
   const commitEdit = (e: RosterEntry) => {
     const name = draft.name.trim() || e.name
     const u = unitFor(e)
-    const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined, portrait: draft.portrait, portraitPicked: (draft.portrait && draft.portraitPicked) || undefined, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft) }
+    const next: GachaUnit = { ...u, name, kind: draft.kind, rarity: draft.rarity, baseCopies: Math.max(0, Math.floor(Number(draft.copies)) || 0), notes: draft.notes.trim() || undefined, portrait: draft.portrait, portraitPicked: (draft.portrait && draft.portraitPicked) || undefined, portraitFocus: draft.portrait === u.portrait ? u.portraitFocus : undefined, wanted: draft.wanted || undefined, sourceId: draft.sourceId, ...starFields(draft) }
     const renamed = unitKey(name) !== e.key
     const pulls = renamed ? game.pulls.map((p) => (p.name && unitKey(p.name) === e.key ? { ...p, name } : p)) : game.pulls
     const list = units.some((x) => x.id === next.id) ? units.map((x) => (x.id === next.id ? next : x)) : [...units, next]
@@ -383,7 +383,7 @@ export default function GachaRoster({ game, search, filters, sort, onUpdate }: P
               <div key={e.key} className={`gacha-card gacha-unit ${rarityClass(game, e.rarity)}${frameOf(game) ? ` framed frame-${frameOf(game)}` : ''}${e.copies === 0 ? ' none' : ''}`} style={{ '--rc': rarityColor(game, e.rarity) } as CSSProperties}>
                 <button type="button" className="gacha-unit-top" onClick={() => open(e)} title={t('Open')}>
                   <span className="gacha-unit-art" aria-hidden>
-                    <UnitArt srcs={cardArts(game, e.unit)} thumb={480} fallback={<span className="gacha-unit-initials">{initials(e.name)}</span>} />
+                    <UnitArt srcs={cardArts(game, e.unit)} focus={artFocus(game, e.unit)} thumb={480} fallback={<span className="gacha-unit-initials">{initials(e.name)}</span>} />
                     <UnitFrame game={game} entry={e} level={lv.label ? lv : { ...lv, label: `${names[e.kind]}–` }} />
                   </span>
                   <span className="gacha-unit-id">

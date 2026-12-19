@@ -833,3 +833,15 @@ img.unit-frame-class { padding: 2px; object-fit: contain; }
 .gacha-unit.frame-arknights .gacha-unit-art { border-bottom-width: 4px; }
 .gacha-unit.frame-arknights .gacha-unit-meta:empty + .gacha-unit-notes:empty { display: none; }
 .unit-frame-name.long { font-size: 10.5px; }
+
+.focus-editor { display: flex; gap: 16px; align-items: flex-start; margin: 4px 0 12px; }
+.focus-editor-card { flex: none; width: 140px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-soft); background: var(--surface); }
+.focus-editor-art { cursor: grab; touch-action: none; user-select: none; }
+.focus-editor-art:active { cursor: grabbing; }
+.focus-editor-art img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.focus-editor-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.focus-editor-side h4 { margin: 0; font-size: 13px; }
+.focus-editor-side .hint { margin: 0; }
+.focus-editor-zoom { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
+.focus-editor-zoom input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.focus-editor-side .secondary-btn { align-self: flex-start; }

@@ -12,7 +12,7 @@ import { topsOf } from './stats'
 import { ArrowLeftIcon, PencilIcon, StarIcon, SyncIcon } from '../icons'
 import { assetSrc } from '../types'
 import type { CSSProperties } from 'react'
-import { akClass, cardArts, efClass, efElement, frameOf, heroArts, rarityColor } from './frames'
+import { akClass, artFocus, cardArts, efClass, efElement, frameOf, heroArts, rarityColor } from './frames'
 import UnitArt, { GameIcon } from './UnitArt'
 import UnitProgress from './UnitProgress'
 import UnitLook from './UnitLook'
@@ -198,10 +198,10 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
       </div>
 
       <header className={frame ? `gacha-unit-hero styled game-${frame}` : 'gacha-unit-hero'} style={{ '--rc': rarityColor(game, entry.rarity) } as CSSProperties}>
-        <UnitArt className={frame ? 'gacha-unit-hero-art' : 'gacha-unit-hero-bg'} srcs={arts} lazy={false} />
+        <UnitArt className={frame ? 'gacha-unit-hero-art' : 'gacha-unit-hero-bg'} srcs={arts} focus={artFocus(game, entry.unit)} lazy={false} />
         {!frame && (
           <span className="gacha-unit-avatar big" aria-hidden>
-            <UnitArt srcs={cardArts(game, entry.unit)} lazy={false} fallback={entry.name.slice(0, 2).toUpperCase()} />
+            <UnitArt srcs={cardArts(game, entry.unit)} focus={artFocus(game, entry.unit)} lazy={false} fallback={entry.name.slice(0, 2).toUpperCase()} />
           </span>
         )}
         <div className="gacha-unit-hero-text">
@@ -361,7 +361,7 @@ export default function GachaUnitPage({ game, entry, loading, error, onLoad, onT
 
         {active === 'materials' && info?.materials && <MaterialList list={info.materials} preset={game.preset} />}
 
-        {active === 'gallery' && <GachaGallery game={game} name={entry.name} id={entry.unit?.sourceId} current={entry.unit?.portrait} onUse={(url) => onUnitPatch({ portrait: url, portraitPicked: true, skin: undefined })} />}
+        {active === 'gallery' && <GachaGallery game={game} name={entry.name} id={entry.unit?.sourceId} current={entry.unit?.portrait} onUse={(url) => onUnitPatch({ portrait: url, portraitPicked: true, portraitFocus: undefined, skin: undefined })} />}
 
         {active === 'lore' && info && (
           <div className="gacha-lore">

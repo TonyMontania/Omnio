@@ -4536,6 +4536,9 @@ const pt: Record<string, string> = {
   'Elite promotion': 'Promoção de elite',
   'Level up': 'Subir de nível',
   'Masteries': 'Maestrias',
+  'Framing': 'Enquadramento',
+  'Drag the picture to place it on the card. The slider zooms in.': 'Arraste a imagem para posicioná-la no cartão. O controle deslizante aplica zoom.',
+  'Center again': 'Centralizar de novo',
 }
 
 export default pt

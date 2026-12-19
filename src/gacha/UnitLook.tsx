@@ -4,6 +4,7 @@ import { t } from '../i18n'
 import { akPortraits, ownPortrait } from './frames'
 import { loadArkSkins, type ArkSkin } from './models'
 import UnitArt from './UnitArt'
+import FocusEditor from './FocusEditor'
 
 interface Props {
   game: GachaGame
@@ -27,7 +28,7 @@ export default function UnitLook({ game, unit, onPatch, onGallery }: Props) {
 
   const custom = !!ownPortrait(game, unit)
   const changed = custom || !!unit?.skin
-  const reset = () => onPatch({ skin: undefined, portraitPicked: undefined, portrait: custom ? undefined : unit?.portrait })
+  const reset = () => onPatch({ skin: undefined, portraitPicked: undefined, portraitFocus: undefined, portrait: custom ? undefined : unit?.portrait })
   const current = unit?.skin ?? (charId ? `${charId}_${(unit?.elite ?? 0) >= 2 ? 2 : 1}` : undefined)
 
   return (
@@ -47,7 +48,7 @@ export default function UnitLook({ game, unit, onPatch, onGallery }: Props) {
                   const label = s.name === 'Default' || s.name === 'Elite 2' ? t(s.name) : s.name
                   return (
                   <li key={s.id}>
-                    <button type="button" className={!custom && s.id === current ? 'unit-look-item on' : 'unit-look-item'} aria-pressed={!custom && s.id === current} onClick={() => onPatch({ skin: s.id === `${charId}_1` ? undefined : s.id, portraitPicked: undefined, portrait: custom ? undefined : unit?.portrait })} title={label}>
+                    <button type="button" className={!custom && s.id === current ? 'unit-look-item on' : 'unit-look-item'} aria-pressed={!custom && s.id === current} onClick={() => onPatch({ skin: s.id === `${charId}_1` ? undefined : s.id, portraitPicked: undefined, portraitFocus: undefined, portrait: custom ? undefined : unit?.portrait })} title={label}>
                       <UnitArt srcs={akPortraits(charId!, s.id)} fallback={<span className="unit-look-missing">{label}</span>} />
                       <span className="unit-look-caption">{label}</span>
                     </button>
@@ -56,6 +57,9 @@ export default function UnitLook({ game, unit, onPatch, onGallery }: Props) {
                 })}
               </ul>
             )
+      )}
+      {custom && unit?.portrait && (
+        <FocusEditor game={game} src={unit.portrait} rarity={unit.rarity} focus={unit.portraitFocus} onChange={(portraitFocus) => onPatch({ portraitFocus })} />
       )}
       <p className="hint">
         {charId ? t('Pick an outfit, or any picture of the gallery with "Use as card image".') : t('Use any picture of the gallery with "Use as card image", or set your own with the pencil.')}

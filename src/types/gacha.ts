@@ -39,6 +39,8 @@ export interface GachaUnit {
   portrait?: string
   /** The portrait was chosen by hand (gallery or the pencil), so it wins over the game's own card art. */
   portraitPicked?: boolean
+  /** Where the chosen portrait is centred (percent of its width and height) and how far it is zoomed in. */
+  portraitFocus?: GachaFocus
   info?: GachaUnitInfo
   wanted?: boolean
   sourceId?: string
@@ -159,6 +161,8 @@ export interface GachaModule {
   art?: string
   levels: { level: number; stats: { label: string; value: string }[]; changes: string[] }[]
 }
+
+export interface GachaFocus { x: number; y: number; zoom: number }
 
 export type GachaMaterialGroup = 'ascension' | 'level' | 'skills' | 'mastery'
 

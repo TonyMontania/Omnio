@@ -1,4 +1,5 @@
-import type { GachaGame, GachaUnit } from '../types/gacha'
+import type { CSSProperties } from 'react'
+import type { GachaFocus, GachaGame, GachaUnit } from '../types/gacha'
 
 const RARITY_COLORS: Record<string, Record<number, string>> = {
   genshin: { 5: '#d99a4e', 4: '#9a7ad6', 3: '#5b8fc9' },
@@ -37,7 +38,7 @@ export const EF_ELEMENT_COLOR: Record<string, string> = { heat: '#e8622a', cryo:
 export const efPotential = (n: number) => efFile(`Potential ${n}`)
 export const efElite = (n: number) => efFile(`Elite ${n}`)
 
-type ArtUnit = Pick<GachaUnit, 'portrait' | 'portraitPicked' | 'info' | 'sourceId' | 'skin' | 'elite' | 'name'>
+type ArtUnit = Pick<GachaUnit, 'portrait' | 'portraitPicked' | 'portraitFocus' | 'info' | 'sourceId' | 'skin' | 'elite' | 'name'>
 const akId = (game: Pick<GachaGame, 'preset'>, unit: ArtUnit | undefined) =>
   game.preset === 'arknights' && unit?.sourceId?.startsWith('char_') ? unit.sourceId : undefined
 /** Games whose card art comes from the game itself; a portrait found on a wiki only fills in when that art is missing. */
@@ -51,6 +52,20 @@ export function ownPortrait(game: Pick<GachaGame, 'preset'>, unit: ArtUnit | und
 }
 
 const AK_PORTRAITS_ALT = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/portrait/'
+export const DEFAULT_FOCUS: GachaFocus = { x: 50, y: 0, zoom: 1 }
+
+/** Cover the frame, centred on the focus point and zoomed in around it. */
+export function focusStyle(focus: GachaFocus): CSSProperties {
+  const at = `${focus.x}% ${focus.y}%`
+  return { objectFit: 'cover', objectPosition: at, transformOrigin: at, transform: focus.zoom > 1 ? `scale(${focus.zoom})` : 'none' }
+}
+
+/** The framing the player set for their own portrait, for UnitArt. */
+export function artFocus(game: Pick<GachaGame, 'preset'>, unit: ArtUnit | undefined): { src: string; style: CSSProperties } | undefined {
+  const src = ownPortrait(game, unit)
+  return src && unit?.portraitFocus ? { src, style: focusStyle(unit.portraitFocus) } : undefined
+}
+
 /** The portrait from the main asset mirror, then a second mirror that has newer outfits, then lower-cased, then the full illustration. */
 export const akPortraits = (charId: string, id: string) => [
   akPortrait(id), `${AK_PORTRAITS_ALT}${encodeURIComponent(id)}.png`, akPortrait(id.toLowerCase()), akIllust(charId, id.toLowerCase()),
